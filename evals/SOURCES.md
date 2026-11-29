@@ -257,6 +257,9 @@ off and asking where the stress falls has an answer on the page (`pronounce.stre
 - **And by:** `scripts/eval_aramaic_suffixes.py` (`lemma/oshb-aramaic-suffixes`), which
   scores a pronoun read off the end of a pointed Aramaic word against OSHB's `Sp2`/`Sp3`
   pieces. Nothing is trained.
+- **And by:** `scripts/eval_aramaic_stems.py` (`lemma/oshb-aramaic-stems`), which scores
+  an Aramaic verb's stem read off the pointing against OSHB's stem letter, every word of
+  the Aramaic of Daniel and Ezra. Nothing is trained.
 
 ## Wiktionary Russian examples
 

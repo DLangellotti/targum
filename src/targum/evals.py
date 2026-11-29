@@ -105,6 +105,9 @@ SCRIPTS = {
     "lemma/oshb-aramaic-particles": "eval_aramaic_particles.py",
     # A pronoun on the end of an Aramaic word, against OSHB's Sp2/Sp3 (the same section).
     "lemma/oshb-aramaic-suffixes": "eval_aramaic_suffixes.py",
+    # An Aramaic verb's stem read off the pointing, against OSHB's stem letter (the same
+    # section).
+    "lemma/oshb-aramaic-stems": "eval_aramaic_stems.py",
     # The pointing's stress rules for modern text, against the accents (#454, #500).
     "stress/tanakh-segolate": "eval_segolate.py",
     "align": "eval_align.py",

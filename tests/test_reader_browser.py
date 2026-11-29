@@ -8802,6 +8802,38 @@ def test_the_state_lens_lights_a_construct_bound_to_the_word_after_it(
     context.close()
 
 
+def test_an_aramaic_verb_s_card_names_its_stem_and_a_noun_s_none(browser, tmp_path: Path) -> None:
+    """Aramaic's verb stems, on the card as a Hebrew binyan is (design.md §12, "Aramaic has
+    a hard-spot list"): the stem pointed, with what it usually does after a middle dot,
+    and no row for a noun. Read off the pointing at the build."""
+    text = "וַאֲמַר יְיָ לְמַלְכָּא וּמַלִּיל"
+    context, page = open_reader(browser, onkelos_1_1(tmp_path / "onkelos", text=text))
+    page.click("#done-go")
+    words = page.locator(".pair:not([hidden]) .src .w")
+    said = []
+    for n in (0, 2, 3):
+        words.nth(n).click()
+        page.wait_for_selector("#gloss-card .card-facts")
+        said.append(
+            page.evaluate(
+                """() => {
+                  const terms = [...document.querySelectorAll('#gloss-card .card-facts dt')];
+                  const binyan = terms.find((dt) => dt.textContent === 'Binyan');
+                  const value = binyan && binyan.nextElementSibling;
+                  return value ? value.textContent : null;
+                }"""
+            )
+        )
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(100)
+    assert said == [
+        "פְּעַל · the basic pattern",
+        None,
+        "פַּעֵל · often doing it actively or with force",
+    ], said
+    context.close()
+
+
 def test_a_hebrew_page_has_no_state_lens(browser, tmp_path: Path) -> None:
     """The same words on a page that is not Aramaic are not this spot."""
     context, page = open_reader(browser, onkelos_1_1(tmp_path / "hebrew", language="he"))

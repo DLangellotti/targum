@@ -2238,6 +2238,14 @@ window.targumReaderRest = function (R) {
       "הפעיל": t("reader.card.binyan.hifil", "often making it happen"),
       "הופעל": t("reader.card.binyan.hufal", "hif'il's passive"),
       "התפעל": t("reader.card.binyan.hitpael", "often to yourself, or to each other"),
+      // Aramaic's stems (`annotate.aramaic_stems`). The ithpeel and ithpaal are the
+      // passives too, since Aramaic has no nif'al.
+      Peal: t("reader.card.binyan.peal", "the basic pattern"),
+      Pael: t("reader.card.binyan.pael", "often doing it actively or with force"),
+      Afel: t("reader.card.binyan.afel", "often making it happen"),
+      Ithpeel: t("reader.card.binyan.ithpeel", "often pe'al's passive, or to yourself"),
+      Ithpaal: t("reader.card.binyan.ithpaal", "often pa'el's passive, or to each other"),
+      Shafel: t("reader.card.binyan.shafel", "often making it happen"),
     };
     return Object.prototype.hasOwnProperty.call(said, binyan) ? said[binyan] : "";
   }
