@@ -84,7 +84,13 @@ def test_hebrew_is_kept_at_beta_while_modern_a2_is_under_the_floor() -> None:
     assert held.review == dt.date(2026, 12, 31)
     assert "The floors count modern Hebrew" in held.why
     known = stages.facts("he")
-    assert stages.shortfall(known, Stage.beta) == ["shelf at A2: 80 texts of 90"]
+    # And, since 2026-11-29, the blockers reading: the list was last read clear on
+    # 2026-10-14, and 45 days have gone by (David, 2026-11-29: the report names the lapse
+    # rather than a reading being claimed). Once a new reading is recorded, this line goes.
+    assert stages.shortfall(known, Stage.beta) == [
+        "shelf at A2: 80 texts of 90",
+        "the known-issues list has not been read clear of blockers in 45 days",
+    ]
     assert stages.earned(known) is Stage.alpha
 
 
@@ -373,7 +379,10 @@ def test_the_report_row_says_kept_and_review(monkeypatch: pytest.MonkeyPatch) ->
     row = stages.report("he")
     # Unkept, it owes what modern A2 lacks (the box's measure, 2026-11-16).
     assert row["declared"] == "beta" and row["kept"] is False
-    assert row["shortfall"] == ["shelf at A2: 80 texts of 90"]
+    assert row["shortfall"] == [
+        "shelf at A2: 80 texts of 90",
+        "the known-issues list has not been read clear of blockers in 45 days",
+    ]  # the blockers reading lapsed on 2026-11-28, as above
     row = stages.report("fr")
     assert row["declared"] == "experimental" and row["kept"] is False and row["shortfall"] == []
 
