@@ -3649,6 +3649,20 @@ def _state_line(aramaic: bool, token: Token, text: str, after: Token | None = No
     return f"State={said}" if said else ""
 
 
+def _stem_line(aramaic: bool, token: Token, text: str) -> str:
+    """`Stem=Pael` and the like for an Aramaic verb whose form says its stem, which the
+    card names as Hebrew's binyan is named: Aramaic's fifth hard spot (design.md §12,
+    "Aramaic has a hard-spot list", 2026-10-25). Read off the pointed text the page carries
+    (`annotate.aramaic_stems`), so Onkelos shows it without being annotated again. A name
+    is never given one."""
+    if not aramaic or token.entity or token.pos == "PROPN":
+        return ""
+    from ..annotate.aramaic_stems import stem
+
+    said = stem(text[token.start : token.end])
+    return f"Stem={said}" if said else ""
+
+
 def _particle_line(aramaic: bool, token: Token) -> str:
     """`Particle=D` for an Aramaic word that is or starts with ד־, and `Particle=Yat` for
     the object marker, which the particles lens lights one at a time (design.md §12,
@@ -7876,6 +7890,7 @@ def render(
                             ),
                             _particle_line(aramaic, token),
                             _arc_suffix_line(aramaic, token, as_written.get(sid, "")),
+                            _stem_line(aramaic, token, as_written.get(sid, "")),
                         )
                         if part
                     )

@@ -834,6 +834,22 @@
   {
     "stage": "lemma",
     "corpus": "oshb-aramaic",
+    "metric": "stem_precision",
+    "system": "arc-stems/1",
+    "at_least": 0.92,
+    "why": "0.9517 on 2026-11-29, first scored: a verb's stem read off the pointing (annotate/aramaic_stems.py), for the verbs the hand table knows and the reflexives and shafels whose front says so, against Open Scriptures' stem letter over every word of the Aramaic of Daniel and Ezra, so a noun given a stem counts against it; not held out. Aramaic's fifth hard spot (design.md §12, 2026-10-25)"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "oshb-aramaic",
+    "metric": "stem_recall",
+    "system": "arc-stems/1",
+    "at_least": 0.24,
+    "why": "0.2634 on 2026-11-29, first scored: low by design, since a verb the hand table does not know is given no stem unless its front is the reflexive's; Biblical Aramaic's verbs are also not Onkelos's, which the table was written from"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "oshb-aramaic",
     "metric": "emphatic_precision",
     "system": "arc-state/3",
     "at_least": 0.89,

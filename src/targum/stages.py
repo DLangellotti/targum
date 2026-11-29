@@ -142,7 +142,8 @@ class HardSpot:
     #: `annotate.french_register`), "pointing:aramaic_state" (read off the pointed text,
     #: `annotate.aramaic_state`), "lookup:aramaic_particles" (read off the hand table's
     #: answer, `annotate.aramaic_particles`), "pointing:aramaic_suffixes"
-    #: (`annotate.aramaic_suffixes`), or "none".
+    #: (`annotate.aramaic_suffixes`), "pointing:aramaic_stems" (`annotate.aramaic_stems`),
+    #: or "none".
     computed: str
     #: "card", "lens", "marks" (in the text), "pieces" (the pieces line), or "none".
     shown: str
@@ -541,7 +542,12 @@ HARD_SPOTS: dict[str, tuple[HardSpot, ...]] = {
             lens=True,
         ),
         HardSpot("the participle as present, its enclitics and קא", "none", "none", None),
-        HardSpot("the verb stems", "none", "none", None),
+        HardSpot(
+            "the verb stems",
+            "pointing:aramaic_stems",
+            "card",
+            ("arc-stems/1", "oshb-aramaic", "stem_precision"),
+        ),
         HardSpot("abbreviations and roshei teivot", "none", "none", None),
         HardSpot("the argument terms and the move each makes", "none", "none", None),
     ),

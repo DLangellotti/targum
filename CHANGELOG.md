@@ -5,6 +5,15 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
+### Added
+- An Aramaic verb's card names its stem, as a Hebrew verb's names its binyan: פְּעַל,
+  פַּעֵל, אַפְעֵל, אִתְפְּעֵל, אִתְפַּעַל or שַׁפְעֵל, pointed, with what it usually does after a
+  middle dot ("פַּעֵל · often doing it actively or with force"). Read off the pointing when
+  the page is built, for the verbs the hand table knows and the reflexives and shafels
+  whose front says so; a word that is not known to be a verb gets no row. Aramaic's fifth
+  hard spot (design.md §12, 2026-10-25), held to a floor against Open Scriptures' stem
+  letter in Daniel and Ezra: 0.95 precision over every word.
+
 ### Fixed
 - The Aramaic state lens no longer lights verbs and particles as the construct: the
   imperfect in ־ֵי behind ו or ד (וְאֶמְחֵי, דְיִמְחֵי), the ithpeel (אִתְגְּלֵי), the shafel
