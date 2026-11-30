@@ -5,6 +5,9 @@
 # say is in about.py (UNSAID), and tests/test_about.py holds every line here to it.
 # deploy/built.md is the brief these are written to.
 
+2026-11-29
+The card of an Aramaic verb names its stem, pointed, with what that stem usually does.
+
 2026-11-24
 In Aramaic, a word can be lit by its state, by its small particles, or by a pronoun ending.
 A first week of Onkelos is now found among the Aramaic texts in the Library.
