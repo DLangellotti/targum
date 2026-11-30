@@ -51,10 +51,23 @@ def words(text: str) -> set[str]:
     return out
 
 
+#: Daniel's chapters, as many verses as each has in the Hebrew numbering.
+LENGTHS = {2: 49, 3: 33, 4: 34, 5: 30, 6: 29}
+
+
 def verses_of(passage: object) -> list[str]:
-    chapter, _, span = passage.ref.removeprefix("Daniel ").partition(":")  # type: ignore[attr-defined]
+    """Every verse a range covers, across a chapter's end (`Daniel 3:31-4:6`)."""
+    span = passage.ref.removeprefix("Daniel ")  # type: ignore[attr-defined]
     first, _, last = span.partition("-")
-    return [f"Daniel {chapter}:{n}" for n in range(int(first), int(last) + 1)]
+    chapter, verse = (int(n) for n in first.split(":"))
+    end = tuple(int(n) for n in last.split(":")) if ":" in last else (chapter, int(last))
+    out: list[str] = []
+    while (chapter, verse) <= end:
+        out.append(f"Daniel {chapter}:{verse}")
+        verse += 1
+        if verse > LENGTHS[chapter]:
+            chapter, verse = chapter + 1, 1
+    return out
 
 
 def quoted(line: str) -> set[str]:
@@ -77,7 +90,7 @@ def test_nine_passages_three_stories_the_lions_den_first() -> None:
 
 def test_every_verse_of_every_passage_is_aramaic() -> None:
     """Inside `BIBLICAL_ARAMAIC`, and saved as Aramaic, so no row is half Hebrew."""
-    for passage in stories.PASSAGES:
+    for passage in stories.ALL:
         for ref in verses_of(passage):
             assert VERSES[ref]["language"] == "arc", ref
             chapter, verse = (int(n) for n in ref.removeprefix("Daniel ").split(":"))
@@ -93,7 +106,7 @@ def test_each_story_ends_where_its_chapter_does() -> None:
 
 
 def test_each_row_reads_its_passage_beside_the_daniel_row_s_english() -> None:
-    for passage in stories.PASSAGES:
+    for passage in stories.ALL:
         entry = catalogue._entry(stories.row(passage))
         assert entry.source == f"sefaria:{passage.ref}" and entry.language == "he"
         assert [t.source for t in entry.translations] == [f"sefaria:en:{passage.ref}"]
@@ -102,14 +115,14 @@ def test_each_row_reads_its_passage_beside_the_daniel_row_s_english() -> None:
 
 
 def test_each_word_a_line_names_is_in_its_verse() -> None:
-    for passage in stories.PASSAGES:
+    for passage in stories.ALL:
         for ref, word in passage.words:
             assert ref in verses_of(passage), f"{ref} is not in {passage.ref}"
             assert aramaic.key(word) in words(VERSES[ref]["he"]), (ref, word)
 
 
 def test_a_line_quotes_only_its_passage_and_the_hebrew_it_names() -> None:
-    for passage in stories.PASSAGES:
+    for passage in stories.ALL:
         found = set().union(*(words(VERSES[ref]["he"]) for ref in verses_of(passage)))
         named = {aramaic.key(word) for word in passage.hebrew}
         for line in (passage.blurb, passage.russian):
@@ -118,13 +131,13 @@ def test_a_line_quotes_only_its_passage_and_the_hebrew_it_names() -> None:
 
 
 def test_each_russian_line_quotes_the_words_its_english_line_does() -> None:
-    for passage in stories.PASSAGES:
+    for passage in stories.ALL:
         assert re.search(r"[а-яё]", passage.russian), passage.id
         assert quoted(passage.russian) == quoted(passage.blurb), passage.id
 
 
 def test_each_row_and_the_set_are_named_in_russian() -> None:
-    for passage in stories.PASSAGES:
+    for passage in stories.ALL:
         entry = catalogue._entry(stories.row(passage))
         assert entry.name_in("ru") == passage.russian_name
         assert entry.blurb_in("ru") == passage.russian
@@ -134,3 +147,22 @@ def test_each_row_and_the_set_are_named_in_russian() -> None:
 
 def test_the_set_s_own_name_and_line_quote_no_aramaic() -> None:
     assert not re.search(r"[֐-׿]", stories.BLURB + stories.ENGLISH + stories.BLURB_RU)
+
+
+def test_the_dreams_are_a_second_set_read_after_the_first() -> None:
+    assert [p.ref for p in stories.DREAMS] == [
+        "Daniel 2:4-13", "Daniel 2:14-23", "Daniel 2:24-35", "Daniel 2:36-49",
+        "Daniel 3:31-4:6", "Daniel 4:7-15", "Daniel 4:16-24", "Daniel 4:25-34",
+    ]  # fmt: skip
+    group = stories.dreams_collection()
+    assert group["members"] == [p.id for p in stories.DREAMS]
+    assert group["door"] == "targum"
+    assert not set(group["members"]) & set(stories.collection()["members"])
+    assert not re.search(r"[֐-׿]", stories.DREAMS_BLURB + stories.DREAMS_BLURB_RU)
+
+
+def test_the_dreams_cover_daniel_2_and_4_without_a_gap() -> None:
+    read = [ref for p in stories.DREAMS for ref in verses_of(p)]
+    assert len(read) == len(set(read))
+    assert read[0] == "Daniel 2:4" and "Daniel 2:49" in read
+    assert read[-1] == "Daniel 4:34" and "Daniel 3:31" in read

@@ -63,10 +63,12 @@ class Passage:
     #: The Hebrew the line compares a word to. It is not in the passage, so it is named
     #: here, and nothing else in Hebrew letters may be quoted.
     hebrew: tuple[str, ...] = ()
+    #: Which set it is a row of.
+    group: str = SET
 
     @property
     def id(self) -> str:
-        return f"{SET}-{self.number}"
+        return f"{self.group}-{self.number}"
 
     @property
     def span(self) -> str:
@@ -199,6 +201,156 @@ PASSAGES: tuple[Passage, ...] = (
     ),
 )
 
+#: The second set: Nebuchadnezzar's two dreams, the statue (Daniel 2, from 2:4, where the
+#: book turns to Aramaic) and the tree (Daniel 4, with its opening letter at 3:31-33).
+#: Longer arguments and fewer stories than the first set, so it is read after it.
+DREAMS_SET = "daniel-dreams"
+STATUE, TREE = "The dream of the statue", "The dream of the tree"
+STATUE_RU, TREE_RU = "Сон о статуе", "Сон о дереве"
+
+DREAMS: tuple[Passage, ...] = (
+    Passage(
+        1,
+        "Daniel 2:4-13",
+        "דניאל ב, ד-יג",
+        STATUE,
+        STATUE_RU,
+        "The king wants his dream told back to him. After אֲרָמִית, halfway through the "
+        "first verse, the book turns from Hebrew to Aramaic. חֶלְמָא is “the dream”, "
+        "Hebrew חֲלוֹם.",
+        "Царь хочет, чтобы ему пересказали его сон. После слова אֲרָמִית, на середине первого "
+        "стиха, книга переходит с иврита на арамейский. חֶלְמָא — «сон», на иврите חֲלוֹם.",
+        (("Daniel 2:4", "אֲרָמִית"), ("Daniel 2:5", "חֶלְמָא")),
+        ("חֲלוֹם",),
+        DREAMS_SET,
+    ),
+    Passage(
+        2,
+        "Daniel 2:14-23",
+        "דניאל ב, יד-כג",
+        STATUE,
+        STATUE_RU,
+        "The secret, רָזָה, is shown to Daniel at night, and he blesses God: "
+        "לֶהֱוֵא שְׁמֵהּ דִּי אֱלָהָא מְבָרַךְ, “may God's name be blessed”, the line the "
+        "Kaddish echoes.",
+        "Тайна, רָזָה, открывается Даниэлю ночью, и он благословляет Бога: "
+        "לֶהֱוֵא שְׁמֵהּ דִּי אֱלָהָא מְבָרַךְ, «да будет благословенно имя Бога», — эту "
+        "строку повторяет Кадиш.",
+        (
+            ("Daniel 2:19", "רָזָה"),
+            ("Daniel 2:20", "לֶהֱוֵא"),
+            ("Daniel 2:20", "שְׁמֵהּ"),
+            ("Daniel 2:20", "אֱלָהָא"),
+            ("Daniel 2:20", "מְבָרַךְ"),
+        ),
+        (),
+        DREAMS_SET,
+    ),
+    Passage(
+        3,
+        "Daniel 2:24-35",
+        "דניאל ב, כד-לה",
+        STATUE,
+        STATUE_RU,
+        "Daniel tells the dream: a statue of gold, silver, bronze, iron and clay, and a stone "
+        "that breaks it. דְהַב is gold and כְסַף silver; פַרְזֶל is iron, Hebrew בַּרְזֶל.",
+        "Даниэль рассказывает сон: статуя из золота, серебра, меди, железа и глины и камень, "
+        "который её разбивает. דְהַב — золото, כְסַף — серебро, а פַרְזֶל — железо, на иврите בַּרְזֶל.",
+        (("Daniel 2:32", "דְהַב"), ("Daniel 2:32", "כְסַף"), ("Daniel 2:33", "פַרְזֶל")),
+        ("בַּרְזֶל",),
+        DREAMS_SET,
+    ),
+    Passage(
+        4,
+        "Daniel 2:36-49",
+        "דניאל ב, לו-מט",
+        STATUE,
+        STATUE_RU,
+        "What it means: four kingdoms, and then one that will never fall, "
+        "מַלְכוּ דִּי לְעָלְמִין לָא תִתְחַבַּל. מַלְכוּ is “a kingdom”, and מַלְכוּתָא “the "
+        "kingdom”.",
+        "Что он значит: четыре царства, а потом одно, которое не падёт никогда, "
+        "מַלְכוּ דִּי לְעָלְמִין לָא תִתְחַבַּל. מַלְכוּ — «царство», а מַלְכוּתָא — «это царство».",
+        (
+            ("Daniel 2:44", "מַלְכוּ"),
+            ("Daniel 2:44", "לְעָלְמִין"),
+            ("Daniel 2:44", "תִתְחַבַּל"),
+            ("Daniel 2:37", "מַלְכוּתָא"),
+        ),
+        (),
+        DREAMS_SET,
+    ),
+    Passage(
+        5,
+        "Daniel 3:31-4:6",
+        "דניאל ג, לא - ד, ו",
+        TREE,
+        TREE_RU,
+        "Nebuchadnezzar writes to every people about a second dream, and tells this one "
+        "himself. אֲנָה is “I”, Hebrew אֲנִי.",
+        "Навуходоносор пишет всем народам о втором сне и на этот раз рассказывает сам. "
+        "אֲנָה — «я», на иврите אֲנִי.",
+        (("Daniel 4:1", "אֲנָה"),),
+        ("אֲנִי",),
+        DREAMS_SET,
+    ),
+    Passage(
+        6,
+        "Daniel 4:7-15",
+        "דניאל ד, ז-טו",
+        TREE,
+        TREE_RU,
+        "A tree that reaches the sky, and a holy one who orders it cut down. אִילָנָא is "
+        "“the tree”, and שְׁמַיָּא “the sky”.",
+        "Дерево до самого неба и святой, который велит его срубить. אִילָנָא — «дерево», "
+        "а שְׁמַיָּא — «небо».",
+        (("Daniel 4:8", "אִילָנָא"), ("Daniel 4:8", "שְׁמַיָּא")),
+        (),
+        DREAMS_SET,
+    ),
+    Passage(
+        7,
+        "Daniel 4:16-24",
+        "דניאל ד, טז-כד",
+        TREE,
+        TREE_RU,
+        "“The tree is you, O king.” אַנְתְּ הוּא is “you are”, with הוּא doing the work of “is”.",
+        "«Это дерево — ты, царь». אַנְתְּ הוּא — «ты и есть», и הוּא здесь работает как связка «есть».",
+        (("Daniel 4:19", "אַנְתְּ"), ("Daniel 4:19", "הוּא")),
+        (),
+        DREAMS_SET,
+    ),
+    Passage(
+        8,
+        "Daniel 4:25-34",
+        "דניאל ד, כה-לד",
+        TREE,
+        TREE_RU,
+        "It all comes true: the king lives among the animals and eats grass, and then his "
+        "reason returns. כְתוֹרִין is “like oxen”: Hebrew שׁוֹר, with ש as ת.",
+        "Всё сбывается: царь живёт среди зверей и ест траву, а потом к нему возвращается "
+        "разум. כְתוֹרִין — «как волы»: ивритское שׁוֹר, где вместо ש стоит ת.",
+        (("Daniel 4:30", "כְתוֹרִין"),),
+        ("שׁוֹר",),
+        DREAMS_SET,
+    ),
+)
+
+DREAMS_TITLE = "חלומות נבוכדנצר"
+DREAMS_ENGLISH = "Nebuchadnezzar's dreams"
+DREAMS_RUSSIAN = "Сны Навуходоносора"
+DREAMS_BLURB = (
+    "The dream of the statue and the dream of the tree, in Aramaic, a short passage at a "
+    "time. Longer than Three stories from Daniel, and best read after it."
+)
+DREAMS_BLURB_RU = (
+    "Сон о статуе и сон о дереве по-арамейски, по короткому отрывку. Длиннее, чем "
+    "«Три рассказа из книги Даниэля», и лучше читать их после."
+)
+
+#: Every row of both sets.
+ALL: tuple[Passage, ...] = PASSAGES + DREAMS
+
 #: The set's name and line.
 TITLE = "שלושה סיפורים מדניאל"
 ENGLISH = "Three stories from Daniel"
@@ -245,7 +397,7 @@ def row(passage: Passage) -> dict[str, Any]:
 
 
 def collection() -> dict[str, Any]:
-    """The set itself, in reading order, behind the Aramaic door."""
+    """The first set, in reading order, behind the Aramaic door."""
     return {
         "id": SET,
         "title": TITLE,
@@ -260,12 +412,28 @@ def collection() -> dict[str, Any]:
     }
 
 
+def dreams_collection() -> dict[str, Any]:
+    """The second set, read after the first."""
+    return {
+        "id": DREAMS_SET,
+        "title": DREAMS_TITLE,
+        "english": DREAMS_ENGLISH,
+        "blurb": DREAMS_BLURB,
+        "named": {"ru": DREAMS_RUSSIAN},
+        "blurbs": {"ru": DREAMS_BLURB_RU},
+        "members": [passage.id for passage in DREAMS],
+        "ordered": True,
+        "door": "targum",
+        "swipe": True,
+    }
+
+
 def fixture(path: Path) -> None:
     """Fetch every verse of the set from Sefaria, the Hebrew side, and save them."""
     from targum.ingest.fetch import sefaria
 
     saved: dict[str, dict[str, str]] = {}
-    for passage in PASSAGES:
+    for passage in ALL:
         document = sefaria.document_from_payload(
             sefaria._payload(passage.ref, "he"), passage.ref, "he"
         )
@@ -292,8 +460,8 @@ def main() -> None:
     path = catalogue_module.catalogue_path()
     if path is None:
         raise SystemExit("No catalogue: set TARGUM_CATALOGUE or put one at ~/.targum.")
-    rows = [row(passage) for passage in PASSAGES]
-    print(f"{len(rows)} rows and the {SET!r} set")
+    rows = [row(passage) for passage in ALL]
+    print(f"{len(rows)} rows and the {SET!r} and {DREAMS_SET!r} sets")
     for one in rows:
         print(f"  {one['id']}  {one['source']}")
     if not args.write:
@@ -303,14 +471,15 @@ def main() -> None:
         merge_into_catalogue(one)
     loaded = json.loads(path.read_text(encoding="utf-8"))
     groups = list(loaded.get("collections") or [])
-    at = next((n for n, g in enumerate(groups) if g.get("id") == SET), None)
-    if at is None:
-        groups.append(collection())
-    else:
-        groups[at] = {**groups[at], **collection()}
+    for group in (collection(), dreams_collection()):
+        at = next((n for n, g in enumerate(groups) if g.get("id") == group["id"]), None)
+        if at is None:
+            groups.append(group)
+        else:
+            groups[at] = {**groups[at], **group}
     loaded["collections"] = groups
     write_atomic(path, json.dumps(loaded, ensure_ascii=False, indent=2) + "\n")
-    print(f"Merged {len(rows)} rows and the set into {path}.")
+    print(f"Merged {len(rows)} rows and both sets into {path}.")
 
 
 if __name__ == "__main__":
