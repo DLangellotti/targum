@@ -289,6 +289,23 @@ def test_a_rendering_s_words_are_measured_in_the_text_the_reader_shows(
     assert aramaic.sense(words[3].lexeme) and aramaic.sense(words[4].lexeme)
 
 
+def test_a_text_in_aramaic_is_measured_the_same_way_past_its_maqafs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The Kaddish (targum-internal#757), Aramaic in its own right rather than beside the
+    Hebrew: counted into a bare text that had dropped the maqaf, דִּי־בְרָא read as one word
+    and every mark after it slid a letter early, a letter more for each maqaf."""
+    from targum.vocalize.base import strip_nikkud
+
+    monkeypatch.setattr(aramaic, "verse_names", lambda ref: frozenset())
+    text = "בְּעָלְ֒מָֽא דִּי־בְרָא כִרְעוּתֵהּ וּבְחַיֵּי דְכָל־בֵּית יִשְׂרָאֵל"
+    shown, _ = strip_nikkud(text)
+    words = aramaic.tokens(segment(text))
+    assert [shown[t.start : t.end] for t in words] == [
+        "בעלמא", "די", "ברא", "כרעותה", "ובחיי", "דכל", "בית", "ישראל",
+    ]  # fmt: skip
+
+
 def test_the_table_answers_the_commonest_forms_it_once_left_to_the_dictionary() -> None:
     """2026-11-24: 41% of Onkelos's words were answered by spelling alone, and the
     commonest of them were everyday nouns and verbs. Filled by hand, with the forms that

@@ -461,6 +461,62 @@ TARGUM_ENGLISH: dict[str, str] = {
     "Targum Jonathan on Jonah": "Sefaria Community Translation",
 }
 
+#: The Aramaic said aloud in prayer, by the work Sefaria files it in, and the one edition
+#: of each side that may be served (targum-internal#757, 2026-11-30). The Aramaic shelf
+#: was all whole books, and a reader starting from zero already knows some of these by
+#: ear: the Kaddish, Brikh Shmei, Ha Lachma Anya and Chad Gadya.
+#:
+#: A row asks for one node and the segments of it that are the prayer itself, e.g.
+#: `sefaria:arc:Pesach Haggadah, Magid, Ha Lachma Anya 3`. The node's other segments are
+#: its heading and its instructions, printed small (`<small>מגלה את המצות…</small>`),
+#: and a heading cannot be told by its markup: Metsudah bolds the heart of the Kaddish,
+#: יְהֵא שְׁמֵהּ רַבָּא, the same way the Haggadah bolds מַגִּיד. The range says which is which.
+#:
+#: A whole weekday service is `siddur:` (`siddur.py`), which walks the tree leaf by leaf
+#: in Hebrew; this is one leaf, or part of one, read as Aramaic.
+#:
+#: Surveyed that day. The Haggadah is public domain beside the CC0 Sefaria Edition;
+#: Metsudah's siddur is CC-BY on both sides. The Daat siddur is public domain too, but its
+#: Kaddish has no English that may be served (a transliteration licensed "unknown"), and
+#: Yekum Purkan has none in either edition, so it waits.
+PRAYERS: dict[str, Pair] = {
+    "Pesach Haggadah": Pair("Pesach Haggadah", "Sefaria Edition"),
+    "Siddur Ashkenaz": Pair(
+        "The Metsudah siddur, 1981",
+        "Translation based on the Metsudah linear siddur, by Avrohom Davis, 1981",
+    ),
+}
+
+#: The lines of a prayer that are Hebrew, not Aramaic, by the node and the segment
+#: Sefaria numbers them by. The Kaddish ends in Hebrew, עוֹשֶׂה שָׁלוֹם בִּמְרוֹמָיו, and
+#: looked up in the Aramaic table its words would be either missed or matched wrong.
+HEBREW_IN_PRAYERS: dict[str, frozenset[int]] = {
+    "Siddur Ashkenaz, Weekday, Shacharit, Concluding Prayers, Mourner's Kaddish": frozenset({7}),
+    "Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers, Korbanot, Kaddish DeRabbanan": (
+        frozenset({9})
+    ),
+}
+
+#: What a prayer says differently on some days, printed in brackets after a small-printed
+#: note of when: `(<small>בעשי"ת</small> הַשָּׁלוֹם)`, and in the English `(<i>Ten Days of
+#: Penitence:</i> the peace)`. Left in, the Aramaic line reads its word twice and the
+#: abbreviation is a word the card cannot read. Taken out on both sides alike.
+_ALTERNATE = re.compile(r"\(\s*<(?:small|i)>[^<]*</(?:small|i)>[^)]*\)\s*")
+#: An instruction printed small inside a line (`<small>אבל:</small>`), said by nobody.
+#: A whole line printed small is a refrain and is kept (`document_from_payload`).
+_RUBRIC = re.compile(r"<small>.*?</small>", re.S)
+
+
+_HEBREW_SEGMENT = re.compile(r"\s+[\u05D0-\u05EA]{1,3}[\u05F3\u05F4]\s*$")
+
+
+def prayer_of(ref: str) -> str | None:
+    """`Pesach Haggadah, Magid, Ha Lachma Anya 3` -> `Pesach Haggadah`, the work it is
+    pinned under, or None for anything that is not a prayer on `PRAYERS`."""
+    work = ref.split(",", 1)[0].strip()
+    return work if work in PRAYERS and "," in ref else None
+
+
 #: The languages written in Hebrew letters, whose chapter headings are Hebrew numerals.
 _HEBREW_SCRIPT = frozenset({"he", ARAMAIC})
 
@@ -720,6 +776,9 @@ def version_for(language: str, ref: str) -> str:
                 f"It reads: {', '.join(RASHI_TORAH)}.",
             )
         return pinned.hebrew if language == "he" else pinned.english
+    prayer = prayer_of(ref)
+    if prayer is not None:
+        return PRAYERS[prayer].english if language == "en" else PRAYERS[prayer].hebrew
     if language == ARAMAIC:
         if book in ONKELOS:
             return ONKELOS[book]
@@ -821,7 +880,11 @@ def _payload(ref: str, language: str) -> dict[str, Any]:
     # verse by `said_in`. Nothing deeper, and nothing shallower: a depth-one work is a
     # single run of text with no verses to pair against.
     depth = body.get("textDepth")
-    if depth != 2 and not (depth == 3 and _COMMENTARY_REF.match(ref.strip())):
+    # A prayer is one node of a siddur or the Haggadah, a single run of segments: depth
+    # one, read as one chapter (`chapters`).
+    if depth == 1 and prayer_of(ref) is not None:
+        pass
+    elif depth != 2 and not (depth == 3 and _COMMENTARY_REF.match(ref.strip())):
         raise TargumError(
             f"{ref} is not a plain chapters-and-verses text.",
             "This reads chapters of verses, and a commentary of comments on them. "
@@ -860,6 +923,8 @@ def said_in(verse: Any) -> str:
 def chapters(payload: dict[str, Any]) -> list[list[str]]:
     """The text as chapters of verses, whatever shape one chapter came back in."""
     text = payload["edition"].get("text") or []
+    if isinstance(text, str):
+        return [[text]]  # one segment of a prayer arrives bare, not in a list
     if text and isinstance(text[0], str):
         return [list(text)]  # a single chapter arrives flat
     return [list(chapter) for chapter in text]
@@ -868,6 +933,8 @@ def chapters(payload: dict[str, Any]) -> list[list[str]]:
 def first_chapter(payload: dict[str, Any]) -> int:
     """Where the numbering starts, so a range is labelled with its real chapters."""
     sections = payload["body"].get("sections") or []
+    if payload["body"].get("textDepth") == 1:
+        return 1  # a prayer is one run, and its section is the segment it starts at
     if sections and str(sections[0]).isdigit():
         return int(sections[0])
     return 1
@@ -881,6 +948,8 @@ def first_verse(payload: dict[str, Any]) -> int:
     starter's passages). Sefaria says where it began in `sections`, chapter then verse.
     """
     sections = payload["body"].get("sections") or []
+    if payload["body"].get("textDepth") == 1:
+        return int(sections[0]) if sections and str(sections[0]).isdigit() else 1
     if len(sections) > 1 and str(sections[1]).isdigit():
         return int(sections[1])
     return 1
@@ -907,6 +976,16 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
     # an address has to be the same one the recording and Sefaria itself use. The Hebrew
     # title is what the reader sees; it is not what a verse is called.
     named_in_english = book_of(str(body.get("ref") or ref))
+    # A prayer is headed by its own name, the last part of the node's address (הא לחמא
+    # עניא, Chad Gadya), with no numeral: it is one run, not a chapter of a book.
+    prayer = prayer_of(ref)
+    if prayer is not None:
+        title = (headed if language in _HEBREW_SCRIPT else named_in_english).split(",")[-1]
+        # One segment of a node comes back as `הא לחמא עניא ג׳`, a numeral with no range
+        # for `book_of` to find.
+        title = _HEBREW_SEGMENT.sub("", title).strip()
+        headed = title
+    hebrew_lines = HEBREW_IN_PRAYERS.get(named_in_english, frozenset())
 
     paragraphs: list[Paragraph] = []
     # A commentary by its name, with or without a chapter after the book.
@@ -924,16 +1003,32 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
     for offset, verses in enumerate(chapters(payload)):
         number = start + offset
         label = hebrew_numeral(number) if language in _HEBREW_SCRIPT else str(number)
+        if prayer is not None:
+            label = ""
         paragraphs.append((BlockKind.heading, 2, f"{headed} {label}".strip()))
         for count, verse in enumerate(verses, start=opening if offset == 0 else 1):
             # An empty verse still takes a place. Dropping it would shorten one side of a
             # pairing that only works because both sides count the same.
             raw = said_in(verse)
+            if prayer is not None:
+                raw = _ALTERNATE.sub("", raw)
+                # A line printed small from end to end is said, not an instruction: Yah
+                # Ribon prints its refrain that way each time it comes back. An
+                # instruction is a line's beginning (`אבל:`), or a segment the row's
+                # range leaves out.
+                whole = _RUBRIC.fullmatch(raw.strip())
+                raw = _MARKUP.sub("", raw) if whole else _RUBRIC.sub("", raw)
             clean = normalize(plain(raw)).strip()
             apart_here = marked(raw, commentary)
             if apart_here != Marked():
                 sets_apart[len(paragraphs)] = apart_here
-            refs[len(paragraphs)] = f"{named_in_english} {number}:{count}".strip()
+            refs[len(paragraphs)] = (
+                f"{named_in_english} {count}"
+                if prayer is not None
+                else f"{named_in_english} {number}:{count}".strip()
+            )
+            if language == ARAMAIC and count in hebrew_lines:
+                languages[len(paragraphs)] = DEFAULT_LANGUAGE
             if language == DEFAULT_LANGUAGE:
                 found = language_of(named_in_english, number, count)
                 if found is not None:
