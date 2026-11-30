@@ -6,6 +6,22 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Added
+- The Aramaic shelf has the Aramaic of the prayers, as a set read in order: Ha Lachma
+  Anya, Chad Gadya, the Mourner's Kaddish, the Kaddish DeRabbanan and Brikh Shmei, each
+  beside its English, with a line naming a word or two to look for. The first short texts
+  on that shelf, for a reader who knows Hebrew and no Aramaic (targum-internal#757). The
+  Haggadah is public domain beside Sefaria's CC0 English; the siddur is Metsudah, CC-BY
+  on both sides. Nothing is written: a row is the edition's own segments, with the
+  instructions and the other days' wordings left out. The hand table learned the
+  prayers' words, so 83% of them are glossed, up from 43%.
+
+### Fixed
+- A text written in Aramaic in its own right is measured past its maqafs: דִּי־בְרָא was
+  read as one word and every mark after a maqaf sat a letter early. Onkelos is printed
+  without one, so nothing on the shelf read differently; the Kaddish is the first that
+  would have.
+
+### Added
 - An Aramaic verb's card names its stem, as a Hebrew verb's names its binyan: פְּעַל,
   פַּעֵל, אַפְעֵל, אִתְפְּעֵל, אִתְפַּעַל or שַׁפְעֵל, pointed, with what it usually does after a
   middle dot ("פַּעֵל · often doing it actively or with force"). Read off the pointing when

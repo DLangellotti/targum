@@ -204,7 +204,21 @@ class AramaicLemmatizer:
 
 
 def tokens(segment: Segment) -> list[Token]:
-    """Every word of one Aramaic segment, answered or not, with offsets into its bare text."""
+    """Every word of one Aramaic segment, answered or not, with offsets into its bare text
+    as the reader counts it (`vocalize.base.strip_nikkud`).
+
+    Counted the way `rendering_tokens` counts, and for the same reason. Counted into
+    `bare`, which drops the maqaf with the points, every word after a maqaf was marked
+    a letter early and the words either side of it read as one: the Kaddish's דִּי־בְרָא
+    was looked up as דיברא, and by the end of its line the marks sat across two words
+    (targum-internal#757). Onkelos is printed with no maqaf, so nothing on the shelf
+    read differently before; the prayers are the first Aramaic texts to carry one.
+    """
+    return _as_the_reader_counts(segment.text, segment.ref or "")
+
+
+def _read(segment: Segment) -> list[Token]:
+    """Every word of a segment with its maqafs already spaces, offsets into `bare`."""
     text = bare(segment.text)
     names = verse_names(segment.ref or "")
     out: list[Token] = []
@@ -262,6 +276,11 @@ def rendering_tokens(text: str, ref: str = "") -> list[Token]:
     letter (targum-internal#202). `ref` is the Hebrew verse's, prefixed `Onkelos `, which
     is what lets the verse's own names answer.
     """
+    return _as_the_reader_counts(text, ref)
+
+
+def _as_the_reader_counts(text: str, ref: str) -> list[Token]:
+    """The words of `text`, read with its maqafs as spaces, offsets as the reader counts."""
     from ..vocalize.base import strip_nikkud
 
     _, to_bare = strip_nikkud(text)
@@ -281,7 +300,7 @@ def rendering_tokens(text: str, ref: str = "") -> list[Token]:
         id="beside", block_id="beside", block_index=0, index=0, text=stripped, ref=ref
     )
     out: list[Token] = []
-    for token in tokens(segment):
+    for token in _read(segment):
         start = to_bare[kept[token.start]]
         end = to_bare[kept[token.end - 1]] + 1
         out.append(token.model_copy(update={"start": start, "end": end}))
