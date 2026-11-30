@@ -161,3 +161,26 @@ def test_a_single_run_that_is_not_a_prayer_is_still_refused(
     monkeypatch.setattr(sefaria, "get", lambda url: json.dumps(found))
     with pytest.raises(TargumError, match="chapters-and-verses"):
         sefaria.SefariaFetcher().load("Ruth 1:1")
+
+
+def test_a_refrain_printed_small_is_kept_and_a_note_printed_small_is_not() -> None:
+    """Yah Ribon prints its refrain small each time it comes back; the English prints
+    "refrain." small at the end of the line before it."""
+    he = [
+        "שְׁפַר קֳדָמָךְ לְהַחֲוָיָא:",
+        "<small>יָהּ רִבּוֹן עָלַם וְעָלְמַיָּא. אַנְתְּ הוּא מַלְכָּא:</small>",
+    ]
+    en = [
+        "it is fitting to declare before You. <small>refrain.</small>",
+        "<small>God, Master of all worlds, You are the King.</small>",
+    ]
+    ref = "Siddur Ashkenaz, Shabbat, Shabbat Evening, Zemirot for Shabbat Evening, Yah Ribon"
+    aramaic = load(body(f"{ref} 4-5", "יה ריבון ד׳-ה׳", he, "CC-BY", 4), f"{ref} 4-5", "arc")
+    english = load(body(f"{ref} 4-5", "יה ריבון ד׳-ה׳", en, "CC-BY", 4), f"{ref} 4-5", "en")
+    lines = [block.text for block in aramaic.blocks if block.kind is BlockKind.verse]
+    assert lines[1].startswith("יָהּ רִבּוֹן עָלַם")
+    said = [block.text for block in english.blocks if block.kind is BlockKind.verse]
+    assert said == [
+        "it is fitting to declare before You.",
+        "God, Master of all worlds, You are the King.",
+    ]

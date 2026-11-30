@@ -503,6 +503,7 @@ HEBREW_IN_PRAYERS: dict[str, frozenset[int]] = {
 #: abbreviation is a word the card cannot read. Taken out on both sides alike.
 _ALTERNATE = re.compile(r"\(\s*<(?:small|i)>[^<]*</(?:small|i)>[^)]*\)\s*")
 #: An instruction printed small inside a line (`<small>אבל:</small>`), said by nobody.
+#: A whole line printed small is a refrain and is kept (`document_from_payload`).
 _RUBRIC = re.compile(r"<small>.*?</small>", re.S)
 
 
@@ -1010,7 +1011,13 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
             # pairing that only works because both sides count the same.
             raw = said_in(verse)
             if prayer is not None:
-                raw = _RUBRIC.sub("", _ALTERNATE.sub("", raw))
+                raw = _ALTERNATE.sub("", raw)
+                # A line printed small from end to end is said, not an instruction: Yah
+                # Ribon prints its refrain that way each time it comes back. An
+                # instruction is a line's beginning (`אבל:`), or a segment the row's
+                # range leaves out.
+                whole = _RUBRIC.fullmatch(raw.strip())
+                raw = _MARKUP.sub("", raw) if whole else _RUBRIC.sub("", raw)
             clean = normalize(plain(raw)).strip()
             apart_here = marked(raw, commentary)
             if apart_here != Marked():

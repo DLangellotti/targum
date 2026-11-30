@@ -67,10 +67,11 @@ def quoted(line: str) -> set[str]:
     }
 
 
-def test_five_rows_shortest_and_plainest_first() -> None:
+def test_six_rows_the_plainest_first() -> None:
     assert [p.english for p in prayers.PRAYERS] == [
         "Ha Lachma Anya",
         "Chad Gadya",
+        "Yah Ribon",
         "Mourner's Kaddish",
         "Kaddish DeRabbanan",
         "Brikh Shmei",

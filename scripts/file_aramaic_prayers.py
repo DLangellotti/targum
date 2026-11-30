@@ -108,6 +108,19 @@ PRAYERS: tuple[Prayer, ...] = (
         ((1, "דְּזַבִּין"), (1, "אַבָּא")),
     ),
     Prayer(
+        "aramaic-prayers-yah-ribon",
+        "Siddur Ashkenaz, Shabbat, Shabbat Evening, Zemirot for Shabbat Evening, Yah Ribon 1-25",
+        "יה ריבון",
+        "Yah Ribon",
+        "סידור נוסח אשכנז",
+        "A song for the Shabbat table, Aramaic from the first line to the last, with a refrain "
+        "after every verse. אַנְתְּ הוּא מַלְכָּא is “You are the King”.",
+        "Песня для субботнего стола, по-арамейски от первой строки до последней, с припевом "
+        "после каждого куплета. אַנְתְּ הוּא מַלְכָּא — «Ты — Царь».",
+        "Ях рибон",
+        ((2, "אַנְתְּ"), (2, "הוּא"), (2, "מַלְכָּא")),
+    ),
+    Prayer(
         "aramaic-prayers-mourners-kaddish",
         f"{SIDDUR}, Concluding Prayers, Mourner's Kaddish 1-7",
         "קדיש יתום",
@@ -154,11 +167,11 @@ TITLE = "ארמית שבתפילה"
 ENGLISH = "Aramaic in the prayers"
 RUSSIAN = "Арамейский в молитвах"
 BLURB = (
-    "Five short Aramaic texts from the siddur and the Haggadah, shortest first, each "
+    "Six short Aramaic texts from the siddur and the Haggadah, the plainest first, each "
     "beside its English. For readers who know Hebrew and no Aramaic."
 )
 BLURB_RU = (
-    "Пять коротких арамейских текстов из сидура и Агады, от самого короткого, "
+    "Шесть коротких арамейских текстов из сидура и Агады, от самого простого, "
     "каждый рядом с английским переводом. Для тех, кто знает иврит, но не арамейский."
 )
 
