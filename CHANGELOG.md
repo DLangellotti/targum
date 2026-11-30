@@ -6,10 +6,13 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Added
+- Three stories from Daniel on the Aramaic shelf, a short passage at a time: the lions'
+  den, the fiery furnace and the writing on the wall, nine passages of 7 to 14 verses,
+  all of them Aramaic, each with the English the `daniel` row reads and a line naming a
+  word or two to look for (targum-internal#757).
 - The Aramaic shelf has the Aramaic of the prayers, as a set read in order: Ha Lachma
   Anya, Chad Gadya, Yah Ribon, the Mourner's Kaddish, the Kaddish DeRabbanan and Brikh
-  Shmei, each
-  beside its English, with a line naming a word or two to look for. The first short texts
+  Shmei, each beside its English, with a line naming a word or two to look for. The first short texts
   on that shelf, for a reader who knows Hebrew and no Aramaic (targum-internal#757). The
   Haggadah is public domain beside Sefaria's CC0 English; the siddur is Metsudah, CC-BY
   on both sides. Nothing is written: a row is the edition's own segments, with the
