@@ -3806,6 +3806,8 @@
 "reader.header.left": "bce319cfa7",
 "reader.header.nothing-left": "086337e937",
 "reader.header.of": "a4282e4b22",
+"reader.lead.hide-hebrew": "7db1f98778",
+"reader.lead.show-hebrew": "9fc1433779",
 "reader.lens.absolute-cue": "236ce90ae4",
 "reader.lens.absolute-said": "32b56c4149",
 "reader.lens.construct-cue": "4a18ff15bc",

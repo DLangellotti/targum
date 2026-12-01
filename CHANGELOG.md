@@ -13,6 +13,10 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   The first set from it is Four stories from the Talmud, eight short passages the Gemara
   tells in its own Aramaic: Honi's seventy-year sleep, Rabbi Akiva and his wife, Rabbi
   Yochanan and Resh Lakish, and Kamtza and Bar Kamtza (targum-internal#761).
+- From the Aramaic side, a Torah portion reads Onkelos as the text, at full size, and the
+  verse number shows that verse's Hebrew under it. The Library's Aramaic side opens its
+  portions this way, and Onkelos on each of the five books now opens its portions rather
+  than a book to build. Every other door opens a portion as before (targum-internal#770).
 - Jewish texts under CC BY-NC can join the shelf now that targum is a free commons: the
   Sefaria and siddur fetches take exactly CC-BY-NC beside public domain, CC0 and CC-BY,
   and still refuse ShareAlike, NoDerivatives and unknown licences. Onkelos is read from

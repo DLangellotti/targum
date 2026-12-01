@@ -387,6 +387,27 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### From the Aramaic side, Onkelos is the text — 2026-12-01
+
+David, 2026-12-01 (targum-internal#770). A portion opened from the Aramaic side read the
+Hebrew at full size, with Onkelos a small companion under it. For somebody who came to read
+Aramaic, the text they came for was the footnote. This amends the companions' rule (#414)
+for that one door.
+
+- **Onkelos alone.** Opened from the Aramaic side, a portion shows Onkelos at the verse's
+  size, face and ink, with no name over it. The Hebrew, the translation and the other
+  companions are not on show. Headings stay as they are.
+- **The Hebrew is one tap away.** The verse number shows that verse's Hebrew under the
+  Onkelos, a step smaller and quieter, and hides it again. It does not jump to the verse.
+  The Hebrew shown is there to compare against, so its words take no tap. Onkelos's words
+  are tapped as before, into the Aramaic list (#202).
+- **The door decides, not a switch.** The Library's Aramaic side (its portion rows and
+  Onkelos on each of the five books) opens the portion with `lead=arc`. `/torah/` carries
+  it to the reader, and the reader carries it to every page of the portion. Every other
+  door opens the portion as it always has. There is no new control.
+- **Shnayim mikra is unchanged.** It lays out its own readings, Onkelos among them, so
+  none of this applies while it runs.
+
 ### Gifts keep targum free, and a gift unlocks nothing — 2026-12-01
 
 David, 2026-12-01 (targum-internal#759, #760). targum becomes a free commons for Jewish

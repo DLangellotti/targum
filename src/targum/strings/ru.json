@@ -5497,5 +5497,7 @@
   "series.subscribe.offline": "Вы не в сети. Подпишитесь, когда подключитесь.",
   "foot.support": "Поддержать targum",
   "about.page.targum-is-free": "targum бесплатный. Если он вам помогает, вы можете его поддержать.",
-  "about.page.support-link": "Угостить targum кофе"
+  "about.page.support-link": "Угостить targum кофе",
+  "reader.lead.show-hebrew": "Показать иврит",
+  "reader.lead.hide-hebrew": "Скрыть иврит"
 }

@@ -2382,3 +2382,49 @@ def test_our_estimates_figure_is_one_piece_beside_its_label(tmp_path: Path) -> N
     assert row["knownFigure"].strip() == "About 93%"
     css = (ASSETS / "library.css").read_text(encoding="utf-8")
     assert ".estimate-figure { white-space: nowrap; }" in css
+
+
+# -- Onkelos first, from the Aramaic side (targum-internal#770) -------------------------
+
+
+def test_from_the_aramaic_side_a_portion_opens_onkelos_first(tmp_path: Path) -> None:
+    """David, 2026-12-01: a portion opened from the Library's Aramaic side reads Onkelos
+    as the text. Its row carries Onkelos, so it stands on that side, and its link tells
+    the reader which side it was opened from; the same row on the Hebrew side does not."""
+    catalogue, group = _portions_catalogue()
+    for row in catalogue:
+        row["languages"] = ["he", "arc"]
+    onkelos = {
+        **catalogue[0],
+        "id": "onkelos-genesis",
+        "title": "תרגום אונקלוס על בראשית",
+        "language": "arc",
+        "languages": ["arc"],
+        "source": "sefaria:arc:Genesis",
+        "opens": "/torah/Genesis?lead=arc",
+    }
+    catalogue.append(onkelos)
+    shelf_answer = _shelf({"diaspora": "noach"})
+    aramaic = draw(
+        tmp_path,
+        catalogue=catalogue,
+        collections=[group],
+        portions=shelf_answer,
+        opened={"torah-portions": True},
+        language="arc",
+    )
+    rows = {row["id"]: row for row in aramaic["rows"]}
+    assert rows["parasha-noach"]["href"] == "/parasha/read/noach/reader/index.html?lead=arc&k=k"
+    assert rows["onkelos-genesis"]["opens"] == "a", "never an offer to build the book"
+    assert rows["onkelos-genesis"]["href"] == "/torah/Genesis?lead=arc&k=k"
+
+    hebrew = draw(
+        tmp_path,
+        catalogue=catalogue,
+        collections=[group],
+        portions=shelf_answer,
+        opened={"torah-portions": True},
+        language="he",
+    )
+    rows = {row["id"]: row for row in hebrew["rows"]}
+    assert rows["parasha-noach"]["href"] == "/parasha/read/noach/reader/index.html?k=k"

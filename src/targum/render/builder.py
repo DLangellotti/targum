@@ -6427,6 +6427,13 @@ def saved_page(token: str, language: str = "en") -> str:
     )
 
 
+def _opens(entry: Any) -> dict[str, str]:
+    """A row's `opens`, where it opens without being built: Onkelos on a book of the
+    Torah opens its portions, Aramaic first (targum-internal#770)."""
+    at = read_in_aramaic(entry)
+    return {"opens": at} if at else {}
+
+
 def read_as_portions(entry: Any) -> bool:
     """Whether a catalogue entry is one of the five books, which are read as their
     portions wherever the portions are built (targum-internal#446, David 2026-10-12): no
@@ -6439,6 +6446,23 @@ def read_as_portions(entry: Any) -> bool:
     if getattr(entry, "language", "") != "he" or source.removeprefix("sefaria:") not in BOOKS:
         return False
     return bool(corpus.readable())
+
+
+def read_in_aramaic(entry: Any) -> str:
+    """Where Onkelos on one of the five books opens, or "" (targum-internal#770).
+
+    Its portions, Aramaic first: from the Aramaic side Onkelos is the text and the Hebrew
+    verse is a tap away (David, 2026-12-01; design.md §12). `lead=arc` is what the portion
+    reader reads that off, and it rides through `/torah/` to the reader's address. A
+    machine with no corpus keeps the book, as `read_as_portions` does for the Hebrew."""
+    from ..parasha import build as corpus
+    from ..parasha.cut import BOOKS
+
+    source = str(getattr(entry, "source", "") or "")
+    book = source.removeprefix("sefaria:arc:")
+    if getattr(entry, "language", "") != "arc" or book == source or book not in BOOKS:
+        return ""
+    return f"/torah/{book}?lead=arc" if corpus.readable() else ""
 
 
 #: What a row on the shelf carries in a file of its own rather than in its language's
@@ -6558,7 +6582,7 @@ def library_page(token: str, language: str = "en") -> str:
                 # Each with its own level, which Your Progress's Level rows open the
                 # shelf at (`#see/level/<level>`, design.md §12, 2026-10-28).
                 [
-                    {**entry.state(), "cefr": text_level(entry)}
+                    {**entry.state(), "cefr": text_level(entry), **_opens(entry)}
                     for entry in everything()
                     if not read_as_portions(entry)
                 ],

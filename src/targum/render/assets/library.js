@@ -598,8 +598,9 @@
         tags: entry.tags || [],
         built: built || null,
         // Where it opens without being built: a portion's reader, which the box keeps
-        // for everybody (targum-internal#410). "" for every other text.
-        opens: portionsAt[entry.id] || "",
+        // for everybody (targum-internal#410), and Onkelos on a book of the Torah, which
+        // opens its portions Aramaic first (targum-internal#770). "" for every other text.
+        opens: portionsAt[entry.id] || entry.opens || "",
         drawn: !!(built && built.drawn),
         opened: built ? built.opened || 0 : 0,
       });
@@ -818,12 +819,24 @@
     return found ? { title: found[1], level: found[2] } : { title: text, level: "" };
   }
 
+  /* A portion opened from the Aramaic side reads Onkelos first, the Hebrew a tap away
+     (targum-internal#770; design.md §12, 2026-12-01): the reader is told by `lead=arc`.
+     A portion's row is on the Aramaic side because it carries Onkelos. */
+  function aramaicFirst(href) {
+    if (shownIn !== BESIDE_HEBREW || !href || /[?&]lead=/.test(href)) return href;
+    if (!/^\/(parasha\/read|torah)\//.test(href)) return href;
+    var at = href.indexOf("#");
+    var path = at < 0 ? href : href.slice(0, at);
+    var hash = at < 0 ? "" : href.slice(at);
+    return path + (path.indexOf("?") < 0 ? "?" : "&") + "lead=arc" + hash;
+  }
+
   /* Where pressing a row goes, or "" where pressing it offers a build. A portion opens
      its reader, which is built once for the box: nothing to build and nothing to spend
      (targum-internal#410). A text the reader has, theirs or the shared shelf's, opens
      that copy. */
   function readerFor(row) {
-    if (row.opens) return row.opens;
+    if (row.opens) return aramaicFirst(row.opens);
     if (row.built) return "/reader/" + encodeURIComponent(row.built.name) + "/reader/index.html";
     return "";
   }
@@ -940,7 +953,8 @@
       if (row.group.door === "portions") return ["series", "parasha"];
       return null;
     }
-    if (row.opens) return ["series", "parasha"];
+    // A portion's row, not Onkelos on a book, which opens portions without being one.
+    if (portionsAt[row.id]) return ["series", "parasha"];
     var group = GROUP_OF[row.id];
     if (group && group.channel) return ["channel", group.channel];
     return null;
@@ -2552,6 +2566,8 @@
   var sharedNow = [];
   //: Each portion's reader by its catalogue id, filled from `/portions`.
   var portionsAt = {};
+  //: The language the shelf is showing, which `aramaicFirst` reads.
+  var shownIn = "";
   //: What `/portions` said, kept so the shelf can be drawn again for the other calendar.
   var portionShelf = null;
 
@@ -3694,6 +3710,7 @@
     var all = languagesHad();
     codes = lang.order(all, names);
     chosen = lang.current(codes);
+    shownIn = base(chosen);
     view = viewFor(chosen);
     var betaNote = document.getElementById("beta-note");
 
@@ -3778,6 +3795,7 @@
       showing = null;
       held(null);
       chosen = code;
+      shownIn = base(code);
       anyKnown = !!knownIn[base(code)];
       view = viewFor(code);
       page = PAGE;

@@ -9552,7 +9552,21 @@ var targumReader = function () {
     : [];
   if (!prefs.companions || typeof prefs.companions !== "object") prefs.companions = {};
 
+  /* --- Onkelos first, from the Aramaic side (targum-internal#770) -------------
+   *
+   * A portion opened from the Aramaic side (`?lead=arc`, which the Library's Onkelos
+   * rows and `/torah/` carry) reads Onkelos as the text, at the text's size, and nothing
+   * else: no Hebrew, no translation, no other companion (David, 2026-12-01; design.md
+   * §12). The verse number shows the verse's Hebrew under it and hides it again. That
+   * Hebrew is there to compare against, so its words are not words to tap; Onkelos's
+   * are, into the Aramaic list as ever (#202). Every other door opens the portion as it
+   * always has. */
+  var LEAD_ARC =
+    /(?:^|[?&])lead=arc(?:&|$)/.test(location.search) &&
+    !!document.querySelector('.cmp[data-companion="targum"]');
+
   function companionOn(key) {
+    if (LEAD_ARC && key.getAttribute("data-companion") === "targum") return true;
     var kept = prefs.companions[key.getAttribute("data-companion")];
     if (kept === true || kept === false) return kept;
     return key.getAttribute("data-on") === "1";
@@ -9573,7 +9587,7 @@ var targumReader = function () {
       var shown = document.querySelectorAll('.cmp[data-companion="' + name + '"]');
       for (var i = 0; i < shown.length; i++) shown[i].hidden = !on;
     });
-    body.classList.toggle("beside-on", any);
+    body.classList.toggle("beside-on", any || LEAD_ARC);
   }
 
   function fillCompanions() {
@@ -9588,6 +9602,60 @@ var targumReader = function () {
   }
   fillCompanions();
   applyCompanions();
+
+  function hebrewSaid(number, shown) {
+    number.setAttribute("aria-expanded", shown ? "true" : "false");
+    number.setAttribute(
+      "aria-label",
+      (number.getAttribute("title") || "") +
+        " · " +
+        (shown ? t("reader.lead.hide-hebrew", "Hide the Hebrew") : t("reader.lead.show-hebrew", "Show the Hebrew"))
+    );
+  }
+
+  if (LEAD_ARC) {
+    body.classList.add("lead-arc");
+    Array.prototype.slice.call(document.querySelectorAll(".pair.verse .verse-number")).forEach(function (number) {
+      hebrewSaid(number, false);
+    });
+    // Every link to another page of the portion keeps the order: the next aliyah, the
+    // contents, the next portion.
+    Array.prototype.slice.call(document.querySelectorAll("a[href]")).forEach(function (link) {
+      var href = link.getAttribute("href") || "";
+      if (!href || href.charAt(0) === "#") return;
+      var url;
+      try {
+        url = new URL(href, location.href);
+      } catch (e) {
+        return;
+      }
+      if (url.origin !== location.origin || !OWN_PAGE.test(url.pathname)) return;
+      url.searchParams.set("lead", "arc");
+      link.setAttribute("href", url.pathname + url.search + url.hash);
+    });
+    // Ahead of every other click: the verse number turns the Hebrew on and off rather
+    // than going to the verse, and a click in that Hebrew opens no card.
+    document.addEventListener(
+      "click",
+      function (event) {
+        if (!body.classList.contains("lead-arc") || !event.target.closest) return;
+        var number = event.target.closest(".pair.verse .verse-number");
+        if (number) {
+          event.preventDefault();
+          event.stopPropagation();
+          var pair = number.closest(".pair");
+          var shown = pair.classList.toggle("shows-hebrew");
+          hebrewSaid(number, shown);
+          return;
+        }
+        if (event.target.closest(".pair.verse .src")) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      },
+      true
+    );
+  }
 
   /* The commentaries beside the verse — Rashi, and Rashi in English — ride in a second
      block after this script (targum-internal#409): parsing them and their word tables

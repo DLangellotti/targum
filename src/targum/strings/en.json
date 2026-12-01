@@ -5073,5 +5073,7 @@
   "series.subscribe.offline": "You're offline. Subscribe when you're back.",
   "foot.support": "Support targum",
   "about.page.targum-is-free": "targum is free. If it helps you, you can support it.",
-  "about.page.support-link": "Buy targum a coffee"
+  "about.page.support-link": "Buy targum a coffee",
+  "reader.lead.show-hebrew": "Show the Hebrew",
+  "reader.lead.hide-hebrew": "Hide the Hebrew"
 }
