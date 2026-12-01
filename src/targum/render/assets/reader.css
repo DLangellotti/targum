@@ -592,6 +592,39 @@ body.translation-off .pair { grid-template-columns: 1fr; }
 body.practice-verse .pair > .beside,
 body.practice-section .pair > .beside { display: none; }
 
+/* Onkelos first, from the Aramaic side (targum-internal#770; design.md §12, 2026-12-01).
+   Onkelos is the text: the verse's size, face and ink, with no name over it and no rule
+   beside it. In a verse the Hebrew, the translation and the other companions step aside,
+   and the verse number brings that verse's Hebrew back under it, a step down and quieter,
+   to compare against rather than to read: its words take no tap. Shnayim mikra lays out
+   its own readings, so all of this stands aside while it runs. Headings stay as they are. */
+body.lead-arc:not(.practice-verse):not(.practice-section) .pair.verse:not(.shows-hebrew) > .src,
+body.lead-arc:not(.practice-verse):not(.practice-section) .pair.verse > .tr,
+body.lead-arc:not(.practice-verse):not(.practice-section) .cmp:not([data-companion="targum"]) { display: none; }
+body.lead-arc:not(.practice-verse):not(.practice-section) .pair.verse { grid-template-columns: 1fr; }
+body.lead-arc:not(.practice-verse):not(.practice-section) .pair.verse > .beside {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-block: 0;
+}
+body.lead-arc:not(.practice-verse):not(.practice-section) .cmp[data-companion="targum"] {
+  display: block;
+  padding-inline-start: 0;
+  border-inline-start: 0;
+  color: var(--ink);
+  font-size: 1em;
+}
+body.lead-arc .cmp[data-companion="targum"] .cmp-name { display: none; }
+body.lead-arc .pair.verse .verse-number { cursor: pointer; }
+/* The Hebrew, shown: under the Onkelos, in whichever form the vowels switches say. */
+body.lead-arc .pair.verse.shows-hebrew > .src {
+  order: 1;
+  font-size: 0.8125em;
+  color: var(--ink-soft);
+  pointer-events: none;
+  user-select: none;
+}
+
 /* A title and its translation sit side by side like any other pair, but read as a
    heading. Only the source keeps heading semantics, so a table of contents built from
    the document lists each section once. */

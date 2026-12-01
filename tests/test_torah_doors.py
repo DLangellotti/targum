@@ -407,3 +407,50 @@ def test_a_portion_hands_over_its_lines_from_where_it_is_cut(
     assert got["how_to_read"] == tools.READ_FROM_LINES
     rest = tools.open_library_text(ctx, {"id": "parasha-lech-lecha", "from_line": got["next_line"]})
     assert rest["lines"][-1]["text"] == "וַיֹּאמֶר 11" and "next_line" not in rest
+
+
+# -- the Aramaic side's door (targum-internal#770) -------------------------------------
+
+
+def onkelos(entry_id: str = "onkelos-genesis", source: str = "sefaria:arc:Genesis") -> Entry:
+    return Entry(
+        id=entry_id,
+        title="תרגום אונקלוס על בראשית",
+        author="",
+        language="arc",
+        source=source,
+        blurb="",
+        words=1,
+        english="Targum Onkelos on Genesis",
+    )
+
+
+def test_onkelos_on_a_book_opens_its_portions_aramaic_first(root: Path) -> None:
+    assert builder.read_in_aramaic(onkelos()) == "/torah/Genesis?lead=arc"
+    assert (
+        builder.read_in_aramaic(onkelos("jonathan", "sefaria:arc:Targum Jonathan on Genesis")) == ""
+    )
+    assert builder.read_in_aramaic(onkelos("daniel", "sefaria:arc:Daniel 2:4-49")) == ""
+    assert builder.read_in_aramaic(genesis()) == "", "the Hebrew book's door is its own"
+
+
+def test_with_no_corpus_onkelos_keeps_its_book(root: Path) -> None:
+    for portion in (root / "read").iterdir():
+        (portion / "reader" / "index.html").unlink()
+    assert builder.read_in_aramaic(onkelos()) == ""
+
+
+def test_the_aramaic_door_carries_the_order_to_the_reader(
+    serving: tuple[int, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(catalogue_module, "CATALOGUE", [genesis(), onkelos()])
+    status, where, _ = get(serving[0], "/open/onkelos-genesis?k=test-key")
+    assert (status, where) == (302, "/torah/Genesis?lead=arc&k=test-key")
+    status, where, _ = get(serving[0], where)
+    assert status == 302 and where.startswith("/parasha/read/bereshit/reader/")
+    assert "?lead=arc&k=test-key#" in where, "the reader is told which side it was opened from"
+
+
+def test_the_hebrew_door_is_unchanged(serving: tuple[int, Path]) -> None:
+    status, where, _ = get(serving[0], "/torah/Genesis.12.1?k=test-key")
+    assert status == 302 and "lead=" not in where

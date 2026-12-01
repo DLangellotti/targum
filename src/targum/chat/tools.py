@@ -712,9 +712,11 @@ def _read_for_everybody(ctx: Ctx, entry: catalogue_module.Entry) -> str:
     reader, which the box keeps for everybody (targum-internal#410), and a Torah book,
     which is read as its portions (targum-internal#446)."""
     from ..parasha import build as corpus
-    from ..render.builder import read_as_portions
+    from ..render.builder import read_as_portions, read_in_aramaic
 
     at = ctx.press_at.rstrip("/")
+    if read_in_aramaic(entry):
+        return at + read_in_aramaic(entry)
     if read_as_portions(entry):
         return f"{at}/torah/{quote(entry.source.removeprefix('sefaria:'))}"
     if not entry.id.startswith("parasha-"):

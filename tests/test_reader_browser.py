@@ -8896,3 +8896,77 @@ def test_the_suffix_lens_lights_an_aramaic_ending_and_leaves_the_stem_plain(
     lemmas = page.evaluate(SAME_WORD)
     assert all(lemmas) and lemmas, lemmas
     context.close()
+
+
+# -- Onkelos first, from the Aramaic side (targum-internal#770) ------------------------
+
+#: What the first verse shows: which of its lines are on show, the Onkelos's size against
+#: the page's, and whether its Hebrew would take a tap.
+LEAD = """
+() => {
+  const verse = document.querySelector('.pair.verse');
+  const shown = (el) => !!el && getComputedStyle(el).display !== 'none';
+  const src = [...verse.querySelectorAll(':scope > .src')].find(shown) || null;
+  const tr = verse.querySelector(':scope > .tr');
+  const onkelos = verse.querySelector('.cmp[data-companion="targum"]');
+  const number = verse.querySelector('.verse-number');
+  return {
+    lead: document.body.classList.contains('lead-arc'),
+    hebrew: !!src,
+    english: shown(tr),
+    onkelos: shown(onkelos),
+    label: shown(onkelos && onkelos.querySelector('.cmp-name')),
+    size: onkelos ? parseFloat(getComputedStyle(onkelos).fontSize) : 0,
+    page: parseFloat(getComputedStyle(verse).fontSize),
+    inert: src ? getComputedStyle(src).pointerEvents === 'none' : null,
+    expanded: number.getAttribute('aria-expanded'),
+    hash: location.hash,
+  };
+}
+"""
+
+
+def test_from_the_aramaic_side_onkelos_is_the_text_and_the_hebrew_a_tap_away(
+    browser, with_onkelos: Path
+) -> None:
+    """David, 2026-12-01: opened from the Aramaic side, a portion reads Onkelos alone, at
+    the text's size; the verse number shows that verse's Hebrew and hides it again, and
+    the Hebrew shown is there to compare against, not to tap."""
+    context = opened(browser)
+    page = context.new_page()
+    page.goto(address(with_onkelos / "sec-0001.html") + "?lead=arc")
+    page.wait_for_selector(".pair.verse")
+
+    first = page.evaluate(LEAD)
+    assert first["lead"] and first["onkelos"] and not first["label"]
+    assert not first["hebrew"] and not first["english"], "Onkelos alone"
+    assert first["size"] == pytest.approx(first["page"], abs=0.5), "at the text's size"
+    assert first["expanded"] == "false"
+
+    page.locator(".pair.verse .verse-number").first.click()
+    shown = page.evaluate(LEAD)
+    assert shown["hebrew"] and shown["inert"], "its Hebrew, which takes no tap"
+    assert shown["expanded"] == "true" and shown["hash"] == "", "a toggle, not a jump"
+    assert not page.evaluate("() => !!document.querySelector('#gloss-card:not([hidden])')")
+
+    page.locator(".pair.verse .verse-number").first.click()
+    assert not page.evaluate(LEAD)["hebrew"], "and hides it again"
+
+    page.reload()
+    page.wait_for_selector(".pair.verse")
+    assert page.evaluate(LEAD)["lead"], "a reload keeps the order"
+    context.close()
+
+
+def test_from_any_other_door_the_portion_reads_as_it_always_has(
+    browser, with_onkelos: Path
+) -> None:
+    context = opened(browser)
+    page = context.new_page()
+    page.goto(address(with_onkelos / "sec-0001.html"))
+    page.wait_for_selector(".pair.verse")
+    plain = page.evaluate(LEAD)
+    assert not plain["lead"] and plain["hebrew"] and plain["english"]
+    assert plain["label"], "Onkelos under the verse, named, as before"
+    assert plain["size"] < plain["page"]
+    context.close()

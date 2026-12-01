@@ -21067,6 +21067,13 @@ class Handler(BaseHTTPRequestHandler):
         entry = next((e for e in catalogue_module.CATALOGUE if e.id == entry_id), None)
         if entry is None:
             return sent("/library")
+        # Onkelos on a book of the Torah is read in its portions, Aramaic first, whatever
+        # copy of the book is on a shelf (targum-internal#770): the Aramaic side's door.
+        from .render.builder import read_in_aramaic
+
+        aramaic_first = read_in_aramaic(entry)
+        if aramaic_first:
+            return sent(aramaic_first)
         # Their own shelf first, then the shared one — the precedence the library page
         # already uses when it merges the two into one list. A reader with nothing of
         # their own is handed the shared copy to start with, and it opens like any built
