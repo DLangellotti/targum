@@ -26,6 +26,15 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   book's own English beside it and a line naming a word or two to notice. The sets go
   easiest first by targum's own count: the share of words among the Tanakh's 480
   commonest lemmas or met in a story before (targum-internal#772).
+- Four more stories from the Talmud, the ones it quotes in the Hebrew of the Mishnah:
+  Honi's rain, Elazar ben Durdaya, Hillel and the convert, and the oven of Akhnai, in
+  thirteen short passages after Four stories from the Talmud. A segment of the Gemara
+  can be marked Hebrew (`sefaria.HEBREW_IN_TALMUD`), where it is Hebrew but for a formula
+  word or two, and is then read as Hebrew and its words saved to the Hebrew list; a
+  segment with an Aramaic sentence in it stays Aramaic. A block marked Hebrew inside an
+  Aramaic text is now read by the Hebrew lemmatizer rather than left plain, which the
+  Kaddish's closing line gets too when Aramaic texts are next re-annotated
+  (targum-internal#771).
 - The Gemara, pointed: an amud of the Bavli is read from Sefaria's William Davidson
   Edition as `sefaria:arc:Shabbat 31a:5-9`, the Vocalized Aramaic beside Steinsaltz's
   English, segment for segment, headed by its page as a printed Gemara names it

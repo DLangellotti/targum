@@ -571,6 +571,30 @@ HEBREW_IN_PRAYERS: dict[str, frozenset[int]] = {
     ),
 }
 
+#: The segments of the Gemara that are Hebrew, not Aramaic, by amud and the segment
+#: Sefaria numbers them by (targum-internal#771). A baraita, the Gemara quoting the
+#: Mishnaic Hebrew of the Tannaim, is Hebrew: Honi's rain is Hebrew from end to end, and
+#: so is most of Hillel and the convert, the oven of Akhnai and Elazar ben Durdaya.
+#: Marked here rather than detected, for the reason Daniel's Aramaic is (`BIBLICAL_ARAMAIC`),
+#: and Hebrew in the Gemara opens the Hebrew card, "a baraita where its ends are sure"
+#: (design.md §12, "The daf is the Gemara", 2026-10-25).
+#:
+#: **A segment is Hebrew only when it is Hebrew but for a formula word or two**: גַּיְירֵיהּ
+#: after a Hebrew sentence (Shabbat 31a:7), תָּנָא (Bava Metzia 59b:8), the וְהָתַנְיָא that
+#: opens Avodah Zarah 17a:12. **A segment with an Aramaic sentence in it stays Aramaic**,
+#: however much Hebrew is round it: Hillel's דַּעֲלָךְ סְנֵי לְחַבְרָךְ לָא תַּעֲבֵיד (31a:6),
+#: Elijah's answer (Bava Metzia 59b:5), the Gemara's question after Elazar's death (Avodah
+#: Zarah 17a:15). A segment is one block, and a block has one language. Read as Aramaic,
+#: its Hebrew words are answered by the hand table only where they are spelled as an
+#: Aramaic word is, and otherwise left unanswered; read as Hebrew, its Aramaic sentence
+#: would be read by a Hebrew model, and a wrong card is worse than none.
+HEBREW_IN_TALMUD: dict[str, frozenset[int]] = {
+    "Shabbat 31a": frozenset({7, 8, 9}),
+    "Bava Metzia 59b": frozenset({2, 3, 4, 6, 7, 8, 9}),
+    "Taanit 23a": frozenset({4, 5, 6, 7, 8, 9, 10}),
+    "Avodah Zarah 17a": frozenset({12, 13, 14, 16}),
+}
+
 #: What a prayer says differently on some days, printed in brackets after a small-printed
 #: note of when: `(<small>בעשי"ת</small> הַשָּׁלוֹם)`, and in the English `(<i>Ten Days of
 #: Penitence:</i> the peace)`. Left in, the Aramaic line reads its word twice and the
@@ -1119,6 +1143,12 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
                 else f"{named_in_english} {number}:{count}".strip()
             )
             if language == ARAMAIC and count in hebrew_lines:
+                languages[len(paragraphs)] = DEFAULT_LANGUAGE
+            if (
+                language == ARAMAIC
+                and tractate is not None
+                and count in HEBREW_IN_TALMUD.get(f"{tractate} {amud}", frozenset())
+            ):
                 languages[len(paragraphs)] = DEFAULT_LANGUAGE
             if language == DEFAULT_LANGUAGE:
                 found = language_of(named_in_english, number, count)
