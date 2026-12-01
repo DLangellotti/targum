@@ -6851,8 +6851,18 @@ def parasha_leyning(
 
     Run `targum parasha build` afterwards, or before: a reader picks the recording up at
     render time, so the portions have to be rebuilt once their audio is attached.
+
+    Withdrawn (David, 2026-12-01; design.md §12): sources for Jewish texts are Orthodox
+    Jewish only, and PocketTorah is chanted by many volunteer readers, women among them.
+    The command refuses, and `recording.index` reads no PocketTorah recording already
+    attached. The code below stays for an Orthodox recording to come.
     """
-    from .parasha import build as corpus
+    console.print(
+        "[red]The PocketTorah chanting is withdrawn (design.md §12, 2026-12-01).[/red] "
+        "Nothing was attached."
+    )
+    raise typer.Exit(1)
+    from .parasha import build as corpus  # noqa: F401 - unreachable until a new recording
     from .parasha import calendar as calendar_module
     from .parasha import cut as cut_module
     from .parasha import leyning as leyning_module

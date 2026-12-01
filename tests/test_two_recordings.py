@@ -213,7 +213,7 @@ def genesis(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         root,
         Recording(
             source="sefaria:Genesis 1:1-6:8",
-            credit="PocketTorah, Avery-Binder trope",
+            credit="A chanted reading",
             licence="CC BY-SA 3.0",
             parts=[
                 Part(
@@ -237,7 +237,7 @@ def test_an_aliyah_is_heard_chanted_and_spoken(genesis: Path, stand_in) -> None:
     document = Document(source="sefaria:Genesis 1:1-6:8", title="", language="he", blocks=[])
     chanted, spoken = voices(document, aliyah_one(), beside=True)
     assert (chanted.voice, spoken.voice) == ("chanted", "spoken"), "the chanting first"
-    assert chanted.credited == "Chanted by" and chanted.credit.startswith("PocketTorah")
+    assert chanted.credited == "Chanted by" and chanted.credit.startswith("A chanted")
     assert spoken.credited == "Read by" and spoken.credit == "Rabbi Dan Be'eri"
     assert chanted.beside and spoken.beside, "both named on the disk, neither inlined"
     assert not chanted.audio.startswith("data:") and Path(chanted.audio).is_file()
@@ -266,7 +266,7 @@ def test_a_book_and_a_text_not_asked_keep_their_one_inlined_reading(genesis: Pat
     assert beside.voice == "" and beside.beside
     portion = Document(source="sefaria:Genesis 1:1-6:8", title="", language="he", blocks=[])
     (kept,) = voices(portion, aliyah_one(), beside=False)
-    assert kept.audio.startswith("data:") and kept.credit.startswith("PocketTorah")
+    assert kept.audio.startswith("data:") and kept.credit.startswith("A chanted")
 
 
 def test_without_ffmpeg_a_crossing_section_keeps_its_first_chapter(
@@ -322,7 +322,7 @@ def portion(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stand_in) -> Path:
         tmp_path / "recordings",
         Recording(
             source=PORTION,
-            credit="PocketTorah, Avery-Binder trope",
+            credit="A chanted reading",
             licence="CC BY-SA 3.0",
             parts=[
                 chapter_part("Deuteronomy", 29, 29).model_copy(update={"audio": "aliyah-01.mp3"})
@@ -357,7 +357,7 @@ def test_the_first_aliyah_carries_both_readings_beside_it(portion: Path) -> None
     assert (portion / "audio" / "spoken-0001.mp3").is_file()
     assert "data:audio" not in page, "nothing inlined"
     assert 'data-recording="chanted"' in page and 'data-recording="spoken"' in page
-    assert "Chanted by PocketTorah, Avery-Binder trope" in page
+    assert "Chanted by A chanted reading" in page
     assert "Read by Rabbi Dan Be" in page
 
 

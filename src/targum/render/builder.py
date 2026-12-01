@@ -6068,7 +6068,12 @@ def parasha_page(
     ]
     del other
     link = Markup('<a href="{}" rel="noopener noreferrer">{}</a>')
-    recording = link.format("https://archive.org/details/PockettorahAudioFiles", "PocketTorah")
+    # The spoken reading. The chanting (PocketTorah) is withdrawn: sources for Jewish texts
+    # are Orthodox Jewish only (design.md §12, 2026-12-01).
+    recording = link.format(
+        "https://archive.org/details/TanakhAudioRecordingByRabbiDanBeeri-BookByBook",
+        t("parasha.page.rabbi-dan-beeri-reading", "Rabbi Dan Be'eri's reading"),
+    )
     licence = link.format("https://creativecommons.org/licenses/by-sa/3.0/", "CC BY-SA 3.0")
     photograph = link.format(
         "https://commons.wikimedia.org/wiki/File:Closeup_of_Torah_Scroll.jpg",
@@ -6141,8 +6146,8 @@ def parasha_page(
                 translation=translation,
             ),
             t(
-                "parasha.page.credits-say",
-                _english()["parasha.page.credits-say"],
+                "parasha.page.credits-say-read",
+                _english()["parasha.page.credits-say-read"],
                 photograph=photograph,
                 recording=recording,
                 licence=licence,

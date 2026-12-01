@@ -387,6 +387,22 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### Sources for Jewish texts are Orthodox Jewish, and the chanted Torah is withdrawn — 2026-12-01
+
+David, 2026-12-01: "We want only orthodox jewish sources." Whatever a reader of a Jewish
+text sees or hears beside it (a recording, a translation, a word's meaning, its grammar)
+comes from an Orthodox Jewish source, however open another source's licence is.
+
+The first thing it takes off the page is PocketTorah's chanting of the Torah and the
+haftarot, which many volunteer readers made, women among them. It is withdrawn
+everywhere and at once: `recording.index` reads no PocketTorah recording, so no build
+attaches it; `targum parasha leyning` refuses; `serve` refuses every `chanted-NNNN.mp3`;
+and a portion's page already cut is served without its Chanted/Spoken switch, its
+PocketTorah credit or its chanting in the page's data (`withdrawn.py`), so a deploy
+withdraws it with no new cut. The spoken reading, Rabbi Dan Be'eri's, stays and is the
+reading a portion opens on. The chanting comes back only as an Orthodox recording
+chanted by men, under a licence targum may use.
+
 ### From the Aramaic side, Onkelos is the text — 2026-12-01
 
 David, 2026-12-01 (targum-internal#770). A portion opened from the Aramaic side read the

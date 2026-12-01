@@ -7377,9 +7377,8 @@ class _Headless(io.BufferedIOBase):
 
 
 def portion_recordings(portion: Any, language: str) -> dict[str, bool]:
-    """What the portion page says about the reader behind it (targum-internal#409): whether
-    it has a chanted recording (a festival's has none: PocketTorah has no chanting for
-    them), and whether it is an Exodus portion built without Rashi, which the page says
+    """What the portion page says about the reader behind it (targum-internal#409):
+    whether it is an Exodus portion built without Rashi, which the page says
     comes before Shemot (David, 2026-11-19) until December's rebuild puts Rashi back. Read
     off the built files, so the line goes by itself when the rebuild lands."""
     from .parasha.build import served_as
@@ -7388,7 +7387,8 @@ def portion_recordings(portion: Any, language: str) -> dict[str, bool]:
     reader = root() / "read" / served_as(portion.folder, language.split("-")[0].lower()) / "reader"
     if not reader.is_dir():
         return {}
-    chanted = any((reader / "audio").glob("chanted-*.mp3"))
+    # Nothing about chanting: it is withdrawn everywhere (design.md §12, 2026-12-01), so
+    # a page saying one portion has none would say it of every portion.
     rashi_soon = False
     if "Exodus" in (portion.books or ()):
         first = reader / "sec-0001.html"
@@ -7398,7 +7398,7 @@ def portion_recordings(portion: Any, language: str) -> dict[str, bool]:
             rashi_soon = b'data-companion="rashi"' not in first.read_bytes()
         except OSError:
             rashi_soon = False
-    return {"chanted": chanted, "rashi_soon": rashi_soon}
+    return {"rashi_soon": rashi_soon}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -7605,6 +7605,12 @@ class Handler(BaseHTTPRequestHandler):
         version of its page that a saved copy is held to (`reader_version`)."""
         kind = "text/html; charset=utf-8" if target.suffix == ".html" else "text/plain"
         body = target.read_bytes()
+        if target.suffix == ".html":
+            # The chanted Torah is withdrawn from pages already cut (design.md §12,
+            # 2026-12-01): a saved copy is held to the page without it too.
+            from .withdrawn import page as without_withdrawn
+
+            body = without_withdrawn(body)
         version = reader_version(body, self._reader_language()) if target.suffix == ".html" else ""
         page = self._public_reader(target, body)
         return self._send(200, page, kind, frames="out", version=version)
@@ -8516,6 +8522,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(404, b"not found", "text/plain")
         moving = self.MEDIA_KINDS.get(target.suffix.lower())
         if moving:
+            from .withdrawn import is_withdrawn_audio
+
+            if is_withdrawn_audio(target.name):
+                # Withdrawn (design.md §12, 2026-12-01), though still on the disk.
+                return self._send(404, b"not found", "text/plain")
             return self._send_file(target, moving)
         return self._send_public_reader(target)
 
@@ -8544,6 +8555,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(404, b"not found", "text/plain")
         moving = self.MEDIA_KINDS.get(target.suffix.lower())
         if moving:
+            from .withdrawn import is_withdrawn_audio
+
+            if is_withdrawn_audio(target.name):
+                # Withdrawn (design.md §12, 2026-12-01), though still on the disk.
+                return self._send(404, b"not found", "text/plain")
             return self._send_file(target, moving)
         return self._send_public_reader(target)
 

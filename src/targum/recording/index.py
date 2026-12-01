@@ -52,8 +52,19 @@ def folder(source: str) -> Path:
     return root() / slug(source)
 
 
+#: Recordings withdrawn, by the start of their credit, and so never read off the disk:
+#: what is attached stays where it is and plays nowhere. Sources for Jewish texts are
+#: Orthodox Jewish only (David, 2026-12-01; design.md §12), and PocketTorah's chanting is
+#: by many volunteer readers, women among them.
+WITHDRAWN: tuple[str, ...] = ("PocketTorah",)
+
+
+def withdrawn(recording: Recording) -> bool:
+    return recording.credit.startswith(WITHDRAWN)
+
+
 def load_folder(folder: Path) -> Recording | None:
-    """The recording in a folder, or None where it will not read.
+    """The recording in a folder, or None where it will not read or is withdrawn.
 
     Split out so a caller walking the whole directory does not have to work out which
     source each folder is the slug of — a slug is not reversible, and guessing at it is
@@ -63,9 +74,10 @@ def load_folder(folder: Path) -> Recording | None:
     if not path.exists():
         return None
     try:
-        return Recording.model_validate(json.loads(path.read_text(encoding="utf-8")))
+        recording = Recording.model_validate(json.loads(path.read_text(encoding="utf-8")))
     except Exception:  # noqa: BLE001 - a malformed recording must not stop a build
         return None
+    return None if withdrawn(recording) else recording
 
 
 def load(source: str) -> Recording | None:
