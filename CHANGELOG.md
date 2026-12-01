@@ -12,6 +12,13 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   already finished shows its checks.
 
 ### Added
+- The Bible stories for beginners in Aramaic: the same 53 passages in the same four sets
+  and order, each in the targum read beside its book, with the Hebrew row's English:
+  Onkelos (Torat Emet, CC-BY-NC) for Genesis and Exodus, Targum Jonathan for I Samuel
+  and Jonah and the targum to Ruth (Mikraot Gedolot, public domain). Each line names one
+  or two Aramaic words in its verses and the Hebrew they stand for. A targum of the
+  Prophets or the Writings now pairs with its book's English by numbering, as Onkelos
+  does (targum-internal#772).
 - Bible stories for readers starting on biblical Hebrew: four sets on the Tanakh shelf,
   53 passages of 4 to 14 verses from stories most readers know from English. They are
   the Exodus and David and Goliath; the garden of Eden, Cain and Abel, the creation,
