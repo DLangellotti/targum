@@ -172,7 +172,9 @@ def test_the_fetch_brings_the_families_to_a_box_that_has_the_lexicon(
     for code in set(oshb.BOOKS.values()):
         (lexicon / f"{code}.json").write_text("{}")
     (lexicon / oshb.SENSES_FILE).write_text("{}")
-    (lexicon / oshb.TBESH_FILE).write_text("{}")
+    from targum.annotate import klein
+
+    (lexicon / klein.FILE).write_text("{}")
     asked: list[str] = []
 
     def get(url: str, **_: object) -> httpx.Response:

@@ -668,7 +668,7 @@ ssh "${SSH_OPTS[@]}" "$HOST" "bash -euo pipefail -s" <<EOF
       # Morphalou 3.1, 38 MB (targum-internal#678): a French word'"'"'s forms for its
       # difficulty, and how it is said behind TARGUM_FRENCH_IPA. Looked up at render, so
       # a fresh or restored box without it measures and says less, quietly; until this
-      # line it had it only if somebody fetched it by hand. Optional like the STEP Bible
+      # line it had it only if somebody fetched it by hand. Optional like the Klein
       # glosses below, so an ORTOLANG that cannot be reached warns and the deploy goes on.
       systemd-run --quiet --wait --pipe --collect --uid=targum --gid=targum \
         --setenv=HOME=/srv/targum -p EnvironmentFile=/etc/targum/targum.env \
@@ -693,16 +693,16 @@ ssh "${SSH_OPTS[@]}" "$HOST" "bash -euo pipefail -s" <<EOF
         --setenv=HOME=/srv/targum -p EnvironmentFile=/etc/targum/targum.env \
         /usr/local/bin/targum models fetch embeddings
 
-      # STEP Bible'"'"'s brief glosses for the Tanakh (targum-internal#510), beside the
-      # books the box already has, before the rebuild that writes them into glossaries.
-      # The books are on disk, so this fetches the one file and is a no-op after.
-      # Optional by design: a card without it says Strong'"'"'s, so a STEP Bible that
-      # cannot be reached warns and the rebuild goes on, rather than leaving the new
-      # code live with no rebuild behind it.
+      # Klein'"'"'s brief glosses for the Tanakh (design.md §12, 2026-12-01: only Orthodox
+      # Jewish sources), beside the books the box already has, before the rebuild that
+      # writes them into glossaries. The first time it asks Sefaria for some six thousand
+      # spellings, resumably; after that it is a no-op. It also removes STEP Bible'"'"'s old
+      # file. Optional by design: a card without it says Strong'"'"'s, so a Sefaria that
+      # cannot be reached warns and the rebuild goes on.
       systemd-run --quiet --wait --pipe --collect --uid=targum --gid=targum \
         --setenv=HOME=/srv/targum -p EnvironmentFile=/etc/targum/targum.env \
         /usr/local/bin/targum models fetch scripture \
-        || echo "   STEP Bible glosses not fetched; cards keep Strong'"'"'s until the next deploy" >&2
+        || echo "   Klein glosses not fetched; cards keep Strong'"'"'s until the next deploy" >&2
 
       # Each built copy of a Sefaria text brought into line with the catalogue just
       # placed (targum-internal#774): its published English fetched again and paired by

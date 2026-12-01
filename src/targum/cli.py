@@ -4692,17 +4692,17 @@ def models_fetch(
         return
 
     if language in {"scripture", "tanakh", "oshb"}:
-        from .annotate import oshb
-
         # The brief glosses came later than the books (targum-internal#510), so a box
         # with every book still fetches them: `fetch` skips what is already on disk.
-        if oshb.available() and (oshb.root() / oshb.TBESH_FILE).is_file():
+        from .annotate import klein, oshb
+
+        if oshb.available() and (oshb.root() / klein.FILE).is_file():
             console.print("[dim]The Hebrew Bible morphology is already downloaded.[/dim]")
             return
         console.print(
             f"[dim]Fetching the Hebrew Bible morphology from the "
             f"{oshb.CREDIT}, {oshb.LICENCE}. Thirty-nine books and a lexicon, and brief "
-            f"glosses from {oshb.TBESH_CREDIT}, {oshb.TBESH_LICENCE}…[/dim]"
+            f"glosses from {klein.CREDIT}, {klein.LICENCE}, via Sefaria…[/dim]"
         )
         try:
             got = oshb.fetch(notify=lambda message: console.print(f"[dim]  {message}[/dim]"))

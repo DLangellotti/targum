@@ -426,6 +426,26 @@ reader's asking for the next chapter, since a machine English is not an Orthodox
 either; building it costs nothing. `targum english` brings every built copy into line
 with the catalogue's English, so a reader never shows an English its credit does not name.
 
+### Meanings for Jewish texts come from Orthodox Jewish sources — 2026-12-01
+
+David, 2026-12-01: "We want only orthodox jewish sources." A Tanakh word's card said what
+the word means from STEP Bible's brief lexicon (Tyndale House, Cambridge; targum-internal
+#510), a Christian scholars' work. It is gone, from the cards and from every credit.
+
+- **Klein replaces it.** The brief meaning on a Tanakh word's card is the first sense of
+  its entry in Rabbi Dr. Ernest Klein's *Comprehensive Etymological Dictionary of the
+  Hebrew Language* (Carta Jerusalem, 1987), which Sefaria publishes under CC BY-NC
+  (`annotate/klein.py`). The commons takes CC BY-NC ("Gifts keep targum free").
+- **Cut by rule, never written.** Only the first definition is kept, cut to a word or two
+  by rule; a model writes none of it. targum's hand fixes and the note of what it changed
+  are one file, `annotate/klein_changes.tsv`, linked from the credit as the licence asks.
+- **Nothing rather than a guess.** Where Klein files two entries under one spelling and
+  the tagging cannot say which, the card does not take either; it falls back to what it
+  had before the brief meanings, as it does where Klein has no entry.
+- **The same rule for what comes next.** A lexicon, a translation, a recording or grammar
+  data for a Jewish text is from an Orthodox Jewish source, or it is not added. Where a
+  source's standing is not clear, David decides.
+
 ### From the Aramaic side, Onkelos is the text — 2026-12-01
 
 David, 2026-12-01 (targum-internal#770). A portion opened from the Aramaic side read the

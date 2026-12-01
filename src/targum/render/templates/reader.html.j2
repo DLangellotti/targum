@@ -1407,11 +1407,12 @@
   {% if words_credit %}
   <p class="credit">{{ t("reader.page.dictionary-forms-by", "Dictionary forms by") }} <a href="https://huggingface.co/dicta-il/dictabert-joint" rel="noopener">DICTA</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></p>
   {% endif %}
-  {#- STEP Bible's brief glosses, CC BY 4.0, where the page's meanings show one: the
-      licence asks for "STEP Bible" linked, the licence named, and the changes noted, and
-      the note is the file the changes are made from (targum-internal#510). -#}
+  {#- Klein's brief glosses, CC BY-NC 4.0, where the page's meanings show one: the
+      licence asks for the work named and linked, the licence named, and the changes
+      noted, and the note is the file the changes are made from (design.md §12,
+      2026-12-01: only Orthodox Jewish sources). -#}
   {% if glosses_credit %}
-  <p class="credit">{{ t("reader.page.meanings-from", "Meanings from") }} <a href="https://www.STEPBible.org" rel="noopener">STEP Bible</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a> · <a href="https://github.com/DLangellotti/targum/blob/master/src/targum/annotate/tbesh_changes.tsv" rel="noopener">{{ t("reader.page.shortened-by-targum", "shortened by targum") }}</a></p>
+  <p class="credit">{{ t("reader.page.meanings-from", "Meanings from") }} <a href="https://www.sefaria.org/Klein_Dictionary" rel="noopener">{{ t("reader.page.klein", "Klein's Comprehensive Etymological Dictionary") }}</a> ({{ t("reader.page.klein-publisher", "Carta Jerusalem, via Sefaria") }}) · <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a> · <a href="https://github.com/DLangellotti/targum/blob/master/src/targum/annotate/klein_changes.tsv" rel="noopener">{{ t("reader.page.shortened-by-targum", "shortened by targum") }}</a></p>
   {% endif %}
   {#- Russian's words, where they were read here rather than by the model (LICENSING.md,
       "Russian"): the three things that read them, and OpenCorpora's dictionary under the

@@ -44,7 +44,7 @@ from ..annotate.base import (
     kind_of,
     method_label,
 )
-from ..annotate.gloss import from_step_bible
+from ..annotate.gloss import from_klein
 from ..annotate.model_lemma import antecedents_shown, tenses_apart
 from ..annotate.pronounce import guessed, qatan
 from ..correct import own_source
@@ -7111,10 +7111,10 @@ def render(
     # A commentary's own words come before their translation: Rashi, then Rashi in
     # English, the way the Metsudah page sets them.
     own_language = segmented.language.split("-")[0]
-    # STEP Bible's brief glosses, named where a glossary shows one (targum-internal#510).
+    # Klein's brief glosses, named where a glossary shows one (design.md §12, 2026-12-01).
     # Asked once of the whole text: the tables of meanings ride every page of it.
     glosses_credit = any(
-        from_step_bible(annotation, book.entries)
+        from_klein(annotation, book.entries)
         for code, book in (glossaries or {}).items()
         if code.split("-")[0] == "en"
     )
