@@ -216,6 +216,45 @@ def test_it_reads_an_aramaic_block_and_asks_what_it_wraps_about_the_rest() -> No
     assert reader.name == "aramaic/2+refuses/1"
 
 
+def test_a_block_marked_hebrew_in_an_aramaic_text_is_read_as_hebrew() -> None:
+    """A baraita inside the Gemara (targum-internal#771): handed to the Hebrew reader the
+    Aramaic one wraps, told it is Hebrew, rather than left without a word to tap. A block
+    with no language of its own is still the document's Aramaic."""
+    fallback = Refuses()
+    reader = aramaic.AramaicLemmatizer(fallback)
+    baraita = segment("תָּנוּ רַבָּנַן מַעֲשֶׂה", language="he", index=0)
+    gemara = segment("יָת שְׁמַיָּא", index=1)
+    assert reader.reads(baraita)
+    out = reader.lemmas([baraita, gemara], "arc")
+    assert fallback.asked == [(["תָּנוּ רַבָּנַן מַעֲשֶׂה"], "he")]
+    assert [t.headword for t in out[gemara.id]] == ["יָת", "שְׁמַיָּא"]
+
+
+def test_a_baraita_in_the_gemara_gets_words_to_tap() -> None:
+    """Before #771 a Hebrew block in an Aramaic text was `unread`, and left plain."""
+
+    class ReadsHebrew(Refuses):
+        def lemmas(self, segments, language):  # type: ignore[no-untyped-def]
+            self.asked.append(([s.text for s in segments], language))
+            return {s.id: aramaic.tokens(s) for s in segments}
+
+    gemara = SegmentedDocument(
+        document_hash="h",
+        language="arc",
+        segmenter="t/1",
+        segments=[
+            segment("תָּנוּ רַבָּנַן מַעֲשֶׂה בְּגוֹי", language="he", index=0),
+            segment("יָת שְׁמַיָּא", index=1),
+        ],
+    )
+    fallback = ReadsHebrew()
+    annotation = Annotator(
+        lemmatizer=aramaic.AramaicLemmatizer(fallback), bands=Unrated()
+    ).annotate(gemara)
+    assert fallback.asked == [(["תנו רבנן מעשה בגוי"], "he")], "bare, and as Hebrew"
+    assert [len(annotation.tokens[s.id]) for s in gemara.segments] == [4, 2]
+
+
 def test_a_document_in_aramaic_is_annotated_rather_than_refused() -> None:
     """Onkelos as a text of its own. Before this, no word of it could be read and the
     build said so; now its words are answered where they are known and left plain where

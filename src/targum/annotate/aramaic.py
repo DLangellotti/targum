@@ -187,8 +187,14 @@ class AramaicLemmatizer:
 
     def reads(self, segment: Segment) -> bool:
         """Any Aramaic block: every word of one is either answered or left unanswered,
-        and neither is a Hebrew model guessing."""
-        if (segment.language or "").split("-")[0].lower() == "arc":
+        and neither is a Hebrew model guessing.
+
+        And a block marked Hebrew inside an Aramaic text (targum-internal#771): a baraita
+        in the Gemara, the Kaddish's last line. What this wraps is the Hebrew lemmatizer
+        (`lemma.for_source`), so the block is read as the Hebrew it says it is, rather
+        than left without a word to tap."""
+        code = (segment.language or "").split("-")[0].lower()
+        if code in ("arc", "he"):
             return True
         from .base import reads
 
@@ -196,11 +202,24 @@ class AramaicLemmatizer:
 
     def lemmas(self, segments: list[Segment], language: str) -> dict[str, list[Token]]:
         mine = [segment for segment in segments if is_aramaic(segment, language)]
-        rest = [segment for segment in segments if not is_aramaic(segment, language)]
+        hebrew = [segment for segment in segments if _marked_hebrew(segment)]
+        rest = [
+            segment
+            for segment in segments
+            if not is_aramaic(segment, language) and not _marked_hebrew(segment)
+        ]
         out = self.fallback.lemmas(rest, language) if rest else {}
+        if hebrew:
+            # Handed over as Hebrew, not as the document's language: the wrapped chain
+            # routes by the language it is told, and told "arc" it would not read a word.
+            out.update(self.fallback.lemmas(hebrew, "he"))
         for segment in mine:
             out[segment.id] = tokens(segment)
         return out
+
+
+def _marked_hebrew(segment: Segment) -> bool:
+    return (segment.language or "").split("-")[0].lower() == "he"
 
 
 def tokens(segment: Segment) -> list[Token]:
