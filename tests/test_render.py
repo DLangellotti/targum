@@ -236,12 +236,13 @@ MORPHALOU = (
     "https://repository.ortolang.fr/api/content/morphalou/5/licenceLGPLLR.txt",
     "https://github.com/DLangellotti/targum/blob/master/src/targum/annotate/morphalou_corrections.tsv",
 )
-#: STEP Bible, whose brief glosses a Tanakh card shows, the licence and targum's note of
-#: what it changed, named at the foot of a page whose glossary shows one
-#: (targum-internal#510). Case as STEP Bible writes its own address.
-STEP_BIBLE = (
-    "https://www.STEPBible.org",
-    "https://github.com/DLangellotti/targum/blob/master/src/targum/annotate/tbesh_changes.tsv",
+#: Klein's dictionary, whose brief glosses a Tanakh card shows, its licence and targum's
+#: note of what it changed, named at the foot of a page whose glossary shows one
+#: (design.md §12, 2026-12-01: only Orthodox Jewish sources).
+KLEIN = (
+    "https://www.sefaria.org/Klein_Dictionary",
+    "https://creativecommons.org/licenses/by-nc/4.0/",
+    "https://github.com/DLangellotti/targum/blob/master/src/targum/annotate/klein_changes.tsv",
 )
 #: The papers Your Progress's How we measure links, each a reader may choose to open
 #: (design.md §12, "Progress leads with what you can read", 2026-11-08). On the desk's
@@ -270,7 +271,7 @@ OUTBOUND = (
     OPENRUSSIAN,
     *RUSSIAN_WORDS,
     *MORPHALOU,
-    *STEP_BIBLE,
+    *KLEIN,
 )
 
 
@@ -5371,21 +5372,21 @@ def test_a_reader_dicta_read_names_dicta_and_one_that_stanza_read_does_not(
     assert "spacy.io" not in read_by_dicta
 
 
-def test_a_page_showing_a_step_bible_gloss_names_step_bible(
+def test_a_page_showing_a_klein_gloss_names_klein_and_never_step_bible(
     tmp_path: Path,
     segmented: SegmentedDocument,
     translation: Translation,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """CC BY 4.0 and STEP Bible's README ask for "STEP Bible" linked, the licence named
-    and the changes noted wherever the glosses are used (targum-internal#510). Keyed to
-    the glossary: a page whose meanings were all bought shows none of them."""
-    from targum.annotate import oshb
+    """CC BY-NC asks for the work linked, the licence named and the changes noted wherever
+    the glosses are used, and STEP Bible is named nowhere (design.md §12, 2026-12-01).
+    Keyed to the glossary: a page whose meanings were all bought shows none of them."""
+    from targum.annotate import klein, oshb
     from targum.models import Annotation, Glossary, Token
 
     monkeypatch.setenv("TARGUM_MODEL_DIR", str(tmp_path / "models"))
     (tmp_path / "models" / "oshb").mkdir(parents=True)
-    (tmp_path / "models" / "oshb" / oshb.TBESH_FILE).write_text(
+    (tmp_path / "models" / "oshb" / klein.FILE).write_text(
         json.dumps({"4430": "king"}), encoding="utf-8"
     )
     oshb.forget()
@@ -5417,16 +5418,18 @@ def test_a_page_showing_a_step_bible_gloss_names_step_bible(
 
     shown = page("king", "shown")
     assert "Meanings from" in shown
-    for link in (*STEP_BIBLE, "https://creativecommons.org/licenses/by/4.0/"):
+    for link in KLEIN:
         assert link in shown
+    assert "Klein's Comprehensive Etymological Dictionary" in shown
     assert "shortened by targum" in shown
+    assert "STEPBible" not in shown and "STEP Bible" not in shown and "Tyndale" not in shown
     # And through the allowlist in the same run, so the entries above are exercised:
     # without them this page's own credit would fail it.
     for match in re.finditer(r"https?://[^\s\"'\\)]+", shown):
         assert match.group(0).startswith(OUTBOUND), match.group(0)
 
     bought = page("a monarch", "bought")
-    assert "STEPBible" not in bought and "Meanings from" not in bought
+    assert "Klein" not in bought and "Meanings from" not in bought
     oshb.forget()
 
 

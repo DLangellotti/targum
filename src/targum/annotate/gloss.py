@@ -521,8 +521,8 @@ def from_the_tagging(annotation: Annotation) -> dict[str, Sense]:
                 # holds particles and nouns alike and claims no part of speech for either.
                 said = aramaic.sense(token.lexeme)
             elif token.pos in CONTENT_WORDS and token.lexeme:
-                # STEP Bible's brief gloss first, and Strong's where it has none or the
-                # box has not fetched it yet (targum-internal#510).
+                # Klein's brief gloss first (design.md §12, 2026-12-01), and Strong's
+                # where Klein's entry cannot be named or the box has not fetched it yet.
                 said = oshb.brief(token.lexeme) or oshb.sense(token.lexeme)
             else:
                 # The closed class, written by hand because the lexicon is worst exactly
@@ -534,10 +534,10 @@ def from_the_tagging(annotation: Annotation) -> dict[str, Sense]:
     return found
 
 
-def from_step_bible(annotation: Annotation | None, entries: Mapping[str, str]) -> bool:
-    """Whether a glossary shows at least one of STEP Bible's brief glosses.
+def from_klein(annotation: Annotation | None, entries: Mapping[str, str]) -> bool:
+    """Whether a glossary shows at least one of Klein's brief glosses.
 
-    What the reader's credit keys on: CC BY asks for the naming where the work is used,
+    What the reader's credit keys on: CC BY-NC asks for the naming where the work is used,
     and a glossary that bought or grounded every meaning it shows used none of it. So
     this asks the glossary, not the text: a content word whose entry is the brief gloss
     its number has.

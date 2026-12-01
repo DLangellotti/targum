@@ -30,6 +30,18 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   italics inside it is now read whole. `scripts/orthodox_english.py` rewrites a
   catalogue to match.
 
+### Changed
+- A Tanakh word's card says what it means from Rabbi Ernest Klein's Comprehensive
+  Etymological Dictionary of the Hebrew Language (Carta Jerusalem, via Sefaria, CC BY-NC),
+  no longer from STEP Bible, whose brief lexicon is Christian scholarship: meanings for
+  Jewish texts come from Orthodox Jewish sources (design.md §12, 2026-12-01). The first
+  definition of the entry is cut to a word or two by rule, `annotate/klein_changes.tsv`
+  is the note of what targum changed, and the credit names Klein wherever one of its
+  meanings shows. STEP Bible is named nowhere, and the box drops its old file at the
+  next fetch. Klein covers 97.4% of the Tanakh's content words (98.4% of the 500
+  commonest); where its entry cannot be named, or the word is a name, the card keeps
+  Strong's.
+
 ### Fixed
 - The Tanakh map's Read through now counts the sections you finish in a Torah portion, a
   haftarah or a daily page. Those readings are cut outside the library, so their sections

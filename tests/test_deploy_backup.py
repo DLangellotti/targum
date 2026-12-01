@@ -285,14 +285,14 @@ def test_a_step_bible_that_cannot_be_reached_does_not_stop_the_deploy(tmp_path: 
     )
     assert ran.returncode == 0, ran.stderr
     assert "went on" in ran.stdout
-    assert "STEP Bible glosses not fetched; cards keep Strong's" in ran.stderr
+    assert "Klein glosses not fetched; cards keep Strong's" in ran.stderr
 
 
 def test_a_morphalou_that_cannot_be_reached_does_not_stop_the_deploy(tmp_path: Path) -> None:
     """targum-internal#678: a fresh or restored box had Morphalou only if somebody fetched
     it by hand, so French went without its forms and its readings, quietly. The deploy
     fetches it beside OpenRussian's tables, before the rebuild that reads it; it is
-    optional like the STEP Bible glosses, so a failed fetch warns and the deploy goes on.
+    optional like the Klein glosses, so a failed fetch warns and the deploy goes on.
     Cut out and run with a `systemd-run` that fails."""
     script = (DEPLOY / "deploy.sh").read_text(encoding="utf-8")
     fetch = script.index("/usr/local/bin/targum models fetch morphalou")

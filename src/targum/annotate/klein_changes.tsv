@@ -1,0 +1,47 @@
+# Changes targum makes to the brief glosses it takes from Klein's dictionary
+# (design.md §12, 2026-12-01: meanings for Jewish texts come from Orthodox Jewish sources).
+#
+# Source: Rabbi Dr. Ernest Klein, A Comprehensive Etymological Dictionary of the Hebrew
+# Language for Readers of English (Carta Jerusalem, 1987), as Sefaria publishes it
+# ("Klein Dictionary", version "Carta Jerusalem; 1st edition, 1987"), CC BY-NC 4.0,
+# https://creativecommons.org/licenses/by-nc/4.0/. Fetched by `targum models fetch
+# scripture` into the model directory; never kept in this repository.
+#
+# Applied to every gloss, by rule (annotate/klein.py, `cut`):
+# - Only the entry's first definition is kept: no etymology, no notes, no later senses.
+# - Markup, anything in brackets or parentheses, and Klein's register labels (PBH, MH, NH)
+#   are taken out, and a leading sense number.
+# - It stops before a second numbered sense, at the first semicolon and at a dash; where
+#   more than four words are left it stops at the first comma too.
+# - A definition that only points to another entry, or names a person or a place, is not
+#   kept, and the card says what it said before.
+# - Where Klein files two entries under one spelling and the tagging cannot say which
+#   word this is, neither is kept.
+#
+# And by hand, one line each: the Strong's number the tagging writes, what the rule left,
+# what targum shows instead, and why.
+#
+# number	cut	shown	why
+3212		to go, walk	Klein files it under the root הלך: "to go, walk, travel"
+3881		a Levite	Klein's לֵוִי, its second sense: "a 'Levite'"
+5930		burnt offering	Klein's עוֹלָה, written there with a vav
+571	stability, sureness	truth	Klein's אֱמֶת: its fourth sense is the one a reader of the Tanakh needs most
+6240		ten	Klein's עֶשֶׂר; the tagging writes it as the ten of thirteen to nineteen
+7969		three	Klein's שָׁלשׁ, written there without a vav
+7970		thirty	Klein's שְׁלשִׁים, written there without a vav
+727		ark, chest	Klein's אֲרוֹן: "chest, box. / Ark."
+5771		iniquity, guilt	Klein's עָווֹן, written there with two vavs
+8141		year	Klein's שָׁנָה
+2459		fat	Klein's חֵלֶב, "fat, grease"
+430	gods	God, gods	Klein's אֱלֹהִים: "gods. / God (pl. of majesty)"; in the Tanakh it is God far more often
+4480	denoting separation and meaning	from, out of	Klein's מִן: "denoting separation and meaning: / away from, from, of, out of"
+408	orig. a noun meaning ‘nothing’	not, do not	Klein's אַל: its second sense, "expressing prohibition, a negative"
+5750	duration, continuance	still, yet, again	Klein's עוֹד: "still, yet"; the root עוד "to return, repeat, do again"
+8478	the under part	under, instead of	Klein's תַּחַת: "under, below, beneath. / in place of, instead of"
+7760		to put, place, set	Klein files it under the root שׂים: "to put, place, set"
+4616	address	for the sake of	Klein files it under לְמַעַן; his מַעַן "address" is a modern word
+5002	to make a speech	utterance, declaration	Klein's נָאוּם: "utterance. / revelation, declaration"
+5046	to rise	to tell, declare	the tagging's נָגַד is the verb in its causative, "he told"; Klein's root ᴵ starts "to rise"
+341	to be hostile to	enemy, foe	Klein's אוֹיֵב: "enemy, foe, hater"; the tagging reads it as the root's participle
+1288	to kneel	to bless	Klein's root ברך ᴵᴵ "to bless", where his ᴵ is "to kneel"
+2233	sowing, sowing season	seed, offspring	Klein's זֶרַע: "seed. / … / offspring, posterity"
