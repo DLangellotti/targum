@@ -5,6 +5,12 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
+### Fixed
+- The Tanakh map's Read through now counts the sections you finish in a Torah portion, a
+  haftarah or a daily page. Those readings are cut outside the library, so their sections
+  were never counted; their verses are now read off their own pages, and every portion
+  already finished shows its checks.
+
 ### Added
 - Jewish texts under CC BY-NC can join the shelf now that targum is a free commons: the
   Sefaria and siddur fetches take exactly CC-BY-NC beside public domain, CC0 and CC-BY,

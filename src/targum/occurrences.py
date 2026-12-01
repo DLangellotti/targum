@@ -58,7 +58,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable, Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -793,6 +793,7 @@ def finished_chapters(
     folder_for: FolderFor,
     language: str = "he",
     verses: Mapping[str, int] | None = None,
+    cut: Mapping[str, Mapping[int, Sequence[str]]] | None = None,
 ) -> set[str]:
     """The chapters a reader has read every verse of, named as the Tanakh map names
     them, "Genesis 12" (targum-internal#144: "chapters the reader has finished are solid
@@ -805,13 +806,30 @@ def finished_chapters(
     (review, 2026-10-08). A chapter the count does not know is read when every verse of
     it the text carries sits in a finished section. Texts with no verse references, which
     name no chapter, add nothing.
+
+    `cut` is the verses of the readings cut outside the library — a portion, a haftarah,
+    a daily page — by document and section (`parasha.verses`), which no built folder
+    carries: a section finished in one counts its verses the same way.
     """
+    finished = list(finished)
     out: set[str] = set()
     pooled: dict[str, set[str]] = {}
-    for _document, sections, counted in _finished_texts(finished, folder_for, language):
+    texts: list[tuple[Iterable[tuple[int, str]], Mapping[int, int]]] = [
+        (counted.places, sections)
+        for _document, sections, counted in _finished_texts(finished, folder_for, language)
+    ]
+    if cut:
+        by_document: dict[str, set[int]] = {}
+        for document, number, _at in finished:
+            if document in cut and str(number).isdigit():
+                by_document.setdefault(document, set()).add(int(number))
+        for document, numbers in by_document.items():
+            held = [(n, ref) for n, refs in cut[document].items() for ref in refs]
+            texts.append((held, dict.fromkeys(numbers, 0)))
+    for places, sections in texts:
         every: dict[str, set[str]] = {}
         read: dict[str, set[str]] = {}
-        for section, ref in counted.places:
+        for section, ref in places:
             if not _VERSE.fullmatch(ref):
                 continue
             chapter = ref.rsplit(":", 1)[0]
