@@ -61,6 +61,7 @@ from ..models import (
     Vocalization,
     direction_for,
     is_biblical,
+    is_withheld,
 )
 from ..paths import write_atomic
 from ..translate.prompts import BESIDE, language_name
@@ -8245,6 +8246,9 @@ def render(
             ),
             section=section,
             translated=translated,
+            # A Jewish text with no English by choice (targum-internal#774): nothing is
+            # waiting, so the page says nothing is, and offers nothing to buy.
+            withheld=not translated and any(is_withheld(t) for t in translations),
             audio_waiting=audio_waiting,
             # Words to tap: the Hebrew's, or Onkelos's beside it (targum-internal#202).
             words=bool(words)
@@ -8654,10 +8658,13 @@ def render(
             # portion is not the reader's to buy, so that asking was a 404 in the console
             # on every one of them (known issues 2026-10-12, m6).
             following_ready=section.number < len(sections)
-            and any(
-                translation.segments.get(sid)
-                for translation in translations
-                for sid in sections[section.number].segment_ids
+            and (
+                any(is_withheld(translation) for translation in translations)
+                or any(
+                    translation.segments.get(sid)
+                    for translation in translations
+                    for sid in sections[section.number].segment_ids
+                )
             ),
             # An imported recording is made a part at a time, the next as the reader
             # opens the one before (2026-10-07, design.md §12, "One press gets the whole

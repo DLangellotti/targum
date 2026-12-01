@@ -1,8 +1,8 @@
 """The English beside the Jewish texts is Orthodox, or none (targum-internal#774).
 
 David, 2026-12-01: only Orthodox Jewish sources. `scripts/orthodox_english.py` rewrites a
-catalogue's rows to the English `sefaria.version_for` now pins; `cli.seed` builds none of
-them with a machine's English instead; and a Touger footnote is read whole.
+catalogue's rows to the English `sefaria.version_for` now pins, and a Touger footnote is
+read whole. A row left with none opens on its own text: `test_hebrew_only.py`.
 """
 
 from __future__ import annotations
@@ -13,7 +13,6 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from targum.cli import unbought_english
 from targum.ingest.fetch import sefaria
 
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "orthodox_english.py"
@@ -106,20 +105,6 @@ def test_every_english_it_can_put_on_has_a_name_and_a_licence_the_shelf_serves()
         assert publisher and note and note_ru, version
     for book in sefaria.MISHNAH_ENGLISH.values():
         assert book in script.EDITIONS
-
-
-class _Row:
-    def __init__(self, source: str, translations: tuple[str, ...]) -> None:
-        self.source = source
-        self.translations = translations
-
-
-def test_seed_buys_no_english_for_a_jewish_text_that_has_none() -> None:
-    assert not unbought_english(_Row("sefaria:Mishnah Kelim", ()))
-    assert unbought_english(_Row("sefaria:Mishnah Megillah", ("sefaria:en:Mishnah Megillah",)))
-    # Not a Sefaria text, or not into English: as before.
-    assert unbought_english(_Row("dialogue:scene-1", ()))
-    assert unbought_english(_Row("sefaria:Mishnah Kelim", ()), to="ru")
 
 
 def test_a_touger_footnote_with_italics_inside_is_read_whole() -> None:

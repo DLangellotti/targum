@@ -419,9 +419,12 @@ the shelf may serve, the text has no English rather than another one:
 - Targum Jonathan on the Torah and on Isaiah have no English, since Etheridge and Pauli
   were not Jewish and nothing Orthodox covers them.
 
-A text with no English is not given a machine's at a deploy (`cli.seed`): a machine
-English is not an Orthodox source either. A reader who presses Build is still quoted for
-one, as for any untranslated text.
+A text with no English opens on its own text alone, with its words to tap and their
+meanings, and no English column (`catalogue.english_withheld`): a Sefaria row whose
+`translations` is empty says so. Nothing is bought for it, at a press, at a seed or at the
+reader's asking for the next chapter, since a machine English is not an Orthodox source
+either; building it costs nothing. `targum english` brings every built copy into line
+with the catalogue's English, so a reader never shows an English its credit does not name.
 
 ### From the Aramaic side, Onkelos is the text — 2026-12-01
 

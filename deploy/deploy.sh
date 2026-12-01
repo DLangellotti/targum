@@ -704,6 +704,19 @@ ssh "${SSH_OPTS[@]}" "$HOST" "bash -euo pipefail -s" <<EOF
         /usr/local/bin/targum models fetch scripture \
         || echo "   STEP Bible glosses not fetched; cards keep Strong'"'"'s until the next deploy" >&2
 
+      # Each built copy of a Sefaria text brought into line with the catalogue just
+      # placed (targum-internal#774): its published English fetched again and paired by
+      # numbering where the catalogue names a different one, and taken away where it names
+      # none. Before the rebuild, because the rebuild writes each page with the credit the
+      # catalogue gives, and a copy still holding the old English would show it under the
+      # new name, or with no credit at all. Free, no model is asked anything, and every
+      # copy already in line is left as it is. A Sefaria that cannot be reached leaves a
+      # copy as it was and says so, and the rebuild goes on.
+      systemd-run --quiet --wait --pipe --collect --uid=targum --gid=targum \
+        --setenv=HOME=/srv/targum -p EnvironmentFile=/etc/targum/targum.env \
+        /usr/local/bin/targum english --out /var/lib/targum/targums \
+        || echo "   the English refresh stopped; copies keep their English until the next deploy" >&2
+
       systemd-run --quiet --wait --pipe --collect --uid=targum --gid=targum \
         --setenv=HOME=/srv/targum -p EnvironmentFile=/etc/targum/targum.env \
         /usr/local/bin/targum rebuild --words --gloss --out /var/lib/targum/targums

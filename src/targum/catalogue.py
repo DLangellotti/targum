@@ -1210,6 +1210,24 @@ def same_source(first: str, second: str) -> bool:
     return bool(_key(first)) and _key(first) == _key(second)
 
 
+def english_withheld(source: str, target_language: str = "en") -> bool:
+    """Whether `source` is a Jewish text read with no English by choice (David,
+    2026-12-01, targum-internal#774; design.md §12, "The English beside a Jewish text is an
+    Orthodox translation, or none").
+
+    A Sefaria text whose own catalogue row lists no English: the twenty-two tractates no
+    Orthodox English fits, Targum Jonathan on the Torah and on Isaiah, and the targums
+    nothing Jewish translates whole. Built into English it opens in its own language
+    alone, with its words to tap, and nothing is bought for it: a machine's English is not
+    an Orthodox source either. Another language than English is not withheld here; a
+    reader who reads Russian is quoted for it as before.
+    """
+    if target_language.split("-")[0] != "en" or not str(source).startswith("sefaria:"):
+        return False
+    entry = matching(source)
+    return entry is not None and _key(entry.source) == _key(source) and not entry.translations
+
+
 def matching(source: str) -> Entry | None:
     """The catalogue entry a source is already, if it is one.
 

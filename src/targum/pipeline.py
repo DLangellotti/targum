@@ -23,6 +23,7 @@ from .cache import Cache
 from .errors import OffHere, TargumError, UnsupportedSource
 from .ids import slug
 from .models import (
+    WITHHELD,
     Alignment,
     Annotation,
     BlockKind,
@@ -37,6 +38,7 @@ from .models import (
     glossaries_in,
     glossary_path,
     is_biblical,
+    is_withheld,
     keeps_its_own_pointing,
     read_artifact,
     read_from_pictures,
@@ -207,6 +209,25 @@ def _story_english(source: Document, segmented: SegmentedDocument) -> Translatio
     )
 
 
+#: The file an English withheld by choice is written to (targum-internal#774).
+WITHHELD_FILE = "withheld.en.json"
+
+
+def withheld_english(segmented: SegmentedDocument, target_language: str = "en") -> Translation:
+    """The English a Jewish text has none of, by choice (targum-internal#774): a
+    rendering with no lines, so the reader opens on the text alone and says nothing is
+    owed, and `rebuild`, which reads this directory, still finds the text built."""
+    return Translation(
+        name="",
+        document_hash=segmented.document_hash,
+        source_language=segmented.language,
+        target_language=target_language,
+        provider=WITHHELD,
+        kind=WITHHELD,
+        segments={},
+    )
+
+
 def reading_fingerprint(segment: Segment, vocalization: Vocalization | None) -> str:
     """What a segment was when its words were read: its text and its pointing, hashed.
 
@@ -310,6 +331,18 @@ class Build:
         # Supplying a published translation is a reason not to pay for a machine one,
         # unless the point is to compare them.
         self.machine = (not self.translation_files) if machine is None else machine
+        # A Jewish text with no English by choice (targum-internal#774) opens in its own
+        # language alone, and nothing is bought for it: not at a press, not at a seed.
+        # Asked only where nobody said otherwise, so `--machine` still reaches a machine.
+        from . import catalogue as catalogue_module
+
+        self.english_withheld = (
+            machine is None
+            and not self.translation_files
+            and catalogue_module.english_withheld(source, target_language)
+        )
+        if self.english_withheld:
+            self.machine = False
         self._aligner = aligner
         # Glosses need the same lemmas difficulty does, so asking for one implies the other.
         self.siblings = siblings
@@ -822,6 +855,11 @@ class Build:
             if translation is None:
                 continue
             if (translation.provider, translation.style, translation.target_language) in theirs:
+                continue
+            if is_withheld(translation) and any(
+                t.target_language == translation.target_language for t in made
+            ):
+                # An English withheld gives way to one this build has.
                 continue
             out.append(translation)
         return out
@@ -2738,6 +2776,10 @@ class Build:
                 else plan.cached_translation or self.translate(segmented, on_progress)
             )
         translations.extend(self.aligned(plan.document, segmented))
+        if not translations and self.english_withheld:
+            withheld = withheld_english(segmented, self.target_language)
+            withheld.write(self.resolved_out / "translations" / WITHHELD_FILE)
+            translations.append(withheld)
         if not translations:
             raise TargumError("Nothing to render.", "Pass --translation, or drop --no-machine")
         # After every source of English and before anything is written: a name the build
