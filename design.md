@@ -387,6 +387,29 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### Gifts keep targum free, and a gift unlocks nothing — 2026-12-01
+
+David, 2026-12-01 (targum-internal#759, #760). targum becomes a free commons for Jewish
+studies, funded by gifts, with no entity until it has traction. It amends "The plans page
+is the one place money shows" (2026-10-09).
+
+- **A Support link has two places:** the foot's targum column ("Support targum") and a
+  short section on /about. It goes to the address in `TARGUM_DONATE_URL` (Buy Me a
+  Coffee). With no address set, neither is drawn. Only an https address is drawn.
+- **Never in a reader.** The foot is not part of a reader, and nothing else draws the
+  link, so a reader still loads and links nothing new.
+- **A gift unlocks nothing.** No account remembers it and nothing reads it. The
+  NonCommercial texts on the shelf are the reason: a gift that bought anything would make
+  reading them part of something sold.
+- **Sefaria and siddur editions under exactly CC-BY-NC go on the shelf** (`sefaria.COMMONS`),
+  beside the public-domain, CC0 and CC-BY ones. The refs those fetchers serve are all
+  Jewish texts, so no other shelf opens. CC-BY-NC-SA, ND and an unknown licence stay out.
+  The daf is still public domain only: a daf is one object, and one licence would travel
+  over all of it.
+- **Onkelos is Torat Emet's** (targum-internal#758). Sefaria renamed the edition the
+  shelf was built from and relabelled it CC-BY-NC on 2026-12-01. The text did not change,
+  and the catalogue now credits it so (`scripts/relicense_onkelos.py`).
+
 ### Continue is for unfinished reading — 2026-11-20
 
 David, 2026-11-20 (targum-internal#695, #703 P2-16): **a text the reader has finished
@@ -594,6 +617,10 @@ to Plan" (2026-11-15).
 
 What it does not overturn: an upload of the reader's own is never a library text, a gift
 is targum's and unchanged, and with plans off nothing changes for anybody.
+
+Amended 2026-12-01 ("Gifts keep targum free, and a gift unlocks nothing"): a Sefaria or
+siddur edition under exactly CC-BY-NC is a library text too, so the Jewish shelves take
+NonCommercial editions under this rule.
 
 ### French past tenses are practised as the card names them — 2026-11-16
 

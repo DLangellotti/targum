@@ -39,7 +39,7 @@ from ...ids import block_id
 from ...models import BlockKind, Document
 from ..base import Paragraph, blocks_from_paragraphs, build_document, normalize
 from ..url import get
-from .sefaria import USABLE, plain
+from .sefaria import SHELF, plain
 
 INDEX = "Siddur Ashkenaz"
 SCHEMA = "https://www.sefaria.org/api/v2/raw/index/Siddur%20Ashkenaz"
@@ -163,10 +163,10 @@ def units(ref: str, language: str) -> list[str] | None:
     edition = editions[0]
 
     licence = (edition.get("license") or "").strip()
-    if licence not in USABLE:
+    if licence not in SHELF:
         raise TargumError(
             f"'{version}' is licensed {licence or 'unclearly'}, which targum may not serve.",
-            "Only public domain, CC0 and CC-BY editions go on the shelf.",
+            "Only public domain, CC0, CC-BY and CC-BY-NC editions go on the shelf.",
         )
     text = edition.get("text") or []
     return [normalize(plain(str(line))).strip() for line in text if isinstance(line, str)]

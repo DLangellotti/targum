@@ -116,18 +116,38 @@ def test_the_registry_knows_the_scheme() -> None:
 # -- what is refused ----------------------------------------------------------
 
 
-def test_a_noncommercial_edition_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The trap this exists for.
+def test_a_noncommercial_edition_is_served_as_commons(monkeypatch: pytest.MonkeyPatch) -> None:
+    """targum is a free commons for Jewish texts (David, 2026-12-01, targum-internal#759).
 
-    `Metsudah Chumash, Metsudah Publications, 2009` is CC-BY; `… 2009 [with Onkelos
-    translation]` is CC-BY-NC, which a paid product may not use. They differ by a
-    bracketed suffix, so the licence is asserted rather than the name trusted.
+    NonCommercial bites on the offering, and reading one of these never needs a plan or
+    credits (design.md §12, 2026-11-17). So exactly CC-BY-NC is served, and its licence
+    travels on the document for the price rule to read.
     """
     body = json.loads((FIXTURES / "ruth.en.json").read_text(encoding="utf-8"))
     body["versions"][0]["license"] = "CC-BY-NC"
     monkeypatch.setattr(sefaria, "get", lambda url: json.dumps(body))
+    document = sefaria.SefariaFetcher().load("en:Ruth")
+    assert document.blocks
+
+
+@pytest.mark.parametrize("licence", ["CC-BY-NC-SA", "CC-BY-NC-ND", "CC-BY-ND", "unknown", ""])
+def test_a_licence_outside_the_shelf_is_refused(
+    monkeypatch: pytest.MonkeyPatch, licence: str
+) -> None:
+    """CC-BY-NC is admitted and nothing near it: ShareAlike would carry onto what a build
+    derives, NoDerivatives forbids a build at all, and an unknown licence is not free."""
+    body = json.loads((FIXTURES / "ruth.en.json").read_text(encoding="utf-8"))
+    body["versions"][0]["license"] = licence
+    monkeypatch.setattr(sefaria, "get", lambda url: json.dumps(body))
     with pytest.raises(TargumError, match="may not serve"):
         sefaria.SefariaFetcher().load("en:Ruth")
+
+
+def test_onkelos_is_torat_emet_in_every_book() -> None:
+    """The edition the shelf was built from, under the title Sefaria gives it since
+    2026-12-01 (targum-internal#758)."""
+    assert set(sefaria.ONKELOS.values()) == {"Torat Emet"}
+    assert len(sefaria.ONKELOS) == 5
 
 
 def test_pd_is_public_domain_by_another_name(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -744,12 +764,12 @@ def genesis(language: str) -> Any:
 
 
 def test_onkelos_is_pinned_to_the_one_edition_that_may_be_served() -> None:
-    """Three Onkelos texts on Sefaria and one that is public domain. The pin is the edition
-    and not a name match, so the CC-BY-SA Yemenite text and the CC-BY-NC Metsudah cannot
-    be reached by a title that happens to contain the word."""
+    """Several Onkelos texts on Sefaria and one the shelf reads, Torat Emet's. The pin is
+    the edition and not a name match, so the CC-BY-SA Yemenite text and the Metsudah text,
+    pointed differently, cannot be reached by a title that happens to contain the word."""
     for book in ("Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy"):
-        assert sefaria.version_for("arc", book) == f"Onkelos {book}"
-        assert sefaria.version_for("arc", f"{book} 3-4") == f"Onkelos {book}"
+        assert sefaria.version_for("arc", book) == "Torat Emet"
+        assert sefaria.version_for("arc", f"{book} 3-4") == "Torat Emet"
     assert sefaria.asked_as("Genesis 1-2", "arc") == "Onkelos Genesis 1-2"
     assert sefaria.asked_as("Genesis 1-2", "he") == "Genesis 1-2"
 
@@ -832,19 +852,19 @@ def test_onkelos_is_asked_for_as_its_own_index_in_hebrew_letters(
     monkeypatch.setattr(sefaria, "get", get)
     document = sefaria.SefariaFetcher().load("arc:Genesis 1-2")
     assert asked == [
-        "https://www.sefaria.org/api/v3/texts/Onkelos%20Genesis%201-2"
-        "?version=hebrew|Onkelos%20Genesis"
+        "https://www.sefaria.org/api/v3/texts/Onkelos%20Genesis%201-2?version=hebrew|Torat%20Emet"
     ]
     assert document.language == "arc"
     assert document.source == "sefaria:arc:Genesis 1-2"
 
 
-@pytest.mark.parametrize("licence", ["CC-BY-SA", "CC-BY-NC"])
+@pytest.mark.parametrize("licence", ["CC-BY-SA", "CC-BY-NC-SA", "CC-BY-NC-ND", "unknown", ""])
 def test_an_onkelos_under_a_licence_the_shelf_refuses_is_refused(
     monkeypatch: pytest.MonkeyPatch, licence: str
 ) -> None:
     """Asserted at fetch, not assumed from the pin: an edition can change what it points
-    at, and the two other Onkelos texts on Sefaria carry exactly these two licences."""
+    at. The Taj Onkelos is CC-BY-SA; CC-BY-NC is Torat Emet's own and is served
+    (targum-internal#759)."""
     body = json.loads((FIXTURES / "onkelos-genesis-1-2.arc.json").read_text(encoding="utf-8"))
     body["versions"][0]["license"] = licence
     monkeypatch.setattr(sefaria, "get", lambda url: json.dumps(body))

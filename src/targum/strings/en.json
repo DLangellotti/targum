@@ -5070,5 +5070,8 @@
   "parasha.page.aliyah-n": "Aliyah {n}",
   "series.subscribe.slow": "Still saving…",
   "series.subscribe.failed": "We couldn't save that. Try again.",
-  "series.subscribe.offline": "You're offline. Subscribe when you're back."
+  "series.subscribe.offline": "You're offline. Subscribe when you're back.",
+  "foot.support": "Support targum",
+  "about.page.targum-is-free": "targum is free. If it helps you, you can support it.",
+  "about.page.support-link": "Buy targum a coffee"
 }

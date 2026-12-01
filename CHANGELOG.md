@@ -6,6 +6,12 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Added
+- Jewish texts under CC BY-NC can join the shelf now that targum is a free commons: the
+  Sefaria and siddur fetches take exactly CC-BY-NC beside public domain, CC0 and CC-BY,
+  and still refuse ShareAlike, NoDerivatives and unknown licences. Onkelos is read from
+  Torat Emet's edition, the same text Sefaria now credits to it, so the rest of the Torah
+  in Aramaic can be built again (targum-internal#758, #759). A Support targum link sits in
+  the foot and on /about once `TARGUM_DONATE_URL` is set; a gift unlocks nothing.
 - Three stories from Daniel on the Aramaic shelf, a short passage at a time: the lions'
   den, the fiery furnace and the writing on the wall, nine passages of 7 to 14 verses,
   all of them Aramaic, each with the English the `daniel` row reads and a line naming a

@@ -198,15 +198,29 @@ def test_the_two_sides_claim_each_other(offline: None) -> None:
     assert parallel.parallel_key(hebrew) is not None
 
 
-def test_an_edition_this_shelf_may_not_serve_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
-    def restricted(url: str) -> str:
+def _licensed(licence: str):  # type: ignore[no-untyped-def]
+    def answer(url: str) -> str:
         if url == siddur.SCHEMA:
             return json.dumps({"schema": SCHEMA})
-        return json.dumps({"versions": [{"license": "CC-BY-NC", "text": ["x"]}]})
+        return json.dumps({"versions": [{"license": licence, "text": ["x"]}]})
 
-    monkeypatch.setattr(siddur, "get", restricted)
+    return answer
+
+
+@pytest.mark.parametrize("licence", ["CC-BY-NC-SA", "CC-BY-SA", "CC-BY-NC-ND", "unknown", ""])
+def test_an_edition_this_shelf_may_not_serve_is_refused(
+    monkeypatch: pytest.MonkeyPatch, licence: str
+) -> None:
+    monkeypatch.setattr(siddur, "get", _licensed(licence))
     with pytest.raises(TargumError, match="may not serve"):
         siddur.SiddurFetcher().load("Weekday, Minchah")
+
+
+def test_a_noncommercial_edition_is_served_as_commons(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The same commons rule as `sefaria` (targum-internal#759)."""
+    monkeypatch.setattr(siddur, "get", _licensed("CC-BY-NC"))
+    document = siddur.SiddurFetcher().load("Weekday, Minchah")
+    assert document.blocks
 
 
 def test_a_service_with_nothing_in_it_says_so(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -24,6 +24,16 @@
   <div class="card">
   <h1>{{ t("about.page.targum-is-built-in-public", "targum is built in public") }}</h1>
 
+  {#- targum is free, and a gift keeps it so (design.md §12, "Gifts keep targum free, and a
+      gift unlocks nothing", 2026-12-01). Drawn only once there is somewhere to give. -#}
+  {%- if donate_url() %}
+  <section class="support">
+    <h2>{{ t("foot.support", "Support targum") }}</h2>
+    <p>{{ t("about.page.targum-is-free", "targum is free. If it helps you, you can support it.") }}
+      <a href="{{ donate_url() }}" rel="noopener">{{ t("about.page.support-link", "Buy targum a coffee") }}</a></p>
+  </section>
+  {%- endif %}
+
   {% if work.commits %}
   {#- The two days the count runs between, not "the last 30 days": served from a wheel
       these numbers are as old as the deploy, and the sentence has to stay true for as
