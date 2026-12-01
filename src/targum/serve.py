@@ -3629,7 +3629,7 @@ class Library:
         English runs to chapter nine would refuse to sell chapter two in Russian on the
         grounds that it already exists.
         """
-        from .models import SegmentedDocument, Translation, read_artifact
+        from .models import SegmentedDocument, Translation, is_withheld, read_artifact
         from .render.builder import split_sections
 
         segmented = read_artifact(SegmentedDocument, folder / "segments.json")
@@ -3640,13 +3640,19 @@ class Library:
             # One section is a targum, not a book. A tree of one is furniture.
             return []
         done: set[str] = set()
+        withheld = False
         for path in sorted((folder / "translations").glob("*.json")):
             translation = read_artifact(Translation, path)
             if translation is None:
                 continue
             if target and translation.target_language != target:
                 continue
+            withheld = withheld or is_withheld(translation)
             done |= {sid for sid, text in translation.segments.items() if text}
+        if withheld:
+            # A Jewish text with no English by choice (targum-internal#774): every
+            # chapter is as ready as it will be, so nothing asks to buy one.
+            done |= {sid for section in sections for sid in section.segment_ids}
         return [
             {
                 "number": section.number,

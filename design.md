@@ -403,6 +403,29 @@ withdraws it with no new cut. The spoken reading, Rabbi Dan Be'eri's, stays and 
 reading a portion opens on. The chanting comes back only as an Orthodox recording
 chanted by men, under a licence targum may use.
 
+### The English beside a Jewish text is an Orthodox translation, or none — 2026-12-01
+
+David, 2026-12-01: only Orthodox Jewish sources (targum-internal#774). The English beside
+a Jewish text on the shelf is an Orthodox translation, and where none fits under a licence
+the shelf may serve, the text has no English rather than another one:
+
+- the Prophets and Writings Metsudah and Silverstein leave read the Koren Jerusalem Bible
+  (CC BY-NC), in place of JPS 1917;
+- the Mishnah reads the William Davidson Edition, Silverstein's Mishna with Bartenura or
+  Sola and Raphall, tractate by tractate, in place of Kulp's Mishnah Yomit; twenty-two
+  tractates have none of them;
+- the Mishneh Torah's Gifts to the Poor and Rest on the Tenth read Touger, in place of
+  Meszler and the Community Translation;
+- Targum Jonathan on the Torah and on Isaiah have no English, since Etheridge and Pauli
+  were not Jewish and nothing Orthodox covers them.
+
+A text with no English opens on its own text alone, with its words to tap and their
+meanings, and no English column (`catalogue.english_withheld`): a Sefaria row whose
+`translations` is empty says so. Nothing is bought for it, at a press, at a seed or at the
+reader's asking for the next chapter, since a machine English is not an Orthodox source
+either; building it costs nothing. `targum english` brings every built copy into line
+with the catalogue's English, so a reader never shows an English its credit does not name.
+
 ### From the Aramaic side, Onkelos is the text — 2026-12-01
 
 David, 2026-12-01 (targum-internal#770). A portion opened from the Aramaic side read the

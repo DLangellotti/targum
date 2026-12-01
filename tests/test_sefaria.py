@@ -267,10 +267,9 @@ def test_a_book_with_no_chosen_english_is_refused() -> None:
     The example has moved twice, which is the point of writing it down. It was Jonah
     while Jonah's only Orthodox English was CC-BY-NC; it became Jeremiah when Jonah went
     on the shelf in JPS 1917; and Jeremiah went on the same way on 2026-09-01, with the
-    eight other books that finished the Tanakh. So there is no book of the Tanakh left to
-    use, and the example is a text outside it — which is what the refusal is really for
-    now. The licence stopped deciding this a while ago: JPS is public domain and covers
-    every book. The choosing is editorial.
+    eight other books that finished the Tanakh. Since 2026-12-01 every one of the twenty
+    reads Koren (CC-BY-NC, through the commons). So there is no book of the Tanakh left
+    to use, and the example is a text outside it.
     """
     with pytest.raises(TargumError, match="no English edition"):
         sefaria.version_for("en", "Zohar")
@@ -283,6 +282,42 @@ def test_every_book_of_the_tanakh_now_names_one() -> None:
     assert len(sefaria.ENGLISH) == 39
     for book in ("Jeremiah", "Ezekiel", "Hosea", "Micah", "Nehemiah", "II Chronicles"):
         assert sefaria.version_for("en", book)
+
+
+#: The English that came off on 2026-12-01 (targum-internal#774): not Orthodox, or not
+#: Jewish. None of them may be pinned again.
+RETIRED = (
+    "The Holy Scriptures: A New Translation (JPS 1917)",
+    "Mishnah Yomit by Dr. Joshua Kulp",
+    "The Targum of Jonathan ben Uzziel, trans. J. W. Etheridge, London, 1862",
+    'London "Chaldee Paraphrase," 1871',
+    "Gifts for the Poor, Trans. by Joseph B. Meszler, Williamsburg, Virginia, 2003",
+)
+
+
+def test_no_english_that_came_off_is_pinned_anywhere() -> None:
+    pinned = {
+        *sefaria.ENGLISH.values(),
+        *sefaria.MISHNAH_ENGLISH.values(),
+        *sefaria.TARGUM_ENGLISH.values(),
+        *(pair.english for pair in sefaria.BEYOND_TANAKH.values()),
+        sefaria.MISHNAH.english,
+    }
+    assert not pinned & set(RETIRED)
+    # The Community Translation stays only beside Targum Jonathan on Jonah.
+    assert sefaria.BEYOND_TANAKH["Mishneh Torah, Rest on the Tenth of Tishrei"].english == (
+        sefaria.TOUGER
+    )
+
+
+def test_the_prophets_jps_held_read_koren() -> None:
+    """Measured 2026-12-01: every one of the twenty has Koren's verses one for one."""
+    for book in ("Joshua", "Isaiah", "Jonah", "Malachi", "Nehemiah", "II Chronicles"):
+        assert sefaria.version_for("en", book) == sefaria.KOREN == "The Koren Jerusalem Bible"
+    assert sefaria.version_for("en", "Jonah 1:1-6") == sefaria.KOREN
+    # Metsudah and Silverstein are where they were.
+    assert sefaria.version_for("en", "I Samuel").startswith("The Metsudah Tanach")
+    assert "Silverstein" in sefaria.version_for("en", "Psalms")
 
 
 # -- works that are not Tanakh ------------------------------------------------
@@ -350,12 +385,20 @@ def test_the_tanakh_is_still_scripture() -> None:
         assert is_biblical(source), source
 
 
-def test_the_mishnah_is_pinned_once_rather_than_sixty_three_times() -> None:
-    """One pair of editions covers the whole work, so a row per tractate would be
-    sixty-three chances to mistype a version title that is the same on all of them."""
+def test_the_mishnah_s_hebrew_is_one_edition_and_its_english_is_orthodox_or_none() -> None:
+    """One Hebrew edition covers the whole work. The English is chosen tractate by
+    tractate since Kulp's came off (2026-12-01, targum-internal#774): the first Orthodox
+    English that fits Torat Emet unit for unit, and none where nothing fits."""
     for ref in ("Mishnah Berakhot", "Mishnah Kelim", "Mishnah Bikkurim 1-3"):
         assert sefaria.version_for("he", ref) == "Torat Emet 357"
-        assert sefaria.version_for("en", ref) == "Mishnah Yomit by Dr. Joshua Kulp"
+    assert sefaria.version_for("en", "Mishnah Berakhot") == "William Davidson Edition - English"
+    assert "Silverstein" in sefaria.version_for("en", "Mishnah Eduyot")
+    assert sefaria.version_for("en", "Mishnah Yadayim") == "Eighteen Treatises from the Mishna"
+    for ref in ("Mishnah Kelim", "Mishnah Bikkurim 1-3", "Mishnah Peah"):
+        with pytest.raises(TargumError, match="no English edition"):
+            sefaria.version_for("en", ref)
+    assert len(sefaria.MISHNAH_ENGLISH) == 41
+    assert all(sefaria.is_mishnah(book) for book in sefaria.MISHNAH_ENGLISH)
 
 
 def test_the_one_tractate_that_is_not_called_mishnah_something() -> None:
@@ -802,17 +845,19 @@ def test_every_other_targum_is_asked_for_by_its_own_index_and_pinned() -> None:
     assert len(sefaria.TARGUMS) == 36, "5 Pseudo-Jonathan, 21 Prophets, 8 Writings, 2 Chronicles"
 
 
-def test_a_targum_has_english_only_where_a_complete_one_may_be_served() -> None:
-    """Measured verse by verse: Etheridge's Pseudo-Jonathan, the 1871 Isaiah and the
-    Community Translation of Jonah are whole. Every other English is mostly holes, and
-    the reader would be an em dash on most lines — so it is refused and the Aramaic is
-    built alone."""
-    assert sefaria.version_for("en", "Targum Jonathan on Numbers").startswith(
-        "The Targum of Jonathan ben Uzziel, trans. J. W. Etheridge"
-    )
-    assert sefaria.version_for("en", "Targum Jonathan on Isaiah") == (
-        'London "Chaldee Paraphrase," 1871'
-    )
+def test_a_targum_has_english_only_where_a_complete_jewish_one_may_be_served() -> None:
+    """The Community Translation of Jonah is whole. Etheridge's Pseudo-Jonathan and the
+    1871 Isaiah were whole too, and came off on 2026-12-01 because neither translator was
+    Jewish (targum-internal#774); Metsudah's Yalkut fills 6% to 12% of Pseudo-Jonathan's
+    verses, so nothing replaces them. Every other English is mostly holes, and the reader
+    would be an em dash on most lines, so it is refused and the Aramaic is built alone."""
+    for ref in (
+        "Targum Jonathan on Numbers",
+        "Targum Jonathan on Genesis",
+        "Targum Jonathan on Isaiah",
+    ):
+        with pytest.raises(TargumError, match="no English edition"):
+            sefaria.version_for("en", ref)
     assert sefaria.version_for("en", "Targum Jonathan on Jonah") == "Sefaria Community Translation"
     with pytest.raises(TargumError, match="no English edition of Aramaic Targum to Psalms"):
         sefaria.version_for("en", "Aramaic Targum to Psalms")

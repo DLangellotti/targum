@@ -66,7 +66,7 @@ def test_the_mishnah_arrives_a_perek_a_heading_and_a_mishnah_a_verse() -> None:
 
 def test_the_dafs_mishnah_is_not_the_shelfs_mishnah() -> None:
     """Romm, the Vilna printer, so the Mishnah is in the daf's own edition family — not
-    Torat Emet, which the Mishnah shelf reads pointed and paired with Kulp's English."""
+    Torat Emet, which the Mishnah shelf reads pointed and paired with its English."""
     assert daf.MISHNAH == "Mishnah, ed. Romm, Vilna 1913"
     assert sefaria.MISHNAH.hebrew != daf.MISHNAH
     assert sefaria.version_for("he", "Mishnah Berakhot") == sefaria.MISHNAH.hebrew

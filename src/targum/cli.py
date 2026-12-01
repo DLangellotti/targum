@@ -1683,6 +1683,59 @@ def _targums(where: Path) -> list[Path]:
     return found
 
 
+@app.command(name="english")
+def english_command(
+    out: Annotated[
+        Path | None,
+        typer.Option("--out", help="Where your targums are. Default: ./targum-out"),
+    ] = None,
+    only: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--only", help="Only this targum: its folder name, or home/name. Again for more."
+        ),
+    ] = None,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Say what would change, and change nothing.")
+    ] = False,
+) -> None:
+    """Bring every built copy's English into line with the catalogue (targum-internal#774).
+
+    For each Sefaria text, on the shared shelf, in the weekly and in every reader's home:
+    the English its catalogue row names is fetched again and paired with the Hebrew by
+    numbering, and written where it differs; where the row names none, the copy's
+    published English is taken away and the English withheld. Costs nothing — no model is
+    asked anything — leaves the Hebrew and its words alone, and a second run changes
+    nothing. Run `targum rebuild` after it, which writes the pages from these files.
+    """
+    from . import english as english_module
+
+    root = out or Path.cwd() / "targum-out"
+    folders = sorted(_targums(root)) if root.is_dir() else []
+    if only:
+        folders = _only(folders, only)
+    done = english_module.refresh_all(folders, dry_run=dry_run)
+    said = "would change" if dry_run else "changed"
+    for one in done:
+        if one.outcome in ("written", "withheld"):
+            gone = f" (took away {', '.join(one.removed)})" if one.removed else ""
+            what = "its English withheld" if one.outcome == "withheld" else "English written"
+            console.print(f"  {one.folder.parent.name}/{one.folder.name}: {what}{gone}")
+    counts = {key: sum(1 for one in done if one.outcome == key) for key in
+              ("written", "withheld", "kept", "skipped")}  # fmt: skip
+    reasons: dict[str, int] = {}
+    for one in done:
+        if one.outcome == "skipped":
+            reasons[one.why] = reasons.get(one.why, 0) + 1
+    for why, many in sorted(reasons.items(), key=lambda item: -item[1]):
+        console.print(f"[dim]  skipped {many}: {why}[/dim]")
+    console.print(
+        f"{counts['written'] + counts['withheld']} {said} "
+        f"({counts['written']} English written, {counts['withheld']} withheld), "
+        f"{counts['kept']} already in line, {counts['skipped']} skipped."
+    )
+
+
 @app.command()
 def marks(
     out: Annotated[
@@ -2930,7 +2983,9 @@ def seed(
             translations=[rendering.source for rendering in entry.translations],
             lemmatizer=shared_lemmatizer,
             # Machine-translated only where nothing published exists, and then under the
-            # model it was translated with, so the cache answers rather than the API.
+            # model it was translated with, so the cache answers rather than the API. A
+            # Jewish text with no English by choice is built free, on its own text alone
+            # (`catalogue.english_withheld`, targum-internal#774).
             machine=None,
             difficulty=True,
             notify=lambda message: console.print(f"[dim]{message}[/dim]"),

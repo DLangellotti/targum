@@ -12,6 +12,24 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   refuses the files, and a portion already cut is served without its Chanted switch or
   credit. Rabbi Dan Be'eri's spoken reading stays and is what a portion plays.
 
+### Changed
+- The English beside a Jewish text is an Orthodox translation, or none (David,
+  2026-12-01, targum-internal#774). The twenty books of the Prophets and Writings that
+  read JPS 1917, and the Jonah stories with their Aramaic twins, read the Koren Jerusalem
+  Bible (CC-BY-NC). The Mishnah's English is chosen tractate by tractate in place of
+  Kulp's Mishnah Yomit: the William Davidson Edition for 38, Silverstein's Mishna with
+  Bartenura for Eduyot and Avot, and Sola and Raphall for Yadayim; the other 22 have no
+  English. The Mishneh Torah's Gifts to the Poor and Rest on the Tenth read Touger.
+  Etheridge's Targum Jonathan on the Torah and Pauli's Isaiah targum, neither translator
+  Jewish, came off with nothing in their place. A Sefaria row with no English opens on
+  its own text alone, with its words to tap and no English column, and is built free: no
+  machine English is bought for it at a press, a seed or the reader's asking for the next
+  chapter (`catalogue.english_withheld`). `targum english` brings every built copy into
+  line with the catalogue's English, free and idempotent, and the deploy runs it before
+  the rebuild so a credit never names an English the page does not show. A footnote with
+  italics inside it is now read whole. `scripts/orthodox_english.py` rewrites a
+  catalogue to match.
+
 ### Fixed
 - The Tanakh map's Read through now counts the sections you finish in a Torah portion, a
   haftarah or a daily page. Those readings are cut outside the library, so their sections

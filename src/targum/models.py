@@ -759,6 +759,16 @@ class Translation(Artifact):
         return direction_for(self.target_language)
 
 
+#: The kind of a rendering that is an English withheld by choice (targum-internal#774):
+#: no lines, written so a Jewish text with no Orthodox English opens on its own text.
+WITHHELD = "withheld"
+
+
+def is_withheld(translation: Translation) -> bool:
+    """Whether a rendering is an English withheld by choice rather than a translation."""
+    return translation.kind == WITHHELD
+
+
 class Vocalization(Artifact):
     """The pointed form of each segment, for the reader's nikkud toggle.
 
