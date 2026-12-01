@@ -6,6 +6,13 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Added
+- The Gemara, pointed: an amud of the Bavli is read from Sefaria's William Davidson
+  Edition as `sefaria:arc:Shabbat 31a:5-9`, the Vocalized Aramaic beside Steinsaltz's
+  English, segment for segment, headed by its page as a printed Gemara names it
+  (`שבת ל״א.`). All 37 tractates, CC-BY-NC, so it is on the shelf through the commons.
+  The first set from it is Four stories from the Talmud, eight short passages the Gemara
+  tells in its own Aramaic: Honi's seventy-year sleep, Rabbi Akiva and his wife, Rabbi
+  Yochanan and Resh Lakish, and Kamtza and Bar Kamtza (targum-internal#761).
 - Jewish texts under CC BY-NC can join the shelf now that targum is a free commons: the
   Sefaria and siddur fetches take exactly CC-BY-NC beside public domain, CC0 and CC-BY,
   and still refuse ShareAlike, NoDerivatives and unknown licences. Onkelos is read from
