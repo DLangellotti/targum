@@ -48,6 +48,18 @@ _SAME_AS = {"published": "sefaria"}
 #: raises rather than guessing if the two ever stop lining up.
 _COMMENTARY_ON = re.compile(r"^[A-Z][A-Za-z]+ on (?P<book>.+)$")
 
+#: The targums of the Prophets and the Writings, by the titles Sefaria files them under
+#: (`sefaria.TARGUMS`): `Targum Jonathan on Jonah`, `Aramaic Targum to Ruth`, `Targum of I
+#: Chronicles`. Each translates its book verse for verse and is numbered as it is, the way
+#: Onkelos is, so it keys as the book and pairs with the book's own English by numbering
+#: (targum-internal#772: Jonah in Aramaic beside the JPS Jonah). Not the Torah's:
+#: `Targum Jonathan on Genesis` is Pseudo-Jonathan, an edition of its own that keys as
+#: itself, and Onkelos is the Torah's targum (`sefaria:arc:Genesis` already keys as it).
+_TARGUM_OF = re.compile(
+    r"^(?:Targum Jonathan on|Aramaic Targum to|Targum of) "
+    r"(?P<book>(?!(?:Genesis|Exodus|Leviticus|Numbers|Deuteronomy)\b).+)$"
+)
+
 
 def parallel_key(document: object) -> str | None:
     """What this document is, if it came from somewhere that pairs by construction.
@@ -65,7 +77,7 @@ def parallel_key(document: object) -> str | None:
         rest = tail
     scheme = _SAME_AS.get(scheme.lower(), scheme.lower())
     named = " ".join(rest.split())
-    commented = _COMMENTARY_ON.match(named)
+    commented = _TARGUM_OF.match(named) or _COMMENTARY_ON.match(named)
     if commented is not None:
         named = commented.group("book")
     return f"{scheme}:{named.lower()}"
