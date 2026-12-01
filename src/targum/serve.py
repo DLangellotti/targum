@@ -17533,8 +17533,17 @@ class Handler(BaseHTTPRequestHandler):
 
         counted = coverage_module.read_map()
         verses = {ref: chapter.verses for ref, chapter in counted.chapters.items()}
+        # The portions and daily pages are cut outside the library, so their sections are
+        # read off their own pages (David, 2026-12-01: finished portions had no checks).
+        from .parasha.verses import cut_verses
+
+        try:
+            cut = cut_verses()
+        except Exception:  # noqa: BLE001 - no corpus is a map without its portions
+            log.exception("could not read the cut readings' verses")
+            cut = {}
         return occurrences_module.finished_chapters(
-            self.store.finished(person.id), folder_for, "he", verses
+            self.store.finished(person.id), folder_for, "he", verses, cut
         )
 
     @staticmethod

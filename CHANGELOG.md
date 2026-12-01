@@ -5,6 +5,12 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
+### Fixed
+- The Tanakh map's Read through now counts the sections you finish in a Torah portion, a
+  haftarah or a daily page. Those readings are cut outside the library, so their sections
+  were never counted; their verses are now read off their own pages, and every portion
+  already finished shows its checks.
+
 ### Added
 - The Gemara, pointed: an amud of the Bavli is read from Sefaria's William Davidson
   Edition as `sefaria:arc:Shabbat 31a:5-9`, the Vocalized Aramaic beside Steinsaltz's
