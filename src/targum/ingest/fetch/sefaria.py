@@ -113,36 +113,19 @@ COMMONS = frozenset({"CC-BY-NC"})
 SHELF = USABLE | COMMONS
 
 # Exact titles, checked against the licence the API reports for each. Hebrew is one
-# edition throughout; English is whichever Orthodox translation covers the book, because
-# an Orthodox reader is who most of this shelf is for and JPS is not what they reach for.
+# edition throughout; English is an Orthodox translation, because the sources for Jewish
+# texts are Orthodox Jewish ones (David, 2026-12-01, targum-internal#774; design.md §12).
 HEBREW = "Tanach with Ta'amei Hamikra"
 
-#: The fallback English, named once so the eleven books that use it are obviously the
-#: same decision rather than eleven separate ones — and so removing it is one search.
-JPS = "The Holy Scriptures: A New Translation (JPS 1917)"
+#: The Koren Jerusalem Bible (Harold Fisch, Koren Publishers), CC-BY-NC, so served through
+#: `COMMONS`. It replaced JPS 1917 on 2026-12-01 for every book that had it, the twenty
+#: Metsudah and Silverstein leave. Measured that day against `HEBREW`, book by book: the
+#: same chapters and the same number of verses in each, no markup, and no verse empty but
+#: two in Joshua.
+KOREN = "The Koren Jerusalem Bible"
 
 # Metsudah covers Torah, the Five Megillot and part of Nevi'im; Silverstein's Rashi
-# Ketuvim covers the rest of what is worth reading. A book with neither is not on the
-# shelf — which is why there is no Jonah here, its only Orthodox English being CC-BY-NC.
-#
-# JPS 1917 is public domain and covers every book in the Tanakh, so nothing legal keeps a
-# book off this list. What kept these eleven off was editorial: JPS is not the English an
-# Orthodox reader reaches for, and its 1917 register — thee, thou, hath — is a second
-# language to learn on top of the Hebrew.
-#
-# They are here anyway, deliberately and for now, because the alternative was worse: the
-# recordings of these books are cut and aligned and were reaching nobody. A shelf that
-# offers Isaiah in dated English is more use than one that does not offer Isaiah. Replace
-# each of them the moment an Orthodox English under a usable licence exists, and take the
-# JPS line out when you do — the recording and the Hebrew do not change, so it is a
-# one-line swap and a rebuild.
-#
-# The nine that finished the Tanakh joined them on 2026-09-01, on the same reasoning and
-# for a second one: Nach Yomi reads a chapter of Nevi'im or Ketuvim every day and walks
-# all thirty-four books, so a daily page built on twenty-five of them would have stopped
-# at the first book that was not there. Jeremiah and Ezekiel are the two largest absences
-# on this shelf by a wide margin; Chronicles is the one nobody misses until a cycle
-# reaches it.
+# Ketuvim the Psalms, Proverbs, Job, Daniel and Ezra; Koren the rest.
 ENGLISH: dict[str, str] = {
     "Genesis": "Metsudah Chumash, Metsudah Publications, 2009",
     "Exodus": "Metsudah Chumash, Metsudah Publications, 2009",
@@ -165,28 +148,32 @@ ENGLISH: dict[str, str] = {
     # on the edition already here rather than on a new decision about which English.
     "Daniel": "The Rashi Ketuvim by Rabbi Shraga Silverstein",
     "Ezra": "The Rashi Ketuvim by Rabbi Shraga Silverstein",
-    # Provisional, on JPS 1917. See the note above before adding another.
-    "Joshua": JPS,
-    "II Kings": JPS,
-    "Isaiah": JPS,
-    "Jonah": JPS,
-    "Obadiah": JPS,
-    "Nahum": JPS,
-    "Habakkuk": JPS,
-    "Zephaniah": JPS,
-    "Haggai": JPS,
-    "Zechariah": JPS,
-    "Malachi": JPS,
-    # The nine that complete it.
-    "Jeremiah": JPS,
-    "Ezekiel": JPS,
-    "Hosea": JPS,
-    "Joel": JPS,
-    "Amos": JPS,
-    "Micah": JPS,
-    "Nehemiah": JPS,
-    "I Chronicles": JPS,
-    "II Chronicles": JPS,
+    # Koren, for the twenty books neither of the above covers.
+    **{
+        book: KOREN
+        for book in (
+            "Joshua",
+            "II Kings",
+            "Isaiah",
+            "Jeremiah",
+            "Ezekiel",
+            "Hosea",
+            "Joel",
+            "Amos",
+            "Obadiah",
+            "Jonah",
+            "Micah",
+            "Nahum",
+            "Habakkuk",
+            "Zephaniah",
+            "Haggai",
+            "Zechariah",
+            "Malachi",
+            "Nehemiah",
+            "I Chronicles",
+            "II Chronicles",
+        )
+    },  # fmt: skip
 }
 
 
@@ -260,7 +247,71 @@ RASHI_TORAH: dict[str, Pair] = {
 #: text — and it re-divides the mishnayot, sets them stichometrically, and prints their
 #: numerals inside the text, so it cannot pair with an English numbered to the printed
 #: division. Bikkurim is the exception that proves it: see the note in the catalogue.
-MISHNAH = Pair("Torat Emet 357", "Mishnah Yomit by Dr. Joshua Kulp")
+MISHNAH = Pair("Torat Emet 357", "")
+
+#: The Mishnah's English, tractate by tractate, Orthodox only (David, 2026-12-01,
+#: targum-internal#774). Kulp's Mishnah Yomit (Conservative Yeshiva) was beside all
+#: sixty-three and came off that day. Each tractate takes the first of these that fits
+#: Torat Emet 357 unit for unit — the same chapters, no English chapter longer than its
+#: Hebrew, not one mishnah missing or empty — measured against the API that day:
+#:
+#: * the William Davidson Edition's English (Koren, Steinsaltz), CC-BY-NC, the English the
+#:   Gemara on the shelf already reads; it fits all thirty-eight tractates it covers;
+#: * Rabbi Shraga Silverstein's Mishna with Bartenura, CC-BY, whose English carries
+#:   Bartenura's explanation in brackets;
+#: * Sola and Raphall's Eighteen Treatises (London, 1843), public domain.
+#:
+#: Twenty-two have none of them: Bikkurim, Challah, Demai, Kelim, Kilayim, Kinnim,
+#: Maaser Sheni, Maasrot, Makhshirin, Middot, Mikvaot, Negaim, Oholot, Oktzin, Orlah,
+#: Parah, Peah, Sheviit, Tahorot, Terumot, Tevul Yom, Zavim. Those have no English, and
+#: a tractate with none is not translated by a machine at a deploy either (`cli.seed`);
+#: a reader who presses Build is quoted for one as for any untranslated text.
+_DAVIDSON = "William Davidson Edition - English"
+_SILVERSTEIN = "The Mishna with Obadiah Bartenura by Rabbi Shraga Silverstein"
+_SOLA = "Eighteen Treatises from the Mishna"
+MISHNAH_ENGLISH: dict[str, str] = {
+    "Mishnah Arakhin": _DAVIDSON,
+    "Mishnah Avodah Zarah": _DAVIDSON,
+    "Mishnah Bava Batra": _DAVIDSON,
+    "Mishnah Bava Kamma": _DAVIDSON,
+    "Mishnah Bava Metzia": _DAVIDSON,
+    "Mishnah Beitzah": _DAVIDSON,
+    "Mishnah Bekhorot": _DAVIDSON,
+    "Mishnah Berakhot": _DAVIDSON,
+    "Mishnah Chagigah": _DAVIDSON,
+    "Mishnah Chullin": _DAVIDSON,
+    "Mishnah Eduyot": _SILVERSTEIN,
+    "Mishnah Eruvin": _DAVIDSON,
+    "Mishnah Gittin": _DAVIDSON,
+    "Mishnah Horayot": _DAVIDSON,
+    "Mishnah Keritot": _DAVIDSON,
+    "Mishnah Ketubot": _DAVIDSON,
+    "Mishnah Kiddushin": _DAVIDSON,
+    "Mishnah Makkot": _DAVIDSON,
+    "Mishnah Megillah": _DAVIDSON,
+    "Mishnah Meilah": _DAVIDSON,
+    "Mishnah Menachot": _DAVIDSON,
+    "Mishnah Moed Katan": _DAVIDSON,
+    "Mishnah Nazir": _DAVIDSON,
+    "Mishnah Nedarim": _DAVIDSON,
+    "Mishnah Niddah": _DAVIDSON,
+    "Mishnah Pesachim": _DAVIDSON,
+    "Mishnah Rosh Hashanah": _DAVIDSON,
+    "Mishnah Sanhedrin": _DAVIDSON,
+    "Mishnah Shabbat": _DAVIDSON,
+    "Mishnah Shekalim": _DAVIDSON,
+    "Mishnah Shevuot": _DAVIDSON,
+    "Mishnah Sotah": _DAVIDSON,
+    "Mishnah Sukkah": _DAVIDSON,
+    "Mishnah Ta'anit": _DAVIDSON,
+    "Mishnah Tamid": _DAVIDSON,
+    "Mishnah Temurah": _DAVIDSON,
+    "Mishnah Yadayim": _SOLA,
+    "Mishnah Yevamot": _DAVIDSON,
+    "Mishnah Yoma": _DAVIDSON,
+    "Mishnah Zevachim": _DAVIDSON,
+    "Pirkei Avot": _SILVERSTEIN,
+}
 
 
 def is_mishnah(book: str) -> bool:
@@ -319,6 +370,12 @@ MUSSAR: dict[str, Pair] = {
     },
 }
 
+#: Rabbi Eliyahu Touger's Mishneh Torah (Moznaim; Chabad), CC-BY-NC through `COMMONS`. It
+#: replaced Meszler's Gifts to the Poor and the Community Translation of Rest on the Tenth
+#: on 2026-12-01 (targum-internal#774). Both fit Torat Emet 363 unit for unit, 200 of 200
+#: and 28 of 28; its footnotes are notes beside the line (`marked`), not words of it.
+TOUGER = "Mishneh Torah, trans. by Eliyahu Touger. Jerusalem, Moznaim Pub. c1986-c2007"
+
 BEYOND_TANAKH: dict[str, Pair] = {
     **MUSSAR,
     # The Kuzari's English is Hirschfeld's, and there is no Hebrew here on purpose:
@@ -365,10 +422,7 @@ BEYOND_TANAKH: dict[str, Pair] = {
         "Torat Emet 363",
         "Sefaria Edition. Translated by R. Francis Nataf, 2019",
     ),
-    "Mishneh Torah, Rest on the Tenth of Tishrei": Pair(
-        "Torat Emet 363",
-        "Sefaria Community Translation",
-    ),
+    "Mishneh Torah, Rest on the Tenth of Tishrei": Pair("Torat Emet 363", TOUGER),
     "Mishneh Torah, Shofar, Sukkah and Lulav": Pair(
         "Torat Emet 363",
         "Sefaria Edition. Translated by R. Francis Nataf, 2019",
@@ -378,10 +432,7 @@ BEYOND_TANAKH: dict[str, Pair] = {
         "Sefaria Edition. Translated by R. Francis Nataf, 2019",
     ),
     # Sefer Zeraim, Sefer Shoftim
-    "Mishneh Torah, Gifts to the Poor": Pair(
-        "Torat Emet 363",
-        "Gifts for the Poor, Trans. by Joseph B. Meszler, Williamsburg, Virginia, 2003",
-    ),
+    "Mishneh Torah, Gifts to the Poor": Pair("Torat Emet 363", TOUGER),
     "Mishneh Torah, Kings and Wars": Pair(
         "Torat Emet 363",
         "Laws of Kings and Wars. trans. Reuven Brauner, 2012",
@@ -460,22 +511,14 @@ TARGUMS: dict[str, str] = {
     "Targum of II Chronicles": "Wikisource Aramaic Targum to Chronicles",
 }
 
-#: The English beside an Aramaic targum, where one is complete and may be served. Measured
-#: 2026-09-14 against each Aramaic edition, verse by verse: Etheridge's 1862 Pseudo-
-#: Jonathan fills 99% or more of every book of the Torah, the 1871 "Chaldee Paraphrase"
-#: 99.9% of Isaiah, and the Community Translation all of Jonah. Nothing else comes close.
-#: Etheridge's Onkelos covers 14% of Genesis and nothing after it; the Community Translation
-#: of the Psalms Targum 8%, of Proverbs 1%; Ginsburg's Coheleth 72%. A translation with
-#: holes in it is an em dash on most lines of the reader, so those texts carry no English
-#: here, and a build is quoted for one the way any untranslated text is.
+#: The English beside an Aramaic targum, where one is complete, may be served, and is
+#: Jewish. Etheridge's Pseudo-Jonathan (1862, a Methodist minister) and the 1871 "Chaldee
+#: Paraphrase" of Isaiah (C. W. H. Pauli, a missionary) came off on 2026-12-01 (David,
+#: targum-internal#774), and nothing replaces them: Metsudah's Yalkut, the one Orthodox
+#: English Sefaria files beside Targum Jonathan on the Torah, fills 6% to 12% of its
+#: verses. So the Torah's Targum Jonathan and Isaiah's read with no English, as the
+#: Psalms Targum already did. Jonah's is the Community Translation, complete.
 TARGUM_ENGLISH: dict[str, str] = {
-    **{
-        f"Targum Jonathan on {book}": (
-            "The Targum of Jonathan ben Uzziel, trans. J. W. Etheridge, London, 1862"
-        )
-        for book in _TORAH
-    },
-    "Targum Jonathan on Isaiah": 'London "Chaldee Paraphrase," 1871',
     "Targum Jonathan on Jonah": "Sefaria Community Translation",
 }
 
@@ -696,9 +739,20 @@ class Marked:
 
 _SMALL = re.compile(r"<small>(.*?)</small>", re.S)
 _BOLD = re.compile(r"<b>(.*?)</b>", re.S)
-_FOOTNOTE = re.compile(
-    r'<sup class="footnote-marker">(.*?)</sup>\s*<i class="footnote">(.*?)</i>', re.S
-)
+_FOOTNOTE = re.compile(r'<sup class="footnote-marker">(.*?)</sup>\s*<i class="footnote">', re.S)
+_ITALIC = re.compile(r"<i\b[^>]*>|</i>")
+
+
+def _note_end(html: str, start: int) -> tuple[str, int]:
+    """A footnote's own markup from just inside its `<i class="footnote">`, and where it
+    ends. Counted rather than matched lazily: Touger's notes italicise inside the note
+    (`the mitzvah of <i>pe'ah</i>`), and the first `</i>` is not the note's."""
+    depth = 1
+    for tag in _ITALIC.finditer(html, start):
+        depth += -1 if tag.group(0) == "</i>" else 1
+        if depth == 0:
+            return html[start : tag.start()], tag.end()
+    return html[start:], len(html)
 
 
 def marked(html: str, commentary: bool) -> Marked:
@@ -730,9 +784,11 @@ def marked(html: str, commentary: bool) -> Marked:
         else ()
     )
     notes: list[tuple[str, str, str]] = []
-    for match in _FOOTNOTE.finditer(html):
+    at = 0
+    while (match := _FOOTNOTE.search(html, at)) is not None:
+        inside, at = _note_end(html, match.end())
         before = normalize(plain(html[: match.start()])).strip()
-        note = normalize(plain(match.group(2))).strip()
+        note = normalize(plain(inside)).strip()
         numeral = normalize(plain(match.group(1))).strip()
         if note:
             notes.append((before, numeral, note))
@@ -899,7 +955,15 @@ def version_for(language: str, ref: str) -> str:
             "translated, at a price quoted first.",
         )
     if is_mishnah(book):
-        return MISHNAH.hebrew if language == "he" else MISHNAH.english
+        if language == "he":
+            return MISHNAH.hebrew
+        if book not in MISHNAH_ENGLISH:
+            raise TargumError(
+                f"targum has no English edition of {book}.",
+                "Its English is Orthodox only, and none Sefaria holds for this tractate "
+                "fits the Hebrew unit for unit.",
+            )
+        return MISHNAH_ENGLISH[book]
     beyond = BEYOND_TANAKH.get(book)
     if beyond is not None:
         chosen = beyond.hebrew if language == "he" else beyond.english

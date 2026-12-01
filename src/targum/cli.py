@@ -2842,6 +2842,17 @@ def align_subtitles(
     )
 
 
+def unbought_english(entry: Any, to: str = "en") -> bool:
+    """Whether `seed` may build `entry` into `to` without buying a translation of a
+    Jewish text: always, unless it is a Sefaria text read into English with no published
+    English beside it (targum-internal#774). Its English then comes from Orthodox
+    sources or not at all, and a machine's is neither."""
+    source = str(getattr(entry, "source", "") or "")
+    if to != "en" or not source.startswith("sefaria:"):
+        return True
+    return bool(getattr(entry, "translations", ()))
+
+
 @app.command()
 def seed(
     out: Annotated[
@@ -2908,6 +2919,13 @@ def seed(
             fail(TargumError(f"The catalogue has no {entry_id!r}.", ""))
             continue
         if kind and entry.kind.value != kind:
+            continue
+        if not unbought_english(entry, to):
+            # A Jewish text whose English came off because none Orthodox fits it
+            # (targum-internal#774) would be machine-translated here, at a deploy, with
+            # nobody pressing anything. A machine English is not an Orthodox source either.
+            unbuilt.append((entry.title, "no English that may be served"))
+            console.print(f"[dim]  skipped {entry.title} — no English that may be served[/dim]")
             continue
         scripture = is_biblical(entry.source)
         shared_lemmatizer: LemmatizerProtocol | None = None

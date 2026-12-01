@@ -22,9 +22,10 @@ share of words known when each is reached:
 
 Nothing is written. A row is a range of the book as its own row reads it, the same
 Hebrew edition (Tanach with Ta'amei Hamikra, public domain) and the same English: the
-Metsudah translations (CC-BY) for the Torah, Samuel and Ruth, and JPS 1917 (public
-domain) for Jonah. Each line a row is read with names words that are in it, and
-`tests/test_bible_stories.py` reads each one in that verse of the saved edition. The
+Metsudah translations (CC-BY) for the Torah, Samuel and Ruth, and the Koren Jerusalem
+Bible (CC-BY-NC) for Jonah (targum-internal#774: Orthodox English only). Each line a row
+is read with names words that are in it, and `tests/test_bible_stories.py` reads each one
+in that verse of the saved edition. The
 lines in Russian are drafts until ling-ru has read them.
 
 The catalogue is private data, so this runs on the machine that holds it. It prints
@@ -65,11 +66,9 @@ METSUDAH_NOTE = (
     "A linear translation, made to be read beside the Hebrew.",
     "Подстрочный перевод, чтобы читать его рядом с ивритом.",
 )
-JPS_NOTE = (
-    "The 1917 Jewish Publication Society translation. Public domain, and in the English "
-    "of its time.",
-    "Перевод Еврейского издательского общества 1917 года. Общественное достояние, на "
-    "английском того времени.",
+KOREN_NOTE = (
+    "Harold Fisch's translation for Koren, an Orthodox publisher in Jerusalem.",
+    "Перевод Гарольда Фиша для «Корен», ортодоксального издательства в Иерусалиме.",
 )
 #: Book -> (publisher, licence, note in English and Russian).
 ENGLISH_OF: dict[str, tuple[str, str, tuple[str, str]]] = {
@@ -77,7 +76,7 @@ ENGLISH_OF: dict[str, tuple[str, str, tuple[str, str]]] = {
     "Exodus": ("Metsudah Publications", "CC-BY", METSUDAH_NOTE),
     "I Samuel": ("Metsudah Publications, Lakewood N.J.", "CC-BY", METSUDAH_NOTE),
     "Ruth": ("Metsudah Publications, Lakewood N.J.", "CC-BY", METSUDAH_NOTE),
-    "Jonah": ("The Jewish Publication Society of America", "Public Domain", JPS_NOTE),
+    "Jonah": ("Koren Publishers Jerusalem, via Sefaria", "CC-BY-NC", KOREN_NOTE),
 }
 
 _RANGE = re.compile(r"^(?P<book>.+?) (?P<chapter>\d+):(?P<first>\d+)-(?P<last>\d+)$")

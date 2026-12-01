@@ -52,7 +52,7 @@ _COMMENTARY_ON = re.compile(r"^[A-Z][A-Za-z]+ on (?P<book>.+)$")
 #: (`sefaria.TARGUMS`): `Targum Jonathan on Jonah`, `Aramaic Targum to Ruth`, `Targum of I
 #: Chronicles`. Each translates its book verse for verse and is numbered as it is, the way
 #: Onkelos is, so it keys as the book and pairs with the book's own English by numbering
-#: (targum-internal#772: Jonah in Aramaic beside the JPS Jonah). Not the Torah's:
+#: (targum-internal#772: Jonah in Aramaic beside Koren's English Jonah). Not the Torah's:
 #: `Targum Jonathan on Genesis` is Pseudo-Jonathan, an edition of its own that keys as
 #: itself, and Onkelos is the Torah's targum (`sefaria:arc:Genesis` already keys as it).
 _TARGUM_OF = re.compile(

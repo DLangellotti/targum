@@ -14,12 +14,13 @@ pipeline unchanged.
 **Editions are pinned and the licence is asserted, not assumed.** The Mishnah here is
 `Mishnah, ed. Romm, Vilna 1913`: Romm is the Vilna printer, so the Mishnah arrives in the
 same edition family as the daf rather than as a different recension. It is not the
-Mishnah the Mishnah shelf reads — that is Torat Emet 357, pointed and paired with Kulp's
-English (`sefaria.MISHNAH`) — which is why the daf's Mishnah has an identifier of its own,
-`sefaria:daf:<tractate>`, rather than a second rule about `Mishnah <tractate>`. Rashi and
-Tosafot are the `Vilna Edition`. Public domain or nothing: `sefaria.USABLE` admits CC-BY
-and CC0 for the shelf, and this path does not, because a daf is one object and the day a
-commentary arrives under a licence that travels is the day the whole daf carries it.
+Mishnah the Mishnah shelf reads — that is Torat Emet 357, pointed and paired with an
+Orthodox English (`sefaria.MISHNAH_ENGLISH`) — which is why the daf's Mishnah has an
+identifier of its own, `sefaria:daf:<tractate>`, rather than a second rule about
+`Mishnah <tractate>`. Rashi and Tosafot are the `Vilna Edition`. Public domain or
+nothing: `sefaria.USABLE` admits CC-BY and CC0 for the shelf, and this path does not,
+because a daf is one object and the day a commentary arrives under a licence that travels
+is the day the whole daf carries it.
 
 **`fill_in_missing_segments` is never sent.** `sefaria.py` says why: the API fills a
 version's gaps from other versions and reports the licence you asked for. Pinned by a

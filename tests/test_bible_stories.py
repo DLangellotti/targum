@@ -109,7 +109,7 @@ def test_each_row_reads_beside_its_book_s_own_english() -> None:
         assert not entry.model
     named = {p.book: stories.row(p)["translations"][0]["name"] for p in stories.ALL}
     assert named["Genesis"] == named["Exodus"] == "Metsudah Chumash, Metsudah Publications, 2009"
-    assert named["Jonah"] == "The Holy Scriptures: A New Translation (JPS 1917)"
+    assert named["Jonah"] == "The Koren Jerusalem Bible"
 
 
 def test_a_passage_is_a_row_and_not_a_book_read_as_its_portions() -> None:
