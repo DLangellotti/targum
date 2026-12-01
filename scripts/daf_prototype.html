@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berakhot 2a · targum (prototype)</title>
+{{FACE}}
+<style>
+:root {
+  --page: #fbf9f5; --raised: #f3efe7; --rule: #e2dcd1; --ink: #1c1a17; --muted: #6b645c;
+  --accent: #7a5c38; --wash: rgba(200, 167, 120, 0.2); --focus: #1f6f6b;
+  --iris: #6b5a8e; --iris-wash: rgba(107, 90, 142, 0.14);
+  --chrome: "Source Sans 3", system-ui, sans-serif;
+  --latin: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--ink); }
+body { font-family: var(--chrome); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* The bar: the amud named both ways, and the two switches the page has. */
+.bar { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.25rem;
+  border-block-end: 1px solid var(--rule); font-size: 0.8125rem; }
+.bar h1 { margin: 0; font-size: 1rem; font-weight: 600; }
+.bar h1 [lang="he"] { font-family: var(--reading-hebrew); font-weight: 400; margin-inline-start: 0.5rem; }
+.bar .tools { margin-inline-start: auto; display: flex; gap: 0.5rem; }
+.switch { font: inherit; border: 1px solid var(--ink); background: transparent; color: var(--ink);
+  border-radius: 999px; padding: 0.25rem 0.75rem; cursor: pointer; min-height: 2rem; }
+.switch[aria-pressed="true"] { background: var(--muted); color: var(--page); border-color: var(--muted); }
+.note { font-size: 0.8125rem; color: var(--muted); padding: 0.5rem 1.25rem; margin: 0; }
+
+/* The desk: the daf, and the explanation beside it when one is open. */
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 2rem;
+  padding: 1.5rem 1.25rem 3rem; max-width: 80rem; margin: 0 auto; }
+.desk.closed { grid-template-columns: minmax(0, 1fr); }
+#daf-host { direction: rtl; margin: 0 auto; }
+#daf-host .dafRoot, #daf-host * { font-feature-settings: normal; }
+#daf-host .main { color: var(--ink); }
+#daf-host .inner, #daf-host .outer { color: var(--ink); }
+
+/* Words: every one answers a tap. Hover lifts to a quiet band, never a colour. */
+.w { cursor: pointer; border-radius: 3px; }
+.w:hover { background: var(--raised); }
+.w.on { background: var(--muted); color: var(--page); }
+.head { font-size: 1.35em; font-weight: 600; }
+.seg-n { all: unset; cursor: pointer; font-family: var(--chrome); font-size: 0.625rem;
+  color: var(--muted); vertical-align: super; padding: 0 0.15rem; direction: ltr; }
+.seg-n:hover, .seg-n.on { color: var(--accent); }
+.seg-n:focus-visible { outline: 2px solid var(--focus); }
+.seg.lit { background: var(--raised); }
+/* A line a comment points at, while another line holds the band: an outline, never a
+   second band, so the eye keeps the line being explained (design.md §8). */
+.seg.from-cmt { background: none; outline: 1px solid var(--rule); }
+.dh { font-weight: 700; }
+.cmt.lit { background: var(--raised); }
+
+/* The argument's moves, one at a time: the term lit, never the clause after it. */
+body.lens .w.move.shown { background: var(--iris-wash); text-decoration: underline dotted var(--iris);
+  text-underline-offset: 0.3em; }
+.cue { display: none; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+body.lens .cue { display: flex; }
+.cue button { font: inherit; font-size: 0.75rem; border: 1px solid var(--rule); background: var(--page);
+  border-radius: 999px; padding: 0.2rem 0.6rem; cursor: pointer; color: var(--ink); }
+.cue button[aria-pressed="true"] { border-color: var(--iris); color: var(--iris); }
+
+/* The explanation: Steinsaltz, Hebrew then English, for the line asked about. */
+.explain { position: sticky; top: 1rem; align-self: start; border-inline-start: 1px solid var(--rule);
+  padding-inline-start: 1.25rem; }
+.desk.closed .explain { display: none; }
+.explain h2 { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+  margin: 0 0 0.75rem; font-weight: 600; }
+.explain .he { font-family: var(--reading-hebrew); font-size: 1.0625rem; line-height: 1.95; direction: rtl; margin: 0 0 1rem; }
+.explain .en { font-family: var(--latin); font-size: 0.9375rem; line-height: 1.75; color: var(--muted); margin: 0; }
+.explain .close { float: inline-end; }
+.explain .pager { display: flex; gap: 0.5rem; margin-block-start: 1rem; }
+
+/* The card: a floating overlay, the one place on the page with a shadow. */
+.card { position: absolute; z-index: 10; width: 18rem; background: var(--page); border: 1px solid var(--rule);
+  border-radius: 6px; box-shadow: 0 6px 24px rgba(28, 26, 23, 0.14); padding: 0.875rem 1rem; font-size: 0.875rem; }
+.card[hidden] { display: none; }
+.card .word { font-family: var(--reading-hebrew); font-size: 1.5rem; line-height: 1.4; direction: rtl; text-align: start; }
+.card .lemma { font-family: var(--reading-hebrew); color: var(--muted); font-size: 1rem; }
+.card .gloss { font-family: var(--latin); font-size: 1rem; margin: 0.25rem 0; }
+.card .row { margin: 0.375rem 0; color: var(--ink); }
+.card .label { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.card .full { font-family: var(--reading-hebrew); }
+.card .move-line { color: var(--iris); }
+.card .actions { display: flex; align-items: center; gap: 0.75rem; margin-block-start: 0.75rem; }
+.card .save { font: inherit; font-weight: 600; background: var(--accent); color: var(--page); border: 0;
+  border-radius: 4px; padding: 0.4rem 0.9rem; cursor: pointer; min-height: 2.25rem; }
+.card .save[aria-pressed="true"] { background: var(--page); color: var(--accent); border: 1px solid var(--accent); }
+.card .list { color: var(--muted); font-size: 0.8125rem; }
+.card .unknown { color: var(--muted); font-style: italic; }
+
+.credits { max-width: 80rem; margin: 0 auto; padding: 1rem 1.25rem 2rem; font-size: 0.75rem; color: var(--muted);
+  border-block-start: 1px solid var(--rule); line-height: 1.6; }
+.credits a { color: var(--accent); }
+
+/* The phone: the Gemara is the spine, and a commentary opens in a sheet over the page. */
+#spine { display: none; direction: rtl; padding: 0 1rem 3rem; }
+#spine .seg { font-family: var(--reading-hebrew); font-size: 1.0625rem; line-height: 1.95; margin: 0 0 0.75rem; }
+.mark { all: unset; cursor: pointer; font-family: var(--chrome); font-size: 0.75rem; color: var(--accent);
+  display: block; text-align: end; direction: ltr; min-height: 2.75rem; line-height: 2.75rem; }
+.mark:focus-visible { outline: 2px solid var(--focus); }
+.sheet { position: fixed; inset: auto 0 0 0; max-height: 70vh; overflow: auto; background: var(--page);
+  border-block-start: 1px solid var(--rule); box-shadow: 0 -8px 24px rgba(28, 26, 23, 0.14);
+  border-radius: 8px 8px 0 0; padding: 1rem 1.25rem 2rem; z-index: 20; }
+.sheet[hidden] { display: none; }
+.sheet .he-block { font-family: var(--reading-hebrew); direction: rtl; line-height: 1.95; font-size: 1rem; margin: 0 0 0.75rem; }
+.sheet h2 { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 0.5rem; }
+
+@media (max-width: 47.99rem) {
+  .desk { display: block; padding: 0; }
+  #daf-host { display: none; }
+  #spine { display: block; }
+  .explain { display: none !important; }
+  .bar { flex-wrap: wrap; }
+  .card { position: fixed; inset: auto 0 0 0; width: auto; border-radius: 8px 8px 0 0; padding-block-end: 2rem; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>Berakhot 2a <span lang="he">ברכות ב.</span></h1>
+  <div class="tools">
+    <button class="switch" type="button" id="vowels" aria-pressed="true">Vowels</button>
+    <button class="switch" type="button" id="lens" aria-pressed="false">Moves</button>
+  </div>
+</header>
+<p class="note">Prototype for design review: one amud, nothing saved. Tap a word for its card, a line's number for its explanation.</p>
+<div class="note cue" id="cue"><span>Each word lit opens a move of the argument.</span></div>
+<main class="desk closed" id="desk">
+  <div>
+    <div id="daf-host" lang="arc"></div>
+    <div id="spine" lang="arc">{{SPINE}}</div>
+  </div>
+  <aside class="explain" id="explain" aria-live="polite">
+    <button class="switch close" type="button" id="explain-close">Close</button>
+    <h2 id="explain-title">Steinsaltz on line 1</h2>
+    <p class="he" lang="he" id="explain-he"></p>
+    <p class="en" lang="en" id="explain-en"></p>
+    <div class="pager">
+      <button class="switch" type="button" data-step="-1">Previous line</button>
+      <button class="switch" type="button" data-step="1">Next line</button>
+    </div>
+  </aside>
+</main>
+<div class="card" id="card" role="dialog" aria-label="Word" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Commentary" hidden></div>
+<footer class="credits">
+  The Gemara, vocalized, and its English and Hebrew explanation: the William Davidson Edition (Koren Noé Talmud, with commentary by Rabbi Adin Even-Israel Steinsaltz), via Sefaria, under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.
+  Rashi and Tosafot: the Vilna Edition, via Sefaria, public domain.
+  The page's layout: <a href="https://github.com/TalmudLab/daf-renderer">daf-renderer</a> by Dan Jutan and Shaun Regenbaum, MIT.
+  Aramaic meanings, abbreviations and argument terms: targum's own tables.
+</footer>
+<template id="main-html">{{MAIN}}</template>
+<template id="inner-html">{{INNER}}</template>
+<template id="outer-html">{{OUTER}}</template>
+<script>{{RENDERER}}</script>
+<script id="data" type="application/json">{{DATA}}</script>
+<script>
+(function () {
+  "use strict";
+  var data = JSON.parse(document.getElementById("data").textContent);
+  var host = document.getElementById("daf-host");
+  var card = document.getElementById("card");
+  var sheet = document.getElementById("sheet");
+  var desk = document.getElementById("desk");
+  var saved = {};
+  var POINTS = /[֑-ׇ]/g;
+
+  function bare(s) { return s.replace(POINTS, ""); }
+
+  // The renderer measures text, so it runs once the faces are in, and again on resize.
+  function draw() {
+    if (window.matchMedia("(max-width: 47.99rem)").matches) return;
+    var width = Math.min(host.parentElement.clientWidth, 720);
+    host.innerHTML = "";
+    var renderer = dafRenderer(host, {
+      contentWidth: width + "px",
+      mainWidth: "48%",
+      fontFamily: { main: "var(--reading-hebrew)", inner: "var(--reading-hebrew)", outer: "var(--reading-hebrew)" },
+      fontSize: { main: "17px", side: "12.5px" },
+      lineHeight: { main: "31px", side: "21px" },
+      padding: { vertical: "12px", horizontal: "20px" }
+    });
+    renderer.render(
+      document.getElementById("main-html").innerHTML,
+      document.getElementById("inner-html").innerHTML,
+      document.getElementById("outer-html").innerHTML,
+      "a"
+    );
+    applyVowels();
+    if (typeof relight === "function") relight();
+  }
+
+  // Vowels off writes each word as printed, unpointed; the stored pointing comes back on.
+  function applyVowels() {
+    var on = document.getElementById("vowels").getAttribute("aria-pressed") === "true";
+    document.querySelectorAll(".w").forEach(function (w) {
+      if (!w.dataset.pointed) w.dataset.pointed = w.textContent;
+      w.textContent = on ? w.dataset.pointed : bare(w.dataset.pointed);
+    });
+  }
+  document.getElementById("vowels").addEventListener("click", function () {
+    this.setAttribute("aria-pressed", this.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    applyVowels();
+  });
+
+  // The moves lens: one move at a time, chosen by the reader.
+  var cue = document.getElementById("cue");
+  var kinds = ["source", "question", "objection", "answer", "verdict"];
+  var shownKind = null;
+  kinds.forEach(function (kind) {
+    var b = document.createElement("button");
+    b.type = "button"; b.dataset.kind = kind; b.setAttribute("aria-pressed", "false");
+    b.textContent = kind.charAt(0).toUpperCase() + kind.slice(1);
+    b.title = data.moves[kind];
+    b.addEventListener("click", function () { showKind(kind); });
+    cue.appendChild(b);
+  });
+  function showKind(kind) {
+    shownKind = kind;
+    cue.querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.kind === kind ? "true" : "false");
+    });
+    document.querySelectorAll(".w.move").forEach(function (w) {
+      w.classList.toggle("shown", w.classList.contains("move-" + kind));
+    });
+  }
+  document.getElementById("lens").addEventListener("click", function () {
+    var on = this.getAttribute("aria-pressed") !== "true";
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+    document.body.classList.toggle("lens", on);
+    if (on && !shownKind) {
+      // The first move the amud has, so the lens opens on something lit.
+      var first = kinds.filter(function (k) { return document.querySelector(".w.move-" + k); })[0];
+      if (first) showKind(first);
+    }
+  });
+
+  // The card.
+  function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+  var MOVE_NAMES = { source: "A source", question: "A question", objection: "An objection",
+    answer: "An answer", verdict: "A verdict", frame: "Steering" };
+  function openCard(el) {
+    var c = data.cards[+el.dataset.c];
+    document.querySelectorAll(".w.on").forEach(function (w) { w.classList.remove("on"); });
+    el.classList.add("on");
+    var aramaic = c.list === "arc";
+    var html = '<div class="word" lang="' + (aramaic ? "arc" : "he") + '">' + esc(el.textContent) + "</div>";
+    if (c.lemma && bare(c.lemma) !== bare(el.textContent)) html += '<div class="lemma" lang="arc">' + esc(c.lemma) + "</div>";
+    if (c.gloss) html += '<p class="gloss">' + esc(c.gloss) + "</p>";
+    if (c.prefix) html += '<p class="row"><span class="label">Starts with</span> <span class="full">' + esc(c.prefix.split("").join("־ ")) + "־</span></p>";
+    if (c.name) html += '<p class="row">A name</p>';
+    if (c.abbreviation) html += '<p class="row"><span class="label">Written out</span> <span class="full" lang="arc">' + c.abbreviation.map(esc).join(" · ") + "</span></p>";
+    if (c.move) html += '<p class="row move-line">' + esc(MOVE_NAMES[c.move.kind] || c.move.kind) + ": " + esc(c.move.gloss) + "</p>";
+    if (!c.gloss && !c.abbreviation && !c.move && !c.name) {
+      html += '<p class="row unknown">' + (aramaic
+        ? "Not in targum's Aramaic table yet."
+        : "A built daf gives this word's meaning from the Hebrew annotator; this prototype does not run it.") + "</p>";
+    }
+    var key = c.list + ":" + bare(el.textContent);
+    html += '<div class="actions"><button class="save" type="button" aria-pressed="' + (saved[key] ? "true" : "false") + '">' +
+      (saved[key] ? "Saved" : "Save") + '</button><span class="list">to your ' + (aramaic ? "Aramaic" : "Hebrew") + " words</span></div>";
+    card.innerHTML = html;
+    card.hidden = false;
+    card.querySelector(".save").addEventListener("click", function () {
+      saved[key] = !saved[key];
+      this.setAttribute("aria-pressed", saved[key] ? "true" : "false");
+      this.textContent = saved[key] ? "Saved" : "Save";
+    });
+    if (!window.matchMedia("(max-width: 47.99rem)").matches) {
+      var r = el.getBoundingClientRect();
+      var left = Math.max(12, Math.min(window.innerWidth - card.offsetWidth - 12, r.left + r.width / 2 - card.offsetWidth / 2));
+      card.style.left = left + "px";
+      card.style.top = (window.scrollY + r.bottom + 8) + "px";
+    }
+  }
+  function relight() {
+    if (explaining < 0 || desk.classList.contains("closed")) return;
+    document.querySelectorAll('.seg[data-seg="' + explaining + '"]').forEach(function (e) { e.classList.add("lit"); });
+    document.querySelectorAll('.seg-n[data-seg="' + explaining + '"]').forEach(function (e) { e.classList.add("on"); });
+    document.querySelectorAll('.cmt[data-seg="' + explaining + '"]').forEach(function (e) { e.classList.add("lit"); });
+  }
+  function closeCard() {
+    card.hidden = true;
+    document.querySelectorAll(".w.on").forEach(function (w) { w.classList.remove("on"); });
+  }
+
+  // The explanation, for one line at a time.
+  var explaining = -1;
+  function explain(n) {
+    if (n < 0 || n >= data.explained.length) return;
+    explaining = n;
+    if (desk.classList.contains("closed")) { desk.classList.remove("closed"); draw(); }
+    document.getElementById("explain-title").textContent = "Steinsaltz on line " + (n + 1);
+    document.getElementById("explain-he").textContent = data.explained[n].he;
+    document.getElementById("explain-en").textContent = data.explained[n].en;
+    document.querySelectorAll(".seg.lit, .cmt.lit, .seg-n.on").forEach(function (e) { e.classList.remove("lit", "on"); });
+    document.querySelectorAll('.seg[data-seg="' + n + '"]').forEach(function (e) { e.classList.add("lit"); });
+    document.querySelectorAll('.seg-n[data-seg="' + n + '"]').forEach(function (e) { e.classList.add("on"); });
+    document.querySelectorAll('.cmt[data-seg="' + n + '"]').forEach(function (e) { e.classList.add("lit"); });
+    if (window.matchMedia("(max-width: 47.99rem)").matches) openSheet(n, true);
+  }
+  document.getElementById("explain-close").addEventListener("click", function () {
+    desk.classList.add("closed");
+    document.querySelectorAll(".seg.lit, .cmt.lit, .seg-n.on").forEach(function (e) { e.classList.remove("lit", "on"); });
+    draw();
+  });
+  document.querySelectorAll(".pager [data-step]").forEach(function (b) {
+    b.addEventListener("click", function () { explain(explaining + (+b.dataset.step)); });
+  });
+
+  // A comment's opening words point at its line: hovering the comment lights the line.
+  document.addEventListener("mouseover", function (e) {
+    var cmt = e.target.closest && e.target.closest(".cmt");
+    document.querySelectorAll(".seg.from-cmt").forEach(function (s) {
+      s.classList.remove("from-cmt");
+      if (+s.dataset.seg !== explaining || desk.classList.contains("closed")) s.classList.remove("lit");
+    });
+    if (cmt && explaining !== +cmt.dataset.seg) {
+      document.querySelectorAll('#daf-host .seg[data-seg="' + cmt.dataset.seg + '"]').forEach(function (s) {
+        s.classList.add("from-cmt");
+        if (explaining < 0 || desk.classList.contains("closed")) s.classList.add("lit");
+      });
+    }
+  });
+
+  // The phone's sheet: a line's commentary, and its explanation, over the page.
+  function openSheet(n, withExplanation) {
+    var html = "";
+    if (withExplanation) {
+      html += "<h2>Steinsaltz on line " + (n + 1) + '</h2><p class="he-block" lang="he">' + esc(data.explained[n].he) +
+        '</p><p class="en" lang="en" style="font-family:var(--latin);color:var(--muted);line-height:1.75">' + esc(data.explained[n].en) + "</p>";
+    }
+    var inner = document.createElement("div");
+    inner.innerHTML = document.getElementById("inner-html").innerHTML + document.getElementById("outer-html").innerHTML;
+    var mine = inner.querySelectorAll('.cmt[data-seg="' + n + '"]');
+    ["rashi", "tosafot"].forEach(function (who) {
+      var these = Array.prototype.filter.call(mine, function (c) { return c.dataset.who === who; });
+      if (!these.length) return;
+      html += "<h2>" + (who === "rashi" ? "Rashi" : "Tosafot") + '</h2><div class="he-block" lang="he">' +
+        these.map(function (c) { return c.outerHTML; }).join(" ") + "</div>";
+    });
+    html += '<button class="switch" type="button" id="sheet-close">Close</button>';
+    sheet.innerHTML = html;
+    sheet.hidden = false;
+    applyVowels();
+    document.getElementById("sheet-close").addEventListener("click", function () { sheet.hidden = true; });
+  }
+  document.querySelectorAll("#spine .seg").forEach(function (p) {
+    var n = +p.dataset.seg;
+    var count = data.commented[n] || 0;
+    if (!count) return;
+    var m = document.createElement("button");
+    m.className = "mark"; m.type = "button";
+    m.textContent = count === 1 ? "1 comment" : count + " comments";
+    m.addEventListener("click", function () { openSheet(n, false); });
+    p.appendChild(m);
+  });
+
+  document.addEventListener("click", function (e) {
+    var w = e.target.closest && e.target.closest(".w");
+    var n = e.target.closest && e.target.closest(".seg-n");
+    if (n) { explain(+n.dataset.seg); e.stopPropagation(); return; }
+    if (w) { openCard(w); return; }
+    if (!card.contains(e.target)) closeCard();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeCard(); sheet.hidden = true; }
+    if (e.key === "Enter" && e.target.classList && e.target.classList.contains("w")) openCard(e.target);
+  });
+
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
+  var resizing;
+  window.addEventListener("resize", function () { clearTimeout(resizing); resizing = setTimeout(draw, 150); });
+})();
+</script>
+</body>
+</html>
