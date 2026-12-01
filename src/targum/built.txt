@@ -5,6 +5,11 @@
 # say is in about.py (UNSAID), and tests/test_about.py holds every line here to it.
 # deploy/built.md is the brief these are written to.
 
+2026-11-30
+Three stories from Daniel and the dreams of Nebuchadnezzar are now among the Aramaic texts in the Library.
+Ha Lachma Anya, Chad Gadya, the Kaddish, Brikh Shmei and Yah Ribon join the Aramaic texts in the Library.
+Over four in five words of these Aramaic prayers show their meaning on their card.
+
 2026-11-29
 The card of an Aramaic verb names its stem, pointed, with what that stem usually does.
 
