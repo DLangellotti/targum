@@ -98,6 +98,20 @@ DEFAULT_LANGUAGE = "he"
 # that starts trusting that `he` should read this line first.
 USABLE = frozenset({"Public Domain", "PD", "CC0", "CC-BY"})
 
+#: NonCommercial, admitted because targum is a free commons for Jewish texts (David,
+#: 2026-12-01, targum-internal#759; design.md §12, "Gifts keep targum free, and a gift
+#: unlocks nothing"). NonCommercial bites on the offering, and reading, building and
+#: hearing one of these never needs a plan or credits (the 2026-11-17 entry). It is beside
+#: `USABLE` and not inside it, so a reader of `USABLE` still means "may be sold". Exactly
+#: CC-BY-NC: CC-BY-NC-SA stays out for the reason CC-BY-SA does (a build makes derivatives
+#: and ShareAlike would carry onto them), and anything ND stays out because a build is a
+#: derivative by construction. Only the refs this module already serves reach it, and
+#: they are all Jewish texts, so no new shelf opens.
+COMMONS = frozenset({"CC-BY-NC"})
+
+#: What may go on the shelf at all.
+SHELF = USABLE | COMMONS
+
 # Exact titles, checked against the licence the API reports for each. Hebrew is one
 # edition throughout; English is whichever Orthodox translation covers the book, because
 # an Orthodox reader is who most of this shelf is for and JPS is not what they reach for.
@@ -387,11 +401,15 @@ ARAMAIC = "arc"
 #: translates (targum-internal#65). `sefaria:arc:Genesis` asks for it, and it is fetched
 #: as the index Sefaria files it under, `Onkelos Genesis`.
 #:
-#: **One edition per book, and it is the only one that may be served.** Sefaria holds
-#: three Onkelos texts. This one is public domain. `Targum Onkelos, vocalized according
-#: to the Yemenite Taj` is CC-BY-SA, and the English `Metsudah Chumash … [with Onkelos
-#: translation]` is CC-BY-NC — the trap named at the top of this file. The licence is
-#: still asserted per fetch, in `_payload`, like every other edition.
+#: **One edition per book: Torat Emet.** It is the text the shelf was built from in
+#: September, when Sefaria titled it `Onkelos Genesis` (and so on) and labelled it public
+#: domain. Sefaria's export of 2026-12-01 renamed the same file `Torat Emet`, credited
+#: toratemetfreeware.com, and relabelled it CC-BY-NC: only the title changed, so nothing
+#: built from it changed (targum-internal#758). It is served under `COMMONS`. `Targum
+#: Onkelos, vocalized according to the Yemenite Taj` is CC-BY-SA, and `Sifsei Chachomim
+#: Chumash` (Metsudah, 2009) is CC-BY-NC with different pointing in 24 of the starter's 83
+#: verses, so it is not the text the shelf reads. The licence is still asserted per fetch,
+#: in `_payload`, like every other edition.
 #:
 #: **It pairs for nothing.** Measured 2026-09-13 against `Tanach with Ta'amei Hamikra`,
 #: all five books: the same chapter count, the same verse count in every one of the 187
@@ -404,7 +422,7 @@ ARAMAIC = "arc"
 #: learning the Aramaic cannot see. It is a rendering and not a source, and a rendering is
 #: never vocalized.
 ONKELOS: dict[str, str] = {
-    book: f"Onkelos {book}" for book in ("Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy")
+    book: "Torat Emet" for book in ("Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy")
 }
 
 _TORAH = ("Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy")
@@ -856,10 +874,10 @@ def _payload(ref: str, language: str) -> dict[str, Any]:
     edition = editions[0]
 
     licence = (edition.get("license") or "").strip()
-    if licence not in USABLE:
+    if licence not in SHELF:
         raise TargumError(
             f"'{version}' is licensed {licence or 'unclearly'}, which targum may not serve.",
-            "Only public domain, CC0 and CC-BY editions go on the shelf.",
+            "Only public domain, CC0, CC-BY and CC-BY-NC editions go on the shelf.",
         )
     # Talmud and the commentaries are shaped differently, and a wrong shape here would
     # produce headings over the wrong things rather than an error. The depth of what came

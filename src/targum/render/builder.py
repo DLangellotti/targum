@@ -659,6 +659,10 @@ def _environment() -> Environment:
     # open, every door says so", 2026-11-10): every template that draws the waitlist asks
     # it, and says Sign up where it said Join the waitlist.
     env.globals["door_is_open"] = _door_is_open
+    # Where a gift goes (design.md §12, "Gifts keep targum free, and a gift unlocks
+    # nothing", 2026-12-01): the foot and /about, never a reader. Empty draws nothing, read
+    # at call time like the doors above.
+    env.globals["donate_url"] = donate_url
     # And whether Continue with Google can stand beside that form (design.md §12, "Sign
     # in with Google goes live", 2026-11-14): only where this install has a client, read
     # at call time like the two above.
@@ -3265,6 +3269,16 @@ def _front_door_is_open() -> bool:
     from ..serve import front_door_is_open
 
     return front_door_is_open()
+
+
+def donate_url() -> str:
+    """The address a Support link goes to, or "" for none (targum-internal#759).
+
+    `TARGUM_DONATE_URL`, a setting and not a secret. Only an https address is drawn, so a
+    typo in the environment cannot put a `javascript:` link in the foot of every page.
+    """
+    address = os.environ.get("TARGUM_DONATE_URL", "").strip()
+    return address if address.startswith("https://") else ""
 
 
 def _door_is_open() -> bool:

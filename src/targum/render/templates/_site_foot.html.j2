@@ -70,6 +70,11 @@
           <li><a href="/plans">{{ t("foot.plans", "Plans") }}</a></li>
           {%- endif %}
           <li><a href="https://github.com/DLangellotti/targum">{{ t("foot.source", "Source") }}</a></li>
+          {#- A gift, and nothing it unlocks (design.md §12, "Gifts keep targum free, and a
+              gift unlocks nothing", 2026-12-01). The foot is never drawn in a reader. -#}
+          {%- if donate_url() %}
+          <li><a class="sf-support" href="{{ donate_url() }}" rel="noopener">{{ t("foot.support", "Support targum") }}</a></li>
+          {%- endif %}
         </ul>
       </nav>
       {%- if social %}

@@ -5494,5 +5494,8 @@
   "parasha.page.aliyah-n": "Алия {n}",
   "series.subscribe.slow": "Всё ещё сохраняем…",
   "series.subscribe.failed": "Не удалось сохранить. Попробуйте ещё раз.",
-  "series.subscribe.offline": "Вы не в сети. Подпишитесь, когда подключитесь."
+  "series.subscribe.offline": "Вы не в сети. Подпишитесь, когда подключитесь.",
+  "foot.support": "Поддержать targum",
+  "about.page.targum-is-free": "targum бесплатный. Если он вам помогает, вы можете его поддержать.",
+  "about.page.support-link": "Угостить targum кофе"
 }
