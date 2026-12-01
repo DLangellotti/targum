@@ -505,6 +505,62 @@ PRAYERS: dict[str, Pair] = {
     ),
 }
 
+#: The Gemara of the Babylonian Talmud, pointed, with an English made to be read beside
+#: it: Sefaria's William Davidson Edition, CC-BY-NC on both sides and so on the shelf under
+#: `COMMONS` (targum-internal#761, 2026-12-01). Before it the only Bavli that could be
+#: served was the Vilna page, unpointed, and pointing it meant paying for OCR (#192).
+#:
+#: Counted that day: all 37 tractates carry `Vocalized Aramaic`, `Aramaic` and `English`,
+#: 5,349 amudim and 81,793 segments, and the two sides number their segments alike
+#: (Berakhot 2a is 14 on each), so a row pairs by numbering the way Onkelos does. There is
+#: no Steinsaltz Hebrew among Sefaria's versions, whatever the edition's name suggests.
+#:
+#: Asked for as `sefaria:arc:Shabbat 31a:5-9`: an amud and, if it is not the whole amud,
+#: its segments. `sefaria:Berakhot 2a` is still the daf (`daf.py`), public domain or
+#: nothing, because there the Gemara shares a page with Rashi and Tosafot.
+#:
+#: The English is Steinsaltz's: the literal rendering of the Aramaic in bold, his
+#: explanation around it in roman. The bold is dropped with the rest of the markup for
+#: now, so a row reads the explained English whole.
+TALMUD = Pair("William Davidson Edition - Vocalized Aramaic", "William Davidson Edition - English")
+
+#: The tractates of the Bavli that have a Gemara, by the titles Sefaria indexes them under.
+TRACTATES = frozenset({
+    "Berakhot", "Shabbat", "Eruvin", "Pesachim", "Rosh Hashanah", "Yoma", "Sukkah",
+    "Beitzah", "Taanit", "Megillah", "Moed Katan", "Chagigah", "Yevamot", "Ketubot",
+    "Nedarim", "Nazir", "Sotah", "Gittin", "Kiddushin", "Bava Kamma", "Bava Metzia",
+    "Bava Batra", "Sanhedrin", "Makkot", "Shevuot", "Avodah Zarah", "Horayot", "Zevachim",
+    "Menachot", "Chullin", "Bekhorot", "Arakhin", "Temurah", "Keritot", "Meilah", "Tamid",
+    "Niddah",
+})  # fmt: skip
+
+#: `Shabbat 31a:5-9`, `Bava Metzia 59b`, `Taanit 23a:14-23b:2`: a tractate, an amud, and
+#: perhaps segments and a second amud.
+_AMUD_REF = re.compile(
+    r"^(?P<tractate>.+?)\s+(?P<amud>\d+[ab])(?::\d+)?(?:-(?:\d+[ab]:?)?\d*)?\s*$"
+)
+
+
+def tractate_of(ref: str) -> str | None:
+    """`Shabbat 31a:5-9` -> `Shabbat`; None for anything that is not an amud of the Bavli."""
+    match = _AMUD_REF.match(ref.strip())
+    if match is None or match.group("tractate") not in TRACTATES:
+        return None
+    return match.group("tractate")
+
+
+def amud_after(amud: str) -> str:
+    """`31a` -> `31b`, `31b` -> `32a`: the next side of the page."""
+    page, side = int(amud[:-1]), amud[-1]
+    return f"{page}b" if side == "a" else f"{page + 1}a"
+
+
+def amud_hebrew(amud: str) -> str:
+    """`31a` -> `ל״א.`, `31b` -> `ל״א:`, the way a printed Gemara names its pages: the daf
+    in letters, then a dot for the first side and a colon for the second."""
+    return f"{hebrew_numeral(int(amud[:-1]))}{'.' if amud.endswith('a') else ':'}"
+
+
 #: The lines of a prayer that are Hebrew, not Aramaic, by the node and the segment
 #: Sefaria numbers them by. The Kaddish ends in Hebrew, עוֹשֶׂה שָׁלוֹם בִּמְרוֹמָיו, and
 #: looked up in the Aramaic table its words would be either missed or matched wrong.
@@ -797,6 +853,8 @@ def version_for(language: str, ref: str) -> str:
     prayer = prayer_of(ref)
     if prayer is not None:
         return PRAYERS[prayer].english if language == "en" else PRAYERS[prayer].hebrew
+    if language in (ARAMAIC, "en") and tractate_of(ref) is not None:
+        return TALMUD.hebrew if language == ARAMAIC else TALMUD.english
     if language == ARAMAIC:
         if book in ONKELOS:
             return ONKELOS[book]
@@ -1004,6 +1062,17 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
         title = _HEBREW_SEGMENT.sub("", title).strip()
         headed = title
     hebrew_lines = HEBREW_IN_PRAYERS.get(named_in_english, frozenset())
+    # An amud of the Bavli is numbered by its page and side, `31a`, not by a chapter
+    # number: headed `שבת ל״א.` in the Aramaic and `Shabbat 31a` in the English, and each
+    # segment's ref is `Shabbat 31a:5`, Sefaria's own address for it.
+    tractate = tractate_of(ref)
+    sections = body.get("sections") or []
+    amud = str(sections[0]) if tractate is not None and sections else ""
+    if tractate is not None:
+        named_in_english = tractate
+        headed = (
+            str(body.get("heIndexTitle") or tractate) if language in _HEBREW_SCRIPT else tractate
+        )
 
     paragraphs: list[Paragraph] = []
     # A commentary by its name, with or without a chapter after the book.
@@ -1023,6 +1092,8 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
         label = hebrew_numeral(number) if language in _HEBREW_SCRIPT else str(number)
         if prayer is not None:
             label = ""
+        if tractate is not None:
+            label = amud_hebrew(amud) if language in _HEBREW_SCRIPT else amud
         paragraphs.append((BlockKind.heading, 2, f"{headed} {label}".strip()))
         for count, verse in enumerate(verses, start=opening if offset == 0 else 1):
             # An empty verse still takes a place. Dropping it would shorten one side of a
@@ -1043,6 +1114,8 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
             refs[len(paragraphs)] = (
                 f"{named_in_english} {count}"
                 if prayer is not None
+                else f"{tractate} {amud}:{count}"
+                if tractate is not None
                 else f"{named_in_english} {number}:{count}".strip()
             )
             if language == ARAMAIC and count in hebrew_lines:
@@ -1052,6 +1125,8 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
                 if found is not None:
                     languages[len(paragraphs)] = found
             paragraphs.append((BlockKind.verse, None, clean or "—"))
+        if tractate is not None:
+            amud = amud_after(amud)
 
     blocks = blocks_from_paragraphs(paragraphs)
     # By id rather than by position: `blocks_from_paragraphs` drops an empty paragraph and
