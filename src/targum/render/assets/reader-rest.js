@@ -150,6 +150,7 @@ window.targumReaderRest = function (R) {
     if (suffixLens) suffixLens.setAttribute("aria-pressed", name === "suffix" ? "true" : "false");
     if (stateLens) stateLens.value = name.indexOf("state-") === 0 ? name.slice(6) : "";
     if (particleLens) particleLens.value = name.indexOf("part-") === 0 ? name.slice(5) : "";
+    if (moveLens) moveLens.value = name.indexOf("move-") === 0 ? name.slice(5) : "";
   }
 
   function showGoverned(on, quietly) {
@@ -392,6 +393,58 @@ window.targumReaderRest = function (R) {
     particleLens.addEventListener("change", function () {
       showParticle(particleLens.value);
     });
+  }
+
+  /* The moves lens: the Gemara's argument terms, one move at a time (design.md §12,
+   * "Aramaic's lenses", 2026-10-25). On an unpunctuated page it stands in for the
+   * punctuation, so it lights the term and never the clause after it. */
+  var moveLens = document.querySelector("[data-move-lens]");
+  var MOVE_CUES = {
+    source: ["reader.lens.move-source-cue", "Each word lit brings a source: a Mishnah, a baraita, a verse."],
+    question: ["reader.lens.move-question-cue", "Each word lit asks a question."],
+    objection: ["reader.lens.move-objection-cue", "Each word lit raises an objection."],
+    answer: ["reader.lens.move-answer-cue", "Each word lit answers a difficulty."],
+    verdict: ["reader.lens.move-verdict-cue", "Each word lit closes an exchange."],
+  };
+  function moveCount(name) {
+    var count = 0;
+    Object.keys(wordData).forEach(function (segmentId) {
+      (wordData[segmentId] || []).forEach(function (token) {
+        if (token.length > 8 && feat(grammarTable[token[8]] || "", "Move") === name) count++;
+      });
+    });
+    return count;
+  }
+
+  function showMove(name, quietly) {
+    if (!moveLens) return false;
+    if (name) lensOn("move-" + name);
+    else if ((body.getAttribute("data-lens") || "").indexOf("move-") === 0) lensOn("");
+    if (quietly) return true;
+    say(
+      name
+        ? cueOnce("move-" + name, t(MOVE_CUES[name][0], MOVE_CUES[name][1])) ||
+            t("reader.lens.move-said", "{n} words lit.", { n: moveCount(name) })
+        : t("reader.lens.none", "No lens shown.")
+    );
+    return true;
+  }
+
+  if (moveLens) {
+    moveLens.addEventListener("change", function () {
+      showMove(moveLens.value);
+    });
+  }
+
+  // `o` steps through the moves this page has, and past the last back to none.
+  function nextMove() {
+    if (!moveLens || moveLens.closest(".lens-row").hidden) return false;
+    var present = Array.prototype.map.call(moveLens.options, function (option) {
+      return option.value;
+    });
+    var on = body.getAttribute("data-lens") || "";
+    var at = present.indexOf(on.indexOf("move-") === 0 ? on.slice(5) : "");
+    return showMove(present[(at + 1) % present.length]);
   }
 
   // `d` steps through ד־, ית and none, where the page has them and the lens is offered.
@@ -1580,6 +1633,9 @@ window.targumReaderRest = function (R) {
         break;
       case "x":
         if (!nextState()) return;
+        break;
+      case "o":
+        if (!nextMove()) return;
         break;
       case "d":
         if (!nextParticle()) return;

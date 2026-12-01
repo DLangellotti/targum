@@ -1,7 +1,7 @@
 # The daf, targum's way — design for phase 1 (targum-internal#775)
 
-Draft for David's review, 2026-12-01. The prototype is `scripts/daf_prototype.py`, Berakhot
-2a only. Screenshots are in the PR. Most of this is settled already in design.md §12,
+Decided by David 2026-12-01 and built for Berakhot 2a–2b in the real reader
+(`builder.is_daf`, `assets/daf.js`). Screenshots are in the PR. Most of this is settled already in design.md §12,
 "The daf is the Gemara, with its commentaries beside it" and "Aramaic's lenses" (both
 2026-10-25). This says how phase 1 meets them and where it has to depart.
 
@@ -170,15 +170,18 @@ Aramaic is never written by a model.
 4. **The explanation column**, with Steinsaltz, explaining one line at a time, opened from
    the line's number.
 
-## David's calls
+## David's calls (2026-12-01, recorded on #775)
 
-1. **Talmudic Aramaic meanings:** Steinsaltz's bold spans (recommended), Jastrow, or the
-   hand table only.
-2. **Vowels:** the pointed William Davidson Gemara with an unpointed switch (the
-   prototype), or unpointed only, as printed.
-3. **The margins:** Vilna flow as printed (daf-renderer, the prototype), or each comment
-   beside its line (design.md today, and a layout of our own).
-4. **Where the explanation opens:** the end column (prototype), or under the line.
+1. **Aramaic meanings:** Steinsaltz's bold literal spans read by rule, plus a hand table
+   for the commonest misses; no model writes meanings. Built: `annotate/talmud_meanings`.
+2. **Pointed by default**, with the vowels switch to unpoint it. Built: the daf's Gemara is
+   vocalized from its own edition only.
+3. **Margins flow as printed** with daf-renderer; tapping a comment lights the Gemara
+   words it explains. Built: `assets/daf.js`.
+4. **Steinsaltz** in a side column on a desk and a sheet on a phone. Built.
+
+The §12 entry is "The daf is laid out as Vilna printed it, with Steinsaltz beside each
+line" (2026-12-01).
 
 ## Estimate
 

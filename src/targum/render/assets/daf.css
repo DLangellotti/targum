@@ -1,0 +1,136 @@
+/* The daf (targum-internal#775; design.md §12, 2026-12-01). The reader's own page with
+   its lines laid out as Vilna printed them on a desk, and the Gemara as the spine on a
+   phone. Steinsaltz opens beside the line asked about. */
+
+/* The bar names the amud in English; the page's heading is the Hebrew one. */
+body.daf #reader > .pair.head > .tr { display: none; }
+/* A line reads as one run of the page: its number, its words, nothing under it. */
+body.daf .pair.verse > .tr,
+body.daf .pair.verse > .beside { display: none; }
+body.daf .pair.verse > .verse-number,
+body.daf .pair.verse .verse-number {
+  position: static;
+  width: auto;
+  display: inline;
+  font-family: var(--chrome);
+  font-size: 0.6875rem;
+  color: var(--ink-soft);
+  vertical-align: super;
+  margin-inline-end: 0.15rem;
+  text-decoration: none;
+}
+body.daf .pair.verse > .verse-number:hover { color: var(--accent); }
+/* The line being explained wears the raised band, as the line being said does (§8). */
+body.daf .pair.daf-lit { background: var(--paper-raised); border-radius: 4px; }
+/* The words a comment's catchword quotes: the same band, on the words alone. */
+body.daf .w.daf-quoted { background: var(--paper-raised); outline: 1px solid var(--rule); }
+
+/* -- the desk ------------------------------------------------------------------------ */
+@media (min-width: 48rem) {
+  body.daf .daf-page { direction: rtl; margin: 0 auto 2rem; color: var(--ink); }
+  body.daf .daf-page .pair.verse,
+  body.daf .daf-page .pair.verse > .src {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    grid-template-columns: none;
+  }
+  /* A form not on show stays out of the measure as out of sight. */
+  body.daf .daf-page .pair.verse > .src.pointed { display: none; }
+  body.daf.nikkud .daf-page .pair.points > .src.plain { display: none; }
+  body.daf.nikkud .daf-page .pair.points > .src.pointed { display: inline; }
+  body.daf .daf-page .pair.daf-shell,
+  body.daf .daf-page .pair.daf-shell > .cmp,
+  body.daf .daf-page .pair.daf-shell .cmp-text { display: inline; margin: 0; padding: 0; border: 0; }
+  body.daf .daf-page .pair.daf-shell .cmp[hidden] { display: inline; }
+  /* The margins say whose they are once, in print's way: by place, not by a label. */
+  body.daf .daf-page .cmp-name { display: none; }
+  body.daf .daf-page .cmp-text .catch { font-weight: 700; color: var(--ink); }
+  body.daf .daf-mark { display: none; }
+  /* The amud's heading stands over its page, centred as print centres it, in Hebrew
+     alone: the bar names it in English. */
+  body.daf.daf-laid #reader > .pair.head { display: block; text-align: center; }
+  /* Where the language turns, print says so with its heads, מתני׳ and גמ׳; the card says
+     which list a word goes to. */
+  body.daf .daf-page .pair.verse > .language { display: none; }
+  /* Steinsaltz stands beside the page, not over it: the page makes room and is laid out
+     again in what is left. */
+  body.daf.daf-explaining #reader { padding-inline-end: 24rem; }
+}
+
+/* -- Steinsaltz beside the line: a column at the end side on a desk ------------------- */
+.daf-explain {
+  position: fixed;
+  inset-block: 4.5rem 1rem;
+  inset-inline-end: 1rem;
+  width: 22rem;
+  overflow: auto;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: var(--shadow-floating);
+  padding: 1rem 1.25rem 1.25rem;
+  z-index: 30;
+}
+.daf-explain[hidden] { display: none; }
+.daf-explain-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-end: 0.75rem; }
+.daf-explain-title {
+  margin: 0;
+  font-family: var(--chrome);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.daf-explain .pair.daf-shell { display: block; }
+.daf-explain .cmp { display: block; border: 0; padding: 0; margin: 0 0 1rem; }
+.daf-explain .cmp-name { display: block; font-family: var(--chrome); font-size: 0.6875rem; color: var(--ink-soft); margin-block-end: 0.25rem; }
+.daf-explain .cmp[lang="he"] .cmp-text { font-family: var(--reading-hebrew); font-size: 1.0625rem; line-height: 1.95; color: var(--ink); }
+.daf-explain .tr { display: block; color: var(--ink-soft); font-size: 0.9375rem; line-height: 1.75; margin: 0; }
+.daf-close,
+.daf-pager button {
+  font: inherit;
+  font-family: var(--chrome);
+  font-size: 0.8125rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+.daf-pager { display: flex; gap: 0.5rem; margin-block-start: 1rem; }
+
+/* -- the phone: the Gemara is the spine, and a sheet holds the rest -------------------- */
+@media (max-width: 47.99rem) {
+  body.daf .daf-mark {
+    display: block;
+    margin-inline-start: auto;
+    font: inherit;
+    font-family: var(--chrome);
+    font-size: 0.8125rem;
+    color: var(--accent);
+    background: none;
+    border: 0;
+    padding: 0;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+  .daf-explain {
+    inset: auto 0 0 0;
+    width: auto;
+    max-height: 72vh;
+    border-radius: 8px 8px 0 0;
+    border-inline: 0;
+    border-block-end: 0;
+    box-shadow: 0 -8px 24px rgba(28, 26, 23, 0.14);
+  }
+  .daf-explain .cmp[data-companion^="rashi"] .cmp-text,
+  .daf-explain .cmp[data-companion^="tosafot"] .cmp-text { font-family: var(--reading-hebrew); font-size: 1.0625rem; line-height: 1.95; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .daf-close, .daf-pager button { min-height: 2.75rem; }
+}

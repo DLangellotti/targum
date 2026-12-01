@@ -58,6 +58,15 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   already finished shows its checks.
 
 ### Added
+- The daf, laid out as Vilna printed it: Berakhot 2a–2b in the reader, the William
+  Davidson Edition's pointed Gemara down the centre with Rashi and Tosafot in its margins
+  (daf-renderer, vendored, MIT), every word a card. A Gemara word goes to the Aramaic
+  list; a Mishnah, Rashi or Tosafot word to the Hebrew. A line's number opens Steinsaltz's
+  Hebrew and the English beside it, and a tap in a comment lights the words it quotes.
+  The Gemara's meanings are Steinsaltz's own bold spans and a hand table, never bought or
+  written by a model: 23.1% of 2a–2b's Gemara words had a meaning, now 47.9%. The moves
+  lens lights the argument's terms one move at a time (`o`). `scripts/file_daf.py`
+  files the row (targum-internal#775).
 - The Bible stories for beginners in Aramaic: the same 53 passages in the same four sets
   and order, each in the targum read beside its book, with the Hebrew row's English:
   Onkelos (Torat Emet, CC-BY-NC) for Genesis and Exodus, Targum Jonathan for I Samuel
