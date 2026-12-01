@@ -382,7 +382,7 @@ def test_a_leyning_manifest_from_before_word_clocks_still_reads() -> None:
     It loads, finds its part by ref as it always did, and simply offers no word."""
     old = {
         "source": "sefaria:Genesis 1:1-6:8",
-        "credit": "PocketTorah, Avery-Binder trope",
+        "credit": "A chanted reading",
         "licence": "CC BY-SA 3.0",
         "parts": [
             {"ref": "Bereshit 1", "audio": "aliyah-01.mp3", "spans": {"Genesis 1:1": [0.4, 6.1]}}
@@ -497,7 +497,7 @@ def test_a_chanted_reading_gives_the_card_its_ear(tmp_path, monkeypatch) -> None
 
     def attach(part: Part) -> None:
         recording = Recording(
-            source=document.source, credit="PocketTorah", licence="CC BY-SA 3.0", parts=[part]
+            source=document.source, credit="A chanted reading", licence="CC BY-SA 3.0", parts=[part]
         )
         (folder / recording_index.MANIFEST).write_text(
             recording.model_dump_json(), encoding="utf-8"

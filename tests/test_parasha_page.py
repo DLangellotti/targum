@@ -1053,7 +1053,10 @@ def test_the_credits_are_whole_sentences_with_their_links_inside_them() -> None:
         credits = " ".join(re.findall(r'<p class="series-credit">(.*?)</p>', html, re.S))
         assert expected in credits, language
         assert "&lt;a" not in html, "a link was escaped into the sentence"
-        assert 'href="https://archive.org/details/PockettorahAudioFiles"' in credits
+        assert (
+            'href="https://archive.org/details/TanakhAudioRecordingByRabbiDanBeeri-BookByBook"'
+            in credits
+        )
         assert "</a>, " in credits, "and the sentence closes onto them without a gap"
 
 
@@ -1198,16 +1201,18 @@ def test_portion_subscribe_carries_its_three_lines_in_the_pages_language() -> No
     assert 'data-offline="Вы не в сети. Подпишитесь, когда подключитесь."' in page
 
 
-def test_the_served_portion_page_reads_chanting_off_the_built_reader(
-    serving: int, built: Index
-) -> None:
-    """The fixture's readers are built without recordings, so the page says there is no
-    chanting; a chanted file beside the reader takes the line away."""
+def test_the_served_portion_page_says_nothing_of_chanting(serving: int, built: Index) -> None:
+    """The chanting is withdrawn everywhere (design.md §12, 2026-12-01), so the page has
+    no line saying one reading lacks it, and a chanted file left beside a reader is never
+    served."""
     listed = [one for one in built.listed()]
     _, body = get(serving, f"/parasha/{listed[0].slug}")
-    assert "No chanted recording for this reading" in body
+    assert "No chanted recording" not in body
     audio = cal.root() / "read" / listed[0].folder / "reader" / "audio"
     audio.mkdir(parents=True, exist_ok=True)
     (audio / "chanted-0001.mp3").write_bytes(b"ID3")
-    _, body = get(serving, f"/parasha/{listed[0].slug}")
-    assert "No chanted recording" not in body
+    (audio / "spoken-0001.mp3").write_bytes(b"ID3")
+    status, _ = get(serving, f"/parasha/read/{listed[0].folder}/reader/audio/chanted-0001.mp3")
+    assert status == 404
+    status, _ = get(serving, f"/parasha/read/{listed[0].folder}/reader/audio/spoken-0001.mp3")
+    assert status == 200

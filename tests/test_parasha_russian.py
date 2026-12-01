@@ -179,8 +179,8 @@ def test_the_russian_reader_is_served_and_its_recordings_come_from_the_first_bui
     assert status == 200 and '<html lang="ru"' in body
     audio = cal.root() / "read" / SLUG / "reader" / "audio"
     audio.mkdir(exist_ok=True)
-    (audio / "chanted-0001.mp3").write_bytes(b"ID3 not really a recording")
-    assert get(serving, f"/parasha/read/{SLUG}-ru/reader/audio/chanted-0001.mp3")[0] in (200, 206)
+    (audio / "spoken-0001.mp3").write_bytes(b"ID3 not really a recording")
+    assert get(serving, f"/parasha/read/{SLUG}-ru/reader/audio/spoken-0001.mp3")[0] in (200, 206)
     assert get(serving, f"/parasha/read/{SLUG}-xx/reader/index.html")[0] == 404
     assert raw(serving, f"/parasha/read/{SLUG}-ru/reader/../../../../etc/passwd") == 404
 

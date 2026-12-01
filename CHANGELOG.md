@@ -5,6 +5,13 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
+### Removed
+- The chanted Torah and haftarot (PocketTorah) are withdrawn: sources for Jewish texts are
+  Orthodox Jewish only (design.md §12, 2026-12-01), and its readers were many volunteers,
+  women among them. No build attaches it, `targum parasha leyning` refuses, the server
+  refuses the files, and a portion already cut is served without its Chanted switch or
+  credit. Rabbi Dan Be'eri's spoken reading stays and is what a portion plays.
+
 ### Fixed
 - The Tanakh map's Read through now counts the sections you finish in a Torah portion, a
   haftarah or a daily page. Those readings are cut outside the library, so their sections
