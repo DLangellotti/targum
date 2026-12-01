@@ -1,0 +1,2030 @@
+{
+ "Genesis 1:1": {
+  "he": "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃",
+  "en": "In the beginning Elohim created the heavens and the earth."
+ },
+ "Genesis 1:2": {
+  "he": "וְהָאָ֗רֶץ הָיְתָ֥ה תֹ֙הוּ֙ וָבֹ֔הוּ וְחֹ֖שֶׁךְ עַל־פְּנֵ֣י תְה֑וֹם וְר֣וּחַ אֱלֹהִ֔ים מְרַחֶ֖פֶת עַל־פְּנֵ֥י הַמָּֽיִם׃",
+  "en": "The earth was unformed and desolate, and (there was) darkness over the surface of the abyss. The breath of Elohim hovered above the surface of the water."
+ },
+ "Genesis 1:3": {
+  "he": "וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר וַֽיְהִי־אֽוֹר׃",
+  "en": "Elohim said, Let there be light. and there was light."
+ },
+ "Genesis 1:4": {
+  "he": "וַיַּ֧רְא אֱלֹהִ֛ים אֶת־הָא֖וֹר כִּי־ט֑וֹב וַיַּבְדֵּ֣ל אֱלֹהִ֔ים בֵּ֥ין הָא֖וֹר וּבֵ֥ין הַחֹֽשֶׁךְ׃",
+  "en": "Elohim saw that the light was good, and Elohim divided the light from the darkness."
+ },
+ "Genesis 1:5": {
+  "he": "וַיִּקְרָ֨א אֱלֹהִ֤ים ׀ לָאוֹר֙ י֔וֹם וְלַחֹ֖שֶׁךְ קָ֣רָא לָ֑יְלָה וַֽיְהִי־עֶ֥רֶב וַֽיְהִי־בֹ֖קֶר י֥וֹם אֶחָֽד׃ (פ)",
+  "en": "Elohim called the light day, and the darkness He called night. It became evening and it became morning, one day."
+ },
+ "Genesis 1:6": {
+  "he": "וַיֹּ֣אמֶר אֱלֹהִ֔ים יְהִ֥י רָקִ֖יעַ בְּת֣וֹךְ הַמָּ֑יִם וִיהִ֣י מַבְדִּ֔יל בֵּ֥ין מַ֖יִם לָמָֽיִם׃",
+  "en": "Elohim said, Let there be a canopy in the midst of the waters, and let it divide between waters and waters."
+ },
+ "Genesis 1:7": {
+  "he": "וַיַּ֣עַשׂ אֱלֹהִים֮ אֶת־הָרָקִיעַ֒ וַיַּבְדֵּ֗ל בֵּ֤ין הַמַּ֙יִם֙ אֲשֶׁר֙ מִתַּ֣חַת לָרָקִ֔יעַ וּבֵ֣ין הַמַּ֔יִם אֲשֶׁ֖ר מֵעַ֣ל לָרָקִ֑יעַ וַֽיְהִי־כֵֽן׃",
+  "en": "Elohim made the canopy, and divided the waters which were beneath the canopy, from the waters which were above the canopy, and it was so."
+ },
+ "Genesis 1:8": {
+  "he": "וַיִּקְרָ֧א אֱלֹהִ֛ים לָֽרָקִ֖יעַ שָׁמָ֑יִם וַֽיְהִי־עֶ֥רֶב וַֽיְהִי־בֹ֖קֶר י֥וֹם שֵׁנִֽי׃ (פ)",
+  "en": "Elohim called the canopy heaven. It became evening and it became morning the second day."
+ },
+ "Genesis 1:9": {
+  "he": "וַיֹּ֣אמֶר אֱלֹהִ֗ים יִקָּו֨וּ הַמַּ֜יִם מִתַּ֤חַת הַשָּׁמַ֙יִם֙ אֶל־מָק֣וֹם אֶחָ֔ד וְתֵרָאֶ֖ה הַיַּבָּשָׁ֑ה וַֽיְהִי־כֵֽן׃",
+  "en": "Elohim said, Let the waters beneath the heavens be gathered into one place, and let the dryness be seen. It was so."
+ },
+ "Genesis 1:10": {
+  "he": "וַיִּקְרָ֨א אֱלֹהִ֤ים ׀ לַיַּבָּשָׁה֙ אֶ֔רֶץ וּלְמִקְוֵ֥ה הַמַּ֖יִם קָרָ֣א יַמִּ֑ים וַיַּ֥רְא אֱלֹהִ֖ים כִּי־טֽוֹב׃",
+  "en": "Elohim called the dryness, earth, and the gathering of the waters, He called seas, and Elohim saw that it was good."
+ },
+ "Genesis 1:11": {
+  "he": "וַיֹּ֣אמֶר אֱלֹהִ֗ים תַּֽדְשֵׁ֤א הָאָ֙רֶץ֙ דֶּ֔שֶׁא עֵ֚שֶׂב מַזְרִ֣יעַ זֶ֔רַע עֵ֣ץ פְּרִ֞י עֹ֤שֶׂה פְּרִי֙ לְמִינ֔וֹ אֲשֶׁ֥ר זַרְעוֹ־ב֖וֹ עַל־הָאָ֑רֶץ וַֽיְהִי־כֵֽן׃",
+  "en": "Elohim said, Let the earth sprout grass, seed-yielding herbs, fruit trees bearing fruit of its own kind, with its seed within it, upon the earth. And it was so."
+ },
+ "Genesis 1:12": {
+  "he": "וַתּוֹצֵ֨א הָאָ֜רֶץ דֶּ֠שֶׁא עֵ֣שֶׂב מַזְרִ֤יעַ זֶ֙רַע֙ לְמִינֵ֔הוּ וְעֵ֧ץ עֹֽשֶׂה־פְּרִ֛י אֲשֶׁ֥ר זַרְעוֹ־ב֖וֹ לְמִינֵ֑הוּ וַיַּ֥רְא אֱלֹהִ֖ים כִּי־טֽוֹב׃",
+  "en": "The earth brought forth grass, herbs yielding seed of its kind, and trees bearing fruit which has in it seeds of its kind; and Elohim saw that it was good."
+ },
+ "Genesis 1:13": {
+  "he": "וַֽיְהִי־עֶ֥רֶב וַֽיְהִי־בֹ֖קֶר י֥וֹם שְׁלִישִֽׁי׃ (פ)",
+  "en": "It became evening and it became morning, the third day."
+ },
+ "Genesis 1:14": {
+  "he": "וַיֹּ֣אמֶר אֱלֹהִ֗ים יְהִ֤י מְאֹרֹת֙ בִּרְקִ֣יעַ הַשָּׁמַ֔יִם לְהַבְדִּ֕יל בֵּ֥ין הַיּ֖וֹם וּבֵ֣ין הַלָּ֑יְלָה וְהָי֤וּ לְאֹתֹת֙ וּלְמ֣וֹעֲדִ֔ים וּלְיָמִ֖ים וְשָׁנִֽים׃",
+  "en": "Elohim said, Let there be lights in the canopy of heaven to divide between the day and the night, and they will serve for signs for seasons, (for) days and (for) years."
+ },
+ "Genesis 1:15": {
+  "he": "וְהָי֤וּ לִמְאוֹרֹת֙ בִּרְקִ֣יעַ הַשָּׁמַ֔יִם לְהָאִ֖יר עַל־הָאָ֑רֶץ וַֽיְהִי־כֵֽן׃",
+  "en": "They will be for lights in the canopy of heaven to illuminate the earth. And it was so."
+ },
+ "Genesis 1:16": {
+  "he": "וַיַּ֣עַשׂ אֱלֹהִ֔ים אֶת־שְׁנֵ֥י הַמְּאֹרֹ֖ת הַגְּדֹלִ֑ים אֶת־הַמָּא֤וֹר הַגָּדֹל֙ לְמֶמְשֶׁ֣לֶת הַיּ֔וֹם וְאֶת־הַמָּא֤וֹר הַקָּטֹן֙ לְמֶמְשֶׁ֣לֶת הַלַּ֔יְלָה וְאֵ֖ת הַכּוֹכָבִֽים׃",
+  "en": "Elohim made the two great lights, the large light to rule the day, and the small light to rule the night, and the stars"
+ },
+ "Genesis 1:17": {
+  "he": "וַיִּתֵּ֥ן אֹתָ֛ם אֱלֹהִ֖ים בִּרְקִ֣יעַ הַשָּׁמָ֑יִם לְהָאִ֖יר עַל־הָאָֽרֶץ׃",
+  "en": "Elohim set them in the canopy of the heaven to illuminate the earth,"
+ },
+ "Genesis 1:18": {
+  "he": "וְלִמְשֹׁל֙ בַּיּ֣וֹם וּבַלַּ֔יְלָה וּֽלֲהַבְדִּ֔יל בֵּ֥ין הָא֖וֹר וּבֵ֣ין הַחֹ֑שֶׁךְ וַיַּ֥רְא אֱלֹהִ֖ים כִּי־טֽוֹב׃",
+  "en": "to rule in the day and the night, and to divide between the light and the darkness; and Elohim saw that it was good."
+ },
+ "Genesis 1:19": {
+  "he": "וַֽיְהִי־עֶ֥רֶב וַֽיְהִי־בֹ֖קֶר י֥וֹם רְבִיעִֽי׃ (פ)",
+  "en": "It became evening and it became morning, the fourth day."
+ },
+ "Genesis 1:20": {
+  "he": "וַיֹּ֣אמֶר אֱלֹהִ֔ים יִשְׁרְצ֣וּ הַמַּ֔יִם שֶׁ֖רֶץ נֶ֣פֶשׁ חַיָּ֑ה וְעוֹף֙ יְעוֹפֵ֣ף עַל־הָאָ֔רֶץ עַל־פְּנֵ֖י רְקִ֥יעַ הַשָּׁמָֽיִם׃",
+  "en": "Elohim said, Let the waters teem with swarms of living creatures, and let birds fly above the earth, in the open canopy of the heaven."
+ },
+ "Genesis 1:21": {
+  "he": "וַיִּבְרָ֣א אֱלֹהִ֔ים אֶת־הַתַּנִּינִ֖ם הַגְּדֹלִ֑ים וְאֵ֣ת כָּל־נֶ֣פֶשׁ הַֽחַיָּ֣ה ׀ הָֽרֹמֶ֡שֶׂת אֲשֶׁר֩ שָׁרְצ֨וּ הַמַּ֜יִם לְמִֽינֵהֶ֗ם וְאֵ֨ת כָּל־ע֤וֹף כָּנָף֙ לְמִינֵ֔הוּ וַיַּ֥רְא אֱלֹהִ֖ים כִּי־טֽוֹב׃",
+  "en": "And thus Elohim created the great whales, and every living creature that creeps, with which the waters teem, of its kind, and every winged bird of its kind; and Elohim saw that it was good."
+ },
+ "Genesis 1:22": {
+  "he": "וַיְבָ֧רֶךְ אֹתָ֛ם אֱלֹהִ֖ים לֵאמֹ֑ר פְּר֣וּ וּרְב֗וּ וּמִלְא֤וּ אֶת־הַמַּ֙יִם֙ בַּיַּמִּ֔ים וְהָע֖וֹף יִ֥רֶב בָּאָֽרֶץ׃",
+  "en": "Elohim blessed them saying, Be fruitful and multiply, fill the waters of the seas, and let the birds multiply on the earth."
+ },
+ "Genesis 1:23": {
+  "he": "וַֽיְהִי־עֶ֥רֶב וַֽיְהִי־בֹ֖קֶר י֥וֹם חֲמִישִֽׁי׃ (פ)",
+  "en": "It became evening and it became morning, the fifth day."
+ },
+ "Genesis 1:24": {
+  "he": "וַיֹּ֣אמֶר אֱלֹהִ֗ים תּוֹצֵ֨א הָאָ֜רֶץ נֶ֤פֶשׁ חַיָּה֙ לְמִינָ֔הּ בְּהֵמָ֥ה וָרֶ֛מֶשׂ וְחַֽיְתוֹ־אֶ֖רֶץ לְמִינָ֑הּ וַֽיְהִי־כֵֽן׃",
+  "en": "Elohim said, Let the earth bring forth living creatures, each of its kind, animals [of pasture], creeping things, and beasts of the earth, each to its kind. And it was so."
+ },
+ "Genesis 1:25": {
+  "he": "וַיַּ֣עַשׂ אֱלֹהִים֩ אֶת־חַיַּ֨ת הָאָ֜רֶץ לְמִינָ֗הּ וְאֶת־הַבְּהֵמָה֙ לְמִינָ֔הּ וְאֵ֛ת כָּל־רֶ֥מֶשׂ הָֽאֲדָמָ֖ה לְמִינֵ֑הוּ וַיַּ֥רְא אֱלֹהִ֖ים כִּי־טֽוֹב׃",
+  "en": "And thus Elohim made the beasts of the earth, each of its kind, the animals [of pasture] each of its kind, and everything that creeps on the ground, each of its kind, and Elohim saw that it was good."
+ },
+ "Genesis 1:26": {
+  "he": "וַיֹּ֣אמֶר אֱלֹהִ֔ים נַֽעֲשֶׂ֥ה אָדָ֛ם בְּצַלְמֵ֖נוּ כִּדְמוּתֵ֑נוּ וְיִרְדּוּ֩ בִדְגַ֨ת הַיָּ֜ם וּבְע֣וֹף הַשָּׁמַ֗יִם וּבַבְּהֵמָה֙ וּבְכָל־הָאָ֔רֶץ וּבְכָל־הָרֶ֖מֶשׂ הָֽרֹמֵ֥שׂ עַל־הָאָֽרֶץ׃",
+  "en": "Elohim said, Let us make man in our image, as our likeness, and let him dominate the fish of the sea, the birds of the heaven, the animals, all the earth, and every creeping thing that creeps on the earth."
+ },
+ "Genesis 1:27": {
+  "he": "וַיִּבְרָ֨א אֱלֹהִ֤ים ׀ אֶת־הָֽאָדָם֙ בְּצַלְמ֔וֹ בְּצֶ֥לֶם אֱלֹהִ֖ים בָּרָ֣א אֹת֑וֹ זָכָ֥ר וּנְקֵבָ֖ה בָּרָ֥א אֹתָֽם׃",
+  "en": "And thus Elohim created man in his image. In the form of Elohim, He created him, male and female, He created them."
+ },
+ "Genesis 1:28": {
+  "he": "וַיְבָ֣רֶךְ אֹתָם֮ אֱלֹהִים֒ וַיֹּ֨אמֶר לָהֶ֜ם אֱלֹהִ֗ים פְּר֥וּ וּרְב֛וּ וּמִלְא֥וּ אֶת־הָאָ֖רֶץ וְכִבְשֻׁ֑הָ וּרְד֞וּ בִּדְגַ֤ת הַיָּם֙ וּבְע֣וֹף הַשָּׁמַ֔יִם וּבְכָל־חַיָּ֖ה הָֽרֹמֶ֥שֶׂת עַל־הָאָֽרֶץ׃",
+  "en": "Elohim blessed them, and Elohim said to them, Be fruitful and multiply, fill the earth and subdue it, and dominate the fish of the sea, the birds of the heaven, and every living thing that moves upon the earth."
+ },
+ "Genesis 1:29": {
+  "he": "וַיֹּ֣אמֶר אֱלֹהִ֗ים הִנֵּה֩ נָתַ֨תִּי לָכֶ֜ם אֶת־כָּל־עֵ֣שֶׂב ׀ זֹרֵ֣עַ זֶ֗רַע אֲשֶׁר֙ עַל־פְּנֵ֣י כָל־הָאָ֔רֶץ וְאֶת־כָּל־הָעֵ֛ץ אֲשֶׁר־בּ֥וֹ פְרִי־עֵ֖ץ זֹרֵ֣עַ זָ֑רַע לָכֶ֥ם יִֽהְיֶ֖ה לְאָכְלָֽה׃",
+  "en": "Elohim said, Behold, I have given you all seed-yielding herbs that are on the surface of the earth, and every tree that has seed-yielding fruit; to you it shall be for food."
+ },
+ "Genesis 1:30": {
+  "he": "וּֽלְכָל־חַיַּ֣ת הָ֠אָרֶץ וּלְכָל־ע֨וֹף הַשָּׁמַ֜יִם וּלְכֹ֣ל ׀ רוֹמֵ֣שׂ עַל־הָאָ֗רֶץ אֲשֶׁר־בּוֹ֙ נֶ֣פֶשׁ חַיָּ֔ה אֶת־כָּל־יֶ֥רֶק עֵ֖שֶׂב לְאָכְלָ֑ה וַֽיְהִי־כֵֽן׃",
+  "en": "And for every animal of the earth, for every bird of the heaven, and for everything that creeps on the ground, in which there is a living spirit, all vegetational herbs shall be [their] food. And it was so."
+ },
+ "Genesis 1:31": {
+  "he": "וַיַּ֤רְא אֱלֹהִים֙ אֶת־כָּל־אֲשֶׁ֣ר עָשָׂ֔ה וְהִנֵּה־ט֖וֹב מְאֹ֑ד וַֽיְהִי־עֶ֥רֶב וַֽיְהִי־בֹ֖קֶר י֥וֹם הַשִּׁשִּֽׁי׃ (פ)",
+  "en": "Elohim saw all that He had made, and behold it was very good. It became evening and it became morning, the sixth day."
+ },
+ "Genesis 2:8": {
+  "he": "וַיִּטַּ֞ע יְהוָ֧ה אֱלֹהִ֛ים גַּן־בְעֵ֖דֶן מִקֶּ֑דֶם וַיָּ֣שֶׂם שָׁ֔ם אֶת־הָֽאָדָ֖ם אֲשֶׁ֥ר יָצָֽר׃",
+  "en": "Adonoy Elohim planted a garden in Eden, to the east, and there He placed the man He had formed."
+ },
+ "Genesis 2:9": {
+  "he": "וַיַּצְמַ֞ח יְהוָ֤ה אֱלֹהִים֙ מִן־הָ֣אֲדָמָ֔ה כָּל־עֵ֛ץ נֶחְמָ֥ד לְמַרְאֶ֖ה וְט֣וֹב לְמַאֲכָ֑ל וְעֵ֤ץ הַֽחַיִּים֙ בְּת֣וֹךְ הַגָּ֔ן וְעֵ֕ץ הַדַּ֖עַת ט֥וֹב וָרָֽע׃",
+  "en": "Adonoy Elohim made grow out of the soil every tree that is pleasant to look at, and good for [producing] food; the Tree of Life in the middle of the Garden, and the Tree (of) Knowledge [of what is] good and evil."
+ },
+ "Genesis 2:10": {
+  "he": "וְנָהָר֙ יֹצֵ֣א מֵעֵ֔דֶן לְהַשְׁק֖וֹת אֶת־הַגָּ֑ן וּמִשָּׁם֙ יִפָּרֵ֔ד וְהָיָ֖ה לְאַרְבָּעָ֥ה רָאשִֽׁים׃",
+  "en": "A river went out of Eden to water the Garden, and from there it separated and became four headwaters."
+ },
+ "Genesis 2:11": {
+  "he": "שֵׁ֥ם הָֽאֶחָ֖ד פִּישׁ֑וֹן ה֣וּא הַסֹּבֵ֗ב אֵ֚ת כָּל־אֶ֣רֶץ הַֽחֲוִילָ֔ה אֲשֶׁר־שָׁ֖ם הַזָּהָֽב׃",
+  "en": "The name of the first is Pishon which surrounds all the land of Chavilah, where there is gold."
+ },
+ "Genesis 2:12": {
+  "he": "וּֽזֲהַ֛ב הָאָ֥רֶץ הַהִ֖וא ט֑וֹב שָׁ֥ם הַבְּדֹ֖לַח וְאֶ֥בֶן הַשֹּֽׁהַם׃",
+  "en": "The gold of that land is good. Also found there is bdellium and onyx stones."
+ },
+ "Genesis 2:13": {
+  "he": "וְשֵֽׁם־הַנָּהָ֥ר הַשֵּׁנִ֖י גִּיח֑וֹן ה֣וּא הַסּוֹבֵ֔ב אֵ֖ת כָּל־אֶ֥רֶץ כּֽוּשׁ׃",
+  "en": "The name of the second river is Gichon. It surrounds all the land of Kush."
+ },
+ "Genesis 2:14": {
+  "he": "וְשֵׁ֨ם הַנָּהָ֤ר הַשְּׁלִישִׁי֙ חִדֶּ֔קֶל ה֥וּא הַֽהֹלֵ֖ךְ קִדְמַ֣ת אַשּׁ֑וּר וְהַנָּהָ֥ר הָֽרְבִיעִ֖י ה֥וּא פְרָֽת׃",
+  "en": "The name of the third river is Chidekel, which flows to the east of Ashur. The fourth river is P’ras."
+ },
+ "Genesis 2:15": {
+  "he": "וַיִּקַּ֛ח יְהוָ֥ה אֱלֹהִ֖ים אֶת־הָֽאָדָ֑ם וַיַּנִּחֵ֣הוּ בְגַן־עֵ֔דֶן לְעָבְדָ֖הּ וּלְשָׁמְרָֽהּ׃",
+  "en": "Adonoy Elohim took the man, and put him in the Garden of Eden, to work it and to preserve it."
+ },
+ "Genesis 2:16": {
+  "he": "וַיְצַו֙ יְהוָ֣ה אֱלֹהִ֔ים עַל־הָֽאָדָ֖ם לֵאמֹ֑ר מִכֹּ֥ל עֵֽץ־הַגָּ֖ן אָכֹ֥ל תֹּאכֵֽל׃",
+  "en": "Adonoy Elohim commanded the man, saying, You may certainly eat from every tree in the Garden."
+ },
+ "Genesis 2:17": {
+  "he": "וּמֵעֵ֗ץ הַדַּ֙עַת֙ ט֣וֹב וָרָ֔ע לֹ֥א תֹאכַ֖ל מִמֶּ֑נּוּ כִּ֗י בְּי֛וֹם אֲכָלְךָ֥ מִמֶּ֖נּוּ מ֥וֹת תָּמֽוּת׃",
+  "en": "But from the Tree (of) Knowledge of what is good and evil, you shall not eat from it, for on the day you eat from it, you will certainly die."
+ },
+ "Genesis 2:18": {
+  "he": "וַיֹּ֙אמֶר֙ יְהוָ֣ה אֱלֹהִ֔ים לֹא־ט֛וֹב הֱי֥וֹת הָֽאָדָ֖ם לְבַדּ֑וֹ אֶֽעֱשֶׂהּ־לּ֥וֹ עֵ֖זֶר כְּנֶגְדּֽוֹ׃",
+  "en": "Adonoy Elohim said, It is not good for the man to be alone. I will make a helper for him."
+ },
+ "Genesis 2:19": {
+  "he": "וַיִּצֶר֩ יְהוָ֨ה אֱלֹהִ֜ים מִן־הָֽאֲדָמָ֗ה כָּל־חַיַּ֤ת הַשָּׂדֶה֙ וְאֵת֙ כָּל־ע֣וֹף הַשָּׁמַ֔יִם וַיָּבֵא֙ אֶל־הָ֣אָדָ֔ם לִרְא֖וֹת מַה־יִּקְרָא־ל֑וֹ וְכֹל֩ אֲשֶׁ֨ר יִקְרָא־ל֧וֹ הָֽאָדָ֛ם נֶ֥פֶשׁ חַיָּ֖ה ה֥וּא שְׁמֽוֹ׃",
+  "en": "Adonoy Elohim formed from the ground, every beast of the field, and every bird of the heaven, and brought them to the man, to see what he would call them. Whatever the man called [each] living creature, that is its name."
+ },
+ "Genesis 2:20": {
+  "he": "וַיִּקְרָ֨א הָֽאָדָ֜ם שֵׁמ֗וֹת לְכָל־הַבְּהֵמָה֙ וּלְע֣וֹף הַשָּׁמַ֔יִם וּלְכֹ֖ל חַיַּ֣ת הַשָּׂדֶ֑ה וּלְאָדָ֕ם לֹֽא־מָצָ֥א עֵ֖זֶר כְּנֶגְדּֽוֹ׃",
+  "en": "The man gave names to every animal, to the birds of the heaven, and to every beast of the field, but the man did not find a helper for himself."
+ },
+ "Genesis 2:21": {
+  "he": "וַיַּפֵּל֩ יְהוָ֨ה אֱלֹהִ֧ים ׀ תַּרְדֵּמָ֛ה עַל־הָאָדָ֖ם וַיִּישָׁ֑ן וַיִּקַּ֗ח אַחַת֙ מִצַּלְעֹתָ֔יו וַיִּסְגֹּ֥ר בָּשָׂ֖ר תַּחְתֶּֽנָּה׃",
+  "en": "Adonoy Elohim caused unconsciousness to fall upon the man and he slept. He took one of his ribs and closed over flesh in its place."
+ },
+ "Genesis 2:22": {
+  "he": "וַיִּבֶן֩ יְהוָ֨ה אֱלֹהִ֧ים ׀ אֶֽת־הַצֵּלָ֛ע אֲשֶׁר־לָקַ֥ח מִן־הָֽאָדָ֖ם לְאִשָּׁ֑ה וַיְבִאֶ֖הָ אֶל־הָֽאָדָֽם׃",
+  "en": "Adonoy Elohim built the rib that He took from the man into a woman, and He brought her to the man."
+ },
+ "Genesis 2:23": {
+  "he": "וַיֹּאמֶר֮ הָֽאָדָם֒ זֹ֣את הַפַּ֗עַם עֶ֚צֶם מֵֽעֲצָמַ֔י וּבָשָׂ֖ר מִבְּשָׂרִ֑י לְזֹאת֙ יִקָּרֵ֣א אִשָּׁ֔ה כִּ֥י מֵאִ֖ישׁ לֻֽקֳחָה־זֹּֽאת׃",
+  "en": "The man said: This at last is bone of my bones and flesh of my flesh. This shall be called Woman, for from Man was she taken."
+ },
+ "Genesis 2:24": {
+  "he": "עַל־כֵּן֙ יַֽעֲזָב־אִ֔ישׁ אֶת־אָבִ֖יו וְאֶת־אִמּ֑וֹ וְדָבַ֣ק בְּאִשְׁתּ֔וֹ וְהָי֖וּ לְבָשָׂ֥ר אֶחָֽד׃",
+  "en": "Therefore, a man shall leave his father and his mother, and cling to his wife, and they shall become one flesh."
+ },
+ "Genesis 2:25": {
+  "he": "וַיִּֽהְי֤וּ שְׁנֵיהֶם֙ עֲרוּמִּ֔ים הָֽאָדָ֖ם וְאִשְׁתּ֑וֹ וְלֹ֖א יִתְבֹּשָֽׁשׁוּ׃",
+  "en": "The two of them were naked, the man and his wife, and they were not ashamed."
+ },
+ "Genesis 3:1": {
+  "he": "וְהַנָּחָשׁ֙ הָיָ֣ה עָר֔וּם מִכֹּל֙ חַיַּ֣ת הַשָּׂדֶ֔ה אֲשֶׁ֥ר עָשָׂ֖ה יְהוָ֣ה אֱלֹהִ֑ים וַיֹּ֙אמֶר֙ אֶל־הָ֣אִשָּׁ֔ה אַ֚ף כִּֽי־אָמַ֣ר אֱלֹהִ֔ים לֹ֣א תֹֽאכְל֔וּ מִכֹּ֖ל עֵ֥ץ הַגָּֽן׃",
+  "en": "The serpent was more cunning than any beast of the field which Adonoy Elohim made; and it said to the woman, Did Elohim even say that you should not eat from all the trees of the Garden?"
+ },
+ "Genesis 3:2": {
+  "he": "וַתֹּ֥אמֶר הָֽאִשָּׁ֖ה אֶל־הַנָּחָ֑שׁ מִפְּרִ֥י עֵֽץ־הַגָּ֖ן נֹאכֵֽל׃",
+  "en": "The woman said to the serpent, From the fruit of the trees of the Garden we may eat."
+ },
+ "Genesis 3:3": {
+  "he": "וּמִפְּרִ֣י הָעֵץ֮ אֲשֶׁ֣ר בְּתוֹךְ־הַגָּן֒ אָמַ֣ר אֱלֹהִ֗ים לֹ֤א תֹֽאכְלוּ֙ מִמֶּ֔נּוּ וְלֹ֥א תִגְּע֖וּ בּ֑וֹ פֶּן־תְּמֻתֽוּן׃",
+  "en": "But of the fruit of the tree that is in the middle of the Garden, Elohim said, You shall not eat from it, neither shall you touch it, lest you die."
+ },
+ "Genesis 3:4": {
+  "he": "וַיֹּ֥אמֶר הַנָּחָ֖שׁ אֶל־הָֽאִשָּׁ֑ה לֹֽא־מ֖וֹת תְּמֻתֽוּן׃",
+  "en": "The serpent said to the woman, You certainly will not die."
+ },
+ "Genesis 3:5": {
+  "he": "כִּ֚י יֹדֵ֣עַ אֱלֹהִ֔ים כִּ֗י בְּיוֹם֙ אֲכָלְכֶ֣ם מִמֶּ֔נּוּ וְנִפְקְח֖וּ עֵֽינֵיכֶ֑ם וִהְיִיתֶם֙ כֵּֽאלֹהִ֔ים יֹדְעֵ֖י ט֥וֹב וָרָֽע׃",
+  "en": "For Elohim (knows) that on the day you will eat from it, your eyes will be opened, and you will become as gods, knowing what is good and what is evil."
+ },
+ "Genesis 3:6": {
+  "he": "וַתֵּ֣רֶא הָֽאִשָּׁ֡ה כִּ֣י טוֹב֩ הָעֵ֨ץ לְמַאֲכָ֜ל וְכִ֧י תַֽאֲוָה־ה֣וּא לָעֵינַ֗יִם וְנֶחְמָ֤ד הָעֵץ֙ לְהַשְׂכִּ֔יל וַתִּקַּ֥ח מִפִּרְי֖וֹ וַתֹּאכַ֑ל וַתִּתֵּ֧ן גַּם־לְאִישָׁ֛הּ עִמָּ֖הּ וַיֹּאכַֽל׃",
+  "en": "The woman saw that the tree was good for food, and that it was tempting to the eyes, and that the tree was appealing as a means of [obtaining] wisdom. She took of its fruit and she ate, and she also gave it to her husband with her, and he ate."
+ },
+ "Genesis 3:7": {
+  "he": "וַתִּפָּקַ֙חְנָה֙ עֵינֵ֣י שְׁנֵיהֶ֔ם וַיֵּ֣דְע֔וּ כִּ֥י עֵֽירֻמִּ֖ם הֵ֑ם וַֽיִּתְפְּרוּ֙ עֲלֵ֣ה תְאֵנָ֔ה וַיַּעֲשׂ֥וּ לָהֶ֖ם חֲגֹרֹֽת׃",
+  "en": "The eyes of both of them were opened, and they realized that they were naked. They sewed together fig leaves, and made for themselves loincloths."
+ },
+ "Genesis 3:8": {
+  "he": "וַֽיִּשְׁמְע֞וּ אֶת־ק֨וֹל יְהוָ֧ה אֱלֹהִ֛ים מִתְהַלֵּ֥ךְ בַּגָּ֖ן לְר֣וּחַ הַיּ֑וֹם וַיִּתְחַבֵּ֨א הָֽאָדָ֜ם וְאִשְׁתּ֗וֹ מִפְּנֵי֙ יְהוָ֣ה אֱלֹהִ֔ים בְּת֖וֹךְ עֵ֥ץ הַגָּֽן׃",
+  "en": "They heard the voice of Adonoy Elohim moving in the Garden at the breeze of the day. The man and his wife hid themselves from [the Presence of] Adonoy Elohim among the trees of the Garden."
+ },
+ "Genesis 3:9": {
+  "he": "וַיִּקְרָ֛א יְהוָ֥ה אֱלֹהִ֖ים אֶל־הָֽאָדָ֑ם וַיֹּ֥אמֶר ל֖וֹ אַיֶּֽכָּה׃",
+  "en": "Adonoy Elohim called to the man, and He said, Where are you?"
+ },
+ "Genesis 3:10": {
+  "he": "וַיֹּ֕אמֶר אֶת־קֹלְךָ֥ שָׁמַ֖עְתִּי בַּגָּ֑ן וָאִירָ֛א כִּֽי־עֵירֹ֥ם אָנֹ֖כִי וָאֵחָבֵֽא׃",
+  "en": "He said, I heard Your voice in the Garden, and I was afraid because I was naked, so I hid myself."
+ },
+ "Genesis 3:11": {
+  "he": "וַיֹּ֕אמֶר מִ֚י הִגִּ֣יד לְךָ֔ כִּ֥י עֵירֹ֖ם אָ֑תָּה הֲמִן־הָעֵ֗ץ אֲשֶׁ֧ר צִוִּיתִ֛יךָ לְבִלְתִּ֥י אֲכָל־מִמֶּ֖נּוּ אָכָֽלְתָּ׃",
+  "en": "And He said, Who told you that you were naked? From the tree whereof I commanded you not to eat of it, have you eaten?"
+ },
+ "Genesis 3:12": {
+  "he": "וַיֹּ֖אמֶר הָֽאָדָ֑ם הָֽאִשָּׁה֙ אֲשֶׁ֣ר נָתַ֣תָּה עִמָּדִ֔י הִ֛וא נָֽתְנָה־לִּ֥י מִן־הָעֵ֖ץ וָאֹכֵֽל׃",
+  "en": "The man said, The woman that You gave to be with me—she gave me of the tree and I ate."
+ },
+ "Genesis 3:13": {
+  "he": "וַיֹּ֨אמֶר יְהוָ֧ה אֱלֹהִ֛ים לָאִשָּׁ֖ה מַה־זֹּ֣את עָשִׂ֑ית וַתֹּ֙אמֶר֙ הָֽאִשָּׁ֔ה הַנָּחָ֥שׁ הִשִּׁיאַ֖נִי וָאֹכֵֽל׃",
+  "en": "Adonoy Elohim said to the woman, What is this that you have done? She said, The serpent deceived me, and I ate."
+ },
+ "Genesis 3:14": {
+  "he": "וַיֹּאמֶר֩ יְהֹוָ֨ה אֱלֹהִ֥ים ׀ אֶֽל־הַנָּחָשׁ֮ כִּ֣י עָשִׂ֣יתָ זֹּאת֒ אָר֤וּר אַתָּה֙ מִכָּל־הַבְּהֵמָ֔ה וּמִכֹּ֖ל חַיַּ֣ת הַשָּׂדֶ֑ה עַל־גְּחֹנְךָ֣ תֵלֵ֔ךְ וְעָפָ֥ר תֹּאכַ֖ל כָּל־יְמֵ֥י חַיֶּֽיךָ׃",
+  "en": "Adonoy Elohim said to the serpent, Because you did this, cursed are you from among all animals and beasts of the field. On your belly you shall crawl. And dust you shall eat all the days of your life."
+ },
+ "Genesis 3:15": {
+  "he": "וְאֵיבָ֣ה ׀ אָשִׁ֗ית בֵּֽינְךָ֙ וּבֵ֣ין הָֽאִשָּׁ֔ה וּבֵ֥ין זַרְעֲךָ֖ וּבֵ֣ין זַרְעָ֑הּ ה֚וּא יְשׁוּפְךָ֣ רֹ֔אשׁ וְאַתָּ֖ה תְּשׁוּפֶ֥נּוּ עָקֵֽב׃ (ס)",
+  "en": "I will put hostility between you and the woman, and between your offspring and her offspring. He shall strike you on the head, and you shall strike him on the heel.."
+ },
+ "Genesis 3:16": {
+  "he": "אֶֽל־הָאִשָּׁ֣ה אָמַ֗ר הַרְבָּ֤ה אַרְבֶּה֙ עִצְּבוֹנֵ֣ךְ וְהֵֽרֹנֵ֔ךְ בְּעֶ֖צֶב תֵּֽלְדִ֣י בָנִ֑ים וְאֶל־אִישֵׁךְ֙ תְּשׁ֣וּקָתֵ֔ךְ וְה֖וּא יִמְשָׁל־בָּֽךְ׃ (ס)",
+  "en": "To the woman He said, I will greatly increase your sorrow and your pregnancy. You will give birth to children with pain. Your desire will be for your husband, and he will dominate you."
+ },
+ "Genesis 3:17": {
+  "he": "וּלְאָדָ֣ם אָמַ֗ר כִּֽי־שָׁמַעְתָּ֮ לְק֣וֹל אִשְׁתֶּךָ֒ וַתֹּ֙אכַל֙ מִן־הָעֵ֔ץ אֲשֶׁ֤ר צִוִּיתִ֙יךָ֙ לֵאמֹ֔ר לֹ֥א תֹאכַ֖ל מִמֶּ֑נּוּ אֲרוּרָ֤ה הָֽאֲדָמָה֙ בַּֽעֲבוּרֶ֔ךָ בְּעִצָּבוֹן֙ תֹּֽאכֲלֶ֔נָּה כֹּ֖ל יְמֵ֥י חַיֶּֽיךָ׃",
+  "en": "To the man He said, Because you listened to your wife, and ate from the tree which I commanded you, saying, Do not eat from it; the soil will be cursed because of you. In sorrow you shall eat from it all the days of your life."
+ },
+ "Genesis 3:18": {
+  "he": "וְק֥וֹץ וְדַרְדַּ֖ר תַּצְמִ֣יחַֽ לָ֑ךְ וְאָכַלְתָּ֖ אֶת־עֵ֥שֶׂב הַשָּׂדֶֽה׃",
+  "en": "It will grow thorns and thistles for you; and you will eat the herbs of the field."
+ },
+ "Genesis 3:19": {
+  "he": "בְּזֵעַ֤ת אַפֶּ֙יךָ֙ תֹּ֣אכַל לֶ֔חֶם עַ֤ד שֽׁוּבְךָ֙ אֶל־הָ֣אֲדָמָ֔ה כִּ֥י מִמֶּ֖נָּה לֻקָּ֑חְתָּ כִּֽי־עָפָ֣ר אַ֔תָּה וְאֶל־עָפָ֖ר תָּשֽׁוּב׃",
+  "en": "By the sweat of your face you will eat bread, until you return to the ground for from it [the ground] were you taken. For you are dust and to dust you shall return."
+ },
+ "Genesis 3:20": {
+  "he": "וַיִּקְרָ֧א הָֽאָדָ֛ם שֵׁ֥ם אִשְׁתּ֖וֹ חַוָּ֑ה כִּ֛י הִ֥וא הָֽיְתָ֖ה אֵ֥ם כָּל־חָֽי׃",
+  "en": "The man called his wife’s name Chavah, [Eve] because she had become the mother of all living."
+ },
+ "Genesis 3:21": {
+  "he": "וַיַּעַשׂ֩ יְהוָ֨ה אֱלֹהִ֜ים לְאָדָ֧ם וּלְאִשְׁתּ֛וֹ כָּתְנ֥וֹת ע֖וֹר וַיַּלְבִּשֵֽׁם׃ (פ)",
+  "en": "And Adonoy Elohim made for Adam and his wife leather coats and He clothed them."
+ },
+ "Genesis 3:22": {
+  "he": "וַיֹּ֣אמֶר ׀ יְהוָ֣ה אֱלֹהִ֗ים הֵ֤ן הָֽאָדָם֙ הָיָה֙ כְּאַחַ֣ד מִמֶּ֔נּוּ לָדַ֖עַת ט֣וֹב וָרָ֑ע וְעַתָּ֣ה ׀ פֶּן־יִשְׁלַ֣ח יָד֗וֹ וְלָקַח֙ גַּ֚ם מֵעֵ֣ץ הַֽחַיִּ֔ים וְאָכַ֖ל וָחַ֥י לְעֹלָֽם׃",
+  "en": "Adonoy Elohim said, Behold, the man has become like one of us to know [what is] good and [what is] evil. Now he must be prevented from reaching out his hand and also taking from the Tree of Life and eat [from it] and live forever."
+ },
+ "Genesis 3:23": {
+  "he": "וַֽיְשַׁלְּחֵ֛הוּ יְהוָ֥ה אֱלֹהִ֖ים מִגַּן־עֵ֑דֶן לַֽעֲבֹד֙ אֶת־הָ֣אֲדָמָ֔ה אֲשֶׁ֥ר לֻקַּ֖ח מִשָּֽׁם׃",
+  "en": "[Therefore] Adonoy Elohim sent him out of the Garden of Eden, to till the soil from which he was taken."
+ },
+ "Genesis 3:24": {
+  "he": "וַיְגָ֖רֶשׁ אֶת־הָֽאָדָ֑ם וַיַּשְׁכֵּן֩ מִקֶּ֨דֶם לְגַן־עֵ֜דֶן אֶת־הַכְּרֻבִ֗ים וְאֵ֨ת לַ֤הַט הַחֶ֙רֶב֙ הַמִּתְהַפֶּ֔כֶת לִשְׁמֹ֕ר אֶת־דֶּ֖רֶךְ עֵ֥ץ הַֽחַיִּֽים׃ (ס)",
+  "en": "He banished the man [from the Garden] and at the east of the Garden of Eden He stationed the Cherubim and the flame of the rotating sword, to guard the way to the Tree of Life."
+ },
+ "Genesis 4:1": {
+  "he": "וְהָ֣אָדָ֔ם יָדַ֖ע אֶת־חַוָּ֣ה אִשְׁתּ֑וֹ וַתַּ֙הַר֙ וַתֵּ֣לֶד אֶת־קַ֔יִן וַתֹּ֕אמֶר קָנִ֥יתִי אִ֖ישׁ אֶת־יְהוָֽה׃",
+  "en": "The man knew his wife, Chavah. She conceived and she gave birth to Kayin, and she said, I have obtained a man with Adonoy."
+ },
+ "Genesis 4:2": {
+  "he": "וַתֹּ֣סֶף לָלֶ֔דֶת אֶת־אָחִ֖יו אֶת־הָ֑בֶל וַֽיְהִי־הֶ֙בֶל֙ רֹ֣עֵה צֹ֔אן וְקַ֕יִן הָיָ֖ה עֹבֵ֥ד אֲדָמָֽה׃",
+  "en": "She gave birth again, to his brother Hevel. Hevel became a shepherd, but Kayin was a worker of the soil."
+ },
+ "Genesis 4:3": {
+  "he": "וַֽיְהִ֖י מִקֵּ֣ץ יָמִ֑ים וַיָּבֵ֨א קַ֜יִן מִפְּרִ֧י הָֽאֲדָמָ֛ה מִנְחָ֖ה לַֽיהוָֽה׃",
+  "en": "In the course of time, Kayin brought some fruit of the soil as an offering to Adonoy."
+ },
+ "Genesis 4:4": {
+  "he": "וְהֶ֨בֶל הֵבִ֥יא גַם־ה֛וּא מִבְּכֹר֥וֹת צֹאנ֖וֹ וּמֵֽחֶלְבֵהֶ֑ן וַיִּ֣שַׁע יְהוָ֔ה אֶל־הֶ֖בֶל וְאֶל־מִנְחָתֽוֹ׃",
+  "en": "Hevel also brought from the firstborn of his flock, from the best thereof. Adonoy paid regard to Hevel and to his offering."
+ },
+ "Genesis 4:5": {
+  "he": "וְאֶל־קַ֥יִן וְאֶל־מִנְחָת֖וֹ לֹ֣א שָׁעָ֑ה וַיִּ֤חַר לְקַ֙יִן֙ מְאֹ֔ד וַֽיִּפְּל֖וּ פָּנָֽיו׃",
+  "en": "But to Kayin and his offering He paid no regard. Kayin became very angry and depressed."
+ },
+ "Genesis 4:6": {
+  "he": "וַיֹּ֥אמֶר יְהוָ֖ה אֶל־קָ֑יִן לָ֚מָּה חָ֣רָה לָ֔ךְ וְלָ֖מָּה נָפְל֥וּ פָנֶֽיךָ׃",
+  "en": "Adonoy said to Kayin, Why are you angry? Why are you depressed?"
+ },
+ "Genesis 4:7": {
+  "he": "הֲל֤וֹא אִם־תֵּיטִיב֙ שְׂאֵ֔ת וְאִם֙ לֹ֣א תֵיטִ֔יב לַפֶּ֖תַח חַטָּ֣את רֹבֵ֑ץ וְאֵלֶ֙יךָ֙ תְּשׁ֣וּקָת֔וֹ וְאַתָּ֖ה תִּמְשָׁל־בּֽוֹ׃",
+  "en": "Is this not so—if you improve, there is forgiveness, but if you do not improve, sin rests at the opening. Its desire is unto you, but you can dominate it."
+ },
+ "Genesis 4:8": {
+  "he": "וַיֹּ֥אמֶר קַ֖יִן אֶל־הֶ֣בֶל אָחִ֑יו וַֽיְהִי֙ בִּהְיוֹתָ֣ם בַּשָּׂדֶ֔ה וַיָּ֥קָם קַ֛יִן אֶל־הֶ֥בֶל אָחִ֖יו וַיַּהַרְגֵֽהוּ׃",
+  "en": "Kayin said [something] to his brother Hevel, and it happened when they were in the field, that Kayin rose up against his brother, Hevel, and killed him."
+ },
+ "Genesis 4:9": {
+  "he": "וַיֹּ֤אמֶר יְהוָה֙ אֶל־קַ֔יִן אֵ֖י הֶ֣בֶל אָחִ֑יךָ וַיֹּ֙אמֶר֙ לֹ֣א יָדַ֔עְתִּי הֲשֹׁמֵ֥ר אָחִ֖י אָנֹֽכִי׃",
+  "en": "Adonoy then said to Kayin, Where is your brother, Hevel? [Kayin] said, I know not, am I my brother’s keeper?"
+ },
+ "Genesis 4:10": {
+  "he": "וַיֹּ֖אמֶר מֶ֣ה עָשִׂ֑יתָ ק֚וֹל דְּמֵ֣י אָחִ֔יךָ צֹעֲקִ֥ים אֵלַ֖י מִן־הָֽאֲדָמָֽה׃",
+  "en": "He said [to Kayin], What have you done? The voice of your brother’s blood cries out to Me from the ground."
+ },
+ "Genesis 4:11": {
+  "he": "וְעַתָּ֖ה אָר֣וּר אָ֑תָּה מִן־הָֽאֲדָמָה֙ אֲשֶׁ֣ר פָּצְתָ֣ה אֶת־פִּ֔יהָ לָקַ֛חַת אֶת־דְּמֵ֥י אָחִ֖יךָ מִיָּדֶֽךָ׃",
+  "en": "Now you are cursed from the ground that had to open its mouth to accept your brother’s blood from your hand."
+ },
+ "Genesis 4:12": {
+  "he": "כִּ֤י תַֽעֲבֹד֙ אֶת־הָ֣אֲדָמָ֔ה לֹֽא־תֹסֵ֥ף תֵּת־כֹּחָ֖הּ לָ֑ךְ נָ֥ע וָנָ֖ד תִּֽהְיֶ֥ה בָאָֽרֶץ׃",
+  "en": "When you work the ground, it will no longer give you of its strength. You will be unsettled, and a wanderer on the earth."
+ },
+ "Genesis 4:13": {
+  "he": "וַיֹּ֥אמֶר קַ֖יִן אֶל־יְהוָ֑ה גָּד֥וֹל עֲוֺנִ֖י מִנְּשֹֽׂא׃",
+  "en": "Kayin said to Adonoy, My sin is too great to bear."
+ },
+ "Genesis 4:14": {
+  "he": "הֵן֩ גֵּרַ֨שְׁתָּ אֹתִ֜י הַיּ֗וֹם מֵעַל֙ פְּנֵ֣י הָֽאֲדָמָ֔ה וּמִפָּנֶ֖יךָ אֶסָּתֵ֑ר וְהָיִ֜יתִי נָ֤ע וָנָד֙ בָּאָ֔רֶץ וְהָיָ֥ה כָל־מֹצְאִ֖י יַֽהַרְגֵֽנִי׃",
+  "en": "Behold, today You have banished me from the face of the earth, and from Your face I am to be hidden. I am to be unsettled and a wanderer on the earth; whoever finds me, will kill me."
+ },
+ "Genesis 4:15": {
+  "he": "וַיֹּ֧אמֶר ל֣וֹ יְהוָ֗ה לָכֵן֙ כָּל־הֹרֵ֣ג קַ֔יִן שִׁבְעָתַ֖יִם יֻקָּ֑ם וַיָּ֨שֶׂם יְהוָ֤ה לְקַ֙יִן֙ א֔וֹת לְבִלְתִּ֥י הַכּוֹת־אֹת֖וֹ כָּל־מֹצְאֽוֹ׃",
+  "en": "Adonoy said to him, Therefore, whoever kills Kayin, revenge will be taken on him [Kayin] sevenfold. Adonoy placed a mark on Kayin, so that whoever would find him would not kill him."
+ },
+ "Genesis 4:16": {
+  "he": "וַיֵּ֥צֵא קַ֖יִן מִלִּפְנֵ֣י יְהוָ֑ה וַיֵּ֥שֶׁב בְּאֶֽרֶץ־נ֖וֹד קִדְמַת־עֵֽדֶן׃",
+  "en": "Kayin exited from the Presence of Adonoy and settled in the land of Nod, east of Eden."
+ },
+ "Genesis 6:9": {
+  "he": "אֵ֚לֶּה תּוֹלְדֹ֣ת נֹ֔חַ נֹ֗חַ אִ֥ישׁ צַדִּ֛יק תָּמִ֥ים הָיָ֖ה בְּדֹֽרֹתָ֑יו אֶת־הָֽאֱלֹהִ֖ים הִֽתְהַלֶּךְ־נֹֽחַ׃",
+  "en": "These are the progeny of Noach. Noach was a righteous man, flawless in his generations; Noach walked with Elohim."
+ },
+ "Genesis 6:10": {
+  "he": "וַיּ֥וֹלֶד נֹ֖חַ שְׁלֹשָׁ֣ה בָנִ֑ים אֶת־שֵׁ֖ם אֶת־חָ֥ם וְאֶת־יָֽפֶת׃",
+  "en": "Noach fathered three sons, Sheim, Cham and Yafes."
+ },
+ "Genesis 6:11": {
+  "he": "וַתִּשָּׁחֵ֥ת הָאָ֖רֶץ לִפְנֵ֣י הָֽאֱלֹהִ֑ים וַתִּמָּלֵ֥א הָאָ֖רֶץ חָמָֽס׃",
+  "en": "The earth was corrupt before Elohim, and the earth was filled with violent crime."
+ },
+ "Genesis 6:12": {
+  "he": "וַיַּ֧רְא אֱלֹהִ֛ים אֶת־הָאָ֖רֶץ וְהִנֵּ֣ה נִשְׁחָ֑תָה כִּֽי־הִשְׁחִ֧ית כָּל־בָּשָׂ֛ר אֶת־דַּרְכּ֖וֹ עַל־הָאָֽרֶץ׃ (ס)",
+  "en": "Elohim saw the earth and beheld that it was corrupt, for all flesh had corrupted its way on the earth."
+ },
+ "Genesis 6:13": {
+  "he": "וַיֹּ֨אמֶר אֱלֹהִ֜ים לְנֹ֗חַ קֵ֤ץ כָּל־בָּשָׂר֙ בָּ֣א לְפָנַ֔י כִּֽי־מָלְאָ֥ה הָאָ֛רֶץ חָמָ֖ס מִפְּנֵיהֶ֑ם וְהִנְנִ֥י מַשְׁחִיתָ֖ם אֶת־הָאָֽרֶץ׃",
+  "en": "Elohim said to Noach, The end of all flesh has come before Me. For the earth is filled with violent crime because of them, and so, I will destroy them with the earth."
+ },
+ "Genesis 6:14": {
+  "he": "עֲשֵׂ֤ה לְךָ֙ תֵּבַ֣ת עֲצֵי־גֹ֔פֶר קִנִּ֖ים תַּֽעֲשֶׂ֣ה אֶת־הַתֵּבָ֑ה וְכָֽפַרְתָּ֥ אֹתָ֛הּ מִבַּ֥יִת וּמִח֖וּץ בַּכֹּֽפֶר׃",
+  "en": "Make for yourself an ark of cedar wood. Make the ark into compartments and caulk the inside and outside with tar."
+ },
+ "Genesis 6:15": {
+  "he": "וְזֶ֕ה אֲשֶׁ֥ר תַּֽעֲשֶׂ֖ה אֹתָ֑הּ שְׁלֹ֧שׁ מֵא֣וֹת אַמָּ֗ה אֹ֚רֶךְ הַתֵּבָ֔ה חֲמִשִּׁ֤ים אַמָּה֙ רָחְבָּ֔הּ וּשְׁלֹשִׁ֥ים אַמָּ֖ה קוֹמָתָֽהּ׃",
+  "en": "This is how you should make it; the ark’s length shall be three hundred amos, its width fifty amos, and its height thirty amos."
+ },
+ "Genesis 6:16": {
+  "he": "צֹ֣הַר ׀ תַּֽעֲשֶׂ֣ה לַתֵּבָ֗ה וְאֶל־אַמָּה֙ תְּכַלֶ֣נָּה מִלְמַ֔עְלָה וּפֶ֥תַח הַתֵּבָ֖ה בְּצִדָּ֣הּ תָּשִׂ֑ים תַּחְתִּיִּ֛ם שְׁנִיִּ֥ם וּשְׁלִשִׁ֖ים תַּֽעֲשֶֽׂהָ׃",
+  "en": "Make a skylight for the ark, and finish it to one amoh at the top. Place the opening of the ark in its side. Make a lower deck, a second and a third deck."
+ },
+ "Genesis 6:17": {
+  "he": "וַאֲנִ֗י הִנְנִי֩ מֵבִ֨יא אֶת־הַמַּבּ֥וּל מַ֙יִם֙ עַל־הָאָ֔רֶץ לְשַׁחֵ֣ת כָּל־בָּשָׂ֗ר אֲשֶׁר־בּוֹ֙ ר֣וּחַ חַיִּ֔ים מִתַּ֖חַת הַשָּׁמָ֑יִם כֹּ֥ל אֲשֶׁר־בָּאָ֖רֶץ יִגְוָֽע׃",
+  "en": "Behold I am bringing the flood waters on the earth, to destroy all flesh in which there is the breath of life, from under the heavens. Everything that is on the land will perish."
+ },
+ "Genesis 6:18": {
+  "he": "וַהֲקִמֹתִ֥י אֶת־בְּרִיתִ֖י אִתָּ֑ךְ וּבָאתָ֙ אֶל־הַתֵּבָ֔ה אַתָּ֕ה וּבָנֶ֛יךָ וְאִשְׁתְּךָ֥ וּנְשֵֽׁי־בָנֶ֖יךָ אִתָּֽךְ׃",
+  "en": "I established My covenant with you. You shall go into the ark, you, your sons, your wife and your son’s wives, with you."
+ },
+ "Genesis 6:19": {
+  "he": "וּמִכָּל־הָ֠חַי מִֽכָּל־בָּשָׂ֞ר שְׁנַ֧יִם מִכֹּ֛ל תָּבִ֥יא אֶל־הַתֵּבָ֖ה לְהַחֲיֹ֣ת אִתָּ֑ךְ זָכָ֥ר וּנְקֵבָ֖ה יִֽהְיֽוּ׃",
+  "en": "From all living things, from all flesh, two of each shall you bring to the ark, to keep them alive with you. They shall be male and female."
+ },
+ "Genesis 6:20": {
+  "he": "מֵהָע֣וֹף לְמִינֵ֗הוּ וּמִן־הַבְּהֵמָה֙ לְמִינָ֔הּ מִכֹּ֛ל רֶ֥מֶשׂ הָֽאֲדָמָ֖ה לְמִינֵ֑הוּ שְׁנַ֧יִם מִכֹּ֛ל יָבֹ֥אוּ אֵלֶ֖יךָ לְהַֽחֲיֽוֹת׃",
+  "en": "From the birds of their kind, from the animals of their kind, from every creeping thing of the earth of its kind, two of each will come to you to be kept alive."
+ },
+ "Genesis 6:21": {
+  "he": "וְאַתָּ֣ה קַח־לְךָ֗ מִכָּל־מַֽאֲכָל֙ אֲשֶׁ֣ר יֵֽאָכֵ֔ל וְאָסַפְתָּ֖ אֵלֶ֑יךָ וְהָיָ֥ה לְךָ֛ וְלָהֶ֖ם לְאָכְלָֽה׃",
+  "en": "You shall take for yourself from all [the] foods that are eaten, and gather it to yourself, and it will be food for you and for them."
+ },
+ "Genesis 6:22": {
+  "he": "וַיַּ֖עַשׂ נֹ֑חַ כְּ֠כֹל אֲשֶׁ֨ר צִוָּ֥ה אֹת֛וֹ אֱלֹהִ֖ים כֵּ֥ן עָשָֽׂה׃ (ס)",
+  "en": "Noach did so. All that he was commanded by Elohim, he did."
+ },
+ "Genesis 7:1": {
+  "he": "וַיֹּ֤אמֶר יְהוָה֙ לְנֹ֔חַ בֹּֽא־אַתָּ֥ה וְכָל־בֵּיתְךָ֖ אֶל־הַתֵּבָ֑ה כִּֽי־אֹתְךָ֥ רָאִ֛יתִי צַדִּ֥יק לְפָנַ֖י בַּדּ֥וֹר הַזֶּֽה׃",
+  "en": "Adonoy said to Noach, Come into the ark, you and your household, for I have seen that you are righteous before Me, in this generation."
+ },
+ "Genesis 7:2": {
+  "he": "מִכֹּ֣ל ׀ הַבְּהֵמָ֣ה הַטְּהוֹרָ֗ה תִּֽקַּח־לְךָ֛ שִׁבְעָ֥ה שִׁבְעָ֖ה אִ֣ישׁ וְאִשְׁתּ֑וֹ וּמִן־הַבְּהֵמָ֡ה אֲ֠שֶׁר לֹ֣א טְהֹרָ֥ה הִ֛וא שְׁנַ֖יִם אִ֥ישׁ וְאִשְׁתּֽוֹ׃",
+  "en": "Of every [ritually] clean animal, take to yourself seven pairs, male and its mate. Of every animal that is not clean, [take] two, the male and its mate."
+ },
+ "Genesis 7:3": {
+  "he": "גַּ֣ם מֵע֧וֹף הַשָּׁמַ֛יִם שִׁבְעָ֥ה שִׁבְעָ֖ה זָכָ֣ר וּנְקֵבָ֑ה לְחַיּ֥וֹת זֶ֖רַע עַל־פְּנֵ֥י כָל־הָאָֽרֶץ׃",
+  "en": "Also of the birds of the heaven, [take] seven pairs, male and female; to keep seed alive upon the face of the earth."
+ },
+ "Genesis 7:4": {
+  "he": "כִּי֩ לְיָמִ֨ים ע֜וֹד שִׁבְעָ֗ה אָֽנֹכִי֙ מַמְטִ֣יר עַל־הָאָ֔רֶץ אַרְבָּעִ֣ים י֔וֹם וְאַרְבָּעִ֖ים לָ֑יְלָה וּמָחִ֗יתִי אֶֽת־כָּל־הַיְקוּם֙ אֲשֶׁ֣ר עָשִׂ֔יתִי מֵעַ֖ל פְּנֵ֥י הָֽאֲדָמָֽה׃",
+  "en": "Because in another seven days I will bring rain on the earth [and it will rain] forty days and forty nights, and I will obliterate every living substance that I have made, from the face of the earth."
+ },
+ "Genesis 7:5": {
+  "he": "וַיַּ֖עַשׂ נֹ֑חַ כְּכֹ֥ל אֲשֶׁר־צִוָּ֖הוּ יְהוָֽה׃",
+  "en": "Noach did all that Adonoy commanded him."
+ },
+ "Genesis 7:6": {
+  "he": "וְנֹ֕חַ בֶּן־שֵׁ֥שׁ מֵא֖וֹת שָׁנָ֑ה וְהַמַּבּ֣וּל הָיָ֔ה מַ֖יִם עַל־הָאָֽרֶץ׃",
+  "en": "Noach was six hundred years old when the flood waters were on the earth."
+ },
+ "Genesis 7:7": {
+  "he": "וַיָּ֣בֹא נֹ֗חַ וּ֠בָנָיו וְאִשְׁתּ֧וֹ וּנְשֵֽׁי־בָנָ֛יו אִתּ֖וֹ אֶל־הַתֵּבָ֑ה מִפְּנֵ֖י מֵ֥י הַמַּבּֽוּל׃",
+  "en": "Noach went in, and his sons, his wife, and his son’s wives, with him, into the ark, because of the waters of the Flood."
+ },
+ "Genesis 7:8": {
+  "he": "מִן־הַבְּהֵמָה֙ הַטְּהוֹרָ֔ה וּמִן־הַ֨בְּהֵמָ֔ה אֲשֶׁ֥ר אֵינֶ֖נָּה טְהֹרָ֑ה וּמִ֨ן־הָע֔וֹף וְכֹ֥ל אֲשֶׁר־רֹמֵ֖שׂ עַל־הָֽאֲדָמָֽה׃",
+  "en": "Of the [ritually] clean animals, and the animals that are not [ritually] clean, of the birds, and of every thing that creeps on the earth."
+ },
+ "Genesis 7:9": {
+  "he": "שְׁנַ֨יִם שְׁנַ֜יִם בָּ֧אוּ אֶל־נֹ֛חַ אֶל־הַתֵּבָ֖ה זָכָ֣ר וּנְקֵבָ֑ה כַּֽאֲשֶׁ֛ר צִוָּ֥ה אֱלֹהִ֖ים אֶת־נֹֽחַ׃",
+  "en": "Two by two they came to Noach into the ark, male and female, as Elohim had commanded Noach."
+ },
+ "Genesis 7:10": {
+  "he": "וַֽיְהִ֖י לְשִׁבְעַ֣ת הַיָּמִ֑ים וּמֵ֣י הַמַּבּ֔וּל הָי֖וּ עַל־הָאָֽרֶץ׃",
+  "en": "Seven days had passed, and the flood waters were on the earth."
+ },
+ "Genesis 7:11": {
+  "he": "בִּשְׁנַ֨ת שֵׁשׁ־מֵא֤וֹת שָׁנָה֙ לְחַיֵּי־נֹ֔חַ בַּחֹ֙דֶשׁ֙ הַשֵּׁנִ֔י בְּשִׁבְעָֽה־עָשָׂ֥ר י֖וֹם לַחֹ֑דֶשׁ בַּיּ֣וֹם הַזֶּ֗ה נִבְקְעוּ֙ כָּֽל־מַעְיְנֹת֙ תְּה֣וֹם רַבָּ֔ה וַאֲרֻבֹּ֥ת הַשָּׁמַ֖יִם נִפְתָּֽחוּ׃",
+  "en": "In the six hundredth year of Noach’s life, in the second month, on the seventeenth day of the month, on that day, all the wellsprings of the great deep, burst open, and the windows of the heavens were opened."
+ },
+ "Genesis 7:12": {
+  "he": "וַֽיְהִ֥י הַגֶּ֖שֶׁם עַל־הָאָ֑רֶץ אַרְבָּעִ֣ים י֔וֹם וְאַרְבָּעִ֖ים לָֽיְלָה׃",
+  "en": "There was rain on the earth forty days and forty nights."
+ },
+ "Genesis 7:13": {
+  "he": "בְּעֶ֨צֶם הַיּ֤וֹם הַזֶּה֙ בָּ֣א נֹ֔חַ וְשֵׁם־וְחָ֥ם וָיֶ֖פֶת בְּנֵי־נֹ֑חַ וְאֵ֣שֶׁת נֹ֗חַ וּשְׁלֹ֧שֶׁת נְשֵֽׁי־בָנָ֛יו אִתָּ֖ם אֶל־הַתֵּבָֽה׃",
+  "en": "On that very day, Noach came along with Sheim, Cham, and Yafes, the sons of Noach; Noach’s wife and the three wives of his sons, with them, into the ark."
+ },
+ "Genesis 7:14": {
+  "he": "הֵ֜מָּה וְכָל־הַֽחַיָּ֣ה לְמִינָ֗הּ וְכָל־הַבְּהֵמָה֙ לְמִינָ֔הּ וְכָל־הָרֶ֛מֶשׂ הָרֹמֵ֥שׂ עַל־הָאָ֖רֶץ לְמִינֵ֑הוּ וְכָל־הָע֣וֹף לְמִינֵ֔הוּ כֹּ֖ל צִפּ֥וֹר כָּל־כָּנָֽף׃",
+  "en": "They, and every beast of its kind, and every animal of its kind, and every creeping thing that creeps on the earth of its kind; and every flying creature of its kind, every bird, every winged creature."
+ },
+ "Genesis 7:15": {
+  "he": "וַיָּבֹ֥אוּ אֶל־נֹ֖חַ אֶל־הַתֵּבָ֑ה שְׁנַ֤יִם שְׁנַ֙יִם֙ מִכָּל־הַבָּשָׂ֔ר אֲשֶׁר־בּ֖וֹ ר֥וּחַ חַיִּֽים׃",
+  "en": "They came to Noach, to the ark, two by two of all the flesh in which there was a breath of life."
+ },
+ "Genesis 7:16": {
+  "he": "וְהַבָּאִ֗ים זָכָ֨ר וּנְקֵבָ֤ה מִכָּל־בָּשָׂר֙ בָּ֔אוּ כַּֽאֲשֶׁ֛ר צִוָּ֥ה אֹת֖וֹ אֱלֹהִ֑ים וַיִּסְגֹּ֥ר יְהוָ֖ה בַּֽעֲדֽוֹ׃",
+  "en": "Those that came were male and female, of all flesh they came, as Elohim had commanded him. Adonoy then [protectively] shut him in [the ark.]"
+ },
+ "Genesis 7:17": {
+  "he": "וַֽיְהִ֧י הַמַּבּ֛וּל אַרְבָּעִ֥ים י֖וֹם עַל־הָאָ֑רֶץ וַיִּרְבּ֣וּ הַמַּ֗יִם וַיִּשְׂאוּ֙ אֶת־הַתֵּבָ֔ה וַתָּ֖רָם מֵעַ֥ל הָאָֽרֶץ׃",
+  "en": "There was a Flood on the earth for forty days. The waters increased and lifted the ark, and it rose [high] above the earth."
+ },
+ "Genesis 7:18": {
+  "he": "וַיִּגְבְּר֥וּ הַמַּ֛יִם וַיִּרְבּ֥וּ מְאֹ֖ד עַל־הָאָ֑רֶץ וַתֵּ֥לֶךְ הַתֵּבָ֖ה עַל־פְּנֵ֥י הַמָּֽיִם׃",
+  "en": "The waters were powerful and increased greatly over the earth, and the ark moved on the surface of the waters."
+ },
+ "Genesis 7:19": {
+  "he": "וְהַמַּ֗יִם גָּֽבְר֛וּ מְאֹ֥ד מְאֹ֖ד עַל־הָאָ֑רֶץ וַיְכֻסּ֗וּ כָּל־הֶֽהָרִים֙ הַגְּבֹהִ֔ים אֲשֶׁר־תַּ֖חַת כָּל־הַשָּׁמָֽיִם׃",
+  "en": "The waters were very powerful over the earth, and they covered all the high mountains which were under all the heavens."
+ },
+ "Genesis 7:20": {
+  "he": "חֲמֵ֨שׁ עֶשְׂרֵ֤ה אַמָּה֙ מִלְמַ֔עְלָה גָּבְר֖וּ הַמָּ֑יִם וַיְכֻסּ֖וּ הֶהָרִֽים׃",
+  "en": "Fifteen amohs above them [the mountains] did the waters prevail and they covered the mountains."
+ },
+ "Genesis 7:21": {
+  "he": "וַיִּגְוַ֞ע כָּל־בָּשָׂ֣ר ׀ הָרֹמֵ֣שׂ עַל־הָאָ֗רֶץ בָּע֤וֹף וּבַבְּהֵמָה֙ וּבַ֣חַיָּ֔ה וּבְכָל־הַשֶּׁ֖רֶץ הַשֹּׁרֵ֣ץ עַל־הָאָ֑רֶץ וְכֹ֖ל הָאָדָֽם׃",
+  "en": "All flesh that moved on the earth perished; birds, animals, beasts, and all creeping creatures that creep on the earth and every man."
+ },
+ "Genesis 7:22": {
+  "he": "כֹּ֡ל אֲשֶׁר֩ נִשְׁמַת־ר֨וּחַ חַיִּ֜ים בְּאַפָּ֗יו מִכֹּ֛ל אֲשֶׁ֥ר בֶּחָֽרָבָ֖ה מֵֽתוּ׃",
+  "en": "All that has a breath of the spirit of life—everything on dry land—died."
+ },
+ "Genesis 7:23": {
+  "he": "וַיִּ֜מַח אֶֽת־כָּל־הַיְק֣וּם ׀ אֲשֶׁ֣ר ׀ עַל־פְּנֵ֣י הָֽאֲדָמָ֗ה מֵאָדָ֤ם עַד־בְּהֵמָה֙ עַד־רֶ֙מֶשׂ֙ וְעַד־ע֣וֹף הַשָּׁמַ֔יִם וַיִּמָּח֖וּ מִן־הָאָ֑רֶץ וַיִשָּׁ֧אֶר אַךְ־נֹ֛חַ וַֽאֲשֶׁ֥ר אִתּ֖וֹ בַּתֵּבָֽה׃",
+  "en": "[He] obliterated every being that was on the surface of the ground; from man to animals, to creeping creatures, and to the birds of the heaven. They were obliterated from the earth. Only Noach and those with him in the ark survived."
+ },
+ "Genesis 7:24": {
+  "he": "וַיִּגְבְּר֥וּ הַמַּ֖יִם עַל־הָאָ֑רֶץ חֲמִשִּׁ֥ים וּמְאַ֖ת יֽוֹם׃",
+  "en": "The waters were powerful over the earth for one hundred and fifty days."
+ },
+ "Genesis 8:1": {
+  "he": "וַיִּזְכֹּ֤ר אֱלֹהִים֙ אֶת־נֹ֔חַ וְאֵ֤ת כָּל־הַֽחַיָּה֙ וְאֶת־כָּל־הַבְּהֵמָ֔ה אֲשֶׁ֥ר אִתּ֖וֹ בַּתֵּבָ֑ה וַיַּעֲבֵ֨ר אֱלֹהִ֥ים ר֙וּחַ֙ עַל־הָאָ֔רֶץ וַיָּשֹׁ֖כּוּ הַמָּֽיִם׃",
+  "en": "Elohim remembered Noach, and all the beasts and all the animals that were with him in the ark. Elohim caused a wind to blow over the earth and the water subsided."
+ },
+ "Genesis 8:2": {
+  "he": "וַיִּסָּֽכְרוּ֙ מַעְיְנֹ֣ת תְּה֔וֹם וַֽאֲרֻבֹּ֖ת הַשָּׁמָ֑יִם וַיִּכָּלֵ֥א הַגֶּ֖שֶׁם מִן־הַשָּׁמָֽיִם׃",
+  "en": "The wellsprings of the deep were closed, and [so were] the windows of the heavens, and the downpour from the heavens was withheld."
+ },
+ "Genesis 8:3": {
+  "he": "וַיָּשֻׁ֧בוּ הַמַּ֛יִם מֵעַ֥ל הָאָ֖רֶץ הָל֣וֹךְ וָשׁ֑וֹב וַיַּחְסְר֣וּ הַמַּ֔יִם מִקְצֵ֕ה חֲמִשִּׁ֥ים וּמְאַ֖ת יֽוֹם׃",
+  "en": "The water receded from the earth continually, and the waters diminished at the end of one hundred and fifty days."
+ },
+ "Genesis 8:4": {
+  "he": "וַתָּ֤נַח הַתֵּבָה֙ בַּחֹ֣דֶשׁ הַשְּׁבִיעִ֔י בְּשִׁבְעָה־עָשָׂ֥ר י֖וֹם לַחֹ֑דֶשׁ עַ֖ל הָרֵ֥י אֲרָרָֽט׃",
+  "en": "The ark rested in the seventh month, on the seventeenth day of the month, upon the mountains of Ararat."
+ },
+ "Genesis 8:5": {
+  "he": "וְהַמַּ֗יִם הָיוּ֙ הָל֣וֹךְ וְחָס֔וֹר עַ֖ד הַחֹ֣דֶשׁ הָֽעֲשִׂירִ֑י בָּֽעֲשִׂירִי֙ בְּאֶחָ֣ד לַחֹ֔דֶשׁ נִרְא֖וּ רָאשֵׁ֥י הֶֽהָרִֽים׃",
+  "en": "The waters continued to diminish until the tenth month. In the tenth [month], on the first of the month, the mountaintops became visible."
+ },
+ "Genesis 8:6": {
+  "he": "וַֽיְהִ֕י מִקֵּ֖ץ אַרְבָּעִ֣ים י֑וֹם וַיִּפְתַּ֣ח נֹ֔חַ אֶת־חַלּ֥וֹן הַתֵּבָ֖ה אֲשֶׁ֥ר עָשָֽׂה׃",
+  "en": "At the end of forty days, Noach opened the window of the ark which he had made."
+ },
+ "Genesis 8:7": {
+  "he": "וַיְשַׁלַּ֖ח אֶת־הָֽעֹרֵ֑ב וַיֵּצֵ֤א יָצוֹא֙ וָשׁ֔וֹב עַד־יְבֹ֥שֶׁת הַמַּ֖יִם מֵעַ֥ל הָאָֽרֶץ׃",
+  "en": "He sent out the raven, and it went out, going to and fro until the water on the land dried up."
+ },
+ "Genesis 8:8": {
+  "he": "וַיְשַׁלַּ֥ח אֶת־הַיּוֹנָ֖ה מֵאִתּ֑וֹ לִרְאוֹת֙ הֲקַ֣לּוּ הַמַּ֔יִם מֵעַ֖ל פְּנֵ֥י הָֽאֲדָמָֽה׃",
+  "en": "He [then] sent the dove to see if the water had subsided from the surface of the ground."
+ },
+ "Genesis 8:9": {
+  "he": "וְלֹֽא־מָצְאָה֩ הַיּוֹנָ֨ה מָנ֜וֹחַ לְכַף־רַגְלָ֗הּ וַתָּ֤שָׁב אֵלָיו֙ אֶל־הַתֵּבָ֔ה כִּי־מַ֖יִם עַל־פְּנֵ֣י כָל־הָאָ֑רֶץ וַיִּשְׁלַ֤ח יָדוֹ֙ וַיִּקָּחֶ֔הָ וַיָּבֵ֥א אֹתָ֛הּ אֵלָ֖יו אֶל־הַתֵּבָֽה׃",
+  "en": "The dove found no [place to] rest her foot. She returned to him into the ark, for the water was upon the surface of the whole earth. He put out his hand and took her and brought her to him, into the ark."
+ },
+ "Genesis 8:10": {
+  "he": "וַיָּ֣חֶל ע֔וֹד שִׁבְעַ֥ת יָמִ֖ים אֲחֵרִ֑ים וַיֹּ֛סֶף שַׁלַּ֥ח אֶת־הַיּוֹנָ֖ה מִן־הַתֵּבָֽה׃",
+  "en": "He waited another seven days, and once again sent the dove out of the ark."
+ },
+ "Genesis 8:11": {
+  "he": "וַתָּבֹ֨א אֵלָ֤יו הַיּוֹנָה֙ לְעֵ֣ת עֶ֔רֶב וְהִנֵּ֥ה עֲלֵה־זַ֖יִת טָרָ֣ף בְּפִ֑יהָ וַיֵּ֣דַע נֹ֔חַ כִּי־קַ֥לּוּ הַמַּ֖יִם מֵעַ֥ל הָאָֽרֶץ׃",
+  "en": "The dove came to him toward evening, and behold, in her mouth was a torn off olive leaf. Noach knew then that the water had subsided from the earth."
+ },
+ "Genesis 8:12": {
+  "he": "וַיִּיָּ֣חֶל ע֔וֹד שִׁבְעַ֥ת יָמִ֖ים אֲחֵרִ֑ים וַיְשַׁלַּח֙ אֶת־הַיּוֹנָ֔ה וְלֹֽא־יָסְפָ֥ה שׁוּב־אֵלָ֖יו עֽוֹד׃",
+  "en": "He waited yet another seven days and sent out the dove; it did not return to him again."
+ },
+ "Genesis 8:13": {
+  "he": "וַֽ֠יְהִי בְּאַחַ֨ת וְשֵׁשׁ־מֵא֜וֹת שָׁנָ֗ה בָּֽרִאשׁוֹן֙ בְּאֶחָ֣ד לַחֹ֔דֶשׁ חָֽרְב֥וּ הַמַּ֖יִם מֵעַ֣ל הָאָ֑רֶץ וַיָּ֤סַר נֹ֙חַ֙ אֶת־מִכְסֵ֣ה הַתֵּבָ֔ה וַיַּ֕רְא וְהִנֵּ֥ה חָֽרְב֖וּ פְּנֵ֥י הָֽאֲדָמָֽה׃",
+  "en": "It was in the six hundredth and first year, in the first [month], on the first of the month, that the water on earth [began] to dry. Noach removed the covering of the ark. He looked and behold the surface of the ground had dried."
+ },
+ "Genesis 8:14": {
+  "he": "וּבַחֹ֙דֶשׁ֙ הַשֵּׁנִ֔י בְּשִׁבְעָ֧ה וְעֶשְׂרִ֛ים י֖וֹם לַחֹ֑דֶשׁ יָבְשָׁ֖ה הָאָֽרֶץ׃ (ס)",
+  "en": "In the second month, on the twenty seventh day of the month, the earth was [completely] dry."
+ },
+ "Genesis 8:15": {
+  "he": "וַיְדַבֵּ֥ר אֱלֹהִ֖ים אֶל־נֹ֥חַ לֵאמֹֽר׃",
+  "en": "Elohim spoke to Noach, saying,"
+ },
+ "Genesis 8:16": {
+  "he": "צֵ֖א מִן־הַתֵּבָ֑ה אַתָּ֕ה וְאִשְׁתְּךָ֛ וּבָנֶ֥יךָ וּנְשֵֽׁי־בָנֶ֖יךָ אִתָּֽךְ׃",
+  "en": "Depart from the ark, yourself and your wife, your sons, and your son’s wives with you."
+ },
+ "Genesis 8:17": {
+  "he": "כָּל־הַחַיָּ֨ה אֲשֶֽׁר־אִתְּךָ֜ מִכָּל־בָּשָׂ֗ר בָּע֧וֹף וּבַבְּהֵמָ֛ה וּבְכָל־הָרֶ֛מֶשׂ הָרֹמֵ֥שׂ עַל־הָאָ֖רֶץ הוצא [הַיְצֵ֣א] אִתָּ֑ךְ וְשָֽׁרְצ֣וּ בָאָ֔רֶץ וּפָר֥וּ וְרָב֖וּ עַל־הָאָֽרֶץ׃",
+  "en": "Every living thing that is with you, of all flesh, [including] birds, animals, every creeping creature that creeps on the earth, let them depart with you. Let them spread over the earth, and be fruitful and multiply on the earth."
+ },
+ "Genesis 8:18": {
+  "he": "וַיֵּ֖צֵא־נֹ֑חַ וּבָנָ֛יו וְאִשְׁתּ֥וֹ וּנְשֵֽׁי־בָנָ֖יו אִתּֽוֹ׃",
+  "en": "Noach departed [from the ark together with] his sons, his wife and son’s wives."
+ },
+ "Genesis 8:19": {
+  "he": "כָּל־הַֽחַיָּ֗ה כָּל־הָרֶ֙מֶשׂ֙ וְכָל־הָע֔וֹף כֹּ֖ל רוֹמֵ֣שׂ עַל־הָאָ֑רֶץ לְמִשְׁפְּחֹ֣תֵיהֶ֔ם יָצְא֖וּ מִן־הַתֵּבָֽה׃",
+  "en": "Every living thing, every creeping creature, every bird, everything that creeps on the earth, departed from the ark according to their families."
+ },
+ "Genesis 8:20": {
+  "he": "וַיִּ֥בֶן נֹ֛חַ מִזְבֵּ֖חַ לַֽיהוָ֑ה וַיִּקַּ֞ח מִכֹּ֣ל ׀ הַבְּהֵמָ֣ה הַטְּהוֹרָ֗ה וּמִכֹּל֙ הָע֣וֹף הַטָּהֹ֔ר וַיַּ֥עַל עֹלֹ֖ת בַּמִּזְבֵּֽחַ׃",
+  "en": "Noach built an altar to Adonoy, and took of every [ritually] clean animal and of every [ritually] clean bird, and brought up burnt-offerings on the altar."
+ },
+ "Genesis 8:21": {
+  "he": "וַיָּ֣רַח יְהוָה֮ אֶת־רֵ֣יחַ הַנִּיחֹחַ֒ וַיֹּ֨אמֶר יְהוָ֜ה אֶל־לִבּ֗וֹ לֹֽא־אֹ֠סִף לְקַלֵּ֨ל ע֤וֹד אֶת־הָֽאֲדָמָה֙ בַּעֲב֣וּר הָֽאָדָ֔ם כִּ֠י יֵ֣צֶר לֵ֧ב הָאָדָ֛ם רַ֖ע מִנְּעֻרָ֑יו וְלֹֽא־אֹסִ֥ף ע֛וֹד לְהַכּ֥וֹת אֶת־כָּל־חַ֖י כַּֽאֲשֶׁ֥ר עָשִֽׂיתִי׃",
+  "en": "Adonoy smelled the pleasing fragrance, and Adonoy said in His heart, Never again will I curse the ground because of man, for the inclination of man’s heart is evil from [the time of] his youth. I will never again smite every living thing as I have done."
+ },
+ "Genesis 8:22": {
+  "he": "עֹ֖ד כָּל־יְמֵ֣י הָאָ֑רֶץ זֶ֡רַע וְ֠קָצִיר וְקֹ֨ר וָחֹ֜ם וְקַ֧יִץ וָחֹ֛רֶף וְי֥וֹם וָלַ֖יְלָה לֹ֥א יִשְׁבֹּֽתוּ׃",
+  "en": "So long as the earth exists, seed-time and harvest, cold and heat, summer and winter, day and night, will never be suspended."
+ },
+ "Genesis 11:1": {
+  "he": "וַֽיְהִ֥י כָל־הָאָ֖רֶץ שָׂפָ֣ה אֶחָ֑ת וּדְבָרִ֖ים אֲחָדִֽים׃",
+  "en": "The whole earth had one language, and conforming words."
+ },
+ "Genesis 11:2": {
+  "he": "וַֽיְהִ֖י בְּנָסְעָ֣ם מִקֶּ֑דֶם וַֽיִּמְצְא֥וּ בִקְעָ֛ה בְּאֶ֥רֶץ שִׁנְעָ֖ר וַיֵּ֥שְׁבוּ שָֽׁם׃",
+  "en": "When they journeyed from the east, they found a valley in the land of Shinar and they settled there."
+ },
+ "Genesis 11:3": {
+  "he": "וַיֹּאמְר֞וּ אִ֣ישׁ אֶל־רֵעֵ֗הוּ הָ֚בָה נִלְבְּנָ֣ה לְבֵנִ֔ים וְנִשְׂרְפָ֖ה לִשְׂרֵפָ֑ה וַתְּהִ֨י לָהֶ֤ם הַלְּבֵנָה֙ לְאָ֔בֶן וְהַ֣חֵמָ֔ר הָיָ֥ה לָהֶ֖ם לַחֹֽמֶר׃",
+  "en": "They said one to another, Come, let us mold bricks and bake them thoroughly. They then had bricks to use as stone, and the clay for mortar."
+ },
+ "Genesis 11:4": {
+  "he": "וַיֹּאמְר֞וּ הָ֣בָה ׀ נִבְנֶה־לָּ֣נוּ עִ֗יר וּמִגְדָּל֙ וְרֹאשׁ֣וֹ בַשָּׁמַ֔יִם וְנַֽעֲשֶׂה־לָּ֖נוּ שֵׁ֑ם פֶּן־נָפ֖וּץ עַל־פְּנֵ֥י כָל־הָאָֽרֶץ׃",
+  "en": "Then they said, Come, we will build ourselves a city, and a tower whose top will reach the heavens. Thus we will make ourselves a name, so that we will not be scattered all over the face of the earth."
+ },
+ "Genesis 11:5": {
+  "he": "וַיֵּ֣רֶד יְהוָ֔ה לִרְאֹ֥ת אֶת־הָעִ֖יר וְאֶת־הַמִּגְדָּ֑ל אֲשֶׁ֥ר בָּנ֖וּ בְּנֵ֥י הָאָדָֽם׃",
+  "en": "Adonoy descended to see the city and the tower that the sons of man built."
+ },
+ "Genesis 11:6": {
+  "he": "וַיֹּ֣אמֶר יְהוָ֗ה הֵ֣ן עַ֤ם אֶחָד֙ וְשָׂפָ֤ה אַחַת֙ לְכֻלָּ֔ם וְזֶ֖ה הַחִלָּ֣ם לַעֲשׂ֑וֹת וְעַתָּה֙ לֹֽא־יִבָּצֵ֣ר מֵהֶ֔ם כֹּ֛ל אֲשֶׁ֥ר יָזְמ֖וּ לַֽעֲשֽׂוֹת׃",
+  "en": "Adonoy said, Behold, they are one people, all having one language, and this is their first undertaking. Now will nothing be unattainable for them, [to do] whatever they have a mind to do?"
+ },
+ "Genesis 11:7": {
+  "he": "הָ֚בָה נֵֽרְדָ֔ה וְנָבְלָ֥ה שָׁ֖ם שְׂפָתָ֑ם אֲשֶׁר֙ לֹ֣א יִשְׁמְע֔וּ אִ֖ישׁ שְׂפַ֥ת רֵעֵֽהוּ׃",
+  "en": "Come, let us descend and jumble their language, that they will not understand one another’s language."
+ },
+ "Genesis 11:8": {
+  "he": "וַיָּ֨פֶץ יְהוָ֥ה אֹתָ֛ם מִשָּׁ֖ם עַל־פְּנֵ֣י כָל־הָאָ֑רֶץ וַֽיַּחְדְּל֖וּ לִבְנֹ֥ת הָעִֽיר׃",
+  "en": "Adonoy scattered them from there all over the face of the earth, and they stopped building the city."
+ },
+ "Genesis 11:9": {
+  "he": "עַל־כֵּ֞ן קָרָ֤א שְׁמָהּ֙ בָּבֶ֔ל כִּי־שָׁ֛ם בָּלַ֥ל יְהוָ֖ה שְׂפַ֣ת כָּל־הָאָ֑רֶץ וּמִשָּׁם֙ הֱפִיצָ֣ם יְהוָ֔ה עַל־פְּנֵ֖י כָּל־הָאָֽרֶץ׃ (פ)",
+  "en": "Therefore He called its name, Bavel, for this was the place where Adonoy jumbled the language of all the earth; and from there, Adonoy scattered them all over the face of the earth."
+ },
+ "Genesis 37:1": {
+  "he": "וַיֵּ֣שֶׁב יַעֲקֹ֔ב בְּאֶ֖רֶץ מְגוּרֵ֣י אָבִ֑יו בְּאֶ֖רֶץ כְּנָֽעַן׃",
+  "en": "Yaakov settled in the land of his father’s residence, in the land of Canaan."
+ },
+ "Genesis 37:2": {
+  "he": "אֵ֣לֶּה ׀ תֹּלְד֣וֹת יַעֲקֹ֗ב יוֹסֵ֞ף בֶּן־שְׁבַֽע־עֶשְׂרֵ֤ה שָׁנָה֙ הָיָ֨ה רֹעֶ֤ה אֶת־אֶחָיו֙ בַּצֹּ֔אן וְה֣וּא נַ֗עַר אֶת־בְּנֵ֥י בִלְהָ֛ה וְאֶת־בְּנֵ֥י זִלְפָּ֖ה נְשֵׁ֣י אָבִ֑יו וַיָּבֵ֥א יוֹסֵ֛ף אֶת־דִּבָּתָ֥ם רָעָ֖ה אֶל־אֲבִיהֶֽם׃",
+  "en": "This is the history of Yaakov; Yoseif at the age of seventeen years, would tend the sheep with his brothers, and the lad was with the sons of Bilhah, and the sons of Zilpah, his father’s wives. Yoseif brought back bad reports about them to their father."
+ },
+ "Genesis 37:3": {
+  "he": "וְיִשְׂרָאֵ֗ל אָהַ֤ב אֶת־יוֹסֵף֙ מִכָּל־בָּנָ֔יו כִּֽי־בֶן־זְקֻנִ֥ים ה֖וּא ל֑וֹ וְעָ֥שָׂה ל֖וֹ כְּתֹ֥נֶת פַּסִּֽים׃",
+  "en": "Yisrael loved Yoseif more than any of his sons, for he was a son of his old age to him, and he made him a long, colorful cloak."
+ },
+ "Genesis 37:4": {
+  "he": "וַיִּרְא֣וּ אֶחָ֗יו כִּֽי־אֹת֞וֹ אָהַ֤ב אֲבִיהֶם֙ מִכָּל־אֶחָ֔יו וַֽיִּשְׂנְא֖וּ אֹת֑וֹ וְלֹ֥א יָכְל֖וּ דַּבְּר֥וֹ לְשָׁלֹֽם׃",
+  "en": "His brothers saw that their father loved him more than all his brothers, and they hated him. They could not speak to him peaceably."
+ },
+ "Genesis 37:5": {
+  "he": "וַיַּחֲלֹ֤ם יוֹסֵף֙ חֲל֔וֹם וַיַּגֵּ֖ד לְאֶחָ֑יו וַיּוֹסִ֥פוּ ע֖וֹד שְׂנֹ֥א אֹתֽוֹ׃",
+  "en": "Yoseif had a dream and he told his brothers, and they hated him even more."
+ },
+ "Genesis 37:6": {
+  "he": "וַיֹּ֖אמֶר אֲלֵיהֶ֑ם שִׁמְעוּ־נָ֕א הַחֲל֥וֹם הַזֶּ֖ה אֲשֶׁ֥ר חָלָֽמְתִּי׃",
+  "en": "He said to them, Listen to this dream that I dreamt."
+ },
+ "Genesis 37:7": {
+  "he": "וְ֠הִנֵּה אֲנַ֜חְנוּ מְאַלְּמִ֤ים אֲלֻמִּים֙ בְּת֣וֹךְ הַשָּׂדֶ֔ה וְהִנֵּ֛ה קָ֥מָה אֲלֻמָּתִ֖י וְגַם־נִצָּ֑בָה וְהִנֵּ֤ה תְסֻבֶּ֙ינָה֙ אֲלֻמֹּ֣תֵיכֶ֔ם וַתִּֽשְׁתַּחֲוֶ֖יןָ לַאֲלֻמָּתִֽי׃",
+  "en": "Behold, we were binding sheaves in the middle of the field. Behold my sheaf rose and stood up straight; and behold your sheaves surrounded it and prostrated themselves to my sheaf."
+ },
+ "Genesis 37:8": {
+  "he": "וַיֹּ֤אמְרוּ לוֹ֙ אֶחָ֔יו הֲמָלֹ֤ךְ תִּמְלֹךְ֙ עָלֵ֔ינוּ אִם־מָשׁ֥וֹל תִּמְשֹׁ֖ל בָּ֑נוּ וַיּוֹסִ֤פוּ עוֹד֙ שְׂנֹ֣א אֹת֔וֹ עַל־חֲלֹמֹתָ֖יו וְעַל־דְּבָרָֽיו׃",
+  "en": "His brothers said to him, Will you then be a king over us? Will you indeed rule over us? They hated him even more because of his dreams and his words."
+ },
+ "Genesis 37:9": {
+  "he": "וַיַּחֲלֹ֥ם עוֹד֙ חֲל֣וֹם אַחֵ֔ר וַיְסַפֵּ֥ר אֹת֖וֹ לְאֶחָ֑יו וַיֹּ֗אמֶר הִנֵּ֨ה חָלַ֤מְתִּֽי חֲלוֹם֙ ע֔וֹד וְהִנֵּ֧ה הַשֶּׁ֣מֶשׁ וְהַיָּרֵ֗חַ וְאַחַ֤ד עָשָׂר֙ כּֽוֹכָבִ֔ים מִֽשְׁתַּחֲוִ֖ים לִֽי׃",
+  "en": "He had another dream and told it to his brothers. He said, Behold! I dreamed another dream. The sun, the moon, and eleven stars were prostrating themselves to me."
+ },
+ "Genesis 37:10": {
+  "he": "וַיְסַפֵּ֣ר אֶל־אָבִיו֮ וְאֶל־אֶחָיו֒ וַיִּגְעַר־בּ֣וֹ אָבִ֔יו וַיֹּ֣אמֶר ל֔וֹ מָ֛ה הַחֲל֥וֹם הַזֶּ֖ה אֲשֶׁ֣ר חָלָ֑מְתָּ הֲב֣וֹא נָב֗וֹא אֲנִי֙ וְאִמְּךָ֣ וְאַחֶ֔יךָ לְהִשְׁתַּחֲוֺ֥ת לְךָ֖ אָֽרְצָה׃",
+  "en": "He told it to his father and to his brothers. His father rebuked him, and said to him, What is this dream that you dreamed? Shall I, your mother and your brothers come and prostrate themselves on the ground to you?"
+ },
+ "Genesis 37:11": {
+  "he": "וַיְקַנְאוּ־ב֖וֹ אֶחָ֑יו וְאָבִ֖יו שָׁמַ֥ר אֶת־הַדָּבָֽר׃",
+  "en": "His brothers were jealous of him but his father kept the matter in mind."
+ },
+ "Genesis 37:12": {
+  "he": "וַיֵּלְכ֖וּ אֶחָ֑יו לִרְע֛וֹת אֶׄתׄ־צֹ֥אן אֲבִיהֶ֖ם בִּשְׁכֶֽם׃",
+  "en": "His brothers went off to pasture their father’s sheep in Shechem."
+ },
+ "Genesis 37:13": {
+  "he": "וַיֹּ֨אמֶר יִשְׂרָאֵ֜ל אֶל־יוֹסֵ֗ף הֲל֤וֹא אַחֶ֙יךָ֙ רֹעִ֣ים בִּשְׁכֶ֔ם לְכָ֖ה וְאֶשְׁלָחֲךָ֣ אֲלֵיהֶ֑ם וַיֹּ֥אמֶר ל֖וֹ הִנֵּֽנִי׃",
+  "en": "Yisrael said to Yoseif, Aren’t your brothers pasturing [the sheep] in Shechem? Come, I will send you to them. He [Yoseif] said to him, Here I am."
+ },
+ "Genesis 37:14": {
+  "he": "וַיֹּ֣אמֶר ל֗וֹ לֶךְ־נָ֨א רְאֵ֜ה אֶת־שְׁל֤וֹם אַחֶ֙יךָ֙ וְאֶת־שְׁל֣וֹם הַצֹּ֔אן וַהֲשִׁבֵ֖נִי דָּבָ֑ר וַיִּשְׁלָחֵ֙הוּ֙ מֵעֵ֣מֶק חֶבְר֔וֹן וַיָּבֹ֖א שְׁכֶֽמָה׃",
+  "en": "He [Yisrael] said to him, Go please, see after the well-being of your brothers, and the welfare of the sheep, and bring me a report. He sent [Yoseif] from the depths of Chevron, and he came to Shechem."
+ },
+ "Genesis 37:15": {
+  "he": "וַיִּמְצָאֵ֣הוּ אִ֔ישׁ וְהִנֵּ֥ה תֹעֶ֖ה בַּשָּׂדֶ֑ה וַיִּשְׁאָלֵ֧הוּ הָאִ֛ישׁ לֵאמֹ֖ר מַה־תְּבַקֵּֽשׁ׃",
+  "en": "A man found him going astray in the field. The man asked him, What are you seeking?"
+ },
+ "Genesis 37:16": {
+  "he": "וַיֹּ֕אמֶר אֶת־אַחַ֖י אָנֹכִ֣י מְבַקֵּ֑שׁ הַגִּֽידָה־נָּ֣א לִ֔י אֵיפֹ֖ה הֵ֥ם רֹעִֽים׃",
+  "en": "He said, I am looking for my brothers, tell me please, where are they pasturing?"
+ },
+ "Genesis 37:17": {
+  "he": "וַיֹּ֤אמֶר הָאִישׁ֙ נָסְע֣וּ מִזֶּ֔ה כִּ֤י שָׁמַ֙עְתִּי֙ אֹֽמְרִ֔ים נֵלְכָ֖ה דֹּתָ֑יְנָה וַיֵּ֤לֶךְ יוֹסֵף֙ אַחַ֣ר אֶחָ֔יו וַיִּמְצָאֵ֖ם בְּדֹתָֽן׃",
+  "en": "The man said, They have traveled on from here, for I heard them say, Let us go to Doson. Yoseif went after his brothers and found them in Doson."
+ },
+ "Genesis 37:18": {
+  "he": "וַיִּרְא֥וּ אֹת֖וֹ מֵרָחֹ֑ק וּבְטֶ֙רֶם֙ יִקְרַ֣ב אֲלֵיהֶ֔ם וַיִּֽתְנַכְּל֥וּ אֹת֖וֹ לַהֲמִיתֽוֹ׃",
+  "en": "They saw him from a distance, and before he approached them they were plotting against him to kill him."
+ },
+ "Genesis 37:19": {
+  "he": "וַיֹּאמְר֖וּ אִ֣ישׁ אֶל־אָחִ֑יו הִנֵּ֗ה בַּ֛עַל הַחֲלֹמ֥וֹת הַלָּזֶ֖ה בָּֽא׃",
+  "en": "One man said to another, Here comes the dreamer."
+ },
+ "Genesis 37:20": {
+  "he": "וְעַתָּ֣ה ׀ לְכ֣וּ וְנַֽהַרְגֵ֗הוּ וְנַשְׁלִכֵ֙הוּ֙ בְּאַחַ֣ד הַבֹּר֔וֹת וְאָמַ֕רְנוּ חַיָּ֥ה רָעָ֖ה אֲכָלָ֑תְהוּ וְנִרְאֶ֕ה מַה־יִּהְי֖וּ חֲלֹמֹתָֽיו׃",
+  "en": "Now, come let us kill him and throw him into one of the pits; and we will say that a wild beast devoured him. Then we will see what will become of his dreams."
+ },
+ "Genesis 37:21": {
+  "he": "וַיִּשְׁמַ֣ע רְאוּבֵ֔ן וַיַּצִּלֵ֖הוּ מִיָּדָ֑ם וַיֹּ֕אמֶר לֹ֥א נַכֶּ֖נּוּ נָֽפֶשׁ׃",
+  "en": "Reuvein heard and rescued him from their hands. He said, Let us not kill him."
+ },
+ "Genesis 37:22": {
+  "he": "וַיֹּ֨אמֶר אֲלֵהֶ֣ם ׀ רְאוּבֵן֮ אַל־תִּשְׁפְּכוּ־דָם֒ הַשְׁלִ֣יכוּ אֹת֗וֹ אֶל־הַבּ֤וֹר הַזֶּה֙ אֲשֶׁ֣ר בַּמִּדְבָּ֔ר וְיָ֖ד אַל־תִּשְׁלְחוּ־ב֑וֹ לְמַ֗עַן הַצִּ֤יל אֹתוֹ֙ מִיָּדָ֔ם לַהֲשִׁיב֖וֹ אֶל־אָבִֽיו׃",
+  "en": "Reuvein said to them, Do not commit bloodshed. Throw him into this pit which is in the wilderness, and do not lay a hand on him. His purpose was to rescue him from their hands, to bring him back to his father."
+ },
+ "Genesis 37:23": {
+  "he": "וַֽיְהִ֕י כַּֽאֲשֶׁר־בָּ֥א יוֹסֵ֖ף אֶל־אֶחָ֑יו וַיַּפְשִׁ֤יטוּ אֶת־יוֹסֵף֙ אֶת־כֻּתָּנְתּ֔וֹ אֶת־כְּתֹ֥נֶת הַפַּסִּ֖ים אֲשֶׁ֥ר עָלָֽיו׃",
+  "en": "When Yoseif came to his brothers, they stripped him of his coat, the long, colorful coat that he had on."
+ },
+ "Genesis 37:24": {
+  "he": "וַיִּ֨קָּחֻ֔הוּ וַיַּשְׁלִ֥כוּ אֹת֖וֹ הַבֹּ֑רָה וְהַבּ֣וֹר רֵ֔ק אֵ֥ין בּ֖וֹ מָֽיִם׃",
+  "en": "They took him and threw him into the pit. The pit was empty; there was no water in it."
+ },
+ "Genesis 37:25": {
+  "he": "וַיֵּשְׁבוּ֮ לֶֽאֱכָל־לֶחֶם֒ וַיִּשְׂא֤וּ עֵֽינֵיהֶם֙ וַיִּרְא֔וּ וְהִנֵּה֙ אֹרְחַ֣ת יִשְׁמְעֵאלִ֔ים בָּאָ֖ה מִגִּלְעָ֑ד וּגְמַלֵּיהֶ֣ם נֹֽשְׂאִ֗ים נְכֹאת֙ וּצְרִ֣י וָלֹ֔ט הוֹלְכִ֖ים לְהוֹרִ֥יד מִצְרָֽיְמָה׃",
+  "en": "They sat down to eat bread. They raised their eyes and saw—behold a Yishmaelite caravan was coming from Gilod. Their camels were carrying spices, balsam and lotus, bringing them down to Egypt."
+ },
+ "Genesis 37:26": {
+  "he": "וַיֹּ֥אמֶר יְהוּדָ֖ה אֶל־אֶחָ֑יו מַה־בֶּ֗צַע כִּ֤י נַהֲרֹג֙ אֶת־אָחִ֔ינוּ וְכִסִּ֖ינוּ אֶת־דָּמֽוֹ׃",
+  "en": "Yehudah said to his brothers, What will we gain if we kill our brother and cover up his blood?"
+ },
+ "Genesis 37:27": {
+  "he": "לְכ֞וּ וְנִמְכְּרֶ֣נּוּ לַיִּשְׁמְעֵאלִ֗ים וְיָדֵ֙נוּ֙ אַל־תְּהִי־ב֔וֹ כִּֽי־אָחִ֥ינוּ בְשָׂרֵ֖נוּ ה֑וּא וַֽיִּשְׁמְע֖וּ אֶחָֽיו׃",
+  "en": "Come let us sell him to the Yishmaelites, and let our hands not be upon him; for he is our brother, our own flesh. His brothers listened [to him.]."
+ },
+ "Genesis 37:28": {
+  "he": "וַיַּֽעַבְרוּ֩ אֲנָשִׁ֨ים מִדְיָנִ֜ים סֹֽחֲרִ֗ים וַֽיִּמְשְׁכוּ֙ וַיַּֽעֲל֤וּ אֶת־יוֹסֵף֙ מִן־הַבּ֔וֹר וַיִּמְכְּר֧וּ אֶת־יוֹסֵ֛ף לַיִּשְׁמְעֵאלִ֖ים בְּעֶשְׂרִ֣ים כָּ֑סֶף וַיָּבִ֥יאוּ אֶת־יוֹסֵ֖ף מִצְרָֽיְמָה׃",
+  "en": "Midianite merchants passed by. They [the brothers] pulled Yoseif up from the pit and sold Yoseif to the Yishmaelites for twenty pieces of silver. They brought Yoseif to Egypt."
+ },
+ "Genesis 37:29": {
+  "he": "וַיָּ֤שָׁב רְאוּבֵן֙ אֶל־הַבּ֔וֹר וְהִנֵּ֥ה אֵין־יוֹסֵ֖ף בַּבּ֑וֹר וַיִּקְרַ֖ע אֶת־בְּגָדָֽיו׃",
+  "en": "Reuvein returned to the pit, but behold, Yoseif was not in the pit. He [then] tore his clothes [in grief.]"
+ },
+ "Genesis 37:30": {
+  "he": "וַיָּ֥שָׁב אֶל־אֶחָ֖יו וַיֹּאמַ֑ר הַיֶּ֣לֶד אֵינֶ֔נּוּ וַאֲנִ֖י אָ֥נָה אֲנִי־בָֽא׃",
+  "en": "He returned to his brothers and said, The boy is not there; and I—where can I go."
+ },
+ "Genesis 37:31": {
+  "he": "וַיִּקְח֖וּ אֶת־כְּתֹ֣נֶת יוֹסֵ֑ף וַֽיִּשְׁחֲטוּ֙ שְׂעִ֣יר עִזִּ֔ים וַיִּטְבְּל֥וּ אֶת־הַכֻּתֹּ֖נֶת בַּדָּֽם׃",
+  "en": "They took Yoseif’s coat, slaughtered a goat, and dipped the coat in the blood."
+ },
+ "Genesis 37:32": {
+  "he": "וַֽיְשַׁלְּח֞וּ אֶת־כְּתֹ֣נֶת הַפַּסִּ֗ים וַיָּבִ֙יאוּ֙ אֶל־אֲבִיהֶ֔ם וַיֹּאמְר֖וּ זֹ֣את מָצָ֑אנוּ הַכֶּר־נָ֗א הַכְּתֹ֧נֶת בִּנְךָ֛ הִ֖וא אִם־לֹֽא׃",
+  "en": "They sent the long, colorful coat and brought it to their father, and said, We found this. Please identify it. Is it your son’s coat or not?"
+ },
+ "Genesis 37:33": {
+  "he": "וַיַּכִּירָ֤הּ וַיֹּ֙אמֶר֙ כְּתֹ֣נֶת בְּנִ֔י חַיָּ֥ה רָעָ֖ה אֲכָלָ֑תְהוּ טָרֹ֥ף טֹרַ֖ף יוֹסֵֽף׃",
+  "en": "He recognized it and said, It is my son’s coat. An evil beast has devoured him. Yoseif has been torn to pieces."
+ },
+ "Genesis 37:34": {
+  "he": "וַיִּקְרַ֤ע יַעֲקֹב֙ שִׂמְלֹתָ֔יו וַיָּ֥שֶׂם שַׂ֖ק בְּמָתְנָ֑יו וַיִּתְאַבֵּ֥ל עַל־בְּנ֖וֹ יָמִ֥ים רַבִּֽים׃",
+  "en": "Yaakov tore his robes, and placed sackcloth on his loins. He mourned for his son for many days."
+ },
+ "Genesis 37:35": {
+  "he": "וַיָּקֻמוּ֩ כָל־בָּנָ֨יו וְכָל־בְּנֹתָ֜יו לְנַחֲמ֗וֹ וַיְמָאֵן֙ לְהִתְנַחֵ֔ם וַיֹּ֕אמֶר כִּֽי־אֵרֵ֧ד אֶל־בְּנִ֛י אָבֵ֖ל שְׁאֹ֑לָה וַיֵּ֥בְךְּ אֹת֖וֹ אָבִֽיו׃",
+  "en": "All his sons and all his daughters rose to console him, but he refused to be consoled. He said, I will go down to the grave mourning for my son. His father wept for him."
+ },
+ "Genesis 37:36": {
+  "he": "וְהַ֨מְּדָנִ֔ים מָכְר֥וּ אֹת֖וֹ אֶל־מִצְרָ֑יִם לְפֽוֹטִיפַר֙ סְרִ֣יס פַּרְעֹ֔ה שַׂ֖ר הַטַּבָּחִֽים׃ (פ)",
+  "en": "The Midianites sold him in Egypt to Potiphar, an officer of Pharaoh, the chief of the slaughterers."
+ },
+ "Genesis 41:1": {
+  "he": "וַיְהִ֕י מִקֵּ֖ץ שְׁנָתַ֣יִם יָמִ֑ים וּפַרְעֹ֣ה חֹלֵ֔ם וְהִנֵּ֖ה עֹמֵ֥ד עַל־הַיְאֹֽר׃",
+  "en": "It was at the end of two full years, that Pharaoh had a dream, and behold, he was standing on the bank of the river."
+ },
+ "Genesis 41:2": {
+  "he": "וְהִנֵּ֣ה מִן־הַיְאֹ֗ר עֹלֹת֙ שֶׁ֣בַע פָּר֔וֹת יְפ֥וֹת מַרְאֶ֖ה וּבְרִיאֹ֣ת בָּשָׂ֑ר וַתִּרְעֶ֖ינָה בָּאָֽחוּ׃",
+  "en": "Behold, from the river emerged seven cows, fine-looking and well-fleshed, and they were grazing in the reed grass."
+ },
+ "Genesis 41:3": {
+  "he": "וְהִנֵּ֞ה שֶׁ֧בַע פָּר֣וֹת אֲחֵר֗וֹת עֹל֤וֹת אַחֲרֵיהֶן֙ מִן־הַיְאֹ֔ר רָע֥וֹת מַרְאֶ֖ה וְדַקּ֣וֹת בָּשָׂ֑ר וַֽתַּעֲמֹ֛דְנָה אֵ֥צֶל הַפָּר֖וֹת עַל־שְׂפַ֥ת הַיְאֹֽר׃",
+  "en": "And behold, seven other cows emerged after them, from the river, bad-looking and thin-fleshed, and they stood next to the cows that were [already] on the bank of the river."
+ },
+ "Genesis 41:4": {
+  "he": "וַתֹּאכַ֣לְנָה הַפָּר֗וֹת רָע֤וֹת הַמַּרְאֶה֙ וְדַקֹּ֣ת הַבָּשָׂ֔ר אֵ֚ת שֶׁ֣בַע הַפָּר֔וֹת יְפֹ֥ת הַמַּרְאֶ֖ה וְהַבְּרִיאֹ֑ת וַיִּיקַ֖ץ פַּרְעֹֽה׃",
+  "en": "They ate—the bad looking, thin-fleshed cows [then ate] the seven fine looking, healthy cows, and Pharaoh woke up."
+ },
+ "Genesis 41:5": {
+  "he": "וַיִּישָׁ֕ן וַֽיַּחֲלֹ֖ם שֵׁנִ֑ית וְהִנֵּ֣ה ׀ שֶׁ֣בַע שִׁבֳּלִ֗ים עֹל֛וֹת בְּקָנֶ֥ה אֶחָ֖ד בְּרִיא֥וֹת וְטֹבֽוֹת׃",
+  "en": "He fell asleep and had a second dream. Behold, seven ears of grain [corn] came up on a single stalk, wholesome and good."
+ },
+ "Genesis 41:6": {
+  "he": "וְהִנֵּה֙ שֶׁ֣בַע שִׁבֳּלִ֔ים דַּקּ֖וֹת וּשְׁדוּפֹ֣ת קָדִ֑ים צֹמְח֖וֹת אַחֲרֵיהֶֽן׃",
+  "en": "And behold, seven ears, thin and scorched by the east wind, grew up after them."
+ },
+ "Genesis 41:7": {
+  "he": "וַתִּבְלַ֙עְנָה֙ הַשִּׁבֳּלִ֣ים הַדַּקּ֔וֹת אֵ֚ת שֶׁ֣בַע הַֽשִּׁבֳּלִ֔ים הַבְּרִיא֖וֹת וְהַמְּלֵא֑וֹת וַיִּיקַ֥ץ פַּרְעֹ֖ה וְהִנֵּ֥ה חֲלֽוֹם׃",
+  "en": "The seven thin ears swallowed the seven wholesome, full ears. Pharaoh woke up, and behold it was a dream."
+ },
+ "Genesis 41:8": {
+  "he": "וַיְהִ֤י בַבֹּ֙קֶר֙ וַתִּפָּ֣עֶם רוּח֔וֹ וַיִּשְׁלַ֗ח וַיִּקְרָ֛א אֶת־כָּל־חַרְטֻמֵּ֥י מִצְרַ֖יִם וְאֶת־כָּל־חֲכָמֶ֑יהָ וַיְסַפֵּ֨ר פַּרְעֹ֤ה לָהֶם֙ אֶת־חֲלֹמ֔וֹ וְאֵין־פּוֹתֵ֥ר אוֹתָ֖ם לְפַרְעֹֽה׃",
+  "en": "In the morning, he was agitated. He sent and summoned all the wizards of Egypt and all its wise men. Pharaoh related his dream to them, but none could interpret them for Pharaoh."
+ },
+ "Genesis 41:9": {
+  "he": "וַיְדַבֵּר֙ שַׂ֣ר הַמַּשְׁקִ֔ים אֶת־פַּרְעֹ֖ה לֵאמֹ֑ר אֶת־חֲטָאַ֕י אֲנִ֖י מַזְכִּ֥יר הַיּֽוֹם׃",
+  "en": "The chief butler spoke to Pharaoh saying, I recall my sins today:"
+ },
+ "Genesis 41:10": {
+  "he": "פַּרְעֹ֖ה קָצַ֣ף עַל־עֲבָדָ֑יו וַיִּתֵּ֨ן אֹתִ֜י בְּמִשְׁמַ֗ר בֵּ֚ית שַׂ֣ר הַטַּבָּחִ֔ים אֹתִ֕י וְאֵ֖ת שַׂ֥ר הָאֹפִֽים׃",
+  "en": "Pharaoh was enraged at his servants, and he placed me under guard in the house of the chief executioner; me and the chief baker."
+ },
+ "Genesis 41:11": {
+  "he": "וַנַּֽחַלְמָ֥ה חֲל֛וֹם בְּלַ֥יְלָה אֶחָ֖ד אֲנִ֣י וָה֑וּא אִ֛ישׁ כְּפִתְר֥וֹן חֲלֹמ֖וֹ חָלָֽמְנוּ׃",
+  "en": "We had a dream on the same night, I and he, each according to the interpretation of his dream, did we dream."
+ },
+ "Genesis 41:12": {
+  "he": "וְשָׁ֨ם אִתָּ֜נוּ נַ֣עַר עִבְרִ֗י עֶ֚בֶד לְשַׂ֣ר הַטַּבָּחִ֔ים וַנְּ֨סַפֶּר־ל֔וֹ וַיִּפְתָּר־לָ֖נוּ אֶת־חֲלֹמֹתֵ֑ינוּ אִ֥ישׁ כַּחֲלֹמ֖וֹ פָּתָֽר׃",
+  "en": "With us there was a lad, a Hebrew, a slave of the chief of the slaughterers. We told him [about our dreams], and he interpreted our dreams, he interpreted each man’s dream accordingly."
+ },
+ "Genesis 41:13": {
+  "he": "וַיְהִ֛י כַּאֲשֶׁ֥ר פָּֽתַר־לָ֖נוּ כֵּ֣ן הָיָ֑ה אֹתִ֛י הֵשִׁ֥יב עַל־כַּנִּ֖י וְאֹת֥וֹ תָלָֽה׃",
+  "en": "It came to pass, that as he interpreted for us, so did it occur; he restored me to my position, and him he hanged."
+ },
+ "Genesis 41:14": {
+  "he": "וַיִּשְׁלַ֤ח פַּרְעֹה֙ וַיִּקְרָ֣א אֶת־יוֹסֵ֔ף וַיְרִיצֻ֖הוּ מִן־הַבּ֑וֹר וַיְגַלַּח֙ וַיְחַלֵּ֣ף שִׂמְלֹתָ֔יו וַיָּבֹ֖א אֶל־פַּרְעֹֽה׃",
+  "en": "Pharaoh sent and summoned Yoseif. They hurried him out of the dungeon, but [Yoseif first] shaved and changed his clothes. And then came to Pharaoh."
+ },
+ "Genesis 41:15": {
+  "he": "וַיֹּ֤אמֶר פַּרְעֹה֙ אֶל־יוֹסֵ֔ף חֲל֣וֹם חָלַ֔מְתִּי וּפֹתֵ֖ר אֵ֣ין אֹת֑וֹ וַאֲנִ֗י שָׁמַ֤עְתִּי עָלֶ֙יךָ֙ לֵאמֹ֔ר תִּשְׁמַ֥ע חֲל֖וֹם לִפְתֹּ֥ר אֹתֽוֹ׃",
+  "en": "Pharaoh said to Yoseif, I had a dream and there is no one to interpret it. I have heard it said about you that you hear a dream so as to interpret it."
+ },
+ "Genesis 41:16": {
+  "he": "וַיַּ֨עַן יוֹסֵ֧ף אֶת־פַּרְעֹ֛ה לֵאמֹ֖ר בִּלְעָדָ֑י אֱלֹהִ֕ים יַעֲנֶ֖ה אֶת־שְׁל֥וֹם פַּרְעֹֽה׃",
+  "en": "Yoseif answered Pharaoh, saying, Not I. God will respond to the peace of Pharaoh."
+ },
+ "Genesis 41:17": {
+  "he": "וַיְדַבֵּ֥ר פַּרְעֹ֖ה אֶל־יוֹסֵ֑ף בַּחֲלֹמִ֕י הִנְנִ֥י עֹמֵ֖ד עַל־שְׂפַ֥ת הַיְאֹֽר׃",
+  "en": "Pharaoh spoke to Yoseif, In my dream, I was standing on the bank of the river."
+ },
+ "Genesis 41:18": {
+  "he": "וְהִנֵּ֣ה מִן־הַיְאֹ֗ר עֹלֹת֙ שֶׁ֣בַע פָּר֔וֹת בְּרִיא֥וֹת בָּשָׂ֖ר וִיפֹ֣ת תֹּ֑אַר וַתִּרְעֶ֖ינָה בָּאָֽחוּ׃",
+  "en": "Behold from the river there emerged seven cows, well-fleshed and fine looking, and they were grazing in the reed grass."
+ },
+ "Genesis 41:19": {
+  "he": "וְהִנֵּ֞ה שֶֽׁבַע־פָּר֤וֹת אֲחֵרוֹת֙ עֹל֣וֹת אַחֲרֵיהֶ֔ן דַּלּ֨וֹת וְרָע֥וֹת תֹּ֛אַר מְאֹ֖ד וְרַקּ֣וֹת בָּשָׂ֑ר לֹֽא־רָאִ֧יתִי כָהֵ֛נָּה בְּכָל־אֶ֥רֶץ מִצְרַ֖יִם לָרֹֽעַ׃",
+  "en": "And behold seven other cows emerged after them, poor, very bad-looking and thin-fleshed. I never saw in the entire land of Egypt, such bad looking [cows.]"
+ },
+ "Genesis 41:20": {
+  "he": "וַתֹּאכַ֙לְנָה֙ הַפָּר֔וֹת הָרַקּ֖וֹת וְהָרָע֑וֹת אֵ֣ת שֶׁ֧בַע הַפָּר֛וֹת הָרִאשֹׁנ֖וֹת הַבְּרִיאֹֽת׃",
+  "en": "The thin, bad-looking cows, ate the first seven cows, which were the healthy ones."
+ },
+ "Genesis 41:21": {
+  "he": "וַתָּבֹ֣אנָה אֶל־קִרְבֶּ֗נָה וְלֹ֤א נוֹדַע֙ כִּי־בָ֣אוּ אֶל־קִרְבֶּ֔נָה וּמַרְאֵיהֶ֣ן רַ֔ע כַּאֲשֶׁ֖ר בַּתְּחִלָּ֑ה וָאִיקָֽץ׃",
+  "en": "They came inside them, but it could not be recognized that they had come inside them, [because] their appearance was as bad as it was previously. Then I woke up."
+ },
+ "Genesis 41:22": {
+  "he": "וָאֵ֖רֶא בַּחֲלֹמִ֑י וְהִנֵּ֣ה ׀ שֶׁ֣בַע שִׁבֳּלִ֗ים עֹלֹ֛ת בְּקָנֶ֥ה אֶחָ֖ד מְלֵאֹ֥ת וְטֹבֽוֹת׃",
+  "en": "Then I saw in my dream that behold seven ears of grain [corn], wholesome and good, came up on one stalk."
+ },
+ "Genesis 41:23": {
+  "he": "וְהִנֵּה֙ שֶׁ֣בַע שִׁבֳּלִ֔ים צְנֻמ֥וֹת דַּקּ֖וֹת שְׁדֻפ֣וֹת קָדִ֑ים צֹמְח֖וֹת אַחֲרֵיהֶֽם׃",
+  "en": "And behold seven ears, shriveled, thin and scorched by the east wind, grew up after them."
+ },
+ "Genesis 41:24": {
+  "he": "וַתִּבְלַ֙עְןָ֙ הָשִׁבֳּלִ֣ים הַדַּקֹּ֔ת אֵ֛ת שֶׁ֥בַע הַֽשִׁבֳּלִ֖ים הַטֹּב֑וֹת וָֽאֹמַר֙ אֶל־הַֽחַרְטֻמִּ֔ים וְאֵ֥ין מַגִּ֖יד לִֽי׃",
+  "en": "The thin ears swallowed the seven good ears. I said this to the wizards, but none of them could tell me [its meaning]."
+ },
+ "Genesis 41:25": {
+  "he": "וַיֹּ֤אמֶר יוֹסֵף֙ אֶל־פַּרְעֹ֔ה חֲל֥וֹם פַּרְעֹ֖ה אֶחָ֣ד ה֑וּא אֵ֣ת אֲשֶׁ֧ר הָאֱלֹהִ֛ים עֹשֶׂ֖ה הִגִּ֥יד לְפַרְעֹֽה׃",
+  "en": "Yoseif said to Pharaoh, Pharaoh’s dream is one. What God is about to do, He has told to Pharaoh."
+ },
+ "Genesis 41:26": {
+  "he": "שֶׁ֧בַע פָּרֹ֣ת הַטֹּבֹ֗ת שֶׁ֤בַע שָׁנִים֙ הֵ֔נָּה וְשֶׁ֤בַע הַֽשִּׁבֳּלִים֙ הַטֹּבֹ֔ת שֶׁ֥בַע שָׁנִ֖ים הֵ֑נָּה חֲל֖וֹם אֶחָ֥ד הֽוּא׃",
+  "en": "The seven good cows represent seven years, and the seven good ears represent seven years; it is one dream."
+ },
+ "Genesis 41:27": {
+  "he": "וְשֶׁ֣בַע הַ֠פָּרוֹת הָֽרַקּ֨וֹת וְהָרָעֹ֜ת הָעֹלֹ֣ת אַחֲרֵיהֶ֗ן שֶׁ֤בַע שָׁנִים֙ הֵ֔נָּה וְשֶׁ֤בַע הַֽשִׁבֳּלִים֙ הָרֵק֔וֹת שְׁדֻפ֖וֹת הַקָּדִ֑ים יִהְי֕וּ שֶׁ֖בַע שְׁנֵ֥י רָעָֽב׃",
+  "en": "The seven thin, bad [looking] cows who came up after them, represent seven years, and the seven empty, east wind—scorched ears, represent the coming of seven years of famine."
+ },
+ "Genesis 41:28": {
+  "he": "ה֣וּא הַדָּבָ֔ר אֲשֶׁ֥ר דִּבַּ֖רְתִּי אֶל־פַּרְעֹ֑ה אֲשֶׁ֧ר הָאֱלֹהִ֛ים עֹשֶׂ֖ה הֶרְאָ֥ה אֶת־פַּרְעֹֽה׃",
+  "en": "This is the word that I have spoken to Pharaoh; what God is about to do, He has revealed to Pharaoh."
+ },
+ "Genesis 41:29": {
+  "he": "הִנֵּ֛ה שֶׁ֥בַע שָׁנִ֖ים בָּא֑וֹת שָׂבָ֥ע גָּד֖וֹל בְּכָל־אֶ֥רֶץ מִצְרָֽיִם׃",
+  "en": "Behold, seven years are coming during which there will be great abundance in the entire land of Egypt."
+ },
+ "Genesis 41:30": {
+  "he": "וְ֠קָמוּ שֶׁ֨בַע שְׁנֵ֤י רָעָב֙ אַחֲרֵיהֶ֔ן וְנִשְׁכַּ֥ח כָּל־הַשָּׂבָ֖ע בְּאֶ֣רֶץ מִצְרָ֑יִם וְכִלָּ֥ה הָרָעָ֖ב אֶת־הָאָֽרֶץ׃",
+  "en": "Seven years of famine will rise after them, and all the abundance will be forgotten in the land of Egypt. The famine will devastate the land."
+ },
+ "Genesis 41:31": {
+  "he": "וְלֹֽא־יִוָּדַ֤ע הַשָּׂבָע֙ בָּאָ֔רֶץ מִפְּנֵ֛י הָרָעָ֥ב הַה֖וּא אַחֲרֵי־כֵ֑ן כִּֽי־כָבֵ֥ד ה֖וּא מְאֹֽד׃",
+  "en": "Nor will be known the [former] abundance of the land because of that famine that will follow, for it will be very severe."
+ },
+ "Genesis 41:32": {
+  "he": "וְעַ֨ל הִשָּׁנ֧וֹת הַחֲל֛וֹם אֶל־פַּרְעֹ֖ה פַּעֲמָ֑יִם כִּֽי־נָכ֤וֹן הַדָּבָר֙ מֵעִ֣ם הָאֱלֹהִ֔ים וּמְמַהֵ֥ר הָאֱלֹהִ֖ים לַעֲשֹׂתֽוֹ׃",
+  "en": "As for the dream being repeated twice to Pharaoh, it is because the thing stands ready before God, and God is hurrying to do it."
+ },
+ "Genesis 41:33": {
+  "he": "וְעַתָּה֙ יֵרֶ֣א פַרְעֹ֔ה אִ֖ישׁ נָב֣וֹן וְחָכָ֑ם וִישִׁיתֵ֖הוּ עַל־אֶ֥רֶץ מִצְרָֽיִם׃",
+  "en": "Now Pharaoh should seek a man of understanding and wisdom, and place him in charge of the land of Egypt."
+ },
+ "Genesis 41:34": {
+  "he": "יַעֲשֶׂ֣ה פַרְעֹ֔ה וְיַפְקֵ֥ד פְּקִדִ֖ים עַל־הָאָ֑רֶץ וְחִמֵּשׁ֙ אֶת־אֶ֣רֶץ מִצְרַ֔יִם בְּשֶׁ֖בַע שְׁנֵ֥י הַשָּׂבָֽע׃",
+  "en": "This is what Pharaoh should do: appoint officials over the land, and prepare the land of Egypt during the seven years of abundance."
+ },
+ "Genesis 41:35": {
+  "he": "וְיִקְבְּצ֗וּ אֶת־כָּל־אֹ֙כֶל֙ הַשָּׁנִ֣ים הַטֹּבֹ֔ת הַבָּאֹ֖ת הָאֵ֑לֶּה וְיִצְבְּרוּ־בָ֞ר תַּ֧חַת יַד־פַּרְעֹ֛ה אֹ֥כֶל בֶּעָרִ֖ים וְשָׁמָֽרוּ׃",
+  "en": "Let them gather in all the food during these good years that are coming, and let them store up grain under the hand [jurisdiction] of Pharaoh. Let the food be [kept] in the cities, and let them safeguard it."
+ },
+ "Genesis 41:36": {
+  "he": "וְהָיָ֨ה הָאֹ֤כֶל לְפִקָּדוֹן֙ לָאָ֔רֶץ לְשֶׁ֙בַע֙ שְׁנֵ֣י הָרָעָ֔ב אֲשֶׁ֥ר תִּהְיֶ֖יןָ בְּאֶ֣רֶץ מִצְרָ֑יִם וְלֹֽא־תִכָּרֵ֥ת הָאָ֖רֶץ בָּרָעָֽב׃",
+  "en": "The food will be held in safe-keeping for the land, for the seven years of famine; which will be in the land of Egypt. Let the land not be cut off by the famine."
+ },
+ "Genesis 41:37": {
+  "he": "וַיִּיטַ֥ב הַדָּבָ֖ר בְּעֵינֵ֣י פַרְעֹ֑ה וּבְעֵינֵ֖י כָּל־עֲבָדָֽיו׃",
+  "en": "This thing [plan] was good in the eyes of Pharaoh, and in the eyes of all his servants."
+ },
+ "Genesis 41:38": {
+  "he": "וַיֹּ֥אמֶר פַּרְעֹ֖ה אֶל־עֲבָדָ֑יו הֲנִמְצָ֣א כָזֶ֔ה אִ֕ישׁ אֲשֶׁ֛ר ר֥וּחַ אֱלֹהִ֖ים בּֽוֹ׃",
+  "en": "Pharaoh said to his servants, Can [another] one like this be found, a man who has God’s spirit in him?"
+ },
+ "Genesis 41:39": {
+  "he": "וַיֹּ֤אמֶר פַּרְעֹה֙ אֶל־יוֹסֵ֔ף אַחֲרֵ֨י הוֹדִ֧יעַ אֱלֹהִ֛ים אוֹתְךָ֖ אֶת־כָּל־זֹ֑את אֵין־נָב֥וֹן וְחָכָ֖ם כָּמֽוֹךָ׃",
+  "en": "Pharaoh said to Yoseif, After Elohim has informed you of all this, there is no one so understanding and wise as you."
+ },
+ "Genesis 41:40": {
+  "he": "אַתָּה֙ תִּהְיֶ֣ה עַל־בֵּיתִ֔י וְעַל־פִּ֖יךָ יִשַּׁ֣ק כָּל־עַמִּ֑י רַ֥ק הַכִּסֵּ֖א אֶגְדַּ֥ל מִמֶּֽךָּ׃",
+  "en": "You shall be over my house, and by your word shall all my people be fed. Only by [virtue of] the throne will I be greater than you."
+ },
+ "Genesis 41:41": {
+  "he": "וַיֹּ֥אמֶר פַּרְעֹ֖ה אֶל־יוֹסֵ֑ף רְאֵה֙ נָתַ֣תִּי אֹֽתְךָ֔ עַ֖ל כָּל־אֶ֥רֶץ מִצְרָֽיִם׃",
+  "en": "Pharaoh said to Yoseif, Behold, I have placed you in charge of the entire land of Egypt."
+ },
+ "Genesis 41:42": {
+  "he": "וַיָּ֨סַר פַּרְעֹ֤ה אֶת־טַבַּעְתּוֹ֙ מֵעַ֣ל יָד֔וֹ וַיִּתֵּ֥ן אֹתָ֖הּ עַל־יַ֣ד יוֹסֵ֑ף וַיַּלְבֵּ֤שׁ אֹתוֹ֙ בִּגְדֵי־שֵׁ֔שׁ וַיָּ֛שֶׂם רְבִ֥ד הַזָּהָ֖ב עַל־צַוָּארֽוֹ׃",
+  "en": "Pharaoh then took off his ring from his hand, and he placed it on Yoseif’s hand. He dressed him in linen garments, and put a gold chain around his neck."
+ },
+ "Genesis 41:43": {
+  "he": "וַיַּרְכֵּ֣ב אֹת֗וֹ בְּמִרְכֶּ֤בֶת הַמִּשְׁנֶה֙ אֲשֶׁר־ל֔וֹ וַיִּקְרְא֥וּ לְפָנָ֖יו אַבְרֵ֑ךְ וְנָת֣וֹן אֹת֔וֹ עַ֖ל כָּל־אֶ֥רֶץ מִצְרָֽיִם׃",
+  "en": "He had him [Yoseif] ride in his second-ranking carriage, and they proclaimed before him, Avreich. He thus placed him over the entire land of Egypt."
+ },
+ "Genesis 41:44": {
+  "he": "וַיֹּ֧אמֶר פַּרְעֹ֛ה אֶל־יוֹסֵ֖ף אֲנִ֣י פַרְעֹ֑ה וּבִלְעָדֶ֗יךָ לֹֽא־יָרִ֨ים אִ֧ישׁ אֶת־יָד֛וֹ וְאֶת־רַגְל֖וֹ בְּכָל־אֶ֥רֶץ מִצְרָֽיִם׃",
+  "en": "Pharaoh [then] said to Yoseif, I am Pharaoh, but without you, no man will lift his hand or his foot in the entire land of Egypt."
+ },
+ "Genesis 41:45": {
+  "he": "וַיִּקְרָ֨א פַרְעֹ֣ה שֵׁם־יוֹסֵף֮ צָֽפְנַ֣ת פַּעְנֵחַ֒ וַיִּתֶּן־ל֣וֹ אֶת־אָֽסְנַ֗ת בַּת־פּ֥וֹטִי פֶ֛רַע כֹּהֵ֥ן אֹ֖ן לְאִשָּׁ֑ה וַיֵּצֵ֥א יוֹסֵ֖ף עַל־אֶ֥רֶץ מִצְרָֽיִם׃",
+  "en": "Pharaoh gave Yoseif the name Tzafnas Paneiach, and he gave him Osnas, the daughter of Poti Phera, priest of On as a wife. Yoseif [then] went out over the land of Egypt."
+ },
+ "Genesis 41:46": {
+  "he": "וְיוֹסֵף֙ בֶּן־שְׁלֹשִׁ֣ים שָׁנָ֔ה בְּעָמְד֕וֹ לִפְנֵ֖י פַּרְעֹ֣ה מֶֽלֶךְ־מִצְרָ֑יִם וַיֵּצֵ֤א יוֹסֵף֙ מִלִּפְנֵ֣י פַרְעֹ֔ה וַֽיַּעְבֹ֖ר בְּכָל־אֶ֥רֶץ מִצְרָֽיִם׃",
+  "en": "Yoseif was thirty years old when he stood before Pharaoh, king of Egypt. Yoseif left Pharaoh’s presence, and traversed throughout the entire land of Egypt."
+ },
+ "Genesis 42:1": {
+  "he": "וַיַּ֣רְא יַעֲקֹ֔ב כִּ֥י יֶשׁ־שֶׁ֖בֶר בְּמִצְרָ֑יִם וַיֹּ֤אמֶר יַעֲקֹב֙ לְבָנָ֔יו לָ֖מָּה תִּתְרָאֽוּ׃",
+  "en": "Yaakov saw that food was being sold in Egypt. Yaakov said to his sons, Why would you have everyone gazing at you?"
+ },
+ "Genesis 42:2": {
+  "he": "וַיֹּ֕אמֶר הִנֵּ֣ה שָׁמַ֔עְתִּי כִּ֥י יֶשׁ־שֶׁ֖בֶר בְּמִצְרָ֑יִם רְדוּ־שָׁ֙מָּה֙ וְשִׁבְרוּ־לָ֣נוּ מִשָּׁ֔ם וְנִחְיֶ֖ה וְלֹ֥א נָמֽוּת׃",
+  "en": "He said, Behold, I have heard that there is food for sale in Egypt. Go down there and buy for us from there, so that we will live and not die."
+ },
+ "Genesis 42:3": {
+  "he": "וַיֵּרְד֥וּ אֲחֵֽי־יוֹסֵ֖ף עֲשָׂרָ֑ה לִשְׁבֹּ֥ר בָּ֖ר מִמִּצְרָֽיִם׃",
+  "en": "Yoseif’s ten brothers went down to buy grain from Egypt."
+ },
+ "Genesis 42:4": {
+  "he": "וְאֶת־בִּנְיָמִין֙ אֲחִ֣י יוֹסֵ֔ף לֹא־שָׁלַ֥ח יַעֲקֹ֖ב אֶת־אֶחָ֑יו כִּ֣י אָמַ֔ר פֶּן־יִקְרָאֶ֖נּוּ אָסֽוֹן׃",
+  "en": "But Binyamin, Yoseif’s brother, Yaakov did not send along with his brothers, for he [Yaakov] said, Misfortune might befall him."
+ },
+ "Genesis 42:5": {
+  "he": "וַיָּבֹ֙אוּ֙ בְּנֵ֣י יִשְׂרָאֵ֔ל לִשְׁבֹּ֖ר בְּת֣וֹךְ הַבָּאִ֑ים כִּֽי־הָיָ֥ה הָרָעָ֖ב בְּאֶ֥רֶץ כְּנָֽעַן׃",
+  "en": "The sons of Yisrael came to buy among the others who came, for there was famine in the land of Canaan."
+ },
+ "Genesis 42:6": {
+  "he": "וְיוֹסֵ֗ף ה֚וּא הַשַּׁלִּ֣יט עַל־הָאָ֔רֶץ ה֥וּא הַמַּשְׁבִּ֖יר לְכָל־עַ֣ם הָאָ֑רֶץ וַיָּבֹ֙אוּ֙ אֲחֵ֣י יוֹסֵ֔ף וַיִּשְׁתַּֽחֲווּ־ל֥וֹ אַפַּ֖יִם אָֽרְצָה׃",
+  "en": "Yoseif was the ruler over the land; he was the one who sold to all the people of the land. Yoseif’s brothers came and they prostrated themselves to him with their faces to the ground."
+ },
+ "Genesis 42:7": {
+  "he": "וַיַּ֥רְא יוֹסֵ֛ף אֶת־אֶחָ֖יו וַיַּכִּרֵ֑ם וַיִּתְנַכֵּ֨ר אֲלֵיהֶ֜ם וַיְדַבֵּ֧ר אִתָּ֣ם קָשׁ֗וֹת וַיֹּ֤אמֶר אֲלֵהֶם֙ מֵאַ֣יִן בָּאתֶ֔ם וַיֹּ֣אמְר֔וּ מֵאֶ֥רֶץ כְּנַ֖עַן לִשְׁבָּר־אֹֽכֶל׃",
+  "en": "Yoseif saw his brothers and he recognized them, but he acted like a stranger to them. He spoke harshly to them, and said to them, Where did you come from? They said, From the land of Canaan to buy food."
+ },
+ "Genesis 42:8": {
+  "he": "וַיַּכֵּ֥ר יוֹסֵ֖ף אֶת־אֶחָ֑יו וְהֵ֖ם לֹ֥א הִכִּרֻֽהוּ׃",
+  "en": "Yoseif recognized his brothers, but they did not recognize him."
+ },
+ "Genesis 45:1": {
+  "he": "וְלֹֽא־יָכֹ֨ל יוֹסֵ֜ף לְהִתְאַפֵּ֗ק לְכֹ֤ל הַנִּצָּבִים֙ עָלָ֔יו וַיִּקְרָ֕א הוֹצִ֥יאוּ כָל־אִ֖ישׁ מֵעָלָ֑י וְלֹא־עָ֤מַד אִישׁ֙ אִתּ֔וֹ בְּהִתְוַדַּ֥ע יוֹסֵ֖ף אֶל־אֶחָֽיו׃",
+  "en": "Yoseif could not contain his emotions in the presence of all who stood before him, and he cried out Let everyone leave my presence. No man remained with him, when Yoseif made himself known to his brothers."
+ },
+ "Genesis 45:2": {
+  "he": "וַיִּתֵּ֥ן אֶת־קֹל֖וֹ בִּבְכִ֑י וַיִּשְׁמְע֣וּ מִצְרַ֔יִם וַיִּשְׁמַ֖ע בֵּ֥ית פַּרְעֹֽה׃",
+  "en": "He wept aloud, and the Egyptians heard about it, and the house of Pharaoh [also] heard."
+ },
+ "Genesis 45:3": {
+  "he": "וַיֹּ֨אמֶר יוֹסֵ֤ף אֶל־אֶחָיו֙ אֲנִ֣י יוֹסֵ֔ף הַע֥וֹד אָבִ֖י חָ֑י וְלֹֽא־יָכְל֤וּ אֶחָיו֙ לַעֲנ֣וֹת אֹת֔וֹ כִּ֥י נִבְהֲל֖וּ מִפָּנָֽיו׃",
+  "en": "Yoseif said to his brothers, I am Yoseif, is my father still alive? His brothers could not answer him for they were shocked at his presence."
+ },
+ "Genesis 45:4": {
+  "he": "וַיֹּ֨אמֶר יוֹסֵ֧ף אֶל־אֶחָ֛יו גְּשׁוּ־נָ֥א אֵלַ֖י וַיִּגָּ֑שׁוּ וַיֹּ֗אמֶר אֲנִי֙ יוֹסֵ֣ף אֲחִיכֶ֔ם אֲשֶׁר־מְכַרְתֶּ֥ם אֹתִ֖י מִצְרָֽיְמָה׃",
+  "en": "[Then] Yoseif said to his brothers, Please come close to me. They came close [to him] and he said, I am Yoseif your brother, whom you sold into Egypt."
+ },
+ "Genesis 45:5": {
+  "he": "וְעַתָּ֣ה ׀ אַל־תֵּעָ֣צְב֗וּ וְאַל־יִ֙חַר֙ בְּעֵ֣ינֵיכֶ֔ם כִּֽי־מְכַרְתֶּ֥ם אֹתִ֖י הֵ֑נָּה כִּ֣י לְמִֽחְיָ֔ה שְׁלָחַ֥נִי אֱלֹהִ֖ים לִפְנֵיכֶֽם׃",
+  "en": "Now do not worry, and do not be angry with yourselves that you sold me here; for it was to preserve life that Elohim sent me [here] before you."
+ },
+ "Genesis 45:6": {
+  "he": "כִּי־זֶ֛ה שְׁנָתַ֥יִם הָרָעָ֖ב בְּקֶ֣רֶב הָאָ֑רֶץ וְעוֹד֙ חָמֵ֣שׁ שָׁנִ֔ים אֲשֶׁ֥ר אֵין־חָרִ֖ישׁ וְקָצִּֽיר׃",
+  "en": "For it is [now] two years that there has been famine in the land; and for another five years there will be no plowing or harvest."
+ },
+ "Genesis 45:7": {
+  "he": "וַיִּשְׁלָחֵ֤נִי אֱלֹהִים֙ לִפְנֵיכֶ֔ם לָשׂ֥וּם לָכֶ֛ם שְׁאֵרִ֖ית בָּאָ֑רֶץ וּלְהַחֲי֣וֹת לָכֶ֔ם לִפְלֵיטָ֖ה גְּדֹלָֽה׃",
+  "en": "Elohim sent me [here] before you to insure your survival in the land, and to keep you alive for a great deliverance."
+ },
+ "Genesis 45:8": {
+  "he": "וְעַתָּ֗ה לֹֽא־אַתֶּ֞ם שְׁלַחְתֶּ֤ם אֹתִי֙ הֵ֔נָּה כִּ֖י הָאֱלֹהִ֑ים וַיְשִׂימֵ֨נִֽי לְאָ֜ב לְפַרְעֹ֗ה וּלְאָדוֹן֙ לְכָל־בֵּית֔וֹ וּמֹשֵׁ֖ל בְּכָל־אֶ֥רֶץ מִצְרָֽיִם׃",
+  "en": "Now [then] it was not you that sent me here, but Elohim; and He has made me as a father to Pharaoh, and master of all his house, and ruler over all the land of Egypt."
+ },
+ "Genesis 45:9": {
+  "he": "מַהֲרוּ֮ וַעֲל֣וּ אֶל־אָבִי֒ וַאֲמַרְתֶּ֣ם אֵלָ֗יו כֹּ֤ה אָמַר֙ בִּנְךָ֣ יוֹסֵ֔ף שָׂמַ֧נִי אֱלֹהִ֛ים לְאָד֖וֹן לְכָל־מִצְרָ֑יִם רְדָ֥ה אֵלַ֖י אַֽל־תַּעֲמֹֽד׃",
+  "en": "Hurry, go up to my father and tell him: this is what your son, Yoseif, says, Elohim has made me master of all Egypt. Come down to me, do not delay."
+ },
+ "Genesis 45:10": {
+  "he": "וְיָשַׁבְתָּ֣ בְאֶֽרֶץ־גֹּ֗שֶׁן וְהָיִ֤יתָ קָרוֹב֙ אֵלַ֔י אַתָּ֕ה וּבָנֶ֖יךָ וּבְנֵ֣י בָנֶ֑יךָ וְצֹאנְךָ֥ וּבְקָרְךָ֖ וְכָל־אֲשֶׁר־לָֽךְ׃",
+  "en": "You will dwell in the land of Goshen, and you will be close to me—you, your children, your grandchildren, your sheep, your cattle and all that you own."
+ },
+ "Genesis 45:11": {
+  "he": "וְכִלְכַּלְתִּ֤י אֹֽתְךָ֙ שָׁ֔ם כִּי־ע֛וֹד חָמֵ֥שׁ שָׁנִ֖ים רָעָ֑ב פֶּן־תִּוָּרֵ֛שׁ אַתָּ֥ה וּבֵֽיתְךָ֖ וְכָל־אֲשֶׁר־לָֽךְ׃",
+  "en": "I will provide for you there, since there will be another five years of famine; lest you become impoverished together with your household and all that is yours."
+ },
+ "Genesis 45:12": {
+  "he": "וְהִנֵּ֤ה עֵֽינֵיכֶם֙ רֹא֔וֹת וְעֵינֵ֖י אָחִ֣י בִנְיָמִ֑ין כִּי־פִ֖י הַֽמְדַבֵּ֥ר אֲלֵיכֶֽם׃",
+  "en": "Behold, your eyes see it along with my brother Binyomin’s eyes, that I speak to you with my own mouth."
+ },
+ "Genesis 45:13": {
+  "he": "וְהִגַּדְתֶּ֣ם לְאָבִ֗י אֶת־כָּל־כְּבוֹדִי֙ בְּמִצְרַ֔יִם וְאֵ֖ת כָּל־אֲשֶׁ֣ר רְאִיתֶ֑ם וּמִֽהַרְתֶּ֛ם וְהוֹרַדְתֶּ֥ם אֶת־אָבִ֖י הֵֽנָּה׃",
+  "en": "Tell my father of all my honor in Egypt, and all that you saw. Hurry and bring my father down here."
+ },
+ "Genesis 45:14": {
+  "he": "וַיִּפֹּ֛ל עַל־צַוְּארֵ֥י בִנְיָמִֽן־אָחִ֖יו וַיֵּ֑בְךְּ וּבִנְיָמִ֔ן בָּכָ֖ה עַל־צַוָּארָֽיו׃",
+  "en": "He [then] fell upon his brother Binyomin’s neck and wept, and Binyomin wept upon his neck."
+ },
+ "Genesis 45:15": {
+  "he": "וַיְנַשֵּׁ֥ק לְכָל־אֶחָ֖יו וַיֵּ֣בְךְּ עֲלֵיהֶ֑ם וְאַ֣חֲרֵי כֵ֔ן דִּבְּר֥וּ אֶחָ֖יו אִתּֽוֹ׃",
+  "en": "He kissed all his brothers and wept upon [their necks]. After that his brothers spoke with him."
+ },
+ "Jonah 1:1": {
+  "he": "וַֽיְהִי֙ דְּבַר־יְהוָ֔ה אֶל־יוֹנָ֥ה בֶן־אֲמִתַּ֖י לֵאמֹֽר׃",
+  "en": "Now the word of the LORD came unto Jonah the son of Amittai, saying:"
+ },
+ "Jonah 1:2": {
+  "he": "ק֠וּם לֵ֧ךְ אֶל־נִֽינְוֵ֛ה הָעִ֥יר הַגְּדוֹלָ֖ה וּקְרָ֣א עָלֶ֑יהָ כִּֽי־עָלְתָ֥ה רָעָתָ֖ם לְפָנָֽי׃",
+  "en": "’Arise, go to Nineveh, that great city, and proclaim against it; for their wickedness is come up before Me.’"
+ },
+ "Jonah 1:3": {
+  "he": "וַיָּ֤קָם יוֹנָה֙ לִבְרֹ֣חַ תַּרְשִׁ֔ישָׁה מִלִּפְנֵ֖י יְהוָ֑ה וַיֵּ֨רֶד יָפ֜וֹ וַיִּמְצָ֥א אָנִיָּ֣ה ׀ בָּאָ֣ה תַרְשִׁ֗ישׁ וַיִּתֵּ֨ן שְׂכָרָ֜הּ וַיֵּ֤רֶד בָּהּ֙ לָב֤וֹא עִמָּהֶם֙ תַּרְשִׁ֔ישָׁה מִלִּפְנֵ֖י יְהוָֽה׃",
+  "en": "But Jonah rose up to flee unto Tarshish from the presence of the LORD; and he went down to Joppa, and found a ship going to Tarshish; so he paid the fare thereof, and went down into it, to go with them unto Tarshish, from the presence of the LORD."
+ },
+ "Jonah 1:4": {
+  "he": "וַֽיהוָ֗ה הֵטִ֤יל רֽוּחַ־גְּדוֹלָה֙ אֶל־הַיָּ֔ם וַיְהִ֥י סַֽעַר־גָּד֖וֹל בַּיָּ֑ם וְהָ֣אֳנִיָּ֔ה חִשְּׁבָ֖ה לְהִשָּׁבֵֽר׃",
+  "en": "But the LORD hurled a great wind into the sea, and there was a mighty tempest in the sea, so that the ship was like to be broken."
+ },
+ "Jonah 1:5": {
+  "he": "וַיִּֽירְא֣וּ הַמַּלָּחִ֗ים וַֽיִּזְעֲקוּ֮ אִ֣ישׁ אֶל־אֱלֹהָיו֒ וַיָּטִ֨לוּ אֶת־הַכֵּלִ֜ים אֲשֶׁ֤ר בָּֽאֳנִיָּה֙ אֶל־הַיָּ֔ם לְהָקֵ֖ל מֵֽעֲלֵיהֶ֑ם וְיוֹנָ֗ה יָרַד֙ אֶל־יַרְכְּתֵ֣י הַסְּפִינָ֔ה וַיִּשְׁכַּ֖ב וַיֵּרָדַֽם׃",
+  "en": "And the mariners were afraid, and cried every man unto his god; and they cast forth the wares that were in the ship into the sea, to lighten it unto them. But Jonah was gone down into the innermost parts of the ship; and he lay, and was fast asleep."
+ },
+ "Jonah 1:6": {
+  "he": "וַיִּקְרַ֤ב אֵלָיו֙ רַ֣ב הַחֹבֵ֔ל וַיֹּ֥אמֶר ל֖וֹ מַה־לְּךָ֣ נִרְדָּ֑ם ק֚וּם קְרָ֣א אֶל־אֱלֹהֶ֔יךָ אוּלַ֞י יִתְעַשֵּׁ֧ת הָאֱלֹהִ֛ים לָ֖נוּ וְלֹ֥א נֹאבֵֽד׃",
+  "en": "So the shipmaster came to him, and said unto him: ‘What meanest thou that thou sleepest? arise, call upon thy God, if so be that God will think upon us, that we perish not.’"
+ },
+ "Jonah 1:7": {
+  "he": "וַיֹּאמְר֞וּ אִ֣ישׁ אֶל־רֵעֵ֗הוּ לְכוּ֙ וְנַפִּ֣ילָה גֽוֹרָל֔וֹת וְנֵ֣דְעָ֔ה בְּשֶׁלְּמִ֛י הָרָעָ֥ה הַזֹּ֖את לָ֑נוּ וַיַּפִּ֙לוּ֙ גּֽוֹרָל֔וֹת וַיִּפֹּ֥ל הַגּוֹרָ֖ל עַל־יוֹנָֽה׃",
+  "en": "And they said every one to his fellow: ‘Come, and let us cast lots, that we may know for whose cause this evil is upon us.’ So they cast lots, and the lot fell upon Jonah."
+ },
+ "Jonah 1:8": {
+  "he": "וַיֹּאמְר֣וּ אֵלָ֔יו הַגִּידָה־נָּ֣א לָ֔נוּ בַּאֲשֶׁ֛ר לְמִי־הָרָעָ֥ה הַזֹּ֖את לָ֑נוּ מַה־מְּלַאכְתְּךָ֙ וּמֵאַ֣יִן תָּב֔וֹא מָ֣ה אַרְצֶ֔ךָ וְאֵֽי־מִזֶּ֥ה עַ֖ם אָֽתָּה׃",
+  "en": "Then said they unto him: ‘Tell us, we pray thee, for whose cause this evil is upon us: what is thine occupation? and whence comest thou? what is thy country? and of what people art thou?’"
+ },
+ "Jonah 1:9": {
+  "he": "וַיֹּ֥אמֶר אֲלֵיהֶ֖ם עִבְרִ֣י אָנֹ֑כִי וְאֶת־יְהוָ֞ה אֱלֹהֵ֤י הַשָּׁמַ֙יִם֙ אֲנִ֣י יָרֵ֔א אֲשֶׁר־עָשָׂ֥ה אֶת־הַיָּ֖ם וְאֶת־הַיַּבָּשָֽׁה׃",
+  "en": "And he said unto them: ‘I am an Hebrew; and I fear the LORD, the God of heaven, who hath made the sea and the dry land.’"
+ },
+ "Jonah 1:10": {
+  "he": "וַיִּֽירְא֤וּ הָֽאֲנָשִׁים֙ יִרְאָ֣ה גְדוֹלָ֔ה וַיֹּאמְר֥וּ אֵלָ֖יו מַה־זֹּ֣את עָשִׂ֑יתָ כִּֽי־יָדְע֣וּ הָאֲנָשִׁ֗ים כִּֽי־מִלִּפְנֵ֤י יְהוָה֙ ה֣וּא בֹרֵ֔חַ כִּ֥י הִגִּ֖יד לָהֶֽם׃",
+  "en": "Then were the men exceedingly afraid, and said unto him: ‘What is this that thou hast done?’ For the men knew that he fled from the presence of the LORD, because he had told them."
+ },
+ "Jonah 1:11": {
+  "he": "וַיֹּאמְר֤וּ אֵלָיו֙ מַה־נַּ֣עֲשֶׂה לָּ֔ךְ וְיִשְׁתֹּ֥ק הַיָּ֖ם מֵֽעָלֵ֑ינוּ כִּ֥י הַיָּ֖ם הוֹלֵ֥ךְ וְסֹעֵֽר׃",
+  "en": "Then said they unto him: ‘What shall we do unto thee, that the sea may be calm unto us?’ for the sea grew more and more tempestuous."
+ },
+ "Jonah 1:12": {
+  "he": "וַיֹּ֣אמֶר אֲלֵיהֶ֗ם שָׂא֙וּנִי֙ וַהֲטִילֻ֣נִי אֶל־הַיָּ֔ם וְיִשְׁתֹּ֥ק הַיָּ֖ם מֵֽעֲלֵיכֶ֑ם כִּ֚י יוֹדֵ֣עַ אָ֔נִי כִּ֣י בְשֶׁלִּ֔י הַסַּ֧עַר הַגָּד֛וֹל הַזֶּ֖ה עֲלֵיכֶֽם׃",
+  "en": "And he said unto them: ‘Take me up, and cast me forth into the sea; so shall the sea be calm unto you; for I know that for my sake this great tempest is upon you.’"
+ },
+ "Jonah 1:13": {
+  "he": "וַיַּחְתְּר֣וּ הָאֲנָשִׁ֗ים לְהָשִׁ֛יב אֶל־הַיַּבָּשָׁ֖ה וְלֹ֣א יָכֹ֑לוּ כִּ֣י הַיָּ֔ם הוֹלֵ֥ךְ וְסֹעֵ֖ר עֲלֵיהֶֽם׃",
+  "en": "Nevertheless the men rowed hard to bring it to the land; but they could not; for the sea grew more and more tempestuous against them."
+ },
+ "Jonah 1:14": {
+  "he": "וַיִּקְרְא֨וּ אֶל־יְהוָ֜ה וַיֹּאמְר֗וּ אָנָּ֤ה יְהוָה֙ אַל־נָ֣א נֹאבְדָ֗ה בְּנֶ֙פֶשׁ֙ הָאִ֣ישׁ הַזֶּ֔ה וְאַל־תִּתֵּ֥ן עָלֵ֖ינוּ דָּ֣ם נָקִ֑יא כִּֽי־אַתָּ֣ה יְהוָ֔ה כַּאֲשֶׁ֥ר חָפַ֖צְתָּ עָשִֽׂיתָ׃",
+  "en": "Wherefore they cried unto the LORD, and said: ‘We beseech Thee, O LORD, we beseech Thee, let us not perish for this man’s life, and lay not upon us innocent blood; for Thou, O LORD, hast done as it pleased Thee.’"
+ },
+ "Jonah 1:15": {
+  "he": "וַיִּשְׂאוּ֙ אֶת־יוֹנָ֔ה וַיְטִלֻ֖הוּ אֶל־הַיָּ֑ם וַיַּעֲמֹ֥ד הַיָּ֖ם מִזַּעְפּֽוֹ׃",
+  "en": "So they took up Jonah, and cast him forth into the sea; and the sea ceased from its raging."
+ },
+ "Jonah 1:16": {
+  "he": "וַיִּֽירְא֧וּ הָאֲנָשִׁ֛ים יִרְאָ֥ה גְדוֹלָ֖ה אֶת־יְהוָ֑ה וַיִּֽזְבְּחוּ־זֶ֙בַח֙ לַֽיהוָ֔ה וַֽיִּדְּר֖וּ נְדָרִֽים׃",
+  "en": "Then the men feared the LORD exceedingly; and they offered a sacrifice unto the LORD, and made vows."
+ },
+ "Jonah 2:1": {
+  "he": "וַיְמַ֤ן יְהוָה֙ דָּ֣ג גָּד֔וֹל לִבְלֹ֖עַ אֶת־יוֹנָ֑ה וַיְהִ֤י יוֹנָה֙ בִּמְעֵ֣י הַדָּ֔ג שְׁלֹשָׁ֥ה יָמִ֖ים וּשְׁלֹשָׁ֥ה לֵילֽוֹת׃",
+  "en": "And the LORD prepared a great fish to swallow up Jonah; and Jonah was in the belly of the fish three days and three nights."
+ },
+ "Jonah 2:2": {
+  "he": "וַיִּתְפַּלֵּ֣ל יוֹנָ֔ה אֶל־יְהוָ֖ה אֱלֹהָ֑יו מִמְּעֵ֖י הַדָּגָֽה׃",
+  "en": "Then Jonah prayed unto the LORD his God out of the fish’s belly."
+ },
+ "Jonah 2:3": {
+  "he": "וַיֹּ֗אמֶר קָ֠רָאתִי מִצָּ֥רָה לִ֛י אֶל־יְהוָ֖ה וַֽיַּעֲנֵ֑נִי מִבֶּ֧טֶן שְׁא֛וֹל שִׁוַּ֖עְתִּי שָׁמַ֥עְתָּ קוֹלִֽי׃",
+  "en": "And he said: I called out of mine affliction Unto the LORD, and He answered me; Out of the belly of the nether-world cried I, And Thou heardest my voice."
+ },
+ "Jonah 2:4": {
+  "he": "וַתַּשְׁלִיכֵ֤נִי מְצוּלָה֙ בִּלְבַ֣ב יַמִּ֔ים וְנָהָ֖ר יְסֹבְבֵ֑נִי כָּל־מִשְׁבָּרֶ֥יךָ וְגַלֶּ֖יךָ עָלַ֥י עָבָֽרוּ׃",
+  "en": "For Thou didst cast me into the depth, In the heart of the seas, And the flood was round about me; All Thy waves and Thy billows Passed over me."
+ },
+ "Jonah 2:5": {
+  "he": "וַאֲנִ֣י אָמַ֔רְתִּי נִגְרַ֖שְׁתִּי מִנֶּ֣גֶד עֵינֶ֑יךָ אַ֚ךְ אוֹסִ֣יף לְהַבִּ֔יט אֶל־הֵיכַ֖ל קָדְשֶֽׁךָ׃",
+  "en": "And I said: ‘I am cast out From before Thine eyes’; Yet I will look again Toward Thy holy temple."
+ },
+ "Jonah 2:6": {
+  "he": "אֲפָפ֤וּנִי מַ֙יִם֙ עַד־נֶ֔פֶשׁ תְּה֖וֹם יְסֹבְבֵ֑נִי ס֖וּף חָב֥וּשׁ לְרֹאשִֽׁי׃",
+  "en": "The waters compassed me about, even to the soul; The deep was round about me; The weeds were wrapped about my head."
+ },
+ "Jonah 2:7": {
+  "he": "לְקִצְבֵ֤י הָרִים֙ יָרַ֔דְתִּי הָאָ֛רֶץ בְּרִחֶ֥יהָ בַעֲדִ֖י לְעוֹלָ֑ם וַתַּ֧עַל מִשַּׁ֛חַת חַיַּ֖י יְהוָ֥ה אֱלֹהָֽי׃",
+  "en": "I went down to the bottoms of the mountains; The earth with her bars closed upon me for ever; Yet hast Thou brought up my life from the pit, O LORD my God."
+ },
+ "Jonah 2:8": {
+  "he": "בְּהִתְעַטֵּ֤ף עָלַי֙ נַפְשִׁ֔י אֶת־יְהוָ֖ה זָכָ֑רְתִּי וַתָּב֤וֹא אֵלֶ֙יךָ֙ תְּפִלָּתִ֔י אֶל־הֵיכַ֖ל קָדְשֶֽׁךָ׃",
+  "en": "When my soul fainted within me, I remembered the LORD; And my prayer came in unto Thee, Into Thy holy temple."
+ },
+ "Jonah 2:9": {
+  "he": "מְשַׁמְּרִ֖ים הַבְלֵי־שָׁ֑וְא חַסְדָּ֖ם יַעֲזֹֽבוּ׃",
+  "en": "They that regard lying vanities Forsake their own mercy."
+ },
+ "Jonah 2:10": {
+  "he": "וַאֲנִ֗י בְּק֤וֹל תּוֹדָה֙ אֶזְבְּחָה־לָּ֔ךְ אֲשֶׁ֥ר נָדַ֖רְתִּי אֲשַׁלֵּ֑מָה יְשׁוּעָ֖תָה לַיהוָֽה׃ (ס)",
+  "en": "But I will sacrifice unto Thee With the voice of thanksgiving; That which I have vowed I will pay. Salvation is of the LORD."
+ },
+ "Jonah 2:11": {
+  "he": "וַיֹּ֥אמֶר יְהוָ֖ה לַדָּ֑ג וַיָּקֵ֥א אֶת־יוֹנָ֖ה אֶל־הַיַּבָּשָֽׁה׃ (פ)",
+  "en": "And the LORD spoke unto the fish, and it vomited out Jonah upon the dry land."
+ },
+ "Jonah 3:1": {
+  "he": "וַיְהִ֧י דְבַר־יְהוָ֛ה אֶל־יוֹנָ֖ה שֵׁנִ֥ית לֵאמֹֽר׃",
+  "en": "And the word of the LORD came unto Jonah the second time, saying:"
+ },
+ "Jonah 3:2": {
+  "he": "ק֛וּם לֵ֥ךְ אֶל־נִֽינְוֵ֖ה הָעִ֣יר הַגְּדוֹלָ֑ה וִּקְרָ֤א אֵלֶ֙יהָ֙ אֶת־הַקְּרִיאָ֔ה אֲשֶׁ֥ר אָנֹכִ֖י דֹּבֵ֥ר אֵלֶֽיךָ׃",
+  "en": "’Arise, go unto Nineveh, that great city, and make unto it the proclamation that I bid thee.’"
+ },
+ "Jonah 3:3": {
+  "he": "וַיָּ֣קָם יוֹנָ֗ה וַיֵּ֛לֶךְ אֶל־נִֽינְוֶ֖ה כִּדְבַ֣ר יְהוָ֑ה וְנִֽינְוֵ֗ה הָיְתָ֤ה עִיר־גְּדוֹלָה֙ לֵֽאלֹהִ֔ים מַהֲלַ֖ךְ שְׁלֹ֥שֶׁת יָמִֽים׃",
+  "en": "So Jonah arose, and went unto Nineveh, according to the word of the LORD. Now Nineveh was an exceeding great city, of three days’journey."
+ },
+ "Jonah 3:4": {
+  "he": "וַיָּ֤חֶל יוֹנָה֙ לָב֣וֹא בָעִ֔יר מַהֲלַ֖ךְ י֣וֹם אֶחָ֑ד וַיִּקְרָא֙ וַיֹּאמַ֔ר ע֚וֹד אַרְבָּעִ֣ים י֔וֹם וְנִֽינְוֵ֖ה נֶהְפָּֽכֶת׃",
+  "en": "And Jonah began to enter into the city a day’s journey, and he proclaimed, and said: ‘Yet forty days, and Nineveh shall be overthrown.’"
+ },
+ "Jonah 3:5": {
+  "he": "וַֽיַּאֲמִ֛ינוּ אַנְשֵׁ֥י נִֽינְוֵ֖ה בֵּֽאלֹהִ֑ים וַיִּקְרְאוּ־צוֹם֙ וַיִּלְבְּשׁ֣וּ שַׂקִּ֔ים מִגְּדוֹלָ֖ם וְעַד־קְטַנָּֽם׃",
+  "en": "And the people of Nineveh believed God; and they proclaimed a fast, and put on sackcloth, from the greatest of them even to the least of them."
+ },
+ "Jonah 3:6": {
+  "he": "וַיִּגַּ֤ע הַדָּבָר֙ אֶל־מֶ֣לֶך נִֽינְוֵ֔ה וַיָּ֙קָם֙ מִכִּסְא֔וֹ וַיַּעֲבֵ֥ר אַדַּרְתּ֖וֹ מֵֽעָלָ֑יו וַיְכַ֣ס שַׂ֔ק וַיֵּ֖שֶׁב עַל־הָאֵֽפֶר׃",
+  "en": "And the tidings reached the king of Nineveh, and he arose from his throne, and laid his robe from him, and covered him with sackcloth, and sat in ashes."
+ },
+ "Jonah 3:7": {
+  "he": "וַיַּזְעֵ֗ק וַיֹּ֙אמֶר֙ בְּנִֽינְוֵ֔ה מִטַּ֧עַם הַמֶּ֛לֶךְ וּגְדֹלָ֖יו לֵאמֹ֑ר הָאָדָ֨ם וְהַבְּהֵמָ֜ה הַבָּקָ֣ר וְהַצֹּ֗אן אַֽל־יִטְעֲמוּ֙ מְא֔וּמָה אַ֨ל־יִרְע֔וּ וּמַ֖יִם אַל־יִשְׁתּֽוּ׃",
+  "en": "And he caused it to be proclaimed and published through Nineveh by the decree of the king and his nobles, saying: ‘Let neither man nor beast, herd nor flock, taste any thing; let them not feed, nor drink water;"
+ },
+ "Jonah 3:8": {
+  "he": "וְיִתְכַּסּ֣וּ שַׂקִּ֗ים הָֽאָדָם֙ וְהַבְּהֵמָ֔ה וְיִקְרְא֥וּ אֶל־אֱלֹהִ֖ים בְּחָזְקָ֑ה וְיָשֻׁ֗בוּ אִ֚ישׁ מִדַּרְכּ֣וֹ הָֽרָעָ֔ה וּמִן־הֶחָמָ֖ס אֲשֶׁ֥ר בְּכַפֵּיהֶֽם׃",
+  "en": "but let them be covered with sackcloth, both man and beast, and let them cry mightily unto God; yea, let them turn every one from his evil way, and from the violence that is in their hands."
+ },
+ "Jonah 3:9": {
+  "he": "מִֽי־יוֹדֵ֣עַ יָשׁ֔וּב וְנִחַ֖ם הָאֱלֹהִ֑ים וְשָׁ֛ב מֵחֲר֥וֹן אַפּ֖וֹ וְלֹ֥א נֹאבֵֽד׃",
+  "en": "Who knoweth whether God will not turn and repent, and turn away from His fierce anger, that we perish not?’"
+ },
+ "Jonah 3:10": {
+  "he": "וַיַּ֤רְא הָֽאֱלֹהִים֙ אֶֽת־מַ֣עֲשֵׂיהֶ֔ם כִּי־שָׁ֖בוּ מִדַּרְכָּ֣ם הָרָעָ֑ה וַיִּנָּ֣חֶם הָאֱלֹהִ֗ים עַל־הָרָעָ֛ה אֲשֶׁר־דִּבֶּ֥ר לַעֲשׂוֹת־לָהֶ֖ם וְלֹ֥א עָשָֽׂה׃",
+  "en": "And God saw their works, that they turned from their evil way; and God repented of the evil, which He said He would do unto them; and He did it not."
+ },
+ "Jonah 4:1": {
+  "he": "וַיֵּ֥רַע אֶל־יוֹנָ֖ה רָעָ֣ה גְדוֹלָ֑ה וַיִּ֖חַר לֽוֹ׃",
+  "en": "But it displeased Jonah exceedingly, and he was angry."
+ },
+ "Jonah 4:2": {
+  "he": "וַיִּתְפַּלֵּ֨ל אֶל־יְהוָ֜ה וַיֹּאמַ֗ר אָנָּ֤ה יְהוָה֙ הֲלוֹא־זֶ֣ה דְבָרִ֗י עַד־הֱיוֹתִי֙ עַל־אַדְמָתִ֔י עַל־כֵּ֥ן קִדַּ֖מְתִּי לִבְרֹ֣חַ תַּרְשִׁ֑ישָׁה כִּ֣י יָדַ֗עְתִּי כִּ֤י אַתָּה֙ אֵֽל־חַנּ֣וּן וְרַח֔וּם אֶ֤רֶךְ אַפַּ֙יִם֙ וְרַב־חֶ֔סֶד וְנִחָ֖ם עַל־הָרָעָֽה׃",
+  "en": "And he prayed unto the LORD, and said: ‘I pray Thee, O LORD, was not this my saying, when I was yet in mine own country? Therefore I fled beforehand unto Tarshish; for I knew that Thou art a gracious God, and compassionate, long-suffering, and abundant in mercy, and repentest Thee of the evil."
+ },
+ "Jonah 4:3": {
+  "he": "וְעַתָּ֣ה יְהוָ֔ה קַח־נָ֥א אֶת־נַפְשִׁ֖י מִמֶּ֑נִּי כִּ֛י ט֥וֹב מוֹתִ֖י מֵחַיָּֽי׃ (ס)",
+  "en": "Therefore now, O LORD, take, I beseech Thee, my life from me; for it is better for me to die than to live.’"
+ },
+ "Jonah 4:4": {
+  "he": "וַיֹּ֣אמֶר יְהוָ֔ה הַהֵיטֵ֖ב חָ֥רָה לָֽךְ׃",
+  "en": "And the LORD said: ‘Art thou greatly angry?’"
+ },
+ "Jonah 4:5": {
+  "he": "וַיֵּצֵ֤א יוֹנָה֙ מִן־הָעִ֔יר וַיֵּ֖שֶׁב מִקֶּ֣דֶם לָעִ֑יר וַיַּעַשׂ֩ ל֨וֹ שָׁ֜ם סֻכָּ֗ה וַיֵּ֤שֶׁב תַּחְתֶּ֙יהָ֙ בַּצֵּ֔ל עַ֚ד אֲשֶׁ֣ר יִרְאֶ֔ה מַה־יִּהְיֶ֖ה בָּעִֽיר׃",
+  "en": "Then Jonah went out of the city, and sat on the east side of the city, and there made him a booth, and sat under it in the shadow, till he might see what would become of the city."
+ },
+ "Jonah 4:6": {
+  "he": "וַיְמַ֣ן יְהוָֽה־אֱ֠לֹהִים קִיקָי֞וֹן וַיַּ֣עַל ׀ מֵעַ֣ל לְיוֹנָ֗ה לִֽהְי֥וֹת צֵל֙ עַל־רֹאשׁ֔וֹ לְהַצִּ֥יל ל֖וֹ מֵרָֽעָת֑וֹ וַיִּשְׂמַ֥ח יוֹנָ֛ה עַל־הַקִּֽיקָי֖וֹן שִׂמְחָ֥ה גְדוֹלָֽה׃",
+  "en": "And the LORD God prepared a gourd, and made it to come up over Jonah, that it might be a shadow over his head, to deliver him from his evil. So Jonah was exceeding glad because of the gourd."
+ },
+ "Jonah 4:7": {
+  "he": "וַיְמַ֤ן הָֽאֱלֹהִים֙ תּוֹלַ֔עַת בַּעֲל֥וֹת הַשַּׁ֖חַר לַֽמָּחֳרָ֑ת וַתַּ֥ךְ אֶת־הַקִּֽיקָי֖וֹן וַיִּיבָֽשׁ׃",
+  "en": "But God prepared a worm when the morning rose the next day, and it smote the gourd, that it withered."
+ },
+ "Jonah 4:8": {
+  "he": "וַיְהִ֣י ׀ כִּזְרֹ֣חַ הַשֶּׁ֗מֶשׁ וַיְמַ֨ן אֱלֹהִ֜ים ר֤וּחַ קָדִים֙ חֲרִישִׁ֔ית וַתַּ֥ךְ הַשֶּׁ֛מֶשׁ עַל־רֹ֥אשׁ יוֹנָ֖ה וַיִּתְעַלָּ֑ף וַיִּשְׁאַ֤ל אֶת־נַפְשׁוֹ֙ לָמ֔וּת וַיֹּ֕אמֶר ט֥וֹב מוֹתִ֖י מֵחַיָּֽי׃",
+  "en": "And it came to pass, when the sun arose, that God prepared a vehement east wind; and the sun beat upon the head of Jonah, that he fainted, and requested for himself that he might die, and said: ‘It is better for me to die than to live.’"
+ },
+ "Jonah 4:9": {
+  "he": "וַיֹּ֤אמֶר אֱלֹהִים֙ אֶל־יוֹנָ֔ה הַהֵיטֵ֥ב חָרָֽה־לְךָ֖ עַל־הַקִּֽיקָי֑וֹן וַיֹּ֕אמֶר הֵיטֵ֥ב חָֽרָה־לִ֖י עַד־מָֽוֶת׃",
+  "en": "And God said to Jonah: ‘Art thou greatly angry for the gourd?’ And he said: ‘I am greatly angry, even unto death.’"
+ },
+ "Jonah 4:10": {
+  "he": "וַיֹּ֣אמֶר יְהוָ֔ה אַתָּ֥ה חַ֙סְתָּ֙ עַל־הַקִּ֣יקָי֔וֹן אֲשֶׁ֛ר לֹא־עָמַ֥לְתָּ בּ֖וֹ וְלֹ֣א גִדַּלְתּ֑וֹ שֶׁבִּן־לַ֥יְלָה הָיָ֖ה וּבִן־לַ֥יְלָה אָבָֽד׃",
+  "en": "And the LORD said: ‘Thou hast had pity on the gourd, for which thou hast not laboured, neither madest it grow, which came up in a night, and perished in a night;"
+ },
+ "Jonah 4:11": {
+  "he": "וַֽאֲנִי֙ לֹ֣א אָח֔וּס עַל־נִינְוֵ֖ה הָעִ֣יר הַגְּדוֹלָ֑ה אֲשֶׁ֣ר יֶשׁ־בָּ֡הּ הַרְבֵּה֩ מִֽשְׁתֵּים־עֶשְׂרֵ֨ה רִבּ֜וֹ אָדָ֗ם אֲשֶׁ֤ר לֹֽא־יָדַע֙ בֵּין־יְמִינ֣וֹ לִשְׂמֹאל֔וֹ וּבְהֵמָ֖ה רַבָּֽה׃",
+  "en": "and should not I have pity on Nineveh, that great city, wherein are more than sixscore thousand persons that cannot discern between their right hand and their left hand, and also much cattle?’"
+ },
+ "Ruth 1:1": {
+  "he": "וַיְהִ֗י בִּימֵי֙ שְׁפֹ֣ט הַשֹּׁפְטִ֔ים וַיְהִ֥י רָעָ֖ב בָּאָ֑רֶץ וַיֵּ֨לֶךְ אִ֜ישׁ מִבֵּ֧ית לֶ֣חֶם יְהוּדָ֗ה לָגוּר֙ בִּשְׂדֵ֣י מוֹאָ֔ב ה֥וּא וְאִשְׁתּ֖וֹ וּשְׁנֵ֥י בָנָֽיו׃",
+  "en": "And it happened in the days when the Judges judged, that there was a famine in the land, and a man of Bethlehem in Judah went to sojourn in the fields of Moab; he with his wife and two sons."
+ },
+ "Ruth 1:2": {
+  "he": "וְשֵׁ֣ם הָאִ֣ישׁ אֱ‍ֽלִימֶ֡לֶךְ וְשֵׁם֩ אִשְׁתּ֨וֹ נָעֳמִ֜י וְשֵׁ֥ם שְׁנֵֽי־בָנָ֣יו ׀ מַחְל֤וֹן וְכִלְיוֹן֙ אֶפְרָתִ֔ים מִבֵּ֥ית לֶ֖חֶם יְהוּדָ֑ה וַיָּבֹ֥אוּ שְׂדֵי־מוֹאָ֖ב וַיִּֽהְיוּ־שָֽׁם׃",
+  "en": "The man’s name was Elimelech, his wife’s name was Naomi, the name[s] of his two sons, were Machlon and Kilyon, Ephrathites from Bethlehem in Judah; they came to the Moabite country and remained there."
+ },
+ "Ruth 1:3": {
+  "he": "וַיָּ֥מָת אֱלִימֶ֖לֶךְ אִ֣ישׁ נָעֳמִ֑י וַתִּשָּׁאֵ֥ר הִ֖יא וּשְׁנֵ֥י בָנֶֽיהָ׃",
+  "en": "Elimelech, Naomi’s husband died, and she was left with her two sons."
+ },
+ "Ruth 1:4": {
+  "he": "וַיִּשְׂא֣וּ לָהֶ֗ם נָשִׁים֙ מֹֽאֲבִיּ֔וֹת שֵׁ֤ם הָֽאַחַת֙ עָרְפָּ֔ה וְשֵׁ֥ם הַשֵּׁנִ֖ית ר֑וּת וַיֵּ֥שְׁבוּ שָׁ֖ם כְּעֶ֥שֶׂר שָׁנִֽים׃",
+  "en": "They married Maobite women, one of whom was named Orpah, and the name of the second Rus, and they lived there about ten years."
+ },
+ "Ruth 1:5": {
+  "he": "וַיָּמ֥וּתוּ גַם־שְׁנֵיהֶ֖ם מַחְל֣וֹן וְכִלְי֑וֹן וַתִּשָּׁאֵר֙ הָֽאִשָּׁ֔ה מִשְּׁנֵ֥י יְלָדֶ֖יהָ וּמֵאִישָֽׁהּ׃",
+  "en": "They both died; Machlon and Kilyon, the woman was bereft of her two sons and of her husband."
+ },
+ "Ruth 1:6": {
+  "he": "וַתָּ֤קָם הִיא֙ וְכַלֹּתֶ֔יהָ וַתָּ֖שָׁב מִשְּׂדֵ֣י מוֹאָ֑ב כִּ֤י שָֽׁמְעָה֙ בִּשְׂדֵ֣ה מוֹאָ֔ב כִּֽי־פָקַ֤ד יְהוָה֙ אֶת־עַמּ֔וֹ לָתֵ֥ת לָהֶ֖ם לָֽחֶם׃",
+  "en": "She then arose with her daughters-in-law, in order to return from the fields of Moab for she had heard in the fields of Moab that Adonoy had cared for His people to give them food."
+ },
+ "Ruth 1:7": {
+  "he": "וַתֵּצֵ֗א מִן־הַמָּקוֹם֙ אֲשֶׁ֣ר הָיְתָה־שָׁ֔מָּה וּשְׁתֵּ֥י כַלֹּתֶ֖יהָ עִמָּ֑הּ וַתֵּלַ֣כְנָה בַדֶּ֔רֶךְ לָשׁ֖וּב אֶל־אֶ֥רֶץ יְהוּדָֽה׃",
+  "en": "She left the place where she had been, accompanied by her two daughters-in-law, and they took the road to return to the land of Judah."
+ },
+ "Ruth 1:8": {
+  "he": "וַתֹּ֤אמֶר נָעֳמִי֙ לִשְׁתֵּ֣י כַלֹּתֶ֔יהָ לֵ֣כְנָה שֹּׁ֔בְנָה אִשָּׁ֖ה לְבֵ֣ית אִמָּ֑הּ יעשה [יַ֣עַשׂ] יְהוָ֤ה עִמָּכֶם֙ חֶ֔סֶד כַּאֲשֶׁ֧ר עֲשִׂיתֶ֛ם עִם־הַמֵּתִ֖ים וְעִמָּדִֽי׃",
+  "en": "Naomi said to her two daughters-in-law, “Go, return, each of you to her mother’s home; may Adonoy deal kindly with you as you have dealt with the dead and with me."
+ },
+ "Ruth 1:9": {
+  "he": "יִתֵּ֤ן יְהוָה֙ לָכֶ֔ם וּמְצֶ֣אןָ מְנוּחָ֔ה אִשָּׁ֖ה בֵּ֣ית אִישָׁ֑הּ וַתִּשַּׁ֣ק לָהֶ֔ן וַתִּשֶּׂ֥אנָה קוֹלָ֖ן וַתִּבְכֶּֽינָה׃",
+  "en": "May Adonoy grant you that you may find [security] rest each in the home of her [new] husband”; she kissed them and they wept aloud."
+ },
+ "Ruth 1:10": {
+  "he": "וַתֹּאמַ֖רְנָה־לָּ֑הּ כִּי־אִתָּ֥ךְ נָשׁ֖וּב לְעַמֵּֽךְ׃",
+  "en": "And they said to her, “We will return with you to your people.”"
+ },
+ "Ruth 1:11": {
+  "he": "וַתֹּ֤אמֶר נָעֳמִי֙ שֹׁ֣בְנָה בְנֹתַ֔י לָ֥מָּה תֵלַ֖כְנָה עִמִּ֑י הַֽעֽוֹד־לִ֤י בָנִים֙ בְּֽמֵעַ֔י וְהָי֥וּ לָכֶ֖ם לַאֲנָשִֽׁים׃",
+  "en": "And Naomi said, “Turn back my daughters, why should you come with me? Am I likely to have more sons in my womb, that they may be your husbands?"
+ },
+ "Ruth 1:12": {
+  "he": "שֹׁ֤בְנָה בְנֹתַי֙ לֵ֔כְןָ כִּ֥י זָקַ֖נְתִּי מִהְי֣וֹת לְאִ֑ישׁ כִּ֤י אָמַ֙רְתִּי֙ יֶשׁ־לִ֣י תִקְוָ֔ה גַּ֣ם הָיִ֤יתִי הַלַּ֙יְלָה֙ לְאִ֔ישׁ וְגַ֖ם יָלַ֥דְתִּי בָנִֽים׃",
+  "en": "“Turn back, my daughters, go [your way], for I am too old to have a husband. Even if I could say: ‘I have yet hope,’ even if I were to have a husband tonight—and even if I were to bear sons—"
+ },
+ "Ruth 1:13": {
+  "he": "הֲלָהֵ֣ן ׀ תְּשַׂבֵּ֗רְנָה עַ֚ד אֲשֶׁ֣ר יִגְדָּ֔לוּ הֲלָהֵן֙ תֵּֽעָגֵ֔נָה לְבִלְתִּ֖י הֱי֣וֹת לְאִ֑ישׁ אַ֣ל בְּנֹתַ֗י כִּֽי־מַר־לִ֤י מְאֹד֙ מִכֶּ֔ם כִּֽי־יָצְאָ֥ה בִ֖י יַד־יְהוָֽה׃",
+  "en": "Would you wait for them until they were grown to manhood? Would you shut yourselves in for them, denying yourselves to marry another?—No, my daughters, my distress is great on your account, for against me is directed the hand of Adonoy.”"
+ },
+ "Ruth 1:14": {
+  "he": "וַתִּשֶּׂ֣נָה קוֹלָ֔ן וַתִּבְכֶּ֖ינָה ע֑וֹד וַתִּשַּׁ֤ק עָרְפָּה֙ לַחֲמוֹתָ֔הּ וְר֖וּת דָּ֥בְקָה בָּֽהּ׃",
+  "en": "They wept loudly again, Orpah kissed her mother-in-law, but Rus did cling to her."
+ },
+ "Ruth 1:15": {
+  "he": "וַתֹּ֗אמֶר הִנֵּה֙ שָׁ֣בָה יְבִמְתֵּ֔ךְ אֶל־עַמָּ֖הּ וְאֶל־אֱלֹהֶ֑יהָ שׁ֖וּבִי אַחֲרֵ֥י יְבִמְתֵּֽךְ׃",
+  "en": "And she [Naomi] said to her, “See, your sister-in-law has gone back to her people and to her god; return along with your sister-in-law.”"
+ },
+ "Ruth 1:16": {
+  "he": "וַתֹּ֤אמֶר רוּת֙ אַל־תִּפְגְּעִי־בִ֔י לְעָזְבֵ֖ךְ לָשׁ֣וּב מֵאַחֲרָ֑יִךְ כִּ֠י אֶל־אֲשֶׁ֨ר תֵּלְכִ֜י אֵלֵ֗ךְ וּבַאֲשֶׁ֤ר תָּלִ֙ינִי֙ אָלִ֔ין עַמֵּ֣ךְ עַמִּ֔י וֵאלֹהַ֖יִךְ אֱלֹהָֽי׃",
+  "en": "But Rus said, “Do not urge me to desert you, to turn away from you. For wherever you go, I shall go, where you lodge, I will lodge, your people are my people, and your God, is my God."
+ },
+ "Ruth 1:17": {
+  "he": "בַּאֲשֶׁ֤ר תָּמ֙וּתִי֙ אָמ֔וּת וְשָׁ֖ם אֶקָּבֵ֑ר כֹּה֩ יַעֲשֶׂ֨ה יְהוָ֥ה לִי֙ וְכֹ֣ה יֹסִ֔יף כִּ֣י הַמָּ֔וֶת יַפְרִ֖יד בֵּינִ֥י וּבֵינֵֽךְ׃",
+  "en": "Where you die, I will die and there I shall be buried; so may Adonoy do to me—and even more—if anything but death separate me from you.”"
+ },
+ "Ruth 1:18": {
+  "he": "וַתֵּ֕רֶא כִּֽי־מִתְאַמֶּ֥צֶת הִ֖יא לָלֶ֣כֶת אִתָּ֑הּ וַתֶּחְדַּ֖ל לְדַבֵּ֥ר אֵלֶֽיהָ׃",
+  "en": "[And when] she saw that she was determined to go with her, she refrained from further discussion with her."
+ },
+ "Ruth 1:19": {
+  "he": "וַתֵּלַ֣כְנָה שְׁתֵּיהֶ֔ם עַד־בֹּאָ֖נָה בֵּ֣ית לָ֑חֶם וַיְהִ֗י כְּבֹאָ֙נָה֙ בֵּ֣ית לֶ֔חֶם וַתֵּהֹ֤ם כָּל־הָעִיר֙ עֲלֵיהֶ֔ן וַתֹּאמַ֖רְנָה הֲזֹ֥את נָעֳמִֽי׃",
+  "en": "So the two of them went on until they came to Bethlehem; and on their arrival in Bethlehem the whole city was astir on their account, and the women remarked, “Is this [really] Naomi.”"
+ },
+ "Ruth 1:20": {
+  "he": "וַתֹּ֣אמֶר אֲלֵיהֶ֔ן אַל־תִּקְרֶ֥אנָה לִ֖י נָעֳמִ֑י קְרֶ֤אןָ לִי֙ מָרָ֔א כִּי־הֵמַ֥ר שַׁדַּ֛י לִ֖י מְאֹֽד׃",
+  "en": "She said to them, “Do not call me Naomi [sweet or pleasant] but call me Mara [embittered one], for most bitterly has God dealt with me."
+ },
+ "Ruth 1:21": {
+  "he": "אֲנִי֙ מְלֵאָ֣ה הָלַ֔כְתִּי וְרֵיקָ֖ם הֱשִׁיבַ֣נִי יְהוָ֑ה לָ֣מָּה תִקְרֶ֤אנָה לִי֙ נָעֳמִ֔י וַֽיהוָה֙ עָ֣נָה בִ֔י וְשַׁדַּ֖י הֵ֥רַֽע לִֽי׃",
+  "en": "I had gone forth full but Adonoy has brought me back, empty; why call me Naomi, when Adonoy has testified against me and the Almighty [has brought] catastrophe upon me?”"
+ },
+ "Ruth 1:22": {
+  "he": "וַתָּ֣שָׁב נָעֳמִ֗י וְר֨וּת הַמּוֹאֲבִיָּ֤ה כַלָּתָהּ֙ עִמָּ֔הּ הַשָּׁ֖בָה מִשְּׂדֵ֣י מוֹאָ֑ב וְהֵ֗מָּה בָּ֚אוּ בֵּ֣ית לֶ֔חֶם בִּתְחִלַּ֖ת קְצִ֥יר שְׂעֹרִֽים׃",
+  "en": "Thus did Naomi return, and Rus, the Moabitess, her daughter-in-law, with her, they who had returned—from the fields of Moab and they arrived in Bethlehem at the start of the barley harvest."
+ },
+ "Ruth 2:1": {
+  "he": "וּֽלְנָעֳמִ֞י מידע [מוֹדַ֣ע] לְאִישָׁ֗הּ אִ֚ישׁ גִּבּ֣וֹר חַ֔יִל מִמִּשְׁפַּ֖חַת אֱלִימֶ֑לֶךְ וּשְׁמ֖וֹ בֹּֽעַז׃",
+  "en": "And unto Naomi there was a kinsman on her husband’s side, a man of power and substance, of the family of Elimelech, and his name was Boaz."
+ },
+ "Ruth 2:2": {
+  "he": "וַתֹּאמֶר֩ ר֨וּת הַמּוֹאֲבִיָּ֜ה אֶֽל־נָעֳמִ֗י אֵֽלְכָה־נָּ֤א הַשָּׂדֶה֙ וַאֲלַקֳטָּ֣ה בַשִׁבֳּלִ֔ים אַחַ֕ר אֲשֶׁ֥ר אֶמְצָא־חֵ֖ן בְּעֵינָ֑יו וַתֹּ֥אמֶר לָ֖הּ לְכִ֥י בִתִּֽי׃",
+  "en": "Rus, the Moabitess, said to Naomi, “Let me go now to the field and glean among the stalks, behind one in whose eyes I will find favor”; and she said, “Go, my daughter.”"
+ },
+ "Ruth 2:3": {
+  "he": "וַתֵּ֤לֶךְ וַתָּבוֹא֙ וַתְּלַקֵּ֣ט בַּשָּׂדֶ֔ה אַחֲרֵ֖י הַקֹּצְרִ֑ים וַיִּ֣קֶר מִקְרֶ֔הָ חֶלְקַ֤ת הַשָּׂדֶה֙ לְבֹ֔עַז אֲשֶׁ֖ר מִמִּשְׁפַּ֥חַת אֱלִימֶֽלֶךְ׃",
+  "en": "So she went, and came and gleaned in the field, behind the harvesters; [and as Divine fate decreed] she happened upon that parcel of land belonging to Boaz, who was of the family of Elimelech."
+ },
+ "Ruth 2:4": {
+  "he": "וְהִנֵּה־בֹ֗עַז בָּ֚א מִבֵּ֣ית לֶ֔חֶם וַיֹּ֥אמֶר לַקּוֹצְרִ֖ים יְהוָ֣ה עִמָּכֶ֑ם וַיֹּ֥אמְרוּ ל֖וֹ יְבָרֶכְךָ֥ יְהוָֽה׃",
+  "en": "Behold Boaz arrived from Bethlehem and he said to the harvesters, “Adonoy be with you.” and they responded, “Adonoy bless you.”"
+ },
+ "Ruth 2:5": {
+  "he": "וַיֹּ֤אמֶר בֹּ֙עַז֙ לְנַעֲר֔וֹ הַנִּצָּ֖ב עַל־הַקּֽוֹצְרִ֑ים לְמִ֖י הַנַּעֲרָ֥ה הַזֹּֽאת׃",
+  "en": "Boaz said to his attendant, who was in charge of the harvesters, “to whom does this maiden belong?”"
+ },
+ "Ruth 2:6": {
+  "he": "וַיַּ֗עַן הַנַּ֛עַר הַנִּצָּ֥ב עַל־הַקּוֹצְרִ֖ים וַיֹּאמַ֑ר נַעֲרָ֤ה מֽוֹאֲבִיָּה֙ הִ֔יא הַשָּׁ֥בָה עִֽם־נָעֳמִ֖י מִשְּׂדֵ֥ה מוֹאָֽב׃",
+  "en": "And the attendant answered—he who was in charge of the harvesters—and he said, “She is a Moabite girl, who returned with Naomi from the fields of Moab.”"
+ },
+ "Ruth 2:7": {
+  "he": "וַתֹּ֗אמֶר אֲלַקֳטָה־נָּא֙ וְאָסַפְתִּ֣י בָֽעֳמָרִ֔ים אַחֲרֵ֖י הַקּוֹצְרִ֑ים וַתָּב֣וֹא וַֽתַּעֲמ֗וֹד מֵאָ֤ז הַבֹּ֙קֶר֙ וְעַד־עַ֔תָּה זֶ֛ה שִׁבְתָּ֥הּ הַבַּ֖יִת מְעָֽט׃",
+  "en": "And she did say, “Please allow me to glean and gather among the sheaves, behind the harvesters”; so she came and has remained from early morning until now staying at home only a short time.”"
+ },
+ "Ruth 2:8": {
+  "he": "וַיֹּאמֶר֩ בֹּ֨עַז אֶל־ר֜וּת הֲל֧וֹא שָׁמַ֣עַתְּ בִּתִּ֗י אַל־תֵּלְכִי֙ לִלְקֹט֙ בְּשָׂדֶ֣ה אַחֵ֔ר וְגַ֛ם לֹ֥א תַעֲבוּרִ֖י מִזֶּ֑ה וְכֹ֥ה תִדְבָּקִ֖ין עִם־נַעֲרֹתָֽי׃",
+  "en": "Then Boaz said to Rus, “Listen well, my daughter, do not go to glean in another field, and do not go away from here, but keep close to my maidens."
+ },
+ "Ruth 2:9": {
+  "he": "עֵינַ֜יִךְ בַּשָּׂדֶ֤ה אֲשֶׁר־יִקְצֹרוּן֙ וְהָלַ֣כְתִּ אַחֲרֵיהֶ֔ן הֲל֥וֹא צִוִּ֛יתִי אֶת־הַנְּעָרִ֖ים לְבִלְתִּ֣י נָגְעֵ֑ךְ וְצָמִ֗ת וְהָלַכְתְּ֙ אֶל־הַכֵּלִ֔ים וְשָׁתִ֕ית מֵאֲשֶׁ֥ר יִשְׁאֲב֖וּן הַנְּעָרִֽים׃",
+  "en": "Keep your eyes on the field where they are harvesting, and follow them. I have ordered the lads not to disturb you; and when you are thirsty, go to the jugs and drink from [the water] which the lads have drawn.”"
+ },
+ "Ruth 2:10": {
+  "he": "וַתִּפֹּל֙ עַל־פָּנֶ֔יהָ וַתִּשְׁתַּ֖חוּ אָ֑רְצָה וַתֹּ֣אמֶר אֵלָ֗יו מַדּוּעַ֩ מָצָ֨אתִי חֵ֤ן בְּעֵינֶ֙יךָ֙ לְהַכִּירֵ֔נִי וְאָּנֹכִ֖י נָכְרִיָּֽה׃",
+  "en": "She then fell on her face, prostrating herself on the ground, and said to him, “Why have I found favor in your eyes, that you should take notice of me, though I am a foreigner?”"
+ },
+ "Ruth 2:11": {
+  "he": "וַיַּ֤עַן בֹּ֙עַז֙ וַיֹּ֣אמֶר לָ֔הּ הֻגֵּ֨ד הֻגַּ֜ד לִ֗י כֹּ֤ל אֲשֶׁר־עָשִׂית֙ אֶת־חֲמוֹתֵ֔ךְ אַחֲרֵ֖י מ֣וֹת אִישֵׁ֑ךְ וַתַּֽעַזְבִ֞י אָּבִ֣יךְ וְאִמֵּ֗ךְ וְאֶ֙רֶץ֙ מֽוֹלַדְתֵּ֔ךְ וַתֵּ֣לְכִ֔י אֶל־עַ֕ם אֲשֶׁ֥ר לֹא־יָדַ֖עַתְּ תְּמ֥וֹל שִׁלְשֽׁוֹם׃",
+  "en": "Boaz answered and said to her, “It has been fully reported to me all that you have done for your mother-in-law since your husband’s death, how you left your father and mother and the land of your birth, and went to a people you had never known before."
+ },
+ "Ruth 2:12": {
+  "he": "יְשַׁלֵּ֥ם יְהוָ֖ה פָּעֳלֵ֑ךְ וּתְהִ֨י מַשְׂכֻּרְתֵּ֜ךְ שְׁלֵמָ֗ה מֵעִ֤ם יְהוָה֙ אֱלֹהֵ֣י יִשְׂרָאֵ֔ל אֲשֶׁר־בָּ֖את לַחֲס֥וֹת תַּֽחַת־כְּנָפָֽיו׃",
+  "en": "May Adonoy reward your deed, may you be given full recompense from Adonoy, God of Israel, for you have come to seek refuge under His wings [protection].”"
+ },
+ "Ruth 2:13": {
+  "he": "וַ֠תֹּאמֶר אֶמְצָא־חֵ֨ן בְּעֵינֶ֤יךָ אֲדֹנִי֙ כִּ֣י נִֽחַמְתָּ֔נִי וְכִ֥י דִבַּ֖רְתָּ עַל־לֵ֣ב שִׁפְחָתֶ֑ךָ וְאָנֹכִי֙ לֹ֣א אֶֽהְיֶ֔ה כְּאַחַ֖ת שִׁפְחֹתֶֽיךָ׃",
+  "en": "Then she said, “I have found favor in your eyes, my lord, for you have comforted me, and have spoken to the heart of your handmaid, though I cannot even be considered as one of your handmaidens.”"
+ },
+ "Ruth 2:14": {
+  "he": "וַיֹּאמֶר֩ לָ֨ה בֹ֜עַז לְעֵ֣ת הָאֹ֗כֶל גֹּ֤שִֽׁי הֲלֹם֙ וְאָכַ֣לְתְּ מִן־הַלֶּ֔חֶם וְטָבַ֥לְתְּ פִּתֵּ֖ךְ בַּחֹ֑מֶץ וַתֵּ֙שֶׁב֙ מִצַּ֣ד הַקּֽוֹצְרִ֔ים וַיִּצְבָּט־לָ֣הּ קָלִ֔י וַתֹּ֥אכַל וַתִּשְׂבַּ֖ע וַתֹּתַֽר׃",
+  "en": "And Boaz said to her at mealtime, “Come here and partake of the meal, and dip your bread in the vinegar.” But she sat besides the harvesters, and he handed her some roasted grain; she ate and was satisfied, and left some over."
+ },
+ "Ruth 2:15": {
+  "he": "וַתָּ֖קָם לְלַקֵּ֑ט וַיְצַו֩ בֹּ֨עַז אֶת־נְעָרָ֜יו לֵאמֹ֗ר גַּ֣ם בֵּ֧ין הָֽעֳמָרִ֛ים תְּלַקֵּ֖ט וְלֹ֥א תַכְלִימֽוּהָ׃",
+  "en": "And when she arose to glean, Boaz ordered his lads, saying, “Let her glean even among the sheaves, and do not humiliate her.”"
+ },
+ "Ruth 2:16": {
+  "he": "וְגַ֛ם שֹׁל־תָּשֹׁ֥לּוּ לָ֖הּ מִן־הַצְּבָתִ֑ים וַעֲזַבְתֶּ֥ם וְלִקְּטָ֖ה וְלֹ֥א תִגְעֲרוּ־בָֽהּ׃",
+  "en": "And also let [some sheaves] fall for her even from the bundles, and leave them for her to glean, and do not rebuke her."
+ },
+ "Ruth 2:17": {
+  "he": "וַתְּלַקֵּ֥ט בַּשָּׂדֶ֖ה עַד־הָעָ֑רֶב וַתַּחְבֹּט֙ אֵ֣ת אֲשֶׁר־לִקֵּ֔טָה וַיְהִ֖י כְּאֵיפָ֥ה שְׂעֹרִֽים׃",
+  "en": "So she gleaned in the field ’till evening and she milled that which she gleaned, and produced about an ephah of barley."
+ },
+ "Ruth 2:18": {
+  "he": "וַתִּשָּׂא֙ וַתָּב֣וֹא הָעִ֔יר וַתֵּ֥רֶא חֲמוֹתָ֖הּ אֵ֣ת אֲשֶׁר־לִקֵּ֑טָה וַתּוֹצֵא֙ וַתִּתֶּן־לָ֔הּ אֵ֥ת אֲשֶׁר־הוֹתִ֖רָה מִשָּׂבְעָֽהּ׃",
+  "en": "She carried it and went into the city. Her mother-in-law saw what she had gleaned, and she took it out [to show her] and she gave her what she had left over after eating her fill."
+ },
+ "Ruth 2:19": {
+  "he": "וַתֹּאמֶר֩ לָ֨הּ חֲמוֹתָ֜הּ אֵיפֹ֨ה לִקַּ֤טְתְּ הַיּוֹם֙ וְאָ֣נָה עָשִׂ֔ית יְהִ֥י מַכִּירֵ֖ךְ בָּר֑וּךְ וַתַּגֵּ֣ד לַחֲמוֹתָ֗הּ אֵ֤ת אֲשֶׁר־עָשְׂתָה֙ עִמּ֔וֹ וַתֹּ֗אמֶר שֵׁ֤ם הָאִישׁ֙ אֲשֶׁ֨ר עָשִׂ֧יתִי עִמּ֛וֹ הַיּ֖וֹם בֹּֽעַז׃",
+  "en": "Her mother-in-law said to her, “Where did you glean today, and where did you work? Blessed be he that took note of you.” So she told her mother-in-law about whom she had been working with, and she said, “The name of the man with whom I worked today, is Boaz.”"
+ },
+ "Ruth 2:20": {
+  "he": "וַתֹּ֨אמֶר נָעֳמִ֜י לְכַלָּתָ֗הּ בָּר֥וּךְ הוּא֙ לַיהוָ֔ה אֲשֶׁר֙ לֹא־עָזַ֣ב חַסְדּ֔וֹ אֶת־הַחַיִּ֖ים וְאֶת־הַמֵּתִ֑ים וַתֹּ֧אמֶר לָ֣הּ נָעֳמִ֗י קָר֥וֹב לָ֙נוּ֙ הָאִ֔ישׁ מִֽגֹּאֲלֵ֖נוּ הֽוּא׃",
+  "en": "And Naomi said to her daughter-in-law, “Blessed be he of Adonoy, Who has not abandoned His kindness with the living and with the deceased.” And Naomi said to her, “The man is related to us, he is one of our [near] kinsmen.”"
+ },
+ "Ruth 2:21": {
+  "he": "וַתֹּ֖אמֶר ר֣וּת הַמּוֹאֲבִיָּ֑ה גַּ֣ם ׀ כִּי־אָמַ֣ר אֵלַ֗י עִם־הַנְּעָרִ֤ים אֲשֶׁר־לִי֙ תִּדְבָּקִ֔ין עַ֣ד אִם־כִּלּ֔וּ אֵ֥ת כָּל־הַקָּצִ֖יר אֲשֶׁר־לִֽי׃",
+  "en": "And Rus the Moabitess said, “What is more, he said to me: ‘Stay close to my lads until they have finished all my harvesting.’”"
+ },
+ "Ruth 2:22": {
+  "he": "וַתֹּ֥אמֶר נָעֳמִ֖י אֶל־ר֣וּת כַּלָּתָ֑הּ ט֣וֹב בִּתִּ֗י כִּ֤י תֵֽצְאִי֙ עִם־נַ֣עֲרוֹתָ֔יו וְלֹ֥א יִפְגְּעוּ־בָ֖ךְ בְּשָׂדֶ֥ה אַחֵֽר׃",
+  "en": "Naomi said to her daughter-in-law, Rus, “It is best for you, my daughter, that you go forth with his maidens, so that they will not encounter you in a different field.”"
+ },
+ "Ruth 2:23": {
+  "he": "וַתִּדְבַּ֞ק בְּנַעֲר֥וֹת בֹּ֙עַז֙ לְלַקֵּ֔ט עַד־כְּל֥וֹת קְצִֽיר־הַשְּׂעֹרִ֖ים וּקְצִ֣יר הַֽחִטִּ֑ים וַתֵּ֖שֶׁב אֶת־חֲמוֹתָֽהּ׃",
+  "en": "So she kept close to the maidens of Boaz, to glean [with them] until the end of the barley harvest and of the wheat harvest, and she [continued] to live with her mother-in-law."
+ },
+ "Ruth 3:1": {
+  "he": "וַתֹּ֥אמֶר לָ֖הּ נָעֳמִ֣י חֲמוֹתָ֑הּ בִּתִּ֞י הֲלֹ֧א אֲבַקֶּשׁ־לָ֛ךְ מָנ֖וֹחַ אֲשֶׁ֥ר יִֽיטַב־לָֽךְ׃",
+  "en": "Naomi, her mother-in-law, said to her, “My daughter, I shall seek security for you, which will be good for you."
+ },
+ "Ruth 3:2": {
+  "he": "וְעַתָּ֗ה הֲלֹ֥א בֹ֙עַז֙ מֹֽדַעְתָּ֔נוּ אֲשֶׁ֥ר הָיִ֖ית אֶת־נַעֲרוֹתָ֑יו הִנֵּה־ה֗וּא זֹרֶ֛ה אֶת־גֹּ֥רֶן הַשְּׂעֹרִ֖ים הַלָּֽיְלָה׃",
+  "en": "Now, Boaz, our kinsman, with whose maidens you have been, behold, he will be winnowing the barley on the threshing floor, tonight."
+ },
+ "Ruth 3:3": {
+  "he": "וְרָחַ֣צְתְּ ׀ וָסַ֗כְתְּ וְשַׂ֧מְתְּ שמלתך [שִׂמְלֹתַ֛יִךְ] עָלַ֖יִךְ וירדתי [וְיָרַ֣דְתְּ] הַגֹּ֑רֶן אַל־תִּוָּדְעִ֣י לָאִ֔ישׁ עַ֥ד כַּלֹּת֖וֹ לֶאֱכֹ֥ל וְלִשְׁתּֽוֹת׃",
+  "en": "[And you shall] bathe and scent yourself, dress [yourself] in your finest garb, and go down to the threshing floor, but do not identify yourself to the man until he has finished eating and drinking."
+ },
+ "Ruth 3:4": {
+  "he": "וִיהִ֣י בְשָׁכְב֗וֹ וְיָדַ֙עַתְּ֙ אֶת־הַמָּקוֹם֙ אֲשֶׁ֣ר יִשְׁכַּב־שָׁ֔ם וּבָ֛את וְגִלִּ֥ית מַרְגְּלֹתָ֖יו ושכבתי [וְשָׁכָ֑בְתְּ] וְהוּא֙ יַגִּ֣יד לָ֔ךְ אֵ֖ת אֲשֶׁ֥ר תַּעַשִֽׂין׃",
+  "en": "And when he lies down, take note of the place where he lies, and go in, uncover his feet, and lie down; He will tell you what you are to do.”"
+ },
+ "Ruth 3:5": {
+  "he": "וַתֹּ֖אמֶר אֵלֶ֑יהָ כֹּ֛ל אֲשֶׁר־תֹּאמְרִ֥י [אֵלַ֖י] אֶֽעֱשֶֽׂה׃",
+  "en": "She answered her, “All that you say to me, I will do.”"
+ },
+ "Ruth 3:6": {
+  "he": "וַתֵּ֖רֶד הַגֹּ֑רֶן וַתַּ֕עַשׂ כְּכֹ֥ל אֲשֶׁר־צִוַּ֖תָּה חֲמוֹתָֽהּ׃",
+  "en": "So she went down to the threshing-floor, and did exactly as her mother-in-law had bidden her."
+ },
+ "Ruth 3:7": {
+  "he": "וַיֹּ֨אכַל בֹּ֤עַז וַיֵּשְׁתְּ֙ וַיִּיטַ֣ב לִבּ֔וֹ וַיָּבֹ֕א לִשְׁכַּ֖ב בִּקְצֵ֣ה הָעֲרֵמָ֑ה וַתָּבֹ֣א בַלָּ֔ט וַתְּגַ֥ל מַרְגְּלֹתָ֖יו וַתִּשְׁכָּֽב׃",
+  "en": "When Boaz ate and drank and his heart was jubilant, he went to lie down at the far end of the grain heap; and she came in softly, uncovered his feet, and lay down."
+ },
+ "Ruth 3:8": {
+  "he": "וַיְהִי֙ בַּחֲצִ֣י הַלַּ֔יְלָה וַיֶּחֱרַ֥ד הָאִ֖ישׁ וַיִּלָּפֵ֑ת וְהִנֵּ֣ה אִשָּׁ֔ה שֹׁכֶ֖בֶת מַרְגְּלֹתָֽיו׃",
+  "en": "And it was at midnight, that the man was startled and [he] turned about—and behold—there was a woman lying at his feet."
+ },
+ "Ruth 3:9": {
+  "he": "וַיֹּ֖אמֶר מִי־אָ֑תּ וַתֹּ֗אמֶר אָנֹכִי֙ ר֣וּת אֲמָתֶ֔ךָ וּפָרַשְׂתָּ֤ כְנָפֶ֙ךָ֙ עַל־אֲמָ֣תְךָ֔ כִּ֥י גֹאֵ֖ל אָֽתָּה׃",
+  "en": "And he said, “Who are you?” And she answered, “I am Rus, your handmaid; spread your mantle over your handmaid, for you are a near kinsman.”"
+ },
+ "Ruth 3:10": {
+  "he": "וַיֹּ֗אמֶר בְּרוּכָ֨ה אַ֤תְּ לַֽיהוָה֙ בִּתִּ֔י הֵיטַ֛בְתְּ חַסְדֵּ֥ךְ הָאַחֲר֖וֹן מִן־הָרִאשׁ֑וֹן לְבִלְתִּי־לֶ֗כֶת אַחֲרֵי֙ הַבַּ֣חוּרִ֔ים אִם־דַּ֖ל וְאִם־עָשִֽׁיר׃",
+  "en": "He then said, “Blessed be you of Adonoy, my daughter, your latest act of kindness has excelled [your] earlier [kindness], since you did not go [seek] after the young[er] men, whether poor or rich."
+ },
+ "Ruth 3:11": {
+  "he": "וְעַתָּ֗ה בִּתִּי֙ אַל־תִּ֣ירְאִ֔י כֹּ֥ל אֲשֶׁר־תֹּאמְרִ֖י אֶֽעֱשֶׂה־לָּ֑ךְ כִּ֤י יוֹדֵ֙עַ֙ כָּל־שַׁ֣עַר עַמִּ֔י כִּ֛י אֵ֥שֶׁת חַ֖יִל אָֽתְּ׃",
+  "en": "And now, my daughter, fear not; whatever you ask, I will do for you, for it is known to all [who sit] in the gate of my people, that you are a virtuous woman."
+ },
+ "Ruth 3:12": {
+  "he": "וְעַתָּה֙ כִּ֣י אָמְנָ֔ם כִּ֥י אם גֹאֵ֖ל אָנֹ֑כִי וְגַ֛ם יֵ֥שׁ גֹּאֵ֖ל קָר֥וֹב מִמֶּֽנִּי׃",
+  "en": "Now, though it is true that I am a near kinsman, yet there is a kinsman who is even closer than I."
+ },
+ "Ruth 3:13": {
+  "he": "לִ֣ינִי ׀ הַלַּ֗יְלָה וְהָיָ֤ה בַבֹּ֙קֶר֙ אִם־יִגְאָלֵ֥ךְ טוֹב֙ יִגְאָ֔ל וְאִם־לֹ֨א יַחְפֹּ֧ץ לְגָֽאֳלֵ֛ךְ וּגְאַלְתִּ֥יךְ אָנֹ֖כִי חַי־יְהוָ֑ה שִׁכְבִ֖י עַד־הַבֹּֽקֶר׃",
+  "en": "Stay the night; and in the morning—if he will redeem you—well and good, let him redeem you, but if he does not wish to redeem you, then I will redeem you, as Adonoy lives—lie here until the morning.”"
+ },
+ "Ruth 3:14": {
+  "he": "וַתִּשְׁכַּ֤ב מרגלתו [מַרְגְּלוֹתָיוֹ֙] עַד־הַבֹּ֔קֶר וַתָּ֕קָם בטרום [בְּטֶ֛רֶם] יַכִּ֥יר אִ֖ישׁ אֶת־רֵעֵ֑הוּ וַיֹּ֙אמֶר֙ אַל־יִוָּדַ֔ע כִּי־בָ֥אָה הָאִשָּׁ֖ה הַגֹּֽרֶן׃",
+  "en": "So she lay at his feet till the morning, and she arose before one could recognize another, for he said, “It must not be known that the woman came to the threshing floor.”"
+ },
+ "Ruth 3:15": {
+  "he": "וַיֹּ֗אמֶר הָ֠בִי הַמִּטְפַּ֧חַת אֲשֶׁר־עָלַ֛יִךְ וְאֶֽחֳזִי־בָ֖הּ וַתֹּ֣אחֶז בָּ֑הּ וַיָּ֤מָד שֵׁשׁ־שְׂעֹרִים֙ וַיָּ֣שֶׁת עָלֶ֔יהָ וַיָּבֹ֖א הָעִֽיר׃",
+  "en": "And he said, “Bring [me] the shawl you are wearing, and hold it out.” She held it, and he measured out six measures of barley, and he placed it upon her; he then went into the city."
+ },
+ "Ruth 3:16": {
+  "he": "וַתָּבוֹא֙ אֶל־חֲמוֹתָ֔הּ וַתֹּ֖אמֶר מִי־אַ֣תְּ בִּתִּ֑י וַתַּ֨גֶּד־לָ֔הּ אֵ֛ת כָּל־אֲשֶׁ֥ר עָֽשָׂה־לָ֖הּ הָאִֽישׁ׃",
+  "en": "She came to her mother-in-law, who said, “What happened with you, my daughter?” So she told her all that the man had done for her."
+ },
+ "Ruth 3:17": {
+  "he": "וַתֹּ֕אמֶר שֵׁשׁ־הַשְּׂעֹרִ֥ים הָאֵ֖לֶּה נָ֣תַן לִ֑י כִּ֚י אָמַ֣ר [אֵלַ֔י] אַל־תָּב֥וֹאִי רֵיקָ֖ם אֶל־חֲמוֹתֵֽךְ׃",
+  "en": "And she said, “He gave me these six measures of barley, for he said to me, ‘Do not go empty-handed to your mother-in-law.”"
+ },
+ "Ruth 3:18": {
+  "he": "וַתֹּ֙אמֶר֙ שְׁבִ֣י בִתִּ֔י עַ֚ד אֲשֶׁ֣ר תֵּֽדְעִ֔ין אֵ֖יךְ יִפֹּ֣ל דָּבָ֑ר כִּ֣י לֹ֤א יִשְׁקֹט֙ הָאִ֔ישׁ כִּֽי־אִם־כִּלָּ֥ה הַדָּבָ֖ר הַיּֽוֹם׃",
+  "en": "She then said, “Wait, my daughter, until you know what will come of the matter for the man will not rest until he settles this matter today.”"
+ },
+ "Ruth 4:1": {
+  "he": "וּבֹ֨עַז עָלָ֣ה הַשַּׁעַר֮ וַיֵּ֣שֶׁב שָׁם֒ וְהִנֵּ֨ה הַגֹּאֵ֤ל עֹבֵר֙ אֲשֶׁ֣ר דִּבֶּר־בֹּ֔עַז וַיֹּ֛אמֶר ס֥וּרָה שְׁבָה־פֹּ֖ה פְּלֹנִ֣י אַלְמֹנִ֑י וַיָּ֖סַר וַיֵּשֵֽׁב׃",
+  "en": "Boaz had gone up to the gate and was sitting there, and behold, the [other] redeemer was passing by—[the one] of whom Boaz had spoken—and he said [to him], “Come over, sit down here, So-and-so” and he came over and sat down."
+ },
+ "Ruth 4:2": {
+  "he": "וַיִּקַּ֞ח עֲשָׂרָ֧ה אֲנָשִׁ֛ים מִזִּקְנֵ֥י הָעִ֖יר וַיֹּ֣אמֶר שְׁבוּ־פֹ֑ה וַיֵּשֵֽׁבוּ׃",
+  "en": "He [then] took ten men, of the elders of the city and said, “Be seated here,” and they sat."
+ },
+ "Ruth 4:3": {
+  "he": "וַיֹּ֙אמֶר֙ לַגֹּאֵ֔ל חֶלְקַת֙ הַשָּׂדֶ֔ה אֲשֶׁ֥ר לְאָחִ֖ינוּ לֶאֱלִימֶ֑לֶךְ מָכְרָ֣ה נָעֳמִ֔י הַשָּׁ֖בָה מִשְּׂדֵ֥ה מוֹאָֽב׃",
+  "en": "Then he said to the redeemer, “The parcel of land which belonged to our brother, Elimelech, is up for sale by Naomi who has returned from the Moabite country."
+ },
+ "Ruth 4:4": {
+  "he": "וַאֲנִ֨י אָמַ֜רְתִּי אֶגְלֶ֧ה אָזְנְךָ֣ לֵאמֹ֗ר קְ֠נֵה נֶ֥גֶד הַֽיֹּשְׁבִים֮ וְנֶ֣גֶד זִקְנֵ֣י עַמִּי֒ אִם־תִּגְאַל֙ גְּאָ֔ל וְאִם־לֹ֨א יִגְאַ֜ל הַגִּ֣ידָה לִּ֗י ואדע [וְאֵֽדְעָה֙] כִּ֣י אֵ֤ין זוּלָֽתְךָ֙ לִגְא֔וֹל וְאָנֹכִ֖י אַחֲרֶ֑יךָ וַיֹּ֖אמֶר אָנֹכִ֥י אֶגְאָֽל׃",
+  "en": "And I decided to tell you about it, in these words—Buy it in the presence of those sitting here, and in the presence of the elders of my people. If you desire to redeem it, redeem it, and if it will not be redeemed, tell me, that I may know [now], for beside you there is no one to redeem it, and I am [next in line] after you.” And he said, “I will redeem it.”"
+ },
+ "Ruth 4:5": {
+  "he": "וַיֹּ֣אמֶר בֹּ֔עַז בְּיוֹם־קְנוֹתְךָ֥ הַשָּׂדֶ֖ה מִיַּ֣ד נָעֳמִ֑י וּ֠מֵאֵת ר֣וּת הַמּוֹאֲבִיָּ֤ה אֵֽשֶׁת־הַמֵּת֙ קניתי [קָנִ֔יתָה] לְהָקִ֥ים שֵׁם־הַמֵּ֖ת עַל־נַחֲלָתֽוֹ׃",
+  "en": "Then, said Boaz, “On the day you acquire the field from Naomi, and from Rus, the Mo’avitess, wife of the deceased [son], you will have acquired it [in order] to perpetuate the name of the deceased upon his inheritance.”"
+ },
+ "Ruth 4:6": {
+  "he": "וַיֹּ֣אמֶר הַגֹּאֵ֗ל לֹ֤א אוּכַל֙ לגאול־[לִגְאָל־] לִ֔י פֶּן־אַשְׁחִ֖ית אֶת־נַחֲלָתִ֑י גְּאַל־לְךָ֤ אַתָּה֙ אֶת־גְּאֻלָּתִ֔י כִּ֥י לֹא־אוּכַ֖ל לִגְאֹֽל׃",
+  "en": "So the kinsman said, “I am unable to redeem it for myself, for I would mar my own inheritance, redeem it for yourself and assume my right of redemption, for I am unable to redeem it.”"
+ },
+ "Ruth 4:7": {
+  "he": "וְזֹאת֩ לְפָנִ֨ים בְּיִשְׂרָאֵ֜ל עַל־הַגְּאוּלָּ֤ה וְעַל־הַתְּמוּרָה֙ לְקַיֵּ֣ם כָּל־דָּבָ֔ר שָׁלַ֥ף אִ֛ישׁ נַעֲל֖וֹ וְנָתַ֣ן לְרֵעֵ֑הוּ וְזֹ֥את הַתְּעוּדָ֖ה בְּיִשְׂרָאֵֽל׃",
+  "en": "This was the former custom in Israel, concerning redemption and exchange, to validate all [such] matters—a man would take off his shoe and give it to the other party—this was the form of validation in Israel."
+ },
+ "Ruth 4:8": {
+  "he": "וַיֹּ֧אמֶר הַגֹּאֵ֛ל לְבֹ֖עַז קְנֵה־לָ֑ךְ וַיִּשְׁלֹ֖ף נַעֲלֽוֹ׃",
+  "en": "So the redeemer said to Boaz, “Acquire it for yourself,” and so he took off his shoe."
+ },
+ "Ruth 4:9": {
+  "he": "וַיֹּאמֶר֩ בֹּ֨עַז לַזְּקֵנִ֜ים וְכָל־הָעָ֗ם עֵדִ֤ים אַתֶּם֙ הַיּ֔וֹם כִּ֤י קָנִ֙יתִי֙ אֶת־כָּל־אֲשֶׁ֣ר לֶֽאֱלִימֶ֔לֶךְ וְאֵ֛ת כָּל־אֲשֶׁ֥ר לְכִלְי֖וֹן וּמַחְל֑וֹן מִיַּ֖ד נָעֳמִֽי׃",
+  "en": "Boaz then said to the elders and to all the people, “You are witnesses this day that I have acquired all that belonged to Elimelech, and to [his sons], Kilyon and Machlon, from the hand of Naomi."
+ },
+ "Ruth 4:10": {
+  "he": "וְגַ֣ם אֶת־ר֣וּת הַמֹּאֲבִיָּה֩ אֵ֨שֶׁת מַחְל֜וֹן קָנִ֧יתִי לִ֣י לְאִשָּׁ֗ה לְהָקִ֤ים שֵׁם־הַמֵּת֙ עַל־נַ֣חֲלָת֔וֹ וְלֹא־יִכָּרֵ֧ת שֵׁם־הַמֵּ֛ת מֵעִ֥ם אֶחָ֖יו וּמִשַּׁ֣עַר מְקוֹמ֑וֹ עֵדִ֥ים אַתֶּ֖ם הַיּֽוֹם׃",
+  "en": "And moreover, Rus, the Moabitess, the wife of Machlon, I have taken [lit. acquired] as a wife, to perpetuate the name of the deceased upon his inheritance, that the name of the deceased be not cut off from among his brethren, and from the gate of his [native] place; you are [hereby] witness this day.”"
+ },
+ "Ruth 4:11": {
+  "he": "וַיֹּ֨אמְר֜וּ כָּל־הָעָ֧ם אֲשֶׁר־בַּשַּׁ֛עַר וְהַזְּקֵנִ֖ים עֵדִ֑ים יִתֵּן֩ יְהוָ֨ה אֶֽת־הָאִשָּׁ֜ה הַבָּאָ֣ה אֶל־בֵּיתֶ֗ךָ כְּרָחֵ֤ל ׀ וּכְלֵאָה֙ אֲשֶׁ֨ר בָּנ֤וּ שְׁתֵּיהֶם֙ אֶת־בֵּ֣ית יִשְׂרָאֵ֔ל וַעֲשֵׂה־חַ֣יִל בְּאֶפְרָ֔תָה וּקְרָא־שֵׁ֖ם בְּבֵ֥ית לָֽחֶם׃",
+  "en": "And all the people said who were at the gate, and the elders [also] said: “We are witnesses! May Adonoy make this woman, who is coming into your home, like Rachel and like Leah, who together built the House of Israel. May you perform deeds of valor in Ephrath, and be famous in Bethlehem."
+ },
+ "Ruth 4:12": {
+  "he": "וִיהִ֤י בֵֽיתְךָ֙ כְּבֵ֣ית פֶּ֔רֶץ אֲשֶׁר־יָלְדָ֥ה תָמָ֖ר לִֽיהוּדָ֑ה מִן־הַזֶּ֗רַע אֲשֶׁ֨ר יִתֵּ֤ן יְהוָה֙ לְךָ֔ מִן־הַֽנַּעֲרָ֖ה הַזֹּֽאת׃",
+  "en": "May your house be like the house of Peretz, whom Tamar bore to Judah, through the offspring which Adonoy will give you from this young woman.”"
+ },
+ "Ruth 4:13": {
+  "he": "וַיִּקַּ֨ח בֹּ֤עַז אֶת־רוּת֙ וַתְּהִי־ל֣וֹ לְאִשָּׁ֔ה וַיָּבֹ֖א אֵלֶ֑יהָ וַיִּתֵּ֨ן יְהוָ֥ה לָ֛הּ הֵרָי֖וֹן וַתֵּ֥לֶד בֵּֽן׃",
+  "en": "So Boaz took Rus and she became his wife; and he came to her. And Adonoy made her conceive and she gave birth to a son."
+ },
+ "Ruth 4:14": {
+  "he": "וַתֹּאמַ֤רְנָה הַנָּשִׁים֙ אֶֽל־נָעֳמִ֔י בָּר֣וּךְ יְהוָ֔ה אֲ֠שֶׁר לֹ֣א הִשְׁבִּ֥ית לָ֛ךְ גֹּאֵ֖ל הַיּ֑וֹם וְיִקָּרֵ֥א שְׁמ֖וֹ בְּיִשְׂרָאֵֽל׃",
+  "en": "And the women said to Naomi, “Blessed is Adonoy, Who has not withheld from you a redeeming kinsman [even] this day; and may his name be famous in Israel."
+ },
+ "Ruth 4:15": {
+  "he": "וְהָ֤יָה לָךְ֙ לְמֵשִׁ֣יב נֶ֔פֶשׁ וּלְכַלְכֵּ֖ל אֶת־שֵׂיבָתֵ֑ךְ כִּ֣י כַלָּתֵ֤ךְ אֲ‍ֽשֶׁר־אֲהֵבַ֙תֶךְ֙ יְלָדַ֔תּוּ אֲשֶׁר־הִיא֙ ט֣וֹבָה לָ֔ךְ מִשִּׁבְעָ֖ה בָּנִֽים׃",
+  "en": "And he will be unto you a restorer of life, and a support in your old age, for your daughter-in-law who loves you has borne him, [and] she is better to you than seven sons."
+ },
+ "Ruth 4:16": {
+  "he": "וַתִּקַּ֨ח נָעֳמִ֤י אֶת־הַיֶּ֙לֶד֙ וַתְּשִׁתֵ֣הוּ בְחֵיקָ֔הּ וַתְּהִי־ל֖וֹ לְאֹמֶֽנֶת׃",
+  "en": "And Naomi took the child, and held it in her bosom, and she became his nurse."
+ },
+ "Ruth 4:17": {
+  "he": "וַתִּקְרֶאנָה֩ ל֨וֹ הַשְּׁכֵנ֥וֹת שֵׁם֙ לֵאמֹ֔ר יֻלַּד־בֵּ֖ן לְנָעֳמִ֑י וַתִּקְרֶ֤אנָֽה שְׁמוֹ֙ עוֹבֵ֔ד ה֥וּא אֲבִי־יִשַׁ֖י אֲבִ֥י דָוִֽד׃ (פ)",
+  "en": "The [woman] neighbors gave him a name, saying, “A son has been born to Naomi,” and they called his name, Oved; he was the father of Yishai [who was] the father of Dovid."
+ },
+ "Ruth 4:18": {
+  "he": "וְאֵ֙לֶּה֙ תּוֹלְד֣וֹת פָּ֔רֶץ פֶּ֖רֶץ הוֹלִ֥יד אֶת־חֶצְרֽוֹן׃",
+  "en": "These are the generations of Peretz: Perets begot Hetzron;"
+ },
+ "Ruth 4:19": {
+  "he": "וְחֶצְרוֹן֙ הוֹלִ֣יד אֶת־רָ֔ם וְרָ֖ם הוֹלִ֥יד אֶת־עַמִּֽינָדָֽב׃",
+  "en": "and Hetzron begot Ram, and Ram begot Aminadav;"
+ },
+ "Ruth 4:20": {
+  "he": "וְעַמִּֽינָדָב֙ הוֹלִ֣יד אֶת־נַחְשׁ֔וֹן וְנַחְשׁ֖וֹן הוֹלִ֥יד אֶת־שַׂלְמָֽה׃",
+  "en": "and Aminadav begot Nachshon, and Nachshon begot Salmah;"
+ },
+ "Ruth 4:21": {
+  "he": "וְשַׂלְמוֹן֙ הוֹלִ֣יד אֶת־בֹּ֔עַז וּבֹ֖עַז הוֹלִ֥יד אֶת־עוֹבֵֽד׃",
+  "en": "and Salmon begot Boaz, and Boaz begot Oved;"
+ },
+ "Ruth 4:22": {
+  "he": "וְעֹבֵד֙ הוֹלִ֣יד אֶת־יִשָׁ֔י וְיִשַׁ֖י הוֹלִ֥יד אֶת־דָּוִֽד׃",
+  "en": "and Oved begot Yishai; and Yishai begot Dovid."
+ },
+ "I Samuel 17:1": {
+  "he": "וַיַּאַסְפ֨וּ פְלִשְׁתִּ֤ים אֶת־מַֽחֲנֵיהֶם֙ לַמִּלְחָמָ֔ה וַיֵּאָ֣סְפ֔וּ שֹׂכֹ֖ה אֲשֶׁ֣ר לִיהוּדָ֑ה וַֽיַּחֲנ֛וּ בֵּין־שׂוֹכֹ֥ה וּבֵין־עֲזֵקָ֖ה בְּאֶ֥פֶס דַּמִּֽים׃",
+  "en": "The Philistines assembled their camps for war, and they gathered at Socoh which was in Yehudah's territory; they camped between Socoh and Azeikoh, at Ephes Damim."
+ },
+ "I Samuel 17:2": {
+  "he": "וְשָׁא֤וּל וְאִֽישׁ־יִשְׂרָאֵל֙ נֶאֶסְפ֔וּ וַֽיַּחֲנ֖וּ בְּעֵ֣מֶק הָאֵלָ֑ה וַיַּעַרְכ֥וּ מִלְחָמָ֖ה לִקְרַ֥את פְּלִשְׁתִּֽים׃",
+  "en": "Shaul and the men of Yisroel gathered and camped in the Eiloh Valley; they drew up their lines for war against the Philistines."
+ },
+ "I Samuel 17:3": {
+  "he": "וּפְלִשְׁתִּ֞ים עֹמְדִ֤ים אֶל־הָהָר֙ מִזֶּ֔ה וְיִשְׂרָאֵ֛ל עֹמְדִ֥ים אֶל־הָהָ֖ר מִזֶּ֑ה וְהַגַּ֖יְא בֵּינֵיהֶֽם׃",
+  "en": "The Philistines were standing on the mountain on one side and Yisroel was standing on the mountain on the other side, with the valley between them."
+ },
+ "I Samuel 17:4": {
+  "he": "וַיֵּצֵ֤א אִֽישׁ־הַבֵּנַ֙יִם֙ מִמַּחֲנ֣וֹת פְּלִשְׁתִּ֔ים גָּלְיָ֥ת שְׁמ֖וֹ מִגַּ֑ת גָּבְה֕וֹ שֵׁ֥שׁ אַמּ֖וֹת וָזָֽרֶת׃",
+  "en": "A champion came out from the Philistine camps, whose name was Golyos of Gas; he was six cubits and a span tall."
+ },
+ "I Samuel 17:5": {
+  "he": "וְכ֤וֹבַע נְחֹ֙שֶׁת֙ עַל־רֹאשׁ֔וֹ וְשִׁרְי֥וֹן קַשְׂקַשִּׂ֖ים ה֣וּא לָב֑וּשׁ וּמִשְׁקַל֙ הַשִּׁרְי֔וֹן חֲמֵשֶׁת־אֲלָפִ֥ים שְׁקָלִ֖ים נְחֹֽשֶֽׁת׃",
+  "en": "On his head was a copper helmet, and he wore scaled armor; the armor weighing five thousand copper shekels."
+ },
+ "I Samuel 17:6": {
+  "he": "וּמִצְחַ֥ת נְחֹ֖שֶׁת עַל־רַגְלָ֑יו וְכִיד֥וֹן נְחֹ֖שֶׁת בֵּ֥ין כְּתֵפָֽיו׃",
+  "en": "On his legs were copper shields and between his shoulders, a copper guard."
+ },
+ "I Samuel 17:7": {
+  "he": "וחץ [וְעֵ֣ץ] חֲנִית֗וֹ כִּמְנוֹר֙ אֹֽרְגִ֔ים וְלַהֶ֣בֶת חֲנִית֔וֹ שֵׁשׁ־מֵא֥וֹת שְׁקָלִ֖ים בַּרְזֶ֑ל וְנֹשֵׂ֥א הַצִּנָּ֖ה הֹלֵ֥ךְ לְפָנָֽיו׃",
+  "en": "The shaft of his spear was like a weaver's beam and his spearhead weighed six hundred iron shekels; the shield bearer walked in front of him."
+ },
+ "I Samuel 17:8": {
+  "he": "וַֽיַּעֲמֹ֗ד וַיִּקְרָא֙ אֶל־מַעַרְכֹ֣ת יִשְׂרָאֵ֔ל וַיֹּ֣אמֶר לָהֶ֔ם לָ֥מָּה תֵצְא֖וּ לַעֲרֹ֣ךְ מִלְחָמָ֑ה הֲל֧וֹא אָנֹכִ֣י הַפְּלִשְׁתִּ֗י וְאַתֶּם֙ עֲבָדִ֣ים לְשָׁא֔וּל בְּרוּ־לָכֶ֥ם אִ֖ישׁ וְיֵרֵ֥ד אֵלָֽי׃",
+  "en": "He stood and called out to the battalions of Yisroel and said to them, \"Why should you go out to wage war? Am I not the Philistine, and you, the servants of Shaul? Choose for yourselves a man and let him come down to me."
+ },
+ "I Samuel 17:9": {
+  "he": "אִם־יוּכַ֞ל לְהִלָּחֵ֤ם אִתִּי֙ וְהִכָּ֔נִי וְהָיִ֥ינוּ לָכֶ֖ם לַעֲבָדִ֑ים וְאִם־אֲנִ֤י אֽוּכַל־לוֹ֙ וְהִכִּיתִ֔יו וִהְיִ֤יתֶם לָ֙נוּ֙ לַעֲבָדִ֔ים וַעֲבַדְתֶּ֖ם אֹתָֽנוּ׃",
+  "en": "If he will be able to fight me and kill me, then we will become your slaves; but if I defeat him and kill him, then you will become our slaves and you shall serve us.\""
+ },
+ "I Samuel 17:10": {
+  "he": "וַיֹּ֙אמֶר֙ הַפְּלִשְׁתִּ֔י אֲנִ֗י חֵרַ֛פְתִּי אֶת־מַעַרְכ֥וֹת יִשְׂרָאֵ֖ל הַיּ֣וֹם הַזֶּ֑ה תְּנוּ־לִ֣י אִ֔ישׁ וְנִֽלָּחֲמָ֖ה יָֽחַד׃",
+  "en": "The Philistine said, \"I have insulted the battalions of Yisroel this day; give me a man and we will fight together.\""
+ },
+ "I Samuel 17:11": {
+  "he": "וַיִּשְׁמַ֤ע שָׁאוּל֙ וְכָל־יִשְׂרָאֵ֔ל אֶת־דִּבְרֵ֥י הַפְּלִשְׁתִּ֖י הָאֵ֑לֶּה וַיֵּחַ֥תּוּ וַיִּֽרְא֖וּ מְאֹֽד׃ (פ)",
+  "en": "Shaul and all of Yisroel heard these words of the Philistine, and they were terrified and very afraid."
+ },
+ "I Samuel 17:12": {
+  "he": "וְדָוִד֩ בֶּן־אִ֨ישׁ אֶפְרָתִ֜י הַזֶּ֗ה מִבֵּ֥ית לֶ֙חֶם֙ יְהוּדָ֔ה וּשְׁמ֣וֹ יִשַׁ֔י וְל֖וֹ שְׁמֹנָ֣ה בָנִ֑ים וְהָאִישׁ֙ בִּימֵ֣י שָׁא֔וּל זָקֵ֖ן בָּ֥א בַאֲנָשִֽׁים׃",
+  "en": "Dovid was the son of this Ephrathite man from Beis Lechem [in] Yehudah; his name was Yishay and he had eight sons. In the days of Shaul, the man was old, and would come among the elders."
+ },
+ "I Samuel 17:13": {
+  "he": "וַיֵּ֨לְכ֜וּ שְׁלֹ֤שֶׁת בְּנֵֽי־יִשַׁי֙ הַגְּדֹלִ֔ים הָלְכ֥וּ אַחֲרֵי־שָׁא֖וּל לַמִּלְחָמָ֑ה וְשֵׁ֣ם ׀ שְׁלֹ֣שֶׁת בָּנָ֗יו אֲשֶׁ֤ר הָלְכוּ֙ בַּמִּלְחָמָ֔ה אֱלִיאָ֣ב הַבְּכ֗וֹר וּמִשְׁנֵ֙הוּ֙ אֲבִ֣ינָדָ֔ב וְהַשְּׁלִשִׁ֖י שַׁמָּֽה׃",
+  "en": "Yishay's three oldest sons went and followed Shaul to war. The names of his three sons who went to war were Eliov, the firstborn; his second, Avinodov; and the third, Shammoh."
+ },
+ "I Samuel 17:14": {
+  "he": "וְדָוִ֖ד ה֣וּא הַקָּטָ֑ן וּשְׁלֹשָׁה֙ הַגְּדֹלִ֔ים הָלְכ֖וּ אַחֲרֵ֥י שָׁאֽוּל׃ (ס)",
+  "en": "Dovid was the youngest; [only] the three older ones followed Shaul."
+ },
+ "I Samuel 17:15": {
+  "he": "וְדָוִ֛ד הֹלֵ֥ךְ וָשָׁ֖ב מֵעַ֣ל שָׁא֑וּל לִרְע֛וֹת אֶת־צֹ֥אן אָבִ֖יו בֵּֽית־לָֽחֶם׃",
+  "en": "Dovid would go back and forth from Shaul, to tend his father's sheep in Beis Lechem."
+ },
+ "I Samuel 17:16": {
+  "he": "וַיִּגַּ֥שׁ הַפְּלִשְׁתִּ֖י הַשְׁכֵּ֣ם וְהַעֲרֵ֑ב וַיִּתְיַצֵּ֖ב אַרְבָּעִ֥ים יֽוֹם׃ (פ)",
+  "en": "The Philistine would approach [Yisroel's battalion] and stand there early in the morning and evening, for forty days."
+ },
+ "I Samuel 17:17": {
+  "he": "וַיֹּ֨אמֶר יִשַׁ֜י לְדָוִ֣ד בְּנ֗וֹ קַח־נָ֤א לְאַחֶ֙יךָ֙ אֵיפַ֤ת הַקָּלִיא֙ הַזֶּ֔ה וַעֲשָׂרָ֥ה לֶ֖חֶם הַזֶּ֑ה וְהָרֵ֥ץ הַֽמַּחֲנֶ֖ה לְאַחֶֽיךָ׃",
+  "en": "Yishay said to his son Dovid, \"Please take to your brothers this eiphah of toasted grain and ten loaves of this bread, and hurry to the camp, to your brothers."
+ },
+ "I Samuel 17:18": {
+  "he": "וְ֠אֵת עֲשֶׂ֜רֶת חֲרִצֵ֤י הֶֽחָלָב֙ הָאֵ֔לֶּה תָּבִ֖יא לְשַׂר־הָאָ֑לֶף וְאֶת־אַחֶ֙יךָ֙ תִּפְקֹ֣ד לְשָׁל֔וֹם וְאֶת־עֲרֻבָּתָ֖ם תִּקָּֽח׃",
+  "en": "And bring these ten cheeses to the captain of the thousand; also, inquire into your brothers' welfare and take the tidings of their welfare.\""
+ },
+ "I Samuel 17:19": {
+  "he": "וְשָׁא֤וּל וְהֵ֙מָּה֙ וְכָל־אִ֣ישׁ יִשְׂרָאֵ֔ל בְּעֵ֖מֶק הָֽאֵלָ֑ה נִלְחָמִ֖ים עִם־פְּלִשְׁתִּֽים׃",
+  "en": "Shaul, they, and all the men of Yisroel were in the Eiloh Valley fighting with the Philistines."
+ },
+ "I Samuel 17:20": {
+  "he": "וַיַּשְׁכֵּ֨ם דָּוִ֜ד בַּבֹּ֗קֶר וַיִּטֹּ֤שׁ אֶת־הַצֹּאן֙ עַל־שֹׁמֵ֔ר וַיִּשָּׂ֣א וַיֵּ֔לֶךְ כַּאֲשֶׁ֥ר צִוָּ֖הוּ יִשָׁ֑י וַיָּבֹא֙ הַמַּעְגָּ֔לָה וְהַחַ֗יִל הַיֹּצֵא֙ אֶל־הַמַּ֣עֲרָכָ֔ה וְהֵרֵ֖עוּ בַּמִּלְחָמָֽה׃",
+  "en": "Dovid rose early in the morning, left the sheep with a watchman, and started out and went as Yishay had commanded him; he came to the barricade as the troops were going out to the battlefront, shouting battle cries."
+ },
+ "I Samuel 17:21": {
+  "he": "וַתַּעֲרֹ֤ךְ יִשְׂרָאֵל֙ וּפְלִשְׁתִּ֔ים מַעֲרָכָ֖ה לִקְרַ֥את מַעֲרָכָֽה׃",
+  "en": "Yisroel and the Philistines deployed battalions, one opposite the other."
+ },
+ "I Samuel 17:22": {
+  "he": "וַיִּטֹּשׁ֩ דָּוִ֨ד אֶת־הַכֵּלִ֜ים מֵעָלָ֗יו עַל־יַד֙ שׁוֹמֵ֣ר הַכֵּלִ֔ים וַיָּ֖רָץ הַמַּעֲרָכָ֑ה וַיָּבֹ֕א וַיִּשְׁאַ֥ל לְאֶחָ֖יו לְשָׁלֽוֹם׃",
+  "en": "Dovid left his things with the keeper of the equipment and ran to the battlefront; he arrived and greeted his brothers."
+ },
+ "I Samuel 17:23": {
+  "he": "וְה֣וּא ׀ מְדַבֵּ֣ר עִמָּ֗ם וְהִנֵּ֣ה אִ֣ישׁ הַבֵּנַ֡יִם עוֹלֶ֞ה גָּלְיָת֩ הַפְּלִשְׁתִּ֨י שְׁמ֤וֹ מִגַּת֙ ממערות [מִמַּעַרְכ֣וֹת] פְּלִשְׁתִּ֔ים וַיְדַבֵּ֖ר כַּדְּבָרִ֣ים הָאֵ֑לֶּה וַיִּשְׁמַ֖ע דָּוִֽד׃",
+  "en": "While speaking to them, behold, the champion came up—Golyos the Philistine of Gas was his name—from the Philistine camp and spoke as he had before, and Dovid heard."
+ },
+ "I Samuel 17:24": {
+  "he": "וְכֹל֙ אִ֣ישׁ יִשְׂרָאֵ֔ל בִּרְאוֹתָ֖ם אֶת־הָאִ֑ישׁ וַיָּנֻ֙סוּ֙ מִפָּנָ֔יו וַיִּֽירְא֖וּ מְאֹֽד׃",
+  "en": "All the men of Yisroel, upon seeing the man, fled from him, and they were very frightened."
+ },
+ "I Samuel 17:25": {
+  "he": "וַיֹּ֣אמֶר ׀ אִ֣ישׁ יִשְׂרָאֵ֗ל הַרְּאִיתֶם֙ הָאִ֤ישׁ הָֽעֹלֶה֙ הַזֶּ֔ה כִּ֛י לְחָרֵ֥ף אֶת־יִשְׂרָאֵ֖ל עֹלֶ֑ה וְֽ֠הָיָה הָאִ֨ישׁ אֲשֶׁר־יַכֶּ֜נּוּ יַעְשְׁרֶ֥נּוּ הַמֶּ֣לֶךְ ׀ עֹ֣שֶׁר גָּד֗וֹל וְאֶת־בִּתּוֹ֙ יִתֶּן־ל֔וֹ וְאֵת֙ בֵּ֣ית אָבִ֔יו יַעֲשֶׂ֥ה חָפְשִׁ֖י בְּיִשְׂרָאֵֽל׃",
+  "en": "The men of Yisroel said, \"Have you seen this man who goes forth? He goes forth to insult Yisroel. Whoever will kill him, the king will enrich with great wealth, and he will give his daughter to him [to marry], and his father's family he will exempt [from all royal obligations] in Yisroel.\""
+ },
+ "I Samuel 17:26": {
+  "he": "וַיֹּ֣אמֶר דָּוִ֗ד אֶֽל־הָאֲנָשִׁ֞ים הָעֹמְדִ֣ים עִמּוֹ֮ לֵאמֹר֒ מַה־יֵּעָשֶׂ֗ה לָאִישׁ֙ אֲשֶׁ֤ר יַכֶּה֙ אֶת־הַפְּלִשְׁתִּ֣י הַלָּ֔ז וְהֵסִ֥יר חֶרְפָּ֖ה מֵעַ֣ל יִשְׂרָאֵ֑ל כִּ֣י מִ֗י הַפְּלִשְׁתִּ֤י הֶֽעָרֵל֙ הַזֶּ֔ה כִּ֣י חֵרֵ֔ף מַעַרְכ֖וֹת אֱלֹהִ֥ים חַיִּֽים׃",
+  "en": "Dovid spoke to the men standing with him, saying, \"What will be done for the man who slays this Philistine and thus remove shame from Yisroel? For who is this uncircumcised Philistine that insults the battalions of the Living God?\""
+ },
+ "I Samuel 17:27": {
+  "he": "וַיֹּ֤אמֶר לוֹ֙ הָעָ֔ם כַּדָּבָ֥ר הַזֶּ֖ה לֵאמֹ֑ר כֹּ֣ה יֵעָשֶׂ֔ה לָאִ֖ישׁ אֲשֶׁ֥ר יַכֶּֽנּוּ׃",
+  "en": "The people answered him with these words, saying, \"Such and such will be done for the man who kills him.\""
+ },
+ "I Samuel 17:28": {
+  "he": "וַיִּשְׁמַ֤ע אֱלִיאָב֙ אָחִ֣יו הַגָּד֔וֹל בְּדַבְּר֖וֹ אֶל־הָאֲנָשִׁ֑ים וַיִּֽחַר־אַף֩ אֱלִיאָ֨ב בְּדָוִ֜ד וַיֹּ֣אמֶר ׀ לָמָּה־זֶּ֣ה יָרַ֗דְתָּ וְעַל־מִ֨י נָטַ֜שְׁתָּ מְעַ֨ט הַצֹּ֤אן הָהֵ֙נָּה֙ בַּמִּדְבָּ֔ר אֲנִ֧י יָדַ֣עְתִּי אֶת־זְדֹנְךָ֗ וְאֵת֙ רֹ֣עַ לְבָבֶ֔ךָ כִּ֗י לְמַ֛עַן רְא֥וֹת הַמִּלְחָמָ֖ה יָרָֽדְתָּ׃",
+  "en": "Eliov, his older brother, heard him speaking to the men, and Eliov became angry with Dovid, and said, \"Why did you come down? and with whom did you leave those few sheep in the wilderness? I know of your schemes and evil thoughts, that to watch the fighting you have come down here.\""
+ },
+ "I Samuel 17:29": {
+  "he": "וַיֹּ֣אמֶר דָּוִ֔ד מֶ֥ה עָשִׂ֖יתִי עָ֑תָּה הֲל֖וֹא דָּבָ֥ר הֽוּא׃",
+  "en": "Dovid said, \"What have I done now? Is it not but a word?\""
+ },
+ "I Samuel 17:30": {
+  "he": "וַיִּסֹּ֤ב מֵֽאֶצְלוֹ֙ אֶל־מ֣וּל אַחֵ֔ר וַיֹּ֖אמֶר כַּדָּבָ֣ר הַזֶּ֑ה וַיְשִׁבֻ֤הוּ הָעָם֙ דָּבָ֔ר כַּדָּבָ֖ר הָרִאשֽׁוֹן׃",
+  "en": "He turned away from him towards someone else, and said the same thing [to him]; the people responded as before."
+ },
+ "I Samuel 17:31": {
+  "he": "וַיְּשָּֽׁמְעוּ֙ הַדְּבָרִ֔ים אֲשֶׁ֖ר דִּבֶּ֣ר דָּוִ֑ד וַיַּגִּ֥דוּ לִפְנֵֽי־שָׁא֖וּל וַיִּקָּחֵֽהוּ׃",
+  "en": "The words were heard that Dovid was saying; they were told over to Shaul, and he summoned him."
+ },
+ "I Samuel 17:32": {
+  "he": "וַיֹּ֤אמֶר דָּוִד֙ אֶל־שָׁא֔וּל אַל־יִפֹּ֥ל לֵב־אָדָ֖ם עָלָ֑יו עַבְדְּךָ֣ יֵלֵ֔ךְ וְנִלְחַ֖ם עִם־הַפְּלִשְׁתִּ֥י הַזֶּֽה׃",
+  "en": "Dovid said to Shaul, \"Let no man despair because of him. Your servant will go and fight this Philistine.\""
+ },
+ "I Samuel 17:33": {
+  "he": "וַיֹּ֨אמֶר שָׁא֜וּל אֶל־דָּוִ֗ד לֹ֤א תוּכַל֙ לָלֶ֙כֶת֙ אֶל־הַפְּלִשְׁתִּ֣י הַזֶּ֔ה לְהִלָּחֵ֖ם עִמּ֑וֹ כִּֽי־נַ֣עַר אַ֔תָּה וְה֛וּא אִ֥ישׁ מִלְחָמָ֖ה מִנְּעֻרָֽיו׃ (ס)",
+  "en": "Shaul said to Dovid, \"You cannot go to fight this Philistine, for you are a lad, while he has been a warrior from his childhood.\""
+ },
+ "I Samuel 17:34": {
+  "he": "וַיֹּ֤אמֶר דָּוִד֙ אֶל־שָׁא֔וּל רֹעֶ֨ה הָיָ֧ה עַבְדְּךָ֛ לְאָבִ֖יו בַּצֹּ֑אן וּבָ֤א הָֽאֲרִי֙ וְאֶת־הַדּ֔וֹב וְנָשָׂ֥א שֶׂ֖ה מֵהָעֵֽדֶר׃",
+  "en": "Dovid said to Shaul, \"While your servant was a shepherd for his father's sheep, the lion came with a bear and carried off a sheep from the flock."
+ },
+ "I Samuel 17:35": {
+  "he": "וְיָצָ֧אתִי אַחֲרָ֛יו וְהִכִּתִ֖יו וְהִצַּ֣לְתִּי מִפִּ֑יו וַיָּ֣קָם עָלַ֔י וְהֶחֱזַ֙קְתִּי֙ בִּזְקָנ֔וֹ וְהִכִּתִ֖יו וַהֲמִיתִּֽיו׃",
+  "en": "I went after it, struck it down, and saved [the sheep] from its mouth; then it attacked me, but I grabbed onto its beard and struck it and killed it."
+ },
+ "I Samuel 17:36": {
+  "he": "גַּ֧ם אֶֽת־הָאֲרִ֛י גַּם־הַדּ֖וֹב הִכָּ֣ה עַבְדֶּ֑ךָ וְֽ֠הָיָה הַפְּלִשְׁתִּ֨י הֶעָרֵ֤ל הַזֶּה֙ כְּאַחַ֣ד מֵהֶ֔ם כִּ֣י חֵרֵ֔ף מַעַרְכֹ֖ת אֱלֹהִ֥ים חַיִּֽים׃ (ס)",
+  "en": "Even the lion and the bear your servant has killed; and this uncircumcised Philistine shall become like one of them, for he has insulted the battalions of the Living God.\""
+ },
+ "I Samuel 17:37": {
+  "he": "וַיֹּאמֶר֮ דָּוִד֒ יְהוָ֗ה אֲשֶׁ֨ר הִצִּלַ֜נִי מִיַּ֤ד הָֽאֲרִי֙ וּמִיַּ֣ד הַדֹּ֔ב ה֣וּא יַצִּילֵ֔נִי מִיַּ֥ד הַפְּלִשְׁתִּ֖י הַזֶּ֑ה (ס) וַיֹּ֨אמֶר שָׁא֤וּל אֶל־דָּוִד֙ לֵ֔ךְ וַֽיהוָ֖ה יִהְיֶ֥ה עִמָּֽךְ׃",
+  "en": "Then Dovid said, \"Adonoy Who saved me from the claws of the lion and from the claws of the bear, He will rescue me from the hands of this Philistine.\" Shaul said to Dovid, \"Go, and may Adonoy be with you.\""
+ },
+ "I Samuel 17:38": {
+  "he": "וַיַּלְבֵּ֨שׁ שָׁא֤וּל אֶת־דָּוִד֙ מַדָּ֔יו וְנָתַ֛ן ק֥וֹבַע נְחֹ֖שֶׁת עַל־רֹאשׁ֑וֹ וַיַּלְבֵּ֥שׁ אֹת֖וֹ שִׁרְיֽוֹן׃",
+  "en": "Shaul dressed Dovid in his own battle garments, and put a copper helmet on his head and dressed him in armor."
+ },
+ "I Samuel 17:39": {
+  "he": "וַיַּחְגֹּ֣ר דָּוִ֣ד אֶת־חַ֠רְבּוֹ מֵעַ֨ל לְמַדָּ֜יו וַיֹּ֣אֶל לָלֶכֶת֮ כִּ֣י לֹֽא־נִסָּה֒ וַיֹּ֨אמֶר דָּוִ֜ד אֶל־שָׁא֗וּל לֹ֥א אוּכַ֛ל לָלֶ֥כֶת בָּאֵ֖לֶּה כִּ֣י לֹ֣א נִסִּ֑יתִי וַיְסִרֵ֥ם דָּוִ֖ד מֵעָלָֽיו׃",
+  "en": "Dovid girded his sword over his battle garments. But he did not want to go out [in Shaul's battle garments], for he was not accustomed [to them]; so Dovid said to Shaul, \"I am unable to walk with these, for I am not accustomed [to them],\" and Dovid removed them from himself."
+ },
+ "I Samuel 17:40": {
+  "he": "וַיִּקַּ֨ח מַקְל֜וֹ בְּיָד֗וֹ וַיִּבְחַר־ל֣וֹ חֲמִשָּׁ֣ה חַלֻּקֵֽי־אֲבָנִ֣ים ׀ מִן־הַנַּ֡חַל וַיָּ֣שֶׂם אֹ֠תָם בִּכְלִ֨י הָרֹעִ֧ים אֲשֶׁר־ל֛וֹ וּבַיַּלְק֖וּט וְקַלְּע֣וֹ בְיָד֑וֹ וַיִּגַּ֖שׁ אֶל־הַפְּלִשְׁתִּֽי׃",
+  "en": "He took his staff in his hand and picked out five smooth stones from the brook and put them in his shepherd's bag, in his pouch, and his sling was in his hand; he then approached the Philistine."
+ },
+ "I Samuel 17:41": {
+  "he": "וַיֵּ֙לֶךְ֙ הַפְּלִשְׁתִּ֔י הֹלֵ֥ךְ וְקָרֵ֖ב אֶל־דָּוִ֑ד וְהָאִ֛ישׁ נֹשֵׂ֥א הַצִּנָּ֖ה לְפָנָֽיו׃",
+  "en": "The Philistine approached, going closer and closer to Dovid, and the man carrying his shield was in front of him."
+ },
+ "I Samuel 17:42": {
+  "he": "וַיַּבֵּ֧ט הַפְּלִשְׁתִּ֛י וַיִּרְאֶ֥ה אֶת־דָּוִ֖ד וַיִּבְזֵ֑הוּ כִּֽי־הָיָ֣ה נַ֔עַר וְאַדְמֹנִ֖י עִם־יְפֵ֥ה מַרְאֶֽה׃",
+  "en": "The Philistine looked and he saw Dovid, and he scorned him, for he was a youth, with a reddish complexion and handsome."
+ },
+ "I Samuel 17:43": {
+  "he": "וַיֹּ֤אמֶר הַפְּלִשְׁתִּי֙ אֶל־דָּוִ֔ד הֲכֶ֣לֶב אָנֹ֔כִי כִּֽי־אַתָּ֥ה בָֽא־אֵלַ֖י בַּמַּקְל֑וֹת וַיְקַלֵּ֧ל הַפְּלִשְׁתִּ֛י אֶת־דָּוִ֖ד בֵּאלֹהָֽיו׃",
+  "en": "The Philistine said to Dovid, \"Am I a dog that you come after me with sticks?\" and the Philistine cursed Dovid by his god."
+ },
+ "I Samuel 17:44": {
+  "he": "וַיֹּ֥אמֶר הַפְּלִשְׁתִּ֖י אֶל־דָּוִ֑ד לְכָ֣ה אֵלַ֔י וְאֶתְּנָה֙ אֶת־בְּשָׂ֣רְךָ֔ לְע֥וֹף הַשָּׁמַ֖יִם וּלְבֶהֱמַ֥ת הַשָּׂדֶֽה׃ (ס)",
+  "en": "The Philistine said to Dovid, \"Come to me, and I will offer your flesh to the birds of the heavens and to the beasts of the field.\""
+ },
+ "I Samuel 17:45": {
+  "he": "וַיֹּ֤אמֶר דָּוִד֙ אֶל־הַפְּלִשְׁתִּ֔י אַתָּה֙ בָּ֣א אֵלַ֔י בְּחֶ֖רֶב וּבַחֲנִ֣ית וּבְכִיד֑וֹן וְאָנֹכִ֣י בָֽא־אֵלֶ֗יךָ בְּשֵׁם֙ יְהוָ֣ה צְבָא֔וֹת אֱלֹהֵ֛י מַעַרְכ֥וֹת יִשְׂרָאֵ֖ל אֲשֶׁ֥ר חֵרַֽפְתָּ׃",
+  "en": "Dovid said to the Philistine, \"You come to me with a sword, a spear, and a javelin; but I come to you with the Name of Adonoy of Hosts, the God of the battalions of Yisroel Whom you have blasphemed."
+ },
+ "I Samuel 17:46": {
+  "he": "הַיּ֣וֹם הַזֶּ֡ה יְסַגֶּרְךָ֩ יְהוָ֨ה בְּיָדִ֜י וְהִכִּיתִ֗ךָ וַהֲסִרֹתִ֤י אֶת־רֹֽאשְׁךָ֙ מֵעָלֶ֔יךָ וְנָ֨תַתִּ֜י פֶּ֣גֶר מַחֲנֵ֤ה פְלִשְׁתִּים֙ הַיּ֣וֹם הַזֶּ֔ה לְע֥וֹף הַשָּׁמַ֖יִם וּלְחַיַּ֣ת הָאָ֑רֶץ וְיֵֽדְעוּ֙ כָּל־הָאָ֔רֶץ כִּ֛י יֵ֥שׁ אֱלֹהִ֖ים לְיִשְׂרָאֵֽל׃",
+  "en": "On this day Adonoy will deliver you into my hand and I will kill you and I will remove your head; I will offer the carcasses of the Philistine camp this day to the birds of the heavens and to the beasts of earth. Then the whole earth['s inhabitants] will know that Yisroel has a God."
+ },
+ "I Samuel 17:47": {
+  "he": "וְיֵֽדְעוּ֙ כָּל־הַקָּהָ֣ל הַזֶּ֔ה כִּֽי־לֹ֛א בְּחֶ֥רֶב וּבַחֲנִ֖ית יְהוֹשִׁ֣יעַ יְהוָ֑ה כִּ֤י לַֽיהוָה֙ הַמִּלְחָמָ֔ה וְנָתַ֥ן אֶתְכֶ֖ם בְּיָדֵֽנוּ׃",
+  "en": "And this entire community will know that not with a sword or a spear that Adonoy saves; for unto Adonoy is the [outcome of] battle, and He will deliver you into our hand.\""
+ },
+ "I Samuel 17:48": {
+  "he": "וְהָיָה֙ כִּֽי־קָ֣ם הַפְּלִשְׁתִּ֔י וַיֵּ֥לֶךְ וַיִּקְרַ֖ב לִקְרַ֣את דָּוִ֑ד וַיְמַהֵ֣ר דָּוִ֔ד וַיָּ֥רָץ הַמַּעֲרָכָ֖ה לִקְרַ֥את הַפְּלִשְׁתִּֽי׃",
+  "en": "As the Philistine rose and moved closer towards Dovid, Dovid hurried and ran to the line, towards the Philistine."
+ },
+ "I Samuel 17:49": {
+  "he": "וַיִּשְׁלַח֩ דָּוִ֨ד אֶת־יָד֜וֹ אֶל־הַכֶּ֗לִי וַיִּקַּ֨ח מִשָּׁ֥ם אֶ֙בֶן֙ וַיְקַלַּ֔ע וַיַּ֥ךְ אֶת־הַפְּלִשְׁתִּ֖י אֶל־מִצְח֑וֹ וַתִּטְבַּ֤ע הָאֶ֙בֶן֙ בְּמִצְח֔וֹ וַיִּפֹּ֥ל עַל־פָּנָ֖יו אָֽרְצָה׃",
+  "en": "Dovid reached into the bag, took a stone from there and slung it, and struck the Philistine in the forehead; the stone penetrated his forehead, and he fell face down upon the ground."
+ },
+ "I Samuel 17:50": {
+  "he": "וַיֶּחֱזַ֨ק דָּוִ֤ד מִן־הַפְּלִשְׁתִּי֙ בַּקֶּ֣לַע וּבָאֶ֔בֶן וַיַּ֥ךְ אֶת־הַפְּלִשְׁתִּ֖י וַיְמִיתֵ֑הוּ וְחֶ֖רֶב אֵ֥ין בְּיַד־דָּוִֽד׃",
+  "en": "Thus Dovid overpowered the Philistine with the sling and stone; he smote the Philistine and killed him, though there was no sword in Dovid's hand."
+ },
+ "I Samuel 17:51": {
+  "he": "וַיָּ֣רָץ דָּ֠וִד וַיַּעֲמֹ֨ד אֶל־הַפְּלִשְׁתִּ֜י וַיִּקַּ֣ח אֶת־חַ֠רְבּוֹ וַֽיִּשְׁלְפָ֤הּ מִתַּעְרָהּ֙ וַיְמֹ֣תְתֵ֔הוּ וַיִּכְרָת־בָּ֖הּ אֶת־רֹאשׁ֑וֹ וַיִּרְא֧וּ הַפְּלִשְׁתִּ֛ים כִּֽי־מֵ֥ת גִּבּוֹרָ֖ם וַיָּנֻֽסוּ׃",
+  "en": "Dovid ran and stood by the Philistine; he took his [Golyos'] sword, drew it out of its sheath, and killed him, and cut off his head with it. The Philistines saw that their hero was dead, and they fled."
+ },
+ "I Samuel 17:52": {
+  "he": "וַיָּקֻ֣מוּ אַנְשֵׁי֩ יִשְׂרָאֵ֨ל וִיהוּדָ֜ה וַיָּרִ֗עוּ וַֽיִּרְדְּפוּ֙ אֶת־הַפְּלִשְׁתִּ֔ים עַד־בּוֹאֲךָ֣ גַ֔יְא וְעַ֖ד שַׁעֲרֵ֣י עֶקְר֑וֹן וַֽיִּפְּל֞וּ חַֽלְלֵ֤י פְלִשְׁתִּים֙ בְּדֶ֣רֶךְ שַׁעֲרַ֔יִם וְעַד־גַּ֖ת וְעַד־עֶקְרֽוֹן׃",
+  "en": "The men of Yisroel and Yehudah rose up, and shouted triumphantly, and pursued the Philistines until the approach to the Gei and to the gates of Ekron; Philistine corpses were strewn along the road to Shaarayim, up to Gas and Ekron."
+ },
+ "I Samuel 17:53": {
+  "he": "וַיָּשֻׁ֙בוּ֙ בְּנֵ֣י יִשְׂרָאֵ֔ל מִדְּלֹ֖ק אַחֲרֵ֣י פְלִשְׁתִּ֑ים וַיָּשֹׁ֖סּוּ אֶת־מַחֲנֵיהֶֽם׃",
+  "en": "The Bnei Yisroel returned from pursuing the Philistines, and they plundered their camp."
+ },
+ "I Samuel 17:54": {
+  "he": "וַיִּקַּ֤ח דָּוִד֙ אֶת־רֹ֣אשׁ הַפְּלִשְׁתִּ֔י וַיְבִאֵ֖הוּ יְרוּשָׁלִָ֑ם וְאֶת־כֵּלָ֖יו שָׂ֥ם בְּאָהֳלֽוֹ׃ (ס)",
+  "en": "Dovid took the head of the Philistine and brought it to Yerusholayim, and his weapons he put in his tent."
+ },
+ "Exodus 3:1": {
+  "he": "וּמֹשֶׁ֗ה הָיָ֥ה רֹעֶ֛ה אֶת־צֹ֛אן יִתְר֥וֹ חֹתְנ֖וֹ כֹּהֵ֣ן מִדְיָ֑ן וַיִּנְהַ֤ג אֶת־הַצֹּאן֙ אַחַ֣ר הַמִּדְבָּ֔ר וַיָּבֹ֛א אֶל־הַ֥ר הָאֱלֹהִ֖ים חֹרֵֽבָה׃",
+  "en": "Moshe tended the sheep of his father-in-law Yisro, priest of Midian. He led the sheep to the edge of the wilderness and he came to the mountain of God, in the area of Choreiv."
+ },
+ "Exodus 3:2": {
+  "he": "וַ֠יֵּרָא מַלְאַ֨ךְ יְהֹוָ֥ה אֵלָ֛יו בְּלַבַּת־אֵ֖שׁ מִתּ֣וֹךְ הַסְּנֶ֑ה וַיַּ֗רְא וְהִנֵּ֤ה הַסְּנֶה֙ בֹּעֵ֣ר בָּאֵ֔שׁ וְהַסְּנֶ֖ה אֵינֶ֥נּוּ אֻכָּֽל׃",
+  "en": "An angel of Adonoy appeared to him [Moshe] in the heart of a fire in the midst of a thorn-bush. He looked and behold the bush was on fire, but the bush was not being consumed."
+ },
+ "Exodus 3:3": {
+  "he": "וַיֹּ֣אמֶר מֹשֶׁ֔ה אָסֻֽרָה־נָּ֣א וְאֶרְאֶ֔ה אֶת־הַמַּרְאֶ֥ה הַגָּדֹ֖ל הַזֶּ֑ה מַדּ֖וּעַ לֹא־יִבְעַ֥ר הַסְּנֶֽה׃",
+  "en": "Moshe said, “I must turn aside and see [investigate] this great sight. Why doesn’t the bush burn?”"
+ },
+ "Exodus 3:4": {
+  "he": "וַיַּ֥רְא יְהוָ֖ה כִּ֣י סָ֣ר לִרְא֑וֹת וַיִּקְרָא֩ אֵלָ֨יו אֱלֹהִ֜ים מִתּ֣וֹךְ הַסְּנֶ֗ה וַיֹּ֛אמֶר מֹשֶׁ֥ה מֹשֶׁ֖ה וַיֹּ֥אמֶר הִנֵּֽנִי׃",
+  "en": "When Adonoy saw that [Moshe] turned aside to see, Elohim called to him from the midst of the thorn-bush, and said, “Moshe, Moshe.’” He [Moshe] said, “Here I am.”"
+ },
+ "Exodus 3:5": {
+  "he": "וַיֹּ֖אמֶר אַל־תִּקְרַ֣ב הֲלֹ֑ם שַׁל־נְעָלֶ֙יךָ֙ מֵעַ֣ל רַגְלֶ֔יךָ כִּ֣י הַמָּק֗וֹם אֲשֶׁ֤ר אַתָּה֙ עוֹמֵ֣ד עָלָ֔יו אַדְמַת־קֹ֖דֶשׁ הֽוּא׃",
+  "en": "He [God] said, “Do not come any closer. Take your shoes off your feet, because the place upon which you are standing is holy ground.”"
+ },
+ "Exodus 3:6": {
+  "he": "וַיֹּ֗אמֶר אָנֹכִי֙ אֱלֹהֵ֣י אָבִ֔יךָ אֱלֹהֵ֧י אַבְרָהָ֛ם אֱלֹהֵ֥י יִצְחָ֖ק וֵאלֹהֵ֣י יַעֲקֹ֑ב וַיַּסְתֵּ֤ר מֹשֶׁה֙ פָּנָ֔יו כִּ֣י יָרֵ֔א מֵהַבִּ֖יט אֶל־הָאֱלֹהִֽים׃",
+  "en": "He [God] then said, “I am the God of your father, the God of Avraham, the God of Yitzchok, and the God of Yaakov.” Moshe hid his face, for he was afraid to look at Elohim."
+ },
+ "Exodus 3:7": {
+  "he": "וַיֹּ֣אמֶר יְהוָ֔ה רָאֹ֥ה רָאִ֛יתִי אֶת־עֳנִ֥י עַמִּ֖י אֲשֶׁ֣ר בְּמִצְרָ֑יִם וְאֶת־צַעֲקָתָ֤ם שָׁמַ֙עְתִּי֙ מִפְּנֵ֣י נֹֽגְשָׂ֔יו כִּ֥י יָדַ֖עְתִּי אֶת־מַכְאֹבָֽיו׃",
+  "en": "Adonoy said, “I have indeed seen the suffering of My people that are in Egypt. I have heard how they cry out because [of the harshness] of their slave-masters, and I am aware of their pain."
+ },
+ "Exodus 3:8": {
+  "he": "וָאֵרֵ֞ד לְהַצִּיל֣וֹ ׀ מִיַּ֣ד מִצְרַ֗יִם וּֽלְהַעֲלֹתוֹ֮ מִן־הָאָ֣רֶץ הַהִוא֒ אֶל־אֶ֤רֶץ טוֹבָה֙ וּרְחָבָ֔ה אֶל־אֶ֛רֶץ זָבַ֥ת חָלָ֖ב וּדְבָ֑שׁ אֶל־מְק֤וֹם הַֽכְּנַעֲנִי֙ וְהַ֣חִתִּ֔י וְהָֽאֱמֹרִי֙ וְהַפְּרִזִּ֔י וְהַחִוִּ֖י וְהַיְבוּסִֽי׃",
+  "en": "I have descended to free them from the hand of Egypt, and to bring them up from that land to a good, spacious land, to a land flowing with milk and honey; to the territory of the Canaanites, the Chittites, the Emorites, the Perizites, the Chivites and the Yevusites."
+ },
+ "Exodus 3:9": {
+  "he": "וְעַתָּ֕ה הִנֵּ֛ה צַעֲקַ֥ת בְּנֵי־יִשְׂרָאֵ֖ל בָּ֣אָה אֵלָ֑י וְגַם־רָאִ֙יתִי֙ אֶת־הַלַּ֔חַץ אֲשֶׁ֥ר מִצְרַ֖יִם לֹחֲצִ֥ים אֹתָֽם׃",
+  "en": "Now, behold, the cry of the B’nei Yisrael has come to Me. I have also seen the oppression with which the Egyptians oppress them."
+ },
+ "Exodus 3:10": {
+  "he": "וְעַתָּ֣ה לְכָ֔ה וְאֶֽשְׁלָחֲךָ֖ אֶל־פַּרְעֹ֑ה וְהוֹצֵ֛א אֶת־עַמִּ֥י בְנֵֽי־יִשְׂרָאֵ֖ל מִמִּצְרָֽיִם׃",
+  "en": "Now go. I am sending you to Pharaoh, and you will bring My people, the B’nei Yisrael, out of Egypt.”"
+ },
+ "Exodus 3:11": {
+  "he": "וַיֹּ֤אמֶר מֹשֶׁה֙ אֶל־הָ֣אֱלֹהִ֔ים מִ֣י אָנֹ֔כִי כִּ֥י אֵלֵ֖ךְ אֶל־פַּרְעֹ֑ה וְכִ֥י אוֹצִ֛יא אֶת־בְּנֵ֥י יִשְׂרָאֵ֖ל מִמִּצְרָֽיִם׃",
+  "en": "Moshe said to Elohim, “Who am I that I should go to Pharaoh? Am I able to bring the B’nei Yisrael out of Egypt?”"
+ },
+ "Exodus 3:12": {
+  "he": "וַיֹּ֙אמֶר֙ כִּֽי־אֶֽהְיֶ֣ה עִמָּ֔ךְ וְזֶה־לְּךָ֣ הָא֔וֹת כִּ֥י אָנֹכִ֖י שְׁלַחְתִּ֑יךָ בְּהוֹצִֽיאֲךָ֤ אֶת־הָעָם֙ מִמִּצְרַ֔יִם תַּֽעַבְדוּן֙ אֶת־הָ֣אֱלֹהִ֔ים עַ֖ל הָהָ֥ר הַזֶּֽה׃",
+  "en": "He [God] said, “Because I will be with you. This will be the proof that I have sent you—when you bring the people out of Egypt—you will serve Elohim on this mountain.”"
+ },
+ "Exodus 3:13": {
+  "he": "וַיֹּ֨אמֶר מֹשֶׁ֜ה אֶל־הָֽאֱלֹהִ֗ים הִנֵּ֨ה אָנֹכִ֣י בָא֮ אֶל־בְּנֵ֣י יִשְׂרָאֵל֒ וְאָמַרְתִּ֣י לָהֶ֔ם אֱלֹהֵ֥י אֲבוֹתֵיכֶ֖ם שְׁלָחַ֣נִי אֲלֵיכֶ֑ם וְאָֽמְרוּ־לִ֣י מַה־שְּׁמ֔וֹ מָ֥ה אֹמַ֖ר אֲלֵהֶֽם׃",
+  "en": "Moshe said to Elohim, “Behold, when I come to the B’nei Yisrael and say to them, ‘The God of your fathers sent me to you,’ they will say to me, ‘What is His name?’ What shall I say to them?”"
+ },
+ "Exodus 3:14": {
+  "he": "וַיֹּ֤אמֶר אֱלֹהִים֙ אֶל־מֹשֶׁ֔ה אֶֽהְיֶ֖ה אֲשֶׁ֣ר אֶֽהְיֶ֑ה וַיֹּ֗אמֶר כֹּ֤ה תֹאמַר֙ לִבְנֵ֣י יִשְׂרָאֵ֔ל אֶֽהְיֶ֖ה שְׁלָחַ֥נִי אֲלֵיכֶֽם׃",
+  "en": "Elohim said to Moshe, “Eh’yeh Asher Eh’yeh;” and He said, “This is what you must say to the B’nei Yisrael, ‘Eh’yeh sent me to you.’”"
+ },
+ "Exodus 3:15": {
+  "he": "וַיֹּאמֶר֩ ע֨וֹד אֱלֹהִ֜ים אֶל־מֹשֶׁ֗ה כֹּֽה־תֹאמַר֮ אֶל־בְּנֵ֣י יִשְׂרָאֵל֒ יְהוָ֞ה אֱלֹהֵ֣י אֲבֹתֵיכֶ֗ם אֱלֹהֵ֨י אַבְרָהָ֜ם אֱלֹהֵ֥י יִצְחָ֛ק וֵאלֹהֵ֥י יַעֲקֹ֖ב שְׁלָחַ֣נִי אֲלֵיכֶ֑ם זֶה־שְּׁמִ֣י לְעֹלָ֔ם וְזֶ֥ה זִכְרִ֖י לְדֹ֥ר דֹּֽר׃",
+  "en": "Elohim continued talking to Moshe, “This is what you must say to the B’nei Yisrael, ‘Adonoy, the God of your fathers, the God of Avraham, the God of Yitzchok, and the God of Yaakov, sent me to you. This is My eternal Name, and this is how I am to be mentioned for all generations.’”"
+ },
+ "Exodus 7:14": {
+  "he": "וַיֹּ֤אמֶר יְהוָה֙ אֶל־מֹשֶׁ֔ה כָּבֵ֖ד לֵ֣ב פַּרְעֹ֑ה מֵאֵ֖ן לְשַׁלַּ֥ח הָעָֽם׃",
+  "en": "Adonoy said to Moshe, “Pharaoh’s heart is heavy [unmoved]. He refuses to let the people go."
+ },
+ "Exodus 7:15": {
+  "he": "לֵ֣ךְ אֶל־פַּרְעֹ֞ה בַּבֹּ֗קֶר הִנֵּה֙ יֹצֵ֣א הַמַּ֔יְמָה וְנִצַּבְתָּ֥ לִקְרָאת֖וֹ עַל־שְׂפַ֣ת הַיְאֹ֑ר וְהַמַּטֶּ֛ה אֲשֶׁר־נֶהְפַּ֥ךְ לְנָחָ֖שׁ תִּקַּ֥ח בְּיָדֶֽךָ׃",
+  "en": "Go to Pharaoh in the morning when he goes out to the water, and stand there to meet him by the bank of the river. The rod that was turned into a snake, take in your hand."
+ },
+ "Exodus 7:16": {
+  "he": "וְאָמַרְתָּ֣ אֵלָ֗יו יְהוָ֞ה אֱלֹהֵ֤י הָעִבְרִים֙ שְׁלָחַ֤נִי אֵלֶ֙יךָ֙ לֵאמֹ֔ר שַׁלַּח֙ אֶת־עַמִּ֔י וְיַֽעַבְדֻ֖נִי בַּמִּדְבָּ֑ר וְהִנֵּ֥ה לֹא־שָׁמַ֖עְתָּ עַד־כֹּֽה׃",
+  "en": "Say to him, “Adonoy, God of the Hebrews, sent me to you to say [to you], ‘Send out My people that they may worship Me in the wilderness. Behold, thus far you have not listened."
+ },
+ "Exodus 7:17": {
+  "he": "כֹּ֚ה אָמַ֣ר יְהוָ֔ה בְּזֹ֣את תֵּדַ֔ע כִּ֖י אֲנִ֣י יְהוָ֑ה הִנֵּ֨ה אָנֹכִ֜י מַכֶּ֣ה ׀ בַּמַּטֶּ֣ה אֲשֶׁר־בְּיָדִ֗י עַל־הַמַּ֛יִם אֲשֶׁ֥ר בַּיְאֹ֖ר וְנֶהֶפְכ֥וּ לְדָֽם׃",
+  "en": "This is what Adonoy has said, ‘By this you will know that I am Adonoy. Behold, with the rod that is in my hand, I will strike the water of the river and it will turn into blood."
+ },
+ "Exodus 7:18": {
+  "he": "וְהַדָּגָ֧ה אֲשֶׁר־בַּיְאֹ֛ר תָּמ֖וּת וּבָאַ֣שׁ הַיְאֹ֑ר וְנִלְא֣וּ מִצְרַ֔יִם לִשְׁתּ֥וֹת מַ֖יִם מִן־הַיְאֹֽר׃ (ס)",
+  "en": "The fish that is in the river will die, and the river will become polluted. The Egyptians will weary themselves [trying to purify] drinking water from the river.’”"
+ },
+ "Exodus 7:19": {
+  "he": "וַיֹּ֨אמֶר יְהוָ֜ה אֶל־מֹשֶׁ֗ה אֱמֹ֣ר אֶֽל־אַהֲרֹ֡ן קַ֣ח מַטְּךָ֣ וּנְטֵֽה־יָדְךָ֩ עַל־מֵימֵ֨י מִצְרַ֜יִם עַֽל־נַהֲרֹתָ֣ם ׀ עַל־יְאֹרֵיהֶ֣ם וְעַל־אַגְמֵיהֶ֗ם וְעַ֛ל כָּל־מִקְוֵ֥ה מֵימֵיהֶ֖ם וְיִֽהְיוּ־דָ֑ם וְהָ֤יָה דָם֙ בְּכָל־אֶ֣רֶץ מִצְרַ֔יִם וּבָעֵצִ֖ים וּבָאֲבָנִֽים׃",
+  "en": "Adonoy said to Moshe, “Say to Aharon, ‘Take your rod and extend your hand over the waters of Egypt—over their rivers, over their canals, over their lakes, and over every place where their water is gathered, and it [the water] will become blood. There will be blood throughout all the land of Egypt, [even] in [vessels] of wood and [vessels] of stone.”"
+ },
+ "Exodus 7:20": {
+  "he": "וַיַּֽעֲשׂוּ־כֵן֩ מֹשֶׁ֨ה וְאַהֲרֹ֜ן כַּאֲשֶׁ֣ר ׀ צִוָּ֣ה יְהוָ֗ה וַיָּ֤רֶם בַּמַּטֶּה֙ וַיַּ֤ךְ אֶת־הַמַּ֙יִם֙ אֲשֶׁ֣ר בַּיְאֹ֔ר לְעֵינֵ֣י פַרְעֹ֔ה וּלְעֵינֵ֖י עֲבָדָ֑יו וַיֵּהָֽפְכ֛וּ כָּל־הַמַּ֥יִם אֲשֶׁר־בַּיְאֹ֖ר לְדָֽם׃",
+  "en": "Moshe and Aharon did exactly as Adonoy commanded them. He [Aharon] lifted the rod and struck the water in the river before the eyes of Pharaoh and before the eyes of his [Pharaoh’s] servants, and all the water of the river turned into blood."
+ },
+ "Exodus 7:21": {
+  "he": "וְהַדָּגָ֨ה אֲשֶׁר־בַּיְאֹ֥ר מֵ֙תָה֙ וַיִּבְאַ֣שׁ הַיְאֹ֔ר וְלֹא־יָכְל֣וּ מִצְרַ֔יִם לִשְׁתּ֥וֹת מַ֖יִם מִן־הַיְאֹ֑ר וַיְהִ֥י הַדָּ֖ם בְּכָל־אֶ֥רֶץ מִצְרָֽיִם׃",
+  "en": "The fish that were in the river died, and the river became so polluted that the Egyptians were unable to drink the water from the river. There was blood throughout all the land of Egypt."
+ },
+ "Exodus 7:22": {
+  "he": "וַיַּֽעֲשׂוּ־כֵ֛ן חַרְטֻמֵּ֥י מִצְרַ֖יִם בְּלָטֵיהֶ֑ם וַיֶּחֱזַ֤ק לֵב־פַּרְעֹה֙ וְלֹא־שָׁמַ֣ע אֲלֵהֶ֔ם כַּאֲשֶׁ֖ר דִּבֶּ֥ר יְהוָֽה׃",
+  "en": "The sorcerers of Egypt did likewise with their magic art. Pharaoh’s heart remained hardened and he did not listen to them, just as Adonoy had spoken."
+ },
+ "Exodus 7:23": {
+  "he": "וַיִּ֣פֶן פַּרְעֹ֔ה וַיָּבֹ֖א אֶל־בֵּית֑וֹ וְלֹא־שָׁ֥ת לִבּ֖וֹ גַּם־לָזֹֽאת׃",
+  "en": "Pharaoh turned and went into his house, and paid no attention even to this [miracle]."
+ },
+ "Exodus 7:24": {
+  "he": "וַיַּחְפְּר֧וּ כָל־מִצְרַ֛יִם סְבִיבֹ֥ת הַיְאֹ֖ר מַ֣יִם לִשְׁתּ֑וֹת כִּ֣י לֹ֤א יָֽכְלוּ֙ לִשְׁתֹּ֔ת מִמֵּימֵ֖י הַיְאֹֽר׃",
+  "en": "The Egyptians dug around the river for water to drink, for they could not drink from the waters of the river."
+ },
+ "Exodus 7:25": {
+  "he": "וַיִּמָּלֵ֖א שִׁבְעַ֣ת יָמִ֑ים אַחֲרֵ֥י הַכּוֹת־יְהוָ֖ה אֶת־הַיְאֹֽר׃ (פ)",
+  "en": "Seven full days [passed] after Adonoy had struck the river."
+ },
+ "Exodus 12:29": {
+  "he": "וַיְהִ֣י ׀ בַּחֲצִ֣י הַלַּ֗יְלָה וַֽיהוָה֮ הִכָּ֣ה כָל־בְּכוֹר֮ בְּאֶ֣רֶץ מִצְרַיִם֒ מִבְּכֹ֤ר פַּרְעֹה֙ הַיֹּשֵׁ֣ב עַל־כִּסְא֔וֹ עַ֚ד בְּכ֣וֹר הַשְּׁבִ֔י אֲשֶׁ֖ר בְּבֵ֣ית הַבּ֑וֹר וְכֹ֖ל בְּכ֥וֹר בְּהֵמָֽה׃",
+  "en": "It was [exactly] midnight and Adonoy struck down [killed] every first-born son in the land of Egypt, from the first-born son of Pharaoh sitting on his throne, to the first-born son of the captive [prisoner] who was in the dungeon, as well as every first-born animal."
+ },
+ "Exodus 12:30": {
+  "he": "וַיָּ֨קָם פַּרְעֹ֜ה לַ֗יְלָה ה֤וּא וְכָל־עֲבָדָיו֙ וְכָל־מִצְרַ֔יִם וַתְּהִ֛י צְעָקָ֥ה גְדֹלָ֖ה בְּמִצְרָ֑יִם כִּֽי־אֵ֣ין בַּ֔יִת אֲשֶׁ֥ר אֵֽין־שָׁ֖ם מֵֽת׃",
+  "en": "Pharaoh arose at night, he and all his servants and all the Egyptians, and there was a great cry in Egypt, for there was no house where there were no dead."
+ },
+ "Exodus 12:31": {
+  "he": "וַיִּקְרָא֩ לְמֹשֶׁ֨ה וּֽלְאַהֲרֹ֜ן לַ֗יְלָה וַיֹּ֙אמֶר֙ ק֤וּמוּ צְּאוּ֙ מִתּ֣וֹךְ עַמִּ֔י גַּם־אַתֶּ֖ם גַּם־בְּנֵ֣י יִשְׂרָאֵ֑ל וּלְכ֛וּ עִבְד֥וּ אֶת־יְהוָ֖ה כְּדַבֶּרְכֶֽם׃",
+  "en": "[Pharaoh] called for Moshe and Aharon that night and said, “Set out! Get out from among my people, both you and the B’nei Yisrael. Go worship Adonoy as you have said [requested]."
+ },
+ "Exodus 12:32": {
+  "he": "גַּם־צֹאנְכֶ֨ם גַּם־בְּקַרְכֶ֥ם קְח֛וּ כַּאֲשֶׁ֥ר דִּבַּרְתֶּ֖ם וָלֵ֑כוּ וּבֵֽרַכְתֶּ֖ם גַּם־אֹתִֽי׃",
+  "en": "Take your sheep and cattle too, as you have said and go; bless me too."
+ },
+ "Exodus 12:33": {
+  "he": "וַתֶּחֱזַ֤ק מִצְרַ֙יִם֙ עַל־הָעָ֔ם לְמַהֵ֖ר לְשַׁלְּחָ֣ם מִן־הָאָ֑רֶץ כִּ֥י אָמְר֖וּ כֻּלָּ֥נוּ מֵתִֽים׃",
+  "en": "The Egyptians pressed the people to hurry them—to send them out of the land, for they said, “We are all dead men.”"
+ },
+ "Exodus 12:34": {
+  "he": "וַיִּשָּׂ֥א הָעָ֛ם אֶת־בְּצֵק֖וֹ טֶ֣רֶם יֶחְמָ֑ץ מִשְׁאֲרֹתָ֛ם צְרֻרֹ֥ת בְּשִׂמְלֹתָ֖ם עַל־שִׁכְמָֽם׃",
+  "en": "The people took their dough before it was leavened. Their leftovers were wrapped in their clothing, [and carried] on their shoulders."
+ },
+ "Exodus 12:35": {
+  "he": "וּבְנֵי־יִשְׂרָאֵ֥ל עָשׂ֖וּ כִּדְבַ֣ר מֹשֶׁ֑ה וַֽיִּשְׁאֲלוּ֙ מִמִּצְרַ֔יִם כְּלֵי־כֶ֛סֶף וּכְלֵ֥י זָהָ֖ב וּשְׂמָלֹֽת׃",
+  "en": "The B’nei Yisrael did as Moshe said, and they requested of the Egyptians silver articles and gold articles and clothing."
+ },
+ "Exodus 12:36": {
+  "he": "וַֽיהוָ֞ה נָתַ֨ן אֶת־חֵ֥ן הָעָ֛ם בְּעֵינֵ֥י מִצְרַ֖יִם וַיַּשְׁאִל֑וּם וַֽיְנַצְּל֖וּ אֶת־מִצְרָֽיִם׃ (פ)",
+  "en": "Adonoy granted the people favor in the eyes of the Egyptians, and they granted their request. They [B’nei Yisrael thus] drained Egypt of its wealth."
+ },
+ "Exodus 14:10": {
+  "he": "וּפַרְעֹ֖ה הִקְרִ֑יב וַיִּשְׂאוּ֩ בְנֵֽי־יִשְׂרָאֵ֨ל אֶת־עֵינֵיהֶ֜ם וְהִנֵּ֥ה מִצְרַ֣יִם ׀ נֹסֵ֣עַ אַחֲרֵיהֶ֗ם וַיִּֽירְאוּ֙ מְאֹ֔ד וַיִּצְעֲק֥וּ בְנֵֽי־יִשְׂרָאֵ֖ל אֶל־יְהוָֽה׃",
+  "en": "Pharaoh drew near, and the B’nei Yisrael looked up, and beheld the Egyptians coming after them. They were very frightened, and the B’nei Yisrael cried out to Adonoy."
+ },
+ "Exodus 14:11": {
+  "he": "וַיֹּאמְרוּ֮ אֶל־מֹשֶׁה֒ הַֽמִבְּלִ֤י אֵין־קְבָרִים֙ בְּמִצְרַ֔יִם לְקַחְתָּ֖נוּ לָמ֣וּת בַּמִּדְבָּ֑ר מַה־זֹּאת֙ עָשִׂ֣יתָ לָּ֔נוּ לְהוֹצִיאָ֖נוּ מִמִּצְרָֽיִם׃",
+  "en": "They said to Moshe, “Were there not enough graves in Egypt that you took us out to die in the desert? What have you done to us, bringing us out of Egypt?"
+ },
+ "Exodus 14:12": {
+  "he": "הֲלֹא־זֶ֣ה הַדָּבָ֗ר אֲשֶׁר֩ דִּבַּ֨רְנוּ אֵלֶ֤יךָ בְמִצְרַ֙יִם֙ לֵאמֹ֔ר חֲדַ֥ל מִמֶּ֖נּוּ וְנַֽעַבְדָ֣ה אֶת־מִצְרָ֑יִם כִּ֣י ט֥וֹב לָ֙נוּ֙ עֲבֹ֣ד אֶת־מִצְרַ֔יִם מִמֻּתֵ֖נוּ בַּמִּדְבָּֽר׃",
+  "en": "This is the [exact] thing that we told you in Egypt saying, ‘Leave us alone and let us serve the Egyptians.’ It would have been better for us to serve the Egyptians than we should die in the desert.”"
+ },
+ "Exodus 14:13": {
+  "he": "וַיֹּ֨אמֶר מֹשֶׁ֣ה אֶל־הָעָם֮ אַל־תִּירָאוּ֒ הִֽתְיַצְב֗וּ וּרְאוּ֙ אֶת־יְשׁוּעַ֣ת יְהוָ֔ה אֲשֶׁר־יַעֲשֶׂ֥ה לָכֶ֖ם הַיּ֑וֹם כִּ֗י אֲשֶׁ֨ר רְאִיתֶ֤ם אֶת־מִצְרַ֙יִם֙ הַיּ֔וֹם לֹ֥א תֹסִ֛יפוּ לִרְאֹתָ֥ם ע֖וֹד עַד־עוֹלָֽם׃",
+  "en": "Moshe said to the people, “Do not be afraid, stand firm and you will see the deliverance of Adonoy, which He will perform for you this day, for the Egyptians you have seen this day you will never again see them, even to eternity."
+ },
+ "Exodus 14:14": {
+  "he": "יְהוָ֖ה יִלָּחֵ֣ם לָכֶ֑ם וְאַתֶּ֖ם תַּחֲרִישֽׁוּן׃ (פ)",
+  "en": "Adonoy will fight for you, and you [must] remain silent."
+ },
+ "Exodus 14:15": {
+  "he": "וַיֹּ֤אמֶר יְהוָה֙ אֶל־מֹשֶׁ֔ה מַה־תִּצְעַ֖ק אֵלָ֑י דַּבֵּ֥ר אֶל־בְּנֵי־יִשְׂרָאֵ֖ל וְיִסָּֽעוּ׃",
+  "en": "Adonoy said to Moshe, “Why do you cry to Me? Speak to the B’nei Yisrael and let them move on."
+ },
+ "Exodus 14:16": {
+  "he": "וְאַתָּ֞ה הָרֵ֣ם אֶֽת־מַטְּךָ֗ וּנְטֵ֧ה אֶת־יָדְךָ֛ עַל־הַיָּ֖ם וּבְקָעֵ֑הוּ וְיָבֹ֧אוּ בְנֵֽי־יִשְׂרָאֵ֛ל בְּת֥וֹךְ הַיָּ֖ם בַּיַּבָּשָֽׁה׃",
+  "en": "And you [do as follows], raise your staff and extend your hand over the sea and split it. The B’nei Yisrael will then come [across] in the midst of the sea on dry land."
+ },
+ "Exodus 14:17": {
+  "he": "וַאֲנִ֗י הִנְנִ֤י מְחַזֵּק֙ אֶת־לֵ֣ב מִצְרַ֔יִם וְיָבֹ֖אוּ אַחֲרֵיהֶ֑ם וְאִכָּבְדָ֤ה בְּפַרְעֹה֙ וּבְכָל־חֵיל֔וֹ בְּרִכְבּ֖וֹ וּבְפָרָשָֽׁיו׃",
+  "en": "I will harden the heart of the Egyptians and they will follow after them. I will be glorified through Pharaoh and his entire army, his chariots and his cavalry."
+ },
+ "Exodus 14:18": {
+  "he": "וְיָדְע֥וּ מִצְרַ֖יִם כִּי־אֲנִ֣י יְהוָ֑ה בְּהִכָּבְדִ֣י בְּפַרְעֹ֔ה בְּרִכְבּ֖וֹ וּבְפָרָשָֽׁיו׃",
+  "en": "The Egyptians will know that I am Adonoy when I am glorified through Pharaoh, his chariots and cavalry."
+ },
+ "Exodus 14:19": {
+  "he": "וַיִּסַּ֞ע מַלְאַ֣ךְ הָאֱלֹהִ֗ים הַהֹלֵךְ֙ לִפְנֵי֙ מַחֲנֵ֣ה יִשְׂרָאֵ֔ל וַיֵּ֖לֶךְ מֵאַחֲרֵיהֶ֑ם וַיִּסַּ֞ע עַמּ֤וּד הֶֽעָנָן֙ מִפְּנֵיהֶ֔ם וַיַּֽעֲמֹ֖ד מֵאַחֲרֵיהֶֽם׃",
+  "en": "The angel of Elohim moved [from its position] when it traveled in front of the camp of Israel, and went behind them. The pillar of cloud moved from in front of them and it stood behind them."
+ },
+ "Exodus 14:20": {
+  "he": "וַיָּבֹ֞א בֵּ֣ין ׀ מַחֲנֵ֣ה מִצְרַ֗יִם וּבֵין֙ מַחֲנֵ֣ה יִשְׂרָאֵ֔ל וַיְהִ֤י הֶֽעָנָן֙ וְהַחֹ֔שֶׁךְ וַיָּ֖אֶר אֶת־הַלָּ֑יְלָה וְלֹא־קָרַ֥ב זֶ֛ה אֶל־זֶ֖ה כָּל־הַלָּֽיְלָה׃",
+  "en": "It came between the Egyptian camp and the camp of Yisrael. There was the cloud and darkness [for the Egyptians] and [the pillar of fire] lit up the night. The camps did not approach each other all that night."
+ },
+ "Exodus 14:21": {
+  "he": "וַיֵּ֨ט מֹשֶׁ֣ה אֶת־יָדוֹ֮ עַל־הַיָּם֒ וַיּ֣וֹלֶךְ יְהוָ֣ה ׀ אֶת־הַ֠יָּם בְּר֨וּחַ קָדִ֤ים עַזָּה֙ כָּל־הַלַּ֔יְלָה וַיָּ֥שֶׂם אֶת־הַיָּ֖ם לֶחָרָבָ֑ה וַיִּבָּקְע֖וּ הַמָּֽיִם׃",
+  "en": "Moshe extended his hand over the sea and Adonoy turned back the sea with a strong east wind [blowing] all through the night. He made the sea into dry land, and the waters were divided."
+ },
+ "Exodus 14:22": {
+  "he": "וַיָּבֹ֧אוּ בְנֵֽי־יִשְׂרָאֵ֛ל בְּת֥וֹךְ הַיָּ֖ם בַּיַּבָּשָׁ֑ה וְהַמַּ֤יִם לָהֶם֙ חֹמָ֔ה מִֽימִינָ֖ם וּמִשְּׂמֹאלָֽם׃",
+  "en": "The B’nei Yisrael went into the midst of the sea on dry land. The waters were like a wall to them, to their right and to their left."
+ },
+ "Exodus 14:23": {
+  "he": "וַיִּרְדְּפ֤וּ מִצְרַ֙יִם֙ וַיָּבֹ֣אוּ אַחֲרֵיהֶ֔ם כֹּ֚ל ס֣וּס פַּרְעֹ֔ה רִכְבּ֖וֹ וּפָרָשָׁ֑יו אֶל־תּ֖וֹךְ הַיָּֽם׃",
+  "en": "The Egyptians pursued and followed them—all of Pharaoh’s horses, his chariots and his cavalry—into the middle of the sea."
+ },
+ "Exodus 14:24": {
+  "he": "וַֽיְהִי֙ בְּאַשְׁמֹ֣רֶת הַבֹּ֔קֶר וַיַּשְׁקֵ֤ף יְהוָה֙ אֶל־מַחֲנֵ֣ה מִצְרַ֔יִם בְּעַמּ֥וּד אֵ֖שׁ וְעָנָ֑ן וַיָּ֕הָם אֵ֖ת מַחֲנֵ֥ה מִצְרָֽיִם׃",
+  "en": "It was the morning watch [the end of the night] Adonoy gazed down at the Egyptians camp through the pillar of fire and cloud, and He caused panic in the Egyptian camp."
+ },
+ "Exodus 14:25": {
+  "he": "וַיָּ֗סַר אֵ֚ת אֹפַ֣ן מַרְכְּבֹתָ֔יו וַֽיְנַהֲגֵ֖הוּ בִּכְבֵדֻ֑ת וַיֹּ֣אמֶר מִצְרַ֗יִם אָנ֙וּסָה֙ מִפְּנֵ֣י יִשְׂרָאֵ֔ל כִּ֣י יְהוָ֔ה נִלְחָ֥ם לָהֶ֖ם בְּמִצְרָֽיִם׃ (פ)",
+  "en": "He removed the wheels of their chariots and made them move heavily [clumsily]. The Egyptians said, “Let us flee the [B’nei] Yisrael, for Adonoy is fighting for them against Egypt.”"
+ },
+ "Exodus 14:26": {
+  "he": "וַיֹּ֤אמֶר יְהוָה֙ אֶל־מֹשֶׁ֔ה נְטֵ֥ה אֶת־יָדְךָ֖ עַל־הַיָּ֑ם וְיָשֻׁ֤בוּ הַמַּ֙יִם֙ עַל־מִצְרַ֔יִם עַל־רִכְבּ֖וֹ וְעַל־פָּרָשָֽׁיו׃",
+  "en": "Adonoy said to Moshe, “Extend your hand over the sea, and the water will come back over the Egyptians, [over] their chariots and their cavalry.”"
+ },
+ "Exodus 14:27": {
+  "he": "וַיֵּט֩ מֹשֶׁ֨ה אֶת־יָד֜וֹ עַל־הַיָּ֗ם וַיָּ֨שָׁב הַיָּ֜ם לִפְנ֥וֹת בֹּ֙קֶר֙ לְאֵ֣יתָנ֔וֹ וּמִצְרַ֖יִם נָסִ֣ים לִקְרָאת֑וֹ וַיְנַעֵ֧ר יְהוָ֛ה אֶת־מִצְרַ֖יִם בְּת֥וֹךְ הַיָּֽם׃",
+  "en": "Moshe extended his hand over the sea, and, toward morning, the sea returned to its strength while the Egyptians were fleeing toward it. Adonoy overturned the Egyptians in the midst of the sea."
+ },
+ "Exodus 14:28": {
+  "he": "וַיָּשֻׁ֣בוּ הַמַּ֗יִם וַיְכַסּ֤וּ אֶת־הָרֶ֙כֶב֙ וְאֶת־הַפָּ֣רָשִׁ֔ים לְכֹל֙ חֵ֣יל פַּרְעֹ֔ה הַבָּאִ֥ים אַחֲרֵיהֶ֖ם בַּיָּ֑ם לֹֽא־נִשְׁאַ֥ר בָּהֶ֖ם עַד־אֶחָֽד׃",
+  "en": "The waters returned and covered the chariots, and the cavalry, including Pharaoh’s entire army which had followed them into the sea. Not one of them remained [alive]."
+ },
+ "Exodus 14:29": {
+  "he": "וּבְנֵ֧י יִשְׂרָאֵ֛ל הָלְכ֥וּ בַיַּבָּשָׁ֖ה בְּת֣וֹךְ הַיָּ֑ם וְהַמַּ֤יִם לָהֶם֙ חֹמָ֔ה מִֽימִינָ֖ם וּמִשְּׂמֹאלָֽם׃",
+  "en": "The B’nei Yisrael walked on dry land in the midst of the sea. For them the waters were a wall to their right and to their left."
+ },
+ "Exodus 14:30": {
+  "he": "וַיּ֨וֹשַׁע יְהוָ֜ה בַּיּ֥וֹם הַה֛וּא אֶת־יִשְׂרָאֵ֖ל מִיַּ֣ד מִצְרָ֑יִם וַיַּ֤רְא יִשְׂרָאֵל֙ אֶת־מִצְרַ֔יִם מֵ֖ת עַל־שְׂפַ֥ת הַיָּֽם׃",
+  "en": "On that day Adonoy delivered [B’nei] Yisrael from the hand of Egypt. [B’nei] Yisrael saw the Egyptians dead on the seashore."
+ },
+ "Exodus 14:31": {
+  "he": "וַיַּ֨רְא יִשְׂרָאֵ֜ל אֶת־הַיָּ֣ד הַגְּדֹלָ֗ה אֲשֶׁ֨ר עָשָׂ֤ה יְהוָה֙ בְּמִצְרַ֔יִם וַיִּֽירְא֥וּ הָעָ֖ם אֶת־יְהוָ֑ה וַיַּֽאֲמִ֙ינוּ֙ בַּֽיהוָ֔ה וּבְמֹשֶׁ֖ה עַבְדּֽוֹ׃ (פ)",
+  "en": "[B’nei] Yisrael saw the great hand which Adonoy wielded against Egypt. The people feared Adonoy, and believed in Adonoy and [that] Moshe [was] His servant."
+ }
+}

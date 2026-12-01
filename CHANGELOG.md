@@ -12,6 +12,13 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   already finished shows its checks.
 
 ### Added
+- Bible stories for readers starting on biblical Hebrew: four sets on the Tanakh shelf,
+  53 passages of 4 to 14 verses from stories most readers know from English. They are
+  the Exodus and David and Goliath; the garden of Eden, Cain and Abel, the creation,
+  the flood and Babel; Joseph and his brothers; and Ruth and Jonah. Each passage has its
+  book's own English beside it and a line naming a word or two to notice. The sets go
+  easiest first by targum's own count: the share of words among the Tanakh's 480
+  commonest lemmas or met in a story before (targum-internal#772).
 - The Gemara, pointed: an amud of the Bavli is read from Sefaria's William Davidson
   Edition as `sefaria:arc:Shabbat 31a:5-9`, the Vocalized Aramaic beside Steinsaltz's
   English, segment for segment, headed by its page as a printed Gemara names it
