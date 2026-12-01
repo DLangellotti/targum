@@ -4613,6 +4613,10 @@ test prints what it still owes on every run, and past the review date it fails u
 read-through is on record (and the entry comes out) or this line is renewed with a new
 date.
 
+Renewed 2026-12-01 to **2026-12-31**: the refocus on Jewish studies (targum-internal#760)
+hides Russian as a language to learn, so its read-through is not this month's work. The
+badge is reviewed again when the card that hides it (#760, child 2) lands.
+
 ### The scale reads by name and colour — 2026-10-21
 
 A beta reader, 2026-10-21, on the word card's 1 · 2 · 3 · known: "for rating how you know

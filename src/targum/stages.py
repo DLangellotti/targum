@@ -286,7 +286,7 @@ KEPT: dict[str, Kept] = {
     "ru": Kept(
         stage=Stage.alpha,
         since=date(2026, 10, 21),
-        review=date(2026, 11, 30),
+        review=date(2026, 12, 31),
         why=(
             'design.md §12, "Russian wears Alpha while its read-through is done" '
             "(David, 2026-10-21): short only of the read-through of ten texts on record."
