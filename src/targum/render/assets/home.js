@@ -151,6 +151,17 @@
      "… – ויקיחדשות" where the Library says the headline (#695). Only these names: a
      title that merely ends in a dash and a word is left as it is. */
   var SITE_NAMES = ["ויקיחדשות", "ויקיפדיה", "Wikinews", "Wikipedia", "Викиновости", "Википедия"];
+  // What a card calls a text: the catalogue's name for it, in the page's language,
+  // where the shelf names it — "Rabbi Akiva and his wife (Ketubot 62b:15–63a:1)" rather
+  // than the citation the copy was built under (targum-internal#777); else its own title.
+  function cardName(reader) {
+    var ui = (document.documentElement.lang || "en").split("-")[0];
+    var named = (reader.named && reader.named[ui]) || reader.english || "";
+    return named
+      ? { text: named, lang: reader.named && reader.named[ui] ? ui : "en" }
+      : { text: withoutSite(reader.title), lang: reader.language };
+  }
+
   function withoutSite(title) {
     var said = String(title || "");
     for (var n = 0; n < SITE_NAMES.length; n++) {
@@ -473,8 +484,8 @@
     var upload = card.reader && !card.reader.entry && !card.reader.shared;
     item.appendChild(tag(what));
 
-    var named = withoutSite(reader.title);
-    link.appendChild(titled(named, reader.language));
+    var named = cardName(reader);
+    link.appendChild(titled(named.text, named.lang));
     item.appendChild(link);
 
     var facts = [];
@@ -513,7 +524,7 @@
     press.setAttribute("aria-hidden", "true");
     item.appendChild(press);
     // The link says the whole of it to a screen reader: what, and where it picks up.
-    link.setAttribute("aria-label", named + " — " + go);
+    link.setAttribute("aria-label", named.text + " — " + go);
     return item;
   }
 
@@ -891,9 +902,10 @@
     }
     what.appendChild(tag(kind));
     var title = el("h2", "welcome-title");
-    title.setAttribute("lang", reader.language || "und");
+    var called = cardName(reader);
+    title.setAttribute("lang", called.lang || "und");
     title.setAttribute("dir", "auto");
-    title.textContent = withoutSite(reader.title);
+    title.textContent = called.text;
     what.appendChild(title);
     var facts = el("span", "welcome-facts");
     if (place.seconds > 0 && medium !== "read") {

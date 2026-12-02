@@ -38,6 +38,11 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   recall, 0.957 and 0.894 on the half held out. The Russian lines are drafts for ling-ru.
 
 ### Fixed
+- Continue and welcome back call a shelf text by the name the shelf gives it, in the
+  page's language: "Rabbi Akiva and his wife (Ketubot 62b:15–63a:1)" where the card
+  read the citation its copy was built under (targum-internal#777, step 1).
+
+### Fixed
 - A Talmud passage that crosses a page is read as one passage. The printer turned the
   page mid-sentence in Rabbi Akiva's story (`עד כמה | קא מדברת`) and in Kamtza and Bar
   Kamtza, and each page turn was a heading and a new page of the reader. A passage cut
