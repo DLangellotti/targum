@@ -12,6 +12,13 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   from the Gemara is headed once, and the segment the turn cut is joined to the one
   before it on both sides alike; a Hebrew segment beside an Aramaic one stays apart. A
   whole amud asked for keeps a heading each.
+- Two texts with one title no longer share a built copy. A catalogue row was built into
+  a folder named after its title, so the five Taanit 23a passages ("תענית כג."), five of
+  Bava Metzia 59b, and thirteen pairs of Russian scenes were each built into one folder,
+  every build over the last: a reader opened one passage's Aramaic beside another's
+  English. A row whose title another text shares is built into a folder of its own;
+  every other row keeps the folder it has. `targum seed` sets the old mixed folders aside
+  beside the shelf, never deleting them, and builds each text again.
 
 ### Removed
 - The chanted Torah and haftarot (PocketTorah) are withdrawn: sources for Jewish texts are

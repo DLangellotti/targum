@@ -6863,6 +6863,13 @@ class Library:
             # other end of it — a folder that already holds one stops showing it.
             reads=sorted(self._reads_of(job.owner) or ()) or None,
             out_root=job.home or self.out,
+            # Its own folder where another catalogue text's title comes to the same one
+            # (`catalogue.own_folder`); otherwise the title names it, as ever.
+            out=(
+                Path(job.home or self.out) / own
+                if entry and (own := catalogue_module.own_folder(entry))
+                else None
+            ),
             gloss=bool(options.get("gloss")),
             # Meanings are bought on the hosted model whatever the prose was bought with:
             # the catalogue is translated on Opus, and its 25k lemmas are cached under
