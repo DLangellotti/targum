@@ -7138,12 +7138,16 @@ def render(
         # (targum-internal#414). One in another language answers to `reads` like a
         # translation: Rashi in English is offered to a reader of English.
         own = segmented.language.split("-")[0]
+        # The Gemara's commentaries are Hebrew beside its Aramaic — Rashi, Tosafot,
+        # Steinsaltz — and are the daf's own as Rashi is the Torah's: a reader of English
+        # who built the daf was handed it with all three taken away (2026-12-02).
+        owned = {own, "he"} if own == "arc" else {own}
         translations = [
             t
             for t in translations
             if t.target_language in reads
             or t.target_language in BESIDE
-            or (is_commentary(t.name) and t.target_language.split("-")[0] == own)
+            or (is_commentary(t.name) and t.target_language.split("-")[0] in owned)
         ]
     # Beside the verse, rather than in the switch, only where there is a translation
     # for them to sit beside: a text carrying Onkelos alone still reads it in the column.
