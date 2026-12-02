@@ -361,7 +361,7 @@ def test_tab_passes_the_search_box_to_the_shelves(browser, page_html) -> None:
     page.focus("#find")
     page.keyboard.press("Tab")
     assert page.locator("#palette").is_hidden()
-    assert page.evaluate("document.activeElement.className") == "lib-door"
+    assert page.evaluate("document.activeElement.matches('.lib-door')")
     # A letter typed still opens the one search.
     page.focus("#find")
     page.keyboard.type("t")

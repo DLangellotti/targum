@@ -1281,7 +1281,13 @@ def test_the_tanakh_map_is_a_door_at_the_head_of_the_hebrew_shelves(tmp_path: Pa
     assert drawn["kindDoors"][0] == {
         "id": "tanakh",
         "href": "/tanakh-map?k=k",
-        "says": ["תנ״ך", "Tanakh map"],
+        # The language's main corpus leads, with its line and Open (Direction B).
+        "says": [
+            "תנ״ך",
+            "Tanakh map",
+            "Every book of the Tanakh, and how much of each you know.",
+            "Open",
+        ],
     }
     assert [door["id"] for door in drawn["kindDoors"]] == ["tanakh", "article", "talk"]
     assert drawn["kindDoors"][1]["href"] == "#see/kind/article"
@@ -2528,7 +2534,7 @@ def test_aramaic_s_doors_are_the_talmud_targumim_prayers_and_daniel(tmp_path: Pa
     by_id = {door["id"]: door for door in drawn["kindDoors"]}
     # The Talmud door opens the whole Bavli at its first amud (#1410).
     assert by_id["talmud"]["href"] == "/daf/Berakhot/2a?k=k"
-    assert by_id["talmud"]["says"] == ["תלמוד", "Talmud", "2 texts"]
+    assert by_id["talmud"]["says"][:3] == ["תלמוד", "Talmud", "2 texts"]
     assert by_id["daniel"]["says"][1:] == ["Daniel", "1 text"]
 
 

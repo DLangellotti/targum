@@ -730,7 +730,7 @@
   function languageDoors(code) {
     if (code === BESIDE_HEBREW) {
       return [
-        { id: "talmud", hebrew: "תלמוד", name: t("library.door.talmud", "Talmud"), holds: isGemara },
+        { id: "talmud", hebrew: "תלמוד", name: t("library.door.talmud", "Talmud"), holds: isGemara, hero: t("library.door.hero.talmud", "The whole Bavli, an amud a page. It opens at Berakhot 2a.") },
         { id: "targumim", hebrew: "תרגומים", name: t("library.door.targumim", "Targumim"), holds: inGroups(TARGUMIM) },
         { id: "prayers", hebrew: "תפילות", name: t("library.door.prayers", "Prayers"), holds: inGroups(["aramaic-prayers"]) },
         { id: "daniel", hebrew: "דניאל", name: t("library.door.daniel", "Daniel"), holds: inGroups(["daniel-stories", "daniel-dreams"]) },
@@ -742,7 +742,7 @@
     if (code === lang.HOME) {
       return [
         // The map is the whole Tanakh's, whatever the shelf holds of it, so it is always a door.
-        { id: "tanakh", href: keyed("/tanakh-map"), hebrew: "תנ״ך", name: t("library.door.tanakh-map-short", "Tanakh map"), holds: behindDoor("tanakh"), always: true },
+        { id: "tanakh", href: keyed("/tanakh-map"), hebrew: "תנ״ך", name: t("library.door.tanakh-map-short", "Tanakh map"), holds: behindDoor("tanakh"), always: true, hero: t("library.door.hero.tanakh", "Every book of the Tanakh, and how much of each you know.") },
         { id: "mishnah", href: "#" + TREE_HASH + "/mishnah", hebrew: "משנה", name: t("library.door.mishnah", "Mishnah"), holds: behindDoor("mishnah") },
         { id: "siddur", href: "#" + TREE_HASH + "/liturgy", hebrew: "סידור", name: t("library.door.siddur", "Siddur"), holds: behindDoor("liturgy") },
         { id: "portions", href: "#" + TREE_HASH + "/portions", hebrew: "פרשת השבוע", name: t("library.door.portion", "Weekly portion"), holds: behindDoor("portions") },
@@ -3354,9 +3354,12 @@
       doorsHost.hidden = !offered.length;
       if (!offered.length) return;
       var list = el("ul", "lib-doors-row");
-      offered.forEach(function (one) {
-        var item = el("li", "lib-door-item");
-        var door = el("a", "lib-door");
+      offered.forEach(function (one, at) {
+        // The language's main corpus leads as the page's one ink block (proposed
+        // 2026-12-02, Direction B): the Tanakh's map for Hebrew, the Bavli for Aramaic.
+        var hero = at === 0 && !!one.hero;
+        var item = el(hero ? "div" : "li", "lib-door-item" + (hero ? " is-hero" : ""));
+        var door = el("a", "lib-door" + (hero ? " lib-hero" : ""));
         door.href = one.href;
         door.setAttribute("data-door", one.id);
         if (one.hebrew) {
@@ -3369,6 +3372,12 @@
         if (one.count) {
           door.appendChild(el("span", "lib-door-holds", tn("library.tally.all", one.count, "{n} text", "{n} texts")));
         }
+        if (hero) {
+          door.appendChild(el("span", "lib-hero-line", one.hero));
+          var go = el("span", "lib-hero-go", t("library.door.hero.open", "Open"));
+          go.setAttribute("aria-hidden", "true");
+          door.appendChild(go);
+        }
         // A door within the page goes there now, and the Back button comes back.
         if (one.href.charAt(0) === "#") {
           door.addEventListener("click", function (event) {
@@ -3379,7 +3388,10 @@
           });
         }
         item.appendChild(door);
-        list.appendChild(item);
+        // The hero stands over the row rather than in it, so on a phone the row that
+        // scrolls sideways is the other doors alone.
+        if (hero) doorsHost.appendChild(item);
+        else list.appendChild(item);
       });
       doorsHost.appendChild(list);
     }

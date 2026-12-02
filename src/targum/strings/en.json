@@ -5162,5 +5162,8 @@
   "reader.daf.yomi-elsewhere": "Today's daf is {name}, which has no Gemara. This opens {opens}.",
   "reader.daf.not-in": "{tractate} runs from {first} to {last}.",
   "reader.daf.keys-amud": "the amud before or after, across the tractates",
-  "library.door.daf-yomi": "Today's Daf Yomi"
+  "library.door.daf-yomi": "Today's Daf Yomi",
+  "library.door.hero.talmud": "The whole Bavli, an amud a page. It opens at Berakhot 2a.",
+  "library.door.hero.tanakh": "Every book of the Tanakh, and how much of each you know.",
+  "library.door.hero.open": "Open"
 }

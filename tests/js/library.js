@@ -13,6 +13,18 @@
  */
 
 "use strict";
+/* The Library's door items in order: the hero's, which stands over the row, then the
+   row's own (Direction B, 2026-12-02). */
+function doorItemsOf(host) {
+  const out = [];
+  (host.children || []).forEach((c) => {
+    const name = String(c.className);
+    if (name === "lib-doors-row") out.push(...(c.children || []));
+    else if (name.split(" ").includes("lib-door-item")) out.push(c);
+  });
+  return out;
+}
+
 
 const fs = require("fs");
 const path = require("path");
@@ -156,9 +168,9 @@ setTimeout(() => {
        texts, `{kindDoor: "article"}` News. `{tab: …}` is the old name for the first. */
     const kindDoor = step.kindDoor || (step.tab ? "midrash" : "");
     if (kindDoor) {
-      const row = (byId["lib-doors"].children || []).find((c) => String(c.className) === "lib-doors-row");
-      // Each door is a link in an item of the list (targum-internal#777).
-      const door = row && row.children.map((c) => c.children[0] || c).find((c) => c.getAttribute("data-door") === kindDoor);
+      // Each door is a link in an item of the list (targum-internal#777), and the hero's
+      // item stands over the list (Direction B).
+      const door = doorItemsOf(byId["lib-doors"]).map((c) => c.children[0] || c).find((c) => c.getAttribute("data-door") === kindDoor);
       if (door) door.fire("click", {});
     }
     /* A See all menu: `{menu: "kind", pick: "story"}`. */
@@ -323,7 +335,7 @@ setTimeout(() => {
       /* The kind doors on the shelves (board Library). */
       kindDoors: byId["lib-doors"].hidden
         ? []
-        : ((byId["lib-doors"].children || []).find((c) => String(c.className) === "lib-doors-row") || { children: [] }).children
+        : doorItemsOf(byId["lib-doors"])
             .map((item) => item.children[0] || item)
             .map((door) => ({ id: door.getAttribute("data-door"), href: door.href || "", says: door.children.map((c) => c.textContent) })),
       backShown: !!byId["see-back"] && !byId["see-back"].hidden,

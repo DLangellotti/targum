@@ -5588,5 +5588,8 @@
   "reader.daf.yomi-elsewhere": "Лист на сегодня — {name}, в нём нет Гемары. Откроется {opens}.",
   "reader.daf.not-in": "Трактат {tractate} идёт с {first} по {last}.",
   "reader.daf.keys-amud": "предыдущий или следующий амуд, через границы трактатов",
-  "library.door.daf-yomi": "Даф йоми на сегодня"
+  "library.door.daf-yomi": "Даф йоми на сегодня",
+  "library.door.hero.talmud": "Весь Вавилонский Талмуд, по амуду на странице. Открывается на Брахот 2а.",
+  "library.door.hero.tanakh": "Все книги Танаха и сколько вы знаете в каждой.",
+  "library.door.hero.open": "Открыть"
 }

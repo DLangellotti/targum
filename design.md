@@ -387,6 +387,33 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### The language's main corpus leads in ink, and a shelf is a contents list — 2026-12-02 (proposed, Direction B, not merged)
+
+David, 2026-12-02, on #1411: "I would like the library to be designed in a more modern
+way." Three directions were built; this is the second. It is drafted here so the branch
+can pass its own checks, and it is not in force unless David picks it.
+
+- **One door leads, in ink.** The language's main corpus, the Tanakh's map for Hebrew and
+  the Bavli for Aramaic, stands over the other doors as the page's one ink block (§9,
+  "Ink inversion is the wake-up move"): its name in the serif, how many texts, one line
+  that says what is behind it, Open in the pale teal an ink surface takes (§4), and its
+  Hebrew name at the end it reads from. A language with no such corpus has no hero.
+  This amends the #1411 entry's "no accent: the doors are equal places": they are not
+  equal, and the page says which one most readers came for.
+- **The hero's Hebrew name is set at 2.75rem**, 2.25rem on a phone: the landing's display
+  step, which §5 keeps to "the one headline of a public landing page, and nowhere inside
+  the product". This would be the one place inside the product it stands, and only for a
+  Hebrew name, which §5 never scales down.
+- **A shelf is a contents list on one card**: two columns at a desk and one on a phone,
+  each text a row with its picture at 64px, what it is, its title in its own face and how
+  much of it you know, the whole row the press with the teal wash under the pointer. The
+  white card round every text (P5, 2026-10-09) and its 180px picture go; the letter
+  tile stays the letter tile and stops being most of the page. A phone shows all five
+  texts of a shelf, where it showed two. A pressed row asks inside itself on the tint,
+  since a card in the shelf's card would be a card in a card (§9).
+- **The other doors are one line high** at a desk, the name and count at the start and the
+  Hebrew name at the end.
+
 ### Doors, Today and Your path, per language — 2026-12-02 (proposed, awaiting David)
 
 targum-internal#777, steps 2–5, decided in outline by David on 2026-12-02 (the language
