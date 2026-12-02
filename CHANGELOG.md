@@ -5,6 +5,17 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
+### Added
+- An Aramaic participle's card says it is the present, as Aramaic uses it: "a participle,
+  used as the present", under Present, so אָמַר reads "he says" and not, as a reader from
+  Hebrew takes it, a noun or "he said". Read off the pointing when the page is built, for
+  the peal's shapes (CָCֵC, CָCְCִין, CָCְCָא, CָCְCָן) and the derived stems' מְ־, מַ־ and מִתְ־,
+  with a pronoun fused onto its end named ("“I” joined to its end", יָדַעְנָא) and the
+  Talmud's קָא written onto it said. Aramaic's fourth hard spot (design.md §12,
+  2026-10-25), held to a floor against Open Scriptures' participle tags in Daniel and Ezra:
+  0.98 precision and 0.80 recall over every word. The fused pronoun and קָא have no
+  published gold, and are not yet measured.
+
 ### Fixed
 - Two texts with one title no longer share a built copy. A catalogue row was built into
   a folder named after its title, so the five Taanit 23a passages ("תענית כג."), five of

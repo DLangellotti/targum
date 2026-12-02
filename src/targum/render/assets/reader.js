@@ -7047,6 +7047,29 @@ var targumReader = function () {
       }
       facts.add(t("reader.card.binyan", "Binyan"), stemRow);
     }
+    // An Aramaic participle, which Aramaic uses as its present, with a pronoun fused onto
+    // its end and קא onto its front where it has them (`annotate.aramaic_participle`;
+    // design.md §12, "Aramaic has a hard-spot list"). Read off the pointing at the build.
+    if (!binyan && feat(stemLine, "Ptc") === "Pres") {
+      var present = [t("reader.card.arc-participle", "a participle, used as the present")];
+      var enclitic = feat(stemLine, "Encl");
+      var who = {
+        "1s": t("reader.card.arc-who.1s", "I"),
+        "1p": t("reader.card.arc-who.1p", "we"),
+        "2s": t("reader.card.arc-who.2s", "you"),
+        "2p": t("reader.card.arc-who.2p", "you (pl.)"),
+      };
+      if (Object.prototype.hasOwnProperty.call(who, enclitic)) {
+        present.push(t("reader.card.arc-enclitic", "“{who}” joined to its end", { who: who[enclitic] }));
+      }
+      if (feat(stemLine, "Ka") === "Yes") {
+        present.push(t("reader.card.arc-ka", "קא in front: it is going on"));
+      }
+      var presentRow = document.createElement("span");
+      presentRow.className = "card-present";
+      presentRow.textContent = present.join(" · ");
+      facts.add(t("reader.card.arc-present", "Present"), presentRow);
+    }
     if (root || binyan) {
       var kin = siblingLine(index);
       if (kin) card.appendChild(kin);

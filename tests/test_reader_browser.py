@@ -8834,6 +8834,38 @@ def test_an_aramaic_verb_s_card_names_its_stem_and_a_noun_s_none(browser, tmp_pa
     context.close()
 
 
+def test_an_aramaic_participle_s_card_says_it_is_the_present(browser, tmp_path: Path) -> None:
+    """Aramaic's participle as its present, on the card (design.md §12, "Aramaic has a
+    hard-spot list"): said under Present, with a pronoun fused onto its end named, and no
+    row for the perfect. Read off the pointing at the build."""
+    text = "וַאֲמַר יְיָ עָבֵד יָדַעְנָא"
+    context, page = open_reader(browser, onkelos_1_1(tmp_path / "onkelos", text=text))
+    page.click("#done-go")
+    words = page.locator(".pair:not([hidden]) .src .w")
+    said = []
+    for n in (0, 2, 3):
+        words.nth(n).click()
+        page.wait_for_selector("#gloss-card .card-facts")
+        said.append(
+            page.evaluate(
+                """() => {
+                  const terms = [...document.querySelectorAll('#gloss-card .card-facts dt')];
+                  const present = terms.find((dt) => dt.textContent === 'Present');
+                  const value = present && present.nextElementSibling;
+                  return value ? value.textContent : null;
+                }"""
+            )
+        )
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(100)
+    assert said == [
+        None,
+        "a participle, used as the present",
+        "a participle, used as the present \u00b7 \u201cI\u201d joined to its end",
+    ], said
+    context.close()
+
+
 def test_a_hebrew_page_has_no_state_lens(browser, tmp_path: Path) -> None:
     """The same words on a page that is not Aramaic are not this spot."""
     context, page = open_reader(browser, onkelos_1_1(tmp_path / "hebrew", language="he"))

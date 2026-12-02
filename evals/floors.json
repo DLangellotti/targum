@@ -644,7 +644,7 @@
     "corpus": "iahltknesset",
     "metric": "lemma",
     "system": "dicta/dicta-il/dictabert-joint",
-    "at_least": 0.76,
+    "at_least": 0.77,
     "why": "0.7836 on 2026-09-28 over the dev split, the shelf's annotator (targum-internal#351)"
   },
   {
@@ -846,6 +846,22 @@
     "system": "arc-stems/1",
     "at_least": 0.24,
     "why": "0.2634 on 2026-11-29, first scored: low by design, since a verb the hand table does not know is given no stem unless its front is the reflexive's; Biblical Aramaic's verbs are also not Onkelos's, which the table was written from"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "oshb-aramaic",
+    "metric": "participle_precision",
+    "system": "arc-participle/1",
+    "at_least": 0.96,
+    "why": "0.9839 on 2026-12-02, first scored: a participle, which Aramaic uses as its present, read off the pointing (annotate/aramaic_participle.py) against Open Scriptures' participle tags over every word of the Aramaic of Daniel and Ezra, so a noun read as one counts against it; not held out, and 0.8719 without the twenty words NOT_PARTICIPLE names, eleven of them found reading this text. The fused pronoun and קא are not scored: Biblical Aramaic writes neither, and ling-arc's hand gold on the Gemara is owed. Aramaic's fourth hard spot (design.md §12, 2026-10-25)"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "oshb-aramaic",
+    "metric": "participle_recall",
+    "system": "arc-participle/1",
+    "at_least": 0.76,
+    "why": "0.7980 on 2026-12-02, first scored: over active and passive participles both (0.8707 over the active alone); the peal's passive (יְדִיעַ) is left unread, since Biblical Aramaic's perfect passive is spelled the same"
   },
   {
     "stage": "lemma",
