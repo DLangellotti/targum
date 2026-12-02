@@ -266,6 +266,11 @@ off and asking where the stress falls has an answer on the page (`pronounce.stre
   which scores an Aramaic participle read off the pointing against OSHB's participle tags
   (`Vqrmsa`, `Vpsmsa`), every word of the Aramaic of Daniel and Ezra. Nothing is trained.
   OSHB has no fused pronoun and no קא, so those are not scored.
+- **And by:** `scripts/eval_aramaic_lemma.py` (`lemma/oshb-aramaic-lemma`), which scores
+  the Aramaic annotator's headword against OSHB's lexeme number on every word of the
+  Aramaic of Daniel and Ezra, the stage standard's lemma floor for Aramaic. A headword is
+  held against Strong's spelling by a reduction both share, and the pairings that
+  reduction gets wrong are listed in the script by hand (2026-12-02). Nothing is trained.
 
 ## Wiktionary Russian examples
 

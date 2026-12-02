@@ -111,14 +111,13 @@ def test_the_story_goes_on_in_hebrew_after_its_baraita() -> None:
     assert said[3:6] == ["baraita", "continued", "continued"]
 
 
-def test_against_the_hand_table_every_call_is_right() -> None:
-    """Measured 2026-12-02 over the 51 segments the story passages cover: the hand table
-    calls 23 Hebrew; the rule calls 9 of them Hebrew and no other. Precision is what is
-    held: a wrong Hebrew card is worse than none. Recall may only rise."""
+def counts(rules: tuple[str, ...]) -> tuple[int, int, int]:
+    """Against the hand table, over the segments the story passages cover: Hebrew by
+    both, by the rule only, by the table only."""
     universe = _measure().labelled()
     right = wrong = missed = 0
     for amud, covered in universe.items():
-        tagged = hebrew.tag(SAVED[amud])
+        tagged = hebrew.tag(SAVED[amud], rules=rules)
         table = sefaria.HEBREW_IN_TALMUD.get(amud, frozenset())
         for number in covered:
             if number > len(tagged):
@@ -127,9 +126,34 @@ def test_against_the_hand_table_every_call_is_right() -> None:
             right += said and truth
             wrong += said and not truth
             missed += truth and not said
-    assert wrong == 0
-    assert right / (right + missed) >= 0.39
+    return right, wrong, missed
+
+
+def test_against_the_hand_table_every_call_is_right() -> None:
+    """The floors, measured 2026-12-02 over the 51 segments the story passages cover, 23
+    of them Hebrew by the hand table. By the default rules (David, 2026-12-02: the wider
+    "clear" rule on): precision 100%, recall 69.6% (16 of 23). Precision is what is held,
+    because a wrong Hebrew card is worse than none; recall may only rise."""
+    right, wrong, missed = counts(hebrew.RULES)
     assert right + missed == 23
+    assert wrong == 0, "precision 100%"
+    assert right >= 16, "recall at least 16 of 23, 69.6%"
+
+
+def test_without_the_wider_rule_recall_is_what_it_was() -> None:
+    """The narrower rules alone, as first shipped: precision 100%, recall 39.1%."""
+    right, wrong, missed = counts(("baraita", "continued"))
+    assert wrong == 0
+    assert right >= 9, "recall at least 9 of 23, 39.1%"
+
+
+def test_a_segment_plainly_hebrew_is_hebrew_without_a_formula() -> None:
+    """Shabbat 31a:7, the convert who came before Shammai: no formula opens it, and the
+    hand table calls it Hebrew. So does the wider rule."""
+    segment = SAVED["Shabbat 31a"][6]
+    assert not hebrew.opened_inside(segment)
+    assert hebrew.tag([segment])[0].why == "clear"
+    assert hebrew.tag([segment], rules=("baraita", "continued"))[0].why == ""
 
 
 @pytest.mark.parametrize("amud", sorted(sefaria.HEBREW_IN_TALMUD))

@@ -52,6 +52,14 @@ installed package, which cannot import a script.
 
     uv run python scripts/measure_difficulty.py [--out targum-out] [--only <id>]
     uv run python scripts/measure_difficulty.py targum-out/italian/cenere [more folders]
+
+**One language can be written straight in** (`--language arc --write`, 2026-12-02): every
+row of that language measured is given its `difficulty` and `sentence` in the catalogue,
+a row that could not be measured is left as it was, and a copy of the catalogue is kept
+beside it first. It was made for the Aramaic shelf, whose 121 rows had never been
+measured; the rest of the shelf is still written by hand from what this prints.
+
+    uv run python scripts/measure_difficulty.py --language arc [--write]
 """
 
 from __future__ import annotations
@@ -149,6 +157,19 @@ def on_disk(root: Path, source: str) -> tuple[Path, Annotation] | None:
     return min(candidates, key=rank)
 
 
+def hand_tagged(source: str, language: str) -> bool:
+    """Whether a text is Hebrew scripture, which the guard below reads only by the hand
+    tagging.
+
+    Not an Aramaic one. Onkelos and the other Targums are `sefaria:` scripture by their
+    address, but no Open Scriptures tagging of them exists: they are read by the Aramaic
+    hand table (`annotate/aramaic.py`) whatever the box holds. Asked of them, the guard
+    refused every Aramaic row on the shelf, and the Aramaic shelf stood at 0 at every
+    level with all 121 rows unmeasured (2026-12-02).
+    """
+    return is_biblical(source) and (language or "").split("-")[0].lower() != "arc"
+
+
 def sentences_in(folder: Path) -> float:
     """Mean words per sentence off a built folder's segmentation, or 0.0 where it has
     none. Segmentation does not depend on which annotator read the text, so the
@@ -167,7 +188,7 @@ def measured(entry: Entry, root: Path) -> tuple[int | None, float, str]:
     tagging or it is not measured: the existing value is a better answer than a wrong new
     one (targum-internal#172).
     """
-    scripture = is_biblical(entry.source)
+    scripture = hand_tagged(entry.source, entry.language)
     found = on_disk(root, entry.source)
     if found is not None:
         home, annotation = found
@@ -224,7 +245,7 @@ def in_folder(folder: Path) -> tuple[int | None, float, str]:
         )
     except (OSError, json.JSONDecodeError):
         source = ""
-    if is_biblical(source) and not by_scripture_path(annotation):
+    if hand_tagged(source, annotation.language) and not by_scripture_path(annotation):
         return None, sentence, "refused — read the modern way, not by the hand tagging"
     if not any(annotation.tokens.values()):
         return None, sentence, "no words read yet"
@@ -243,7 +264,16 @@ def main() -> None:
     )
     parser.add_argument("--out", type=Path, default=Path("targum-out"))
     parser.add_argument("--only", default="", help="One entry id, for a quick check.")
+    parser.add_argument("--language", default="", help="Only the rows in this language.")
+    parser.add_argument(
+        "--write",
+        action="store_true",
+        help="With --language: write what was measured into the catalogue.",
+    )
     args = parser.parse_args()
+    if args.write and not args.language:
+        raise SystemExit("--write needs --language: the rest of the shelf is written by hand")
+    found: dict[str, tuple[int, float, int]] = {}
 
     if args.folders:
         for folder in args.folders:
@@ -254,6 +284,8 @@ def main() -> None:
 
     for entry in CATALOGUE:
         if args.only and entry.id != args.only:
+            continue
+        if args.language and entry.language != args.language:
             continue
         try:
             share, sentence, how = measured(entry, args.out)
@@ -272,6 +304,49 @@ def main() -> None:
             f"({how}, was {entry.difficulty}/{entry.sentence:g})",
             flush=True,
         )
+        if args.write:
+            found[entry.id] = (share, round(sentence, 1), entry.words or running_words(entry))
+    if args.write:
+        write(found)
+
+
+def running_words(entry: Entry) -> int:
+    """A row's running words, counted the way `promote` counts a new row's, for a row filed
+    without them. The Aramaic passage sets were (`file_aramaic_twins.py` and its kin), so
+    every one read 0 words and a minute, and no hard passage could be told from one too
+    short to place (`levelmap.NATIVE_MIN_WORDS`)."""
+    document = ingest.load(entry.source, language=entry.language)
+    return sum(len(block.text.split()) for block in document.blocks)
+
+
+def write(found: dict[str, tuple[int, float, int]]) -> None:
+    """Each measured row's `difficulty` and `sentence`, and its `words` where it had none,
+    into the catalogue, after a copy. A sentence length of 0 is not written over one."""
+    from datetime import date
+
+    from targum.catalogue import catalogue_path
+    from targum.paths import write_atomic
+
+    path = catalogue_path()
+    if path is None:
+        raise SystemExit("No catalogue: set TARGUM_CATALOGUE or put one at ~/.targum.")
+    text = path.read_text(encoding="utf-8")
+    kept = path.with_name(f"{path.stem}.before-measure-{date.today().isoformat()}.json")
+    kept.write_text(text, encoding="utf-8")
+    loaded = json.loads(text)
+    changed = 0
+    for row in loaded.get("entries") or []:
+        if row.get("id") not in found:
+            continue
+        share, sentence, words = found[row["id"]]
+        row["difficulty"] = share
+        if sentence > 0:
+            row["sentence"] = sentence
+        if not row.get("words") and words:
+            row["words"] = words
+        changed += 1
+    write_atomic(path, json.dumps(loaded, ensure_ascii=False, indent=2) + "\n")
+    print(f"wrote {changed} rows into {path} (the catalogue as it was is {kept})")
 
 
 if __name__ == "__main__":
