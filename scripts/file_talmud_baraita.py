@@ -233,8 +233,8 @@ PASSAGES: tuple[Passage, ...] = (
     ),
     Passage(
         9,
-        "Bava Metzia 59b:1-3",
-        "בבא מציעא נט:",
+        "Bava Metzia 59a:12-59b:3",
+        "בבא מציעא נט. – נט:",
         AKHNAI,
         AKHNAI_RU,
         "Rabbi Eliezer stands alone against the sages over an oven. He says אִם הֲלָכָה "

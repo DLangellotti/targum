@@ -236,6 +236,35 @@ def test_a_shuruk_is_a_vowel_and_a_shin_dot_is_not() -> None:
     assert klein.pick("שׁוּב", True, entries)["def"] == "to return."  # type: ignore[index]
 
 
+def test_a_shin_is_not_a_sin() -> None:
+    """שָׁבַע is to swear, not Klein's שׂבע to be sated, though `bare` spells them alike."""
+    raw = {
+        "שבע": [
+            {"hw": "שׁבע ᴵ", "def": "to swear."},
+            {"hw": "שֽׂבַע", "def": "plenty."},
+            {"hw": "שׂבע", "def": "to be sated."},
+        ],
+        "שבר": [{"hw": "שׁבר ᴵ", "def": "to break."}, {"hw": "שׂבר", "def": "to look."}],
+        "שאר": [{"hw": "שׂאר", "def": "to leaven."}, {"hw": "שׁאר ᴵ", "def": "to remain."}],
+    }
+    headwords = {"7650": "שָׁבַע", "7665": "שָׁבַר", "7604": "שָׁאַר"}
+    assert klein.table(headwords, raw, {"7650", "7665", "7604"}) == {
+        "7650": "to swear",
+        "7665": "to break",
+        "7604": "to remain",
+    }
+    assert klein.shin_dots("שָׁבַע") == "1" and klein.shin_dots("שׂבע") == "2"
+    # Where Klein dots none of them as the headword is dotted, the old reading stands.
+    assert klein.pick("שָׁבַע", True, [{"hw": "שבע", "def": "seven."}])["def"] == "seven."  # type: ignore[index]
+
+
+def test_the_change_note_fixes_the_shin_roots_whatever_klein_answers() -> None:
+    fixes = klein.changes()
+    assert fixes["7650"] == "to swear"
+    assert fixes["7665"] == "to break"
+    assert fixes["7604"] == "to remain, be left"
+
+
 def test_homographs_are_taken_in_klein_s_order_whatever_order_sefaria_answers_in() -> None:
     entries = [
         {"hw": "רַב ᴵᴵᴵ", "def": "lord, chief."},

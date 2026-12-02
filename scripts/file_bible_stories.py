@@ -349,8 +349,8 @@ GENESIS_PASSAGES = _passages(
             GARDEN,
             GARDEN_RU,
             "The snake talks the woman into eating from the tree, and the man eats too. "
-            "נָּחָשׁ is the snake, and וַיֹּאכַל is “and he ate”.",
-            "Змей уговаривает женщину съесть плод с дерева, и мужчина тоже ест. נָּחָשׁ — "
+            "נָחָשׁ is the snake, and וַיֹּאכַל is “and he ate”.",
+            "Змей уговаривает женщину съесть плод с дерева, и мужчина тоже ест. נָחָשׁ — "
             "змей, а וַיֹּאכַל — «и он ел».",
             (("Genesis 3:1", "נָּחָשׁ"), ("Genesis 3:6", "וַיֹּאכַל")),
         ),
@@ -442,9 +442,9 @@ GENESIS_PASSAGES = _passages(
             FLOOD,
             FLOOD_RU,
             "Noah is a righteous man, and God tells him to build an ark. תֵּבָה is the "
-            "ark, and מַּבּוּל is the flood.",
+            "ark, and מַבּוּל is the flood.",
             "Ноах — праведный человек, и Бог велит ему построить ковчег. תֵּבָה — ковчег, "
-            "а מַּבּוּל — потоп.",
+            "а מַבּוּל — потоп.",
             (("Genesis 6:14", "תֵּבָה"), ("Genesis 6:17", "מַּבּוּל")),
         ),
         (
@@ -627,9 +627,9 @@ RUTH_JONAH_PASSAGES = _passages(
             RUTH,
             RUTH_RU,
             "Naomi tells her daughters-in-law to go home. Orpah kisses her goodbye, and "
-            "Ruth stays. שֹּׁבְנָה is “go back”.",
+            "Ruth stays. שֹׁבְנָה is “go back”.",
             "Наоми велит невесткам возвращаться домой. Орпа прощается с ней поцелуем, а Рут "
-            "остаётся. שֹּׁבְנָה — «возвращайтесь».",
+            "остаётся. שֹׁבְנָה — «возвращайтесь».",
             (("Ruth 1:8", "שֹּׁבְנָה"),),
         ),
         (
@@ -737,7 +737,7 @@ RUTH_JONAH_PASSAGES = _passages(
             "is a poem, and harder than the rest.",
             "Большая рыба проглатывает Йону, и он молится из её чрева. דָּג — рыба. Это "
             "стихи, и они труднее остального.",
-            (("Jonah 2:1", "דָג"),),
+            (("Jonah 2:1", "דָּג"),),
         ),
         (
             "Jonah 3:1-10",

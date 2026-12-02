@@ -113,6 +113,26 @@ def test_an_english_that_changed_is_written_and_the_old_one_taken_away(
     assert again.outcome == "kept", "a second run changes nothing"
 
 
+def test_an_english_replaced_by_another_takes_its_alignment_with_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _rows(monkeypatch, [{"name": "William Davidson Edition - English", "source": ENGLISH}])
+    folder = _built(tmp_path)
+    old_path = folder / "translations" / "aligned.old-english.en.json"
+    old = read_artifact(Translation, old_path)
+    assert old is not None
+    old.name = "An Old English"
+    old.write(old_path)
+    stale = folder / "alignments" / "an-old-english.en.json"
+    stale.parent.mkdir(parents=True, exist_ok=True)
+    stale.write_text("{}", encoding="utf-8")
+
+    assert english_module.refresh(folder, fetch=fetch).outcome == "written"
+    assert not stale.exists(), "the old English's alignment went with it"
+    left = sorted(p.name for p in (folder / "alignments").glob("*.json"))
+    assert len(left) == 1 and left[0].endswith(".en.json")
+
+
 def test_a_dry_run_says_what_it_would_do_and_does_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

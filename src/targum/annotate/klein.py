@@ -192,12 +192,42 @@ def cut(definition: str) -> str:
 _NAME = re.compile(r"^(?:PN\b|name of\b|n\. ?pr\.)", re.IGNORECASE)
 
 
+def shin_dots(written: str) -> str:
+    """The dot over each ש in a word, in order: `1` a shin, `2` a sin, `0` neither.
+    `bare` takes them off with the vowels, and they are the difference between two words:
+    שׁבע to swear and שׂבע to be sated."""
+    text = unicodedata.normalize("NFD", written or "")
+    out: list[str] = []
+    for at, letter in enumerate(text):
+        if letter != "ש":
+            continue
+        dot = "0"
+        for mark in text[at + 1 :]:
+            if not unicodedata.combining(mark):
+                break
+            if mark in "\u05c1\u05c2":
+                dot = "1" if mark == "\u05c1" else "2"
+        out.append(dot)
+    return "".join(out)
+
+
+def _same_dots(head: str, entry: str) -> bool:
+    """Whether every ש the headword dots carries the same dot in the entry."""
+    want, have = shin_dots(head), shin_dots(entry)
+    return len(want) == len(have) and all(w in ("0", h) for w, h in zip(want, have, strict=True))
+
+
 def pick(head: str, verb: bool, entries: Sequence[Mapping[str, str]]) -> Mapping[str, str] | None:
     """Which of Klein's entries spelled as `head` is the word the lexicon means by it."""
     # In Klein's own order, ᴵ before ᴵᴵ: Sefaria's answer is in no order of its own.
     spelled = sorted((entry for entry in entries if bare(entry["hw"]) == bare(head)), key=numeral)
     if not spelled:
         return None
+    # A shin is not a sin: where the headword dots its ש, only Klein's entries dotted the
+    # same are the word, unless Klein dots none of them so.
+    if "1" in shin_dots(head) or "2" in shin_dots(head):
+        dotted = [entry for entry in spelled if _same_dots(head, entry["hw"])]
+        spelled = dotted or spelled
     # A verb is its root first: Klein files a noun pointed exactly as the verb's citation
     # form too (`רָאָה` a kite, beside the root ראה to see).
     if verb:
