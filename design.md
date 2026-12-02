@@ -387,11 +387,11 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
-### A text with no picture is its title, set, and a shelf is books on the ground — 2026-12-02 (proposed, Direction A, not merged)
+### A text with no picture is its title, set, and a shelf is books on the ground — 2026-12-02
 
 David, 2026-12-02, on #1411: "I would like the library to be designed in a more modern
-way." Three directions were built; this is the first. It is drafted here so the branch can
-pass its own checks, and it is not in force unless David picks it.
+way." Three directions were built and photographed; David chose this one (Direction A)
+the same day.
 
 - **The title is the cover.** On the Library's shelves a text with no picture of its own
   is its title set as a title page: the name in its own reading face, where it is from
@@ -416,12 +416,13 @@ pass its own checks, and it is not in force unless David picks it.
 - **The doors are one line high** at a desk, the name and count at the start and the
   Hebrew name at the end, five to a line.
 
-### Doors, Today and Your path, per language — 2026-12-02 (proposed, awaiting David)
+### Doors, Today and Your path, per language — 2026-12-02
 
 targum-internal#777, steps 2–5, decided in outline by David on 2026-12-02 (the language
 switch means the language you are learning; a text sits on every shelf it teaches). The
-layout below is not in this file anywhere else and is proposed here, with screenshots,
-for David to accept or change before it goes live.
+layout below was judged on screenshots and accepted by David the same day; the Library's
+look was then redone as "books on the ground" (the entry above), which sets the doors one
+line high.
 
 - **The Library's doors are cards, not pills.** "Browse by kind:" and its row of pills
   become the Beit Midrash's door cards (§13: raised by their shadow, the Hebrew name in
