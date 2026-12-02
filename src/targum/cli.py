@@ -2955,6 +2955,25 @@ def seed(
                 "One of: " + ", ".join(one.value for one in catalogue_module.Kind),
             )
         )
+    crowded = catalogue_module.crowded_titles()
+    # The folder several texts were once built into under one title holds whichever was
+    # built last, and some of another (2026-12-02): it is set aside, never deleted, and
+    # each of those texts is built again into its own (`catalogue.own_folder`).
+    for name, language in sorted(crowded):
+        mixed = shared / f"{name}-{language}"
+        if mixed.is_dir():
+            # Beside the root, not in it: everything under the root is a home or a text
+            # to somebody (`serve` moves a stray folder into a home; `rebuild` reads it).
+            aside = (
+                root.parent
+                / f"{root.name}-aside"
+                / f"{mixed.name}-{time.strftime('%Y%m%dT%H%M%S')}"
+            )
+            aside.parent.mkdir(parents=True, exist_ok=True)
+            mixed.rename(aside)
+            console.print(
+                f"[dim]set aside {mixed.name}: more than one text was built into it[/dim]"
+            )
     for entry_id in seeds():
         entry = next((e for e in catalogue_module.CATALOGUE if e.id == entry_id), None)
         if entry is None:
@@ -2980,6 +2999,8 @@ def seed(
             title=entry.title,
             model=entry.model or HOSTED_MODEL,
             out_root=shared,
+            # Its own folder where another text's title comes to the same one.
+            out=(shared / own) if (own := catalogue_module.own_folder(entry, crowded)) else None,
             translations=[rendering.source for rendering in entry.translations],
             lemmatizer=shared_lemmatizer,
             # Machine-translated only where nothing published exists, and then under the
