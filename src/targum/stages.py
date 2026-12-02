@@ -581,6 +581,15 @@ HARD_SPOTS: dict[str, tuple[HardSpot, ...]] = {
     ),
 }
 
+#: Languages whose ladder is their own rather than a word ladder in `level.LADDERS`.
+#: Aramaic climbs its Targums, by the median measured difficulty of each body of them
+#: (`touchstones.aramaic_ladder`), and shows the reader no CEFR letter, since the CEFR is
+#: tied to a language's everyday words (design.md §12, "Aramaic climbs from Onkelos to the
+#: daf", 2026-10-25). It is the ladder the standard asks for; its texts are placed on the
+#: shelf's levels by the same rule as every language's (`levelmap.level_for`), which the
+#: shelf floors count.
+OWN_LADDERS: frozenset[str] = frozenset({"arc"})
+
 #: Which languages the box can build a new text in with no laptop in the loop. A
 #: language whose lemmas are bought by the model is cache-only on the box (memory
 #: 2026-09-17): a text built on the laptop ships its reader, not its cache entries.
@@ -677,13 +686,26 @@ def _floors_for(language: str, floors: Iterable[Any]) -> list[Any]:
         "ru": ("ud-ru-syntagrus",),
         "it": ("ud-it-isdt", "ud-it-isdt-curly"),
         "yi": ("ud-yi-yitb",),
+        # Open Scriptures' lexemes over the Aramaic of Daniel and Ezra (2026-12-02,
+        # `scripts/eval_aramaic_lemma.py`). The hard spots share the corpus and are told
+        # apart by their metrics, none of which is a lemma's.
+        "arc": ("oshb-aramaic",),
     }.get(language, ())
     return [
         floor
         for floor in floors
         if floor.stage == "lemma"
         and floor.corpus in corpora
-        and floor.metric in {"lemma", "lemma_accuracy", "token_recall", "pos", "upos_accuracy"}
+        and floor.metric
+        in {
+            "lemma",
+            "lemma_accuracy",
+            "token_recall",
+            "pos",
+            "upos_accuracy",
+            "lemma_precision",
+            "lemma_recall",
+        }
     ]
 
 
@@ -885,7 +907,7 @@ def facts(
         language=code,
         reads=code in reading_codes(),
         lemmatiser=_lemmatiser_holds(code, limits, ledger),
-        ladder=ladder_for(code) is not None,
+        ladder=ladder_for(code) is not None or code in OWN_LADDERS,
         talk=code in TALKED,
         voice=code in SPOKEN,
         shelf=dict(counts) if counts is not None else None,

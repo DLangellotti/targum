@@ -6,6 +6,14 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Added
+- Aramaic's lemmatiser has floors for the stage standard: its headwords against Open
+  Scriptures' lexemes over the Aramaic of Daniel and Ezra (`scripts/eval_aramaic_lemma.py`),
+  0.9346 precision and 0.4441 recall on 2026-12-02, floors 0.92 and 0.43. Aramaic's ladder
+  is its climb of Targums, so the stage check no longer says it has none.
+- Aramaic texts have levels. An Aramaic text is placed by the share of words a reader looks
+  up alone, since the shelf's Aramaic has no punctuation and its "sentence" is a verse
+  (design.md §12, "Aramaic is placed by its words alone"). `scripts/measure_difficulty.py
+  --language arc --write` writes the measure into the catalogue.
 - A word the Gemara writes short is written out on its card: א״ר gets "Written out:
   אמר רבי · Rabbi [so-and-so] said" and "אמר רב · Rav said" beneath it, ר׳ gets רבי and רב,
   and וא״ר the same with its ו put back on. Every full form the hand table holds is given,

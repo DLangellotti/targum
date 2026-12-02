@@ -387,6 +387,34 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### Aramaic is placed by its words alone — 2026-12-02
+
+On Aramaic's path to Alpha (2026-12-02). A text's level is placed by two measures, the
+share of words a reader looks up and the words per sentence, against the weekly's
+ceilings ("A badge is a promise, checked", 2026-10-12). Every Aramaic row on the shelf
+stood unmeasured, so the Aramaic shelf counted 0 at every level. Measured, the second
+half did not measure sentences. The shelf's Aramaic is printed without punctuation, so the
+splitter's sentence is a verse: Onkelos's narrative came out at 13 to 15 words a
+"sentence" and the Talmud's passages at 28 to 75. Against Easy's ceiling of 9.5, not one
+verse of Onkelos could be Easy, and the Torah a reader already knows by heart would start
+at B1.
+
+- **An Aramaic text is placed by its share alone**, against the same ceilings as every
+  language (Easy at 15, Simplified at 20), and A1 is Easy and short, as everywhere
+  (`levelmap.BY_SHARE`). The share is counted on Aramaic's own list (2026-10-25), and it
+  orders the sets the way the climb does: Onkelos's passages 4 to 21, the prayers 9 to
+  35, the Targum of Ruth and Jonah 13 to 26, the Talmud's stories 34 to 49, its baraitot
+  45 to 67.
+- **Too short to say is still too short.** A passage under a hundred words is not placed
+  Native, as in every language, so eleven short Talmud passages stay unmeasured.
+- **Nothing else moves.** The reader's own Aramaic level is still the climb of Targums,
+  with no CEFR letter ("Aramaic climbs from Onkelos to the daf", 2026-10-25), and a passage
+  is on none of its rungs: a rung is a whole body of Targum. What the levels feed is the
+  Library's level filter and the stage standard's shelf floors.
+- **What was measured is written by a command**, not by hand:
+  `scripts/measure_difficulty.py --language arc --write` gives each Aramaic row its share,
+  its verse length and, where it was filed without them, its running words.
+
 ### The daf is laid out as Vilna printed it, with Steinsaltz beside each line — 2026-12-01
 
 David, 2026-12-01 (targum-internal#775), on the daf's design and its first build,

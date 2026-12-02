@@ -118,6 +118,58 @@ def test_every_aramaic_source_has_a_family() -> None:
     assert touchstones.aramaic_family("sefaria:Genesis") is None
 
 
+def test_a_passage_is_on_no_rung() -> None:
+    """A rung is a body of Targum. A passage cut from one, or from the Talmud, names a
+    chapter and is on no rung (2026-12-02): counted as Onkelos, the Talmud's passages
+    would have pulled the first rung's median to the top of the shelf."""
+    for passage in (
+        "sefaria:arc:Genesis 2:8-17",
+        "sefaria:arc:Targum Jonathan on Jonah 4:1-11",
+        "sefaria:arc:Aramaic Targum to Ruth 1:8-14",
+        "sefaria:arc:Taanit 23a:14-15",
+        "sefaria:arc:Pesach Haggadah, Nirtzah, Chad Gadya 1-10",
+    ):
+        assert touchstones.aramaic_family(passage) is None, passage
+
+
+@dataclass(frozen=True)
+class _Row:
+    difficulty: int
+    words: int
+    sentence: float = 14.0
+    language: str = "arc"
+    id: str = "row"
+    source: str = "sefaria:arc:Genesis 2:8-17"
+
+    @property
+    def minutes(self) -> int:
+        return max(1, round(self.words / 130))
+
+
+def _level(row: _Row) -> str:
+    return levelmap.level_for(row, row.sentence, lambda one: "B2")
+
+
+def test_aramaic_is_placed_by_its_words_alone() -> None:
+    """design.md §12, "Aramaic is placed by its words alone" (2026-12-02): the shelf's
+    Aramaic has no punctuation, so its "sentence" is a verse, and only the share's
+    ceilings are read. A Hebrew text with the same numbers is still held to both."""
+    # An Onkelos passage of 132 words, 11% looked up, 14 words a verse: A1, where the
+    # sentence ceiling of 9.5 would have made it B1.
+    assert _level(_Row(11, 132)) == "A1"
+    assert _level(_Row(11, 132, language="he")) == "B1"
+    # A whole book at the same share is not short: A2.
+    assert _level(_Row(11, 21463)) == "A2"
+    # The Targum of Ruth, 19%: B1. The Talmud's stories, 40%: B2 and up.
+    assert _level(_Row(19, 160, sentence=19.0)) == "B1"
+    assert _level(_Row(40, 124, sentence=61.0)) == "B2"
+    # No sentence counted is no matter for Aramaic; no share counted still is.
+    assert _level(_Row(11, 132, sentence=0.0)) == "A1"
+    assert _level(_Row(0, 132)) == ""
+    # A short hard passage is too short to call Native, as in every language.
+    assert _level(_Row(52, 49, sentence=47.0)) == ""
+
+
 def test_the_page_climbs_the_aramaic_ladder() -> None:
     """design.md §12, "Aramaic gets a ladder, from our own counts" (2026-10-25), reverses
     "Aramaic gets no ladder" (2026-10-08): `ladder` hands Aramaic its Targum rungs."""
