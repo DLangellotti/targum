@@ -1018,8 +1018,9 @@ body[data-case="Loc"] .w.case-Loc {
    after their verb, on a lens"). And the vav lens: a vav-consecutive on a Biblical page
    (targum-internal#449). And the suffix lens: a word with a pronoun on the end
    (targum-internal#450). And the state lens: an Aramaic word in the emphatic, absolute or
-   construct state, and the particles lens: ד־ or ית, each one at a time (design.md §12,
-   "Aramaic's lenses"). */
+   construct state, and the particles lens: ד־ or ית, each one at a time, and the moves
+   lens: the Gemara's argument terms, one move at a time (design.md §12, "Aramaic's
+   lenses"). */
 body[data-lens="governed"] .w.gov-verb,
 body[data-lens="governed"] .w.gov-arg,
 body[data-lens="order"] .w.late-subject,
@@ -1030,11 +1031,11 @@ body[data-lens="state-Abs"] .w.abs,
 body[data-lens="state-Cstr"] .w.cstr,
 body[data-lens="part-D"] .w.part-d,
 body[data-lens="part-Yat"] .w.part-yat,
-body[data-lens="move-source"] .w.move-source,
-body[data-lens="move-question"] .w.move-question,
-body[data-lens="move-objection"] .w.move-objection,
-body[data-lens="move-answer"] .w.move-answer,
-body[data-lens="move-verdict"] .w.move-verdict,
+body[data-lens="move-source"] .w.mv-source,
+body[data-lens="move-question"] .w.mv-question,
+body[data-lens="move-objection"] .w.mv-objection,
+body[data-lens="move-answer"] .w.mv-answer,
+body[data-lens="move-verdict"] .w.mv-verdict,
 body[data-lens="suffix"] .w.arc-ending {
   background: color-mix(in srgb, var(--accent) 20%, transparent);
   text-decoration: underline dotted var(--accent);

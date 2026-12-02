@@ -426,8 +426,10 @@ Berakhot 2a–2b. Five calls, and what they amend.
   words open the Hebrew card and go to the Hebrew list, as "One page, two cards" asks.
   So do Rashi's and Tosafot's: a commentary beside a text in another language files its
   words in its own language's list, as Onkelos's do beside the Torah.
-- **The moves lens is built** ("Aramaic's lenses"), on the key `o`, and the daf shows it
-  on a second read as every lens is shown.
+- **The moves lens is built** ("Aramaic's lenses"), on the key `q` (`o` was already
+  Source only, so it never reached the lens), and the daf shows it on a second read as
+  every lens is shown. Its moves are `annotate.aramaic_moves`'s, the hard spot's, scored
+  against the William Davidson English (2026-12-02).
 
 ### Sources for Jewish texts are Orthodox Jewish, and the chanted Torah is withdrawn — 2026-12-01
 

@@ -5,6 +5,38 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
+### Added
+- A word the Gemara writes short is written out on its card: א״ר gets "Written out:
+  אמר רבי · Rabbi [so-and-so] said" and "אמר רב · Rav said" beneath it, ר׳ gets רבי and רב,
+  and וא״ר the same with its ו put back on. Every full form the hand table holds is given,
+  commonest first, and none is chosen, since the sentence decides. From the table written
+  from Mielziner's key (1894), read off the page when it is built, so nothing is
+  annotated again; a word with no mark, or one the table does not hold, gets no row.
+  Aramaic's sixth hard spot (design.md §12, 2026-10-25), held to floors against 4,214
+  places where the William Davidson Edition writes out a short form the Vilna text keeps
+  (Berakhot, and Bava Metzia held out): 0.976 precision, 0.950 recall.
+- An Aramaic participle's card says it is the present, as Aramaic uses it: "a participle,
+  used as the present", under Present, so אָמַר reads "he says" and not, as a reader from
+  Hebrew takes it, a noun or "he said". Read off the pointing when the page is built, for
+  the peal's shapes (CָCֵC, CָCְCִין, CָCְCָא, CָCְCָן) and the derived stems' מְ־, מַ־ and מִתְ־,
+  with a pronoun fused onto its end named ("“I” joined to its end", יָדַעְנָא) and the
+  Talmud's קָא written onto it said. Aramaic's fourth hard spot (design.md §12,
+  2026-10-25), held to a floor against Open Scriptures' participle tags in Daniel and Ezra:
+  0.98 precision and 0.80 recall over every word. The fused pronoun and קָא have no
+  published gold, and are not yet measured.
+- The Gemara's argument terms say the move they make. On a page of the Talmud, a tap on
+  מיתיבי, תא שמע, מאי טעמא, תיובתא or any of some fifty terms from the hand table shows a
+  Move row on the card ("raises an objection", "brings a source", "asks a question",
+  "answers the difficulty", "closes the exchange"), naming a term of several words whole
+  (תא שמע · brings a source). A moves lens, on `q` and in the Aa panel from a second
+  read, lights one move at a time, the term and never the clause after it. Read off the
+  words when the page is built, so nothing is annotated again. A term whose move the word
+  alone does not say (אלא, מאי, קשיא) is left unmarked, as are seven the published
+  English renders as plain words too often (והא, כאן, לעולם, לימא, בעי, איני, שאני).
+  Aramaic's seventh hard spot (design.md §12, 2026-10-25), held to floors against the
+  William Davidson English's renderings over all of Berakhot: 0.956 precision and 0.869
+  recall, 0.957 and 0.894 on the half held out. The Russian lines are drafts for ling-ru.
+
 ### Fixed
 - A Talmud passage that crosses a page is read as one passage. The printer turned the
   page mid-sentence in Rabbi Akiva's story (`עד כמה | קא מדברת`) and in Kamtza and Bar
@@ -26,13 +58,6 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   English. A row whose title another text shares is built into a folder of its own;
   every other row keeps the folder it has. `targum seed` sets the old mixed folders aside
   beside the shelf, never deleting them, and builds each text again.
-
-- A Talmud passage that crosses a page is read as one passage. The printer turned the
-  page mid-sentence in Rabbi Akiva's story (`עד כמה | קא מדברת`) and in Kamtza and Bar
-  Kamtza, and each page turn was a heading and a new page of the reader. A passage cut
-  from the Gemara is headed once, and the segment the turn cut is joined to the one
-  before it on both sides alike; a Hebrew segment beside an Aramaic one stays apart. A
-  whole amud asked for keeps a heading each.
 
 ### Removed
 - The chanted Torah and haftarot (PocketTorah) are withdrawn: sources for Jewish texts are

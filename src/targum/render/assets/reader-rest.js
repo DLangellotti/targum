@@ -395,22 +395,46 @@ window.targumReaderRest = function (R) {
     });
   }
 
+  // `d` steps through ד־, ית and none, where the page has them and the lens is offered.
+  function nextParticle() {
+    if (!particleLens || particleLens.closest(".lens-row").hidden) return false;
+    var present = Array.prototype.map.call(particleLens.options, function (option) {
+      return option.value;
+    });
+    var on = body.getAttribute("data-lens") || "";
+    var at = present.indexOf(on.indexOf("part-") === 0 ? on.slice(5) : "");
+    return showParticle(present[(at + 1) % present.length]);
+  }
+
   /* The moves lens: the Gemara's argument terms, one move at a time (design.md §12,
-   * "Aramaic's lenses", 2026-10-25). On an unpunctuated page it stands in for the
-   * punctuation, so it lights the term and never the clause after it. */
+   * "Aramaic's lenses", 2026-10-25). מיתיבי says an objection is coming before a word of
+   * it is read. Only the term is lit, never the clause after it: where an objection ends
+   * is a reading, and the lens does not claim it. */
   var moveLens = document.querySelector("[data-move-lens]");
   var MOVE_CUES = {
-    source: ["reader.lens.move-source-cue", "Each word lit brings a source: a Mishnah, a baraita, a verse."],
-    question: ["reader.lens.move-question-cue", "Each word lit asks a question."],
-    objection: ["reader.lens.move-objection-cue", "Each word lit raises an objection."],
-    answer: ["reader.lens.move-answer-cue", "Each word lit answers a difficulty."],
-    verdict: ["reader.lens.move-verdict-cue", "Each word lit closes an exchange."],
+    source: ["reader.lens.move-source-cue", "Each term lit brings a source: a Mishnah, a baraita, a verse or a ruling."],
+    question: ["reader.lens.move-question-cue", "Each term lit asks a question."],
+    objection: ["reader.lens.move-objection-cue", "Each term lit raises an objection."],
+    answer: ["reader.lens.move-answer-cue", "Each term lit answers a difficulty."],
+    verdict: ["reader.lens.move-verdict-cue", "Each term lit closes an exchange."],
   };
+  var MOVE_SAID = {
+    source: ["reader.lens.move-source-said", "Sources brought, {n} here."],
+    question: ["reader.lens.move-question-said", "Questions, {n} here."],
+    objection: ["reader.lens.move-objection-said", "Objections, {n} here."],
+    answer: ["reader.lens.move-answer-said", "Answers, {n} here."],
+    verdict: ["reader.lens.move-verdict-said", "Verdicts, {n} here."],
+  };
+  // Terms, not words: a term of several words is counted once, at its first word.
   function moveCount(name) {
     var count = 0;
     Object.keys(wordData).forEach(function (segmentId) {
+      var before = "";
       (wordData[segmentId] || []).forEach(function (token) {
-        if (token.length > 8 && feat(grammarTable[token[8]] || "", "Move") === name) count++;
+        var line = token.length > 8 ? grammarTable[token[8]] || "" : "";
+        var term = feat(line, "Term");
+        if (feat(line, "Move") === name && !(term.indexOf(" ") > 0 && term === before)) count++;
+        before = term;
       });
     });
     return count;
@@ -424,7 +448,7 @@ window.targumReaderRest = function (R) {
     say(
       name
         ? cueOnce("move-" + name, t(MOVE_CUES[name][0], MOVE_CUES[name][1])) ||
-            t("reader.lens.move-said", "{n} words lit.", { n: moveCount(name) })
+            t(MOVE_SAID[name][0], MOVE_SAID[name][1], { n: moveCount(name) })
         : t("reader.lens.none", "No lens shown.")
     );
     return true;
@@ -436,7 +460,7 @@ window.targumReaderRest = function (R) {
     });
   }
 
-  // `o` steps through the moves this page has, and past the last back to none.
+  // `q` steps through the moves this page has and none, where the lens is offered.
   function nextMove() {
     if (!moveLens || moveLens.closest(".lens-row").hidden) return false;
     var present = Array.prototype.map.call(moveLens.options, function (option) {
@@ -445,17 +469,6 @@ window.targumReaderRest = function (R) {
     var on = body.getAttribute("data-lens") || "";
     var at = present.indexOf(on.indexOf("move-") === 0 ? on.slice(5) : "");
     return showMove(present[(at + 1) % present.length]);
-  }
-
-  // `d` steps through ד־, ית and none, where the page has them and the lens is offered.
-  function nextParticle() {
-    if (!particleLens || particleLens.closest(".lens-row").hidden) return false;
-    var present = Array.prototype.map.call(particleLens.options, function (option) {
-      return option.value;
-    });
-    var on = body.getAttribute("data-lens") || "";
-    var at = present.indexOf(on.indexOf("part-") === 0 ? on.slice(5) : "");
-    return showParticle(present[(at + 1) % present.length]);
   }
 
   if (openedBefore || finishedAt()) offerLenses();
@@ -1634,11 +1647,11 @@ window.targumReaderRest = function (R) {
       case "x":
         if (!nextState()) return;
         break;
-      case "o":
-        if (!nextMove()) return;
-        break;
       case "d":
         if (!nextParticle()) return;
+        break;
+      case "q":
+        if (!nextMove()) return;
         break;
       case "c":
         if (!nextCase()) return;
@@ -2379,6 +2392,97 @@ window.targumReaderRest = function (R) {
     }
   }
 
+  // The five moves of the Gemara's argument, as the card names them
+  // (`annotate.aramaic_moves`).
+  var ARGUMENT_MOVES = {
+    source: ["reader.card.move.source", "brings a source"],
+    question: ["reader.card.move.question", "asks a question"],
+    objection: ["reader.card.move.objection", "raises an objection"],
+    answer: ["reader.card.move.answer", "answers the difficulty"],
+    verdict: ["reader.card.move.verdict", "closes the exchange"],
+  };
+
+  // Aramaic's card rows read off the word's grammar line, after its stem: the participle
+  // as the present, a word the Gemara writes short written out, and the move an argument
+  // term makes. Here rather than in `reader.js`, which a tap waits for.
+  // Aramaic's stems, as `annotate.aramaic_stems` names them and a grammar of Onkelos
+  // prints them.
+  var ARAMAIC_STEMS = {
+    Peal: "פְּעַל",
+    Pael: "פַּעֵל",
+    Afel: "אַפְעֵל",
+    Ithpeel: "אִתְפְּעֵל",
+    Ithpaal: "אִתְפַּעַל",
+    Shafel: "שַׁפְעֵל",
+  };
+
+  function aramaicRows(facts, line, binyan) {
+    // An Aramaic verb's stem, read off its pointing at the build (`annotate.aramaic_stems`;
+    // design.md §12, "Aramaic has a hard-spot list"): named as a grammar of Onkelos names
+    // it, pointed, with what it usually does, as a Hebrew binyan is. No table and no
+    // Pealim: neither has Aramaic.
+    var arcStem = binyan ? "" : feat(line, "Stem");
+    if (Object.prototype.hasOwnProperty.call(ARAMAIC_STEMS, arcStem)) {
+      var stemRow = piece("span", "", "");
+      stemRow.appendChild(piece("bdi", "", ARAMAIC_STEMS[arcStem], "arc"));
+      var stemSaid = binyanMeaning(arcStem);
+      if (stemSaid) stemRow.appendChild(piece("span", "card-root-sense", " \u00b7 " + stemSaid));
+      facts.add(t("reader.card.binyan", "Binyan"), stemRow);
+    }
+    // An Aramaic participle, which Aramaic uses as its present, with a pronoun fused onto
+    // its end and קא onto its front where it has them (`annotate.aramaic_participle`;
+    // design.md §12, "Aramaic has a hard-spot list"). Read off the pointing at the build.
+    if (!binyan && feat(line, "Ptc") === "Pres") {
+      var present = [t("reader.card.arc-participle", "a participle, used as the present")];
+      var enclitic = feat(line, "Encl");
+      var who = {
+        "1s": t("reader.card.arc-who.1s", "I"),
+        "1p": t("reader.card.arc-who.1p", "we"),
+        "2s": t("reader.card.arc-who.2s", "you"),
+        "2p": t("reader.card.arc-who.2p", "you (pl.)"),
+      };
+      if (Object.prototype.hasOwnProperty.call(who, enclitic)) {
+        present.push(t("reader.card.arc-enclitic", "“{who}” joined to its end", { who: who[enclitic] }));
+      }
+      if (feat(line, "Ka") === "Yes") {
+        present.push(t("reader.card.arc-ka", "קא in front: it is going on"));
+      }
+      facts.add(t("reader.card.arc-present", "Present"), piece("span", "card-present", present.join(" · ")));
+    }
+    // A word the Gemara writes short, written out (`annotate.aramaic_abbreviations`;
+    // design.md §12, "Abbreviations written out"): every full form the hand table holds,
+    // one to a line with what it means, and none chosen, since the sentence decides.
+    var shortForm = feat(line, "Short");
+    var fullForms = shortForm && Object.prototype.hasOwnProperty.call(R.shortForms, shortForm)
+      ? R.shortForms[shortForm]
+      : null;
+    if (fullForms && fullForms.length) {
+      var shortRow = document.createElement("span");
+      fullForms.forEach(function (reading, i) {
+        if (i) shortRow.appendChild(document.createElement("br"));
+        shortRow.appendChild(piece("bdi", "", reading[0], "arc"));
+        if (reading[1]) shortRow.appendChild(piece("span", "card-root-sense", " \u00b7 " + reading[1]));
+      });
+      facts.add(t("reader.card.written-out", "Written out"), shortRow);
+    }
+    // The move an argument term of the Gemara makes: Aramaic's seventh hard spot
+    // (design.md §12, "Aramaic's lenses"), read off the words at the build
+    // (`annotate.aramaic_moves`). A term of several words is named whole, so a tap on שמע
+    // says it is part of תא שמע.
+    var move = feat(line, "Move");
+    if (move && Object.prototype.hasOwnProperty.call(ARGUMENT_MOVES, move)) {
+      var moveRow = document.createElement("span");
+      moveRow.className = "card-move";
+      var term = feat(line, "Term");
+      if (term.indexOf(" ") > 0) {
+        moveRow.appendChild(piece("bdi", "", term, "arc"));
+        moveRow.appendChild(document.createTextNode(" \u00b7 "));
+      }
+      moveRow.appendChild(document.createTextNode(t(ARGUMENT_MOVES[move][0], ARGUMENT_MOVES[move][1])));
+      facts.add(t("reader.card.move", "Move"), moveRow);
+    }
+  }
+
   /* What the account's answer changes on the page (beta review, 2026-11-03). Signed out
      (RDR-01): public shelves let a stranger open a reader, and every word they marked
      stayed in this browser with nothing to say so; one quiet line under the bar says how
@@ -2421,6 +2525,7 @@ window.targumReaderRest = function (R) {
     hideChip: hideChip,
     binyanMeaning: binyanMeaning,
     lexiconRows: lexiconRows,
+    aramaicRows: aramaicRows,
     mishkalMeaning: mishkalMeaning,
     rootValue: rootValue,
     offerLenses: offerLenses,
