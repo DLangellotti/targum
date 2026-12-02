@@ -8834,6 +8834,39 @@ def test_an_aramaic_verb_s_card_names_its_stem_and_a_noun_s_none(browser, tmp_pa
     context.close()
 
 
+def test_an_aramaic_word_written_short_is_written_out_on_its_card(browser, tmp_path: Path) -> None:
+    """Aramaic's abbreviations, written out on the card (design.md §12, "Abbreviations
+    written out"): every full form the hand table holds, one to a line with what it means,
+    the prefix put back on, and none chosen. A word with no mark gets no row."""
+    text = "וְא״ר ר׳ יוֹחָנָן ת״ר"
+    context, page = open_reader(browser, onkelos_1_1(tmp_path / "onkelos", text=text))
+    page.click("#done-go")
+    words = page.locator(".pair:not([hidden]) .src .w")
+    said = []
+    for n in (0, 1, 2, 3):
+        words.nth(n).click()
+        page.wait_for_selector("#gloss-card")
+        said.append(
+            page.evaluate(
+                """() => {
+                  const terms = [...document.querySelectorAll('#gloss-card .card-facts dt')];
+                  const out = terms.find((dt) => dt.textContent === 'Written out');
+                  const value = out && out.nextElementSibling;
+                  return value ? value.innerText : null;
+                }"""
+            )
+        )
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(100)
+    assert said == [
+        "ואמר רבי · Rabbi [so-and-so] said\nואמר רב · Rav said",
+        "רבי · Rabbi\nרב · Rav",
+        None,
+        "תנו רבנן · the rabbis taught [a baraita]",
+    ], said
+    context.close()
+
+
 def test_a_hebrew_page_has_no_state_lens(browser, tmp_path: Path) -> None:
     """The same words on a page that is not Aramaic are not this spot."""
     context, page = open_reader(browser, onkelos_1_1(tmp_path / "hebrew", language="he"))

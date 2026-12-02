@@ -108,6 +108,9 @@ SCRIPTS = {
     # An Aramaic verb's stem read off the pointing, against OSHB's stem letter (the same
     # section).
     "lemma/oshb-aramaic-stems": "eval_aramaic_stems.py",
+    # The Gemara's abbreviations written out, against the William Davidson Edition's own
+    # expansions of the Vilna text's (the same section).
+    "lemma/davidson-abbreviations": "eval_aramaic_abbreviations.py",
     # The pointing's stress rules for modern text, against the accents (#454, #500).
     "stress/tanakh-segolate": "eval_segolate.py",
     "align": "eval_align.py",

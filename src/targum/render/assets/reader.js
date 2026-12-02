@@ -375,6 +375,9 @@ var targumReader = function () {
   // on annotations written before they existed, and the card then simply says less.
   var builts = data.built || [];
   var grammarTable = data.grammar || [];
+  // What each written-short Aramaic word on the page stands for, by the form as printed:
+  // `{ "א״ר": [["אמר רבי", "Rabbi [so-and-so] said"], ...] }`. Absent where none is.
+  var shortForms = data.abbreviations || {};
   // Whether a finite past is the passé simple: only on a text read wholly by the question
   // that tells it from the imparfait (targum-internal#264). Absent, a past is "past".
   var tensesApart = !!data.tensesApart;
@@ -7026,6 +7029,29 @@ var targumReader = function () {
       }
       if (table) facts.after(table, pealim);
       else facts.add("", pealim);
+    }
+    // A word the Gemara writes short, written out (`annotate.aramaic_abbreviations`;
+    // design.md §12, "Abbreviations written out"): every full form the hand table holds,
+    // one to a line with what it means, and none chosen, since the sentence decides.
+    var shortLine = row && row.length > 8 ? grammarTable[row[8]] || "" : "";
+    var shortForm = feat(shortLine, "Short");
+    var fullForms = shortForm && Object.prototype.hasOwnProperty.call(shortForms, shortForm)
+      ? shortForms[shortForm]
+      : null;
+    if (fullForms && fullForms.length) {
+      var shortRow = document.createElement("span");
+      fullForms.forEach(function (reading, i) {
+        if (i) shortRow.appendChild(document.createElement("br"));
+        var fullName = shortRow.appendChild(document.createElement("bdi"));
+        fullName.setAttribute("lang", "arc");
+        fullName.textContent = reading[0];
+        if (reading[1]) {
+          var fullSense = shortRow.appendChild(document.createElement("span"));
+          fullSense.className = "card-root-sense";
+          fullSense.textContent = " \u00b7 " + reading[1];
+        }
+      });
+      facts.add(t("reader.card.written-out", "Written out"), shortRow);
     }
     // An Aramaic verb's stem, read off its pointing at the build (`annotate.aramaic_stems`;
     // design.md §12, "Aramaic has a hard-spot list"): named as a grammar of Onkelos names

@@ -5,6 +5,17 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
+### Added
+- A word the Gemara writes short is written out on its card: א״ר gets "Written out:
+  אמר רבי · Rabbi [so-and-so] said" and "אמר רב · Rav said" beneath it, ר׳ gets רבי and רב,
+  and וא״ר the same with its ו put back on. Every full form the hand table holds is given,
+  commonest first, and none is chosen, since the sentence decides. From the table written
+  from Mielziner's key (1894), read off the page when it is built, so nothing is
+  annotated again; a word with no mark, or one the table does not hold, gets no row.
+  Aramaic's sixth hard spot (design.md §12, 2026-10-25), held to floors against 4,214
+  places where the William Davidson Edition writes out a short form the Vilna text keeps
+  (Berakhot, and Bava Metzia held out): 0.976 precision, 0.950 recall.
+
 ### Fixed
 - Two texts with one title no longer share a built copy. A catalogue row was built into
   a folder named after its title, so the five Taanit 23a passages ("תענית כג."), five of

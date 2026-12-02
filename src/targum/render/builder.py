@@ -3678,6 +3678,25 @@ def _stem_line(aramaic: bool, token: Token, text: str) -> str:
     return f"Stem={said}" if said else ""
 
 
+def _short_line(aramaic: bool, token: Token, text: str, shorts: dict[str, list[list[str]]]) -> str:
+    """`Short=א״ר` for an Aramaic word written short, its full forms put in `shorts` for
+    the card to write out: Aramaic's sixth hard spot (design.md §12, "Abbreviations
+    written out", 2026-10-25). Read off the text the page carries, the geresh after the
+    word taken in (`annotate.aramaic_abbreviations`), so a text on the shelf writes its
+    abbreviations out without being annotated again."""
+    if not aramaic:
+        return ""
+    from ..annotate.aramaic_abbreviations import expansions, span
+
+    start, end = span(text, token.start, token.end)
+    form = re.sub(r"[֑-ׇ]", "", text[start:end])
+    said = expansions(form)
+    if not said:
+        return ""
+    shorts.setdefault(form, [[full, sense] for full, sense in said])
+    return f"Short={form}"
+
+
 def _particle_line(aramaic: bool, token: Token) -> str:
     """`Particle=D` for an Aramaic word that is or starts with ד־, and `Particle=Yat` for
     the object marker, which the particles lens lights one at a time (design.md §12,
@@ -7748,6 +7767,8 @@ def render(
         built_at: dict[str, int] = {"": 0}
         grammar: list[str] = [""]
         grammar_at: dict[str, int] = {"": 0}
+        # A written-short Aramaic word's full forms, by the form as printed (`_short_line`).
+        shorts: dict[str, list[list[str]]] = {}
         words: dict[str, list[list[int]]] = {}
         # The "as said" marks, per row, where the page says how its French is said.
         said_marks: dict[str, list[list[object]]] = {}
@@ -7935,6 +7956,7 @@ def render(
                             _particle_line(aramaic, token),
                             _arc_suffix_line(aramaic, token, as_written.get(sid, "")),
                             _stem_line(aramaic, token, as_written.get(sid, "")),
+                            _short_line(aramaic, token, as_written.get(sid, ""), shorts),
                         )
                         if part
                     )
@@ -8526,6 +8548,8 @@ def render(
                     # or a language they say nothing about — gave the tables nothing.
                     **({"built": builts} if len(builts) > 1 else {}),
                     **({"grammar": grammar} if len(grammar) > 1 else {}),
+                    # What each written-short word on the page stands for (`_short_line`).
+                    **({"abbreviations": shorts} if shorts else {}),
                     # Whether a finite past is the passé simple, which only a text read
                     # wholly by a question that tells it from the imparfait can say
                     # (`model_lemma.tenses_apart`). Left out everywhere else, and the
