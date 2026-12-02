@@ -82,18 +82,22 @@ def test_both_sides_are_the_william_davidson_edition() -> None:
 def test_the_aramaic_is_headed_by_amud_in_hebrew_letters() -> None:
     document = load("arc")
     headings = [b.text for b in document.blocks if b.kind is BlockKind.heading]
-    assert headings == ["כתובות ס״ב:", "כתובות ס״ג."]
+    # A passage cut from the Gemara is headed once, at its start: the page turn in the
+    # middle of Rabbi Akiva's story is not a new page of the reader (2026-12-02).
+    assert headings == ["כתובות ס״ב:"]
     refs = [b.ref for b in document.blocks if b.kind is BlockKind.verse]
-    assert refs == ["Ketubot 62b:15", "Ketubot 63a:1"]
+    # And the sentence the page turn cut (`עד כמה | קא מדברת`) is one segment again.
+    assert refs == ["Ketubot 62b:15"]
+    assert "עַד כַּמָּה קָא מִדַּבְּרַתְּ אַלְמְנוּת חַיִּים" in document.blocks[-1].text
     assert document.source == f"sefaria:arc:{REF}"
 
 
 def test_the_english_is_headed_by_amud_and_drops_its_markup() -> None:
     document = load("en")
     headings = [b.text for b in document.blocks if b.kind is BlockKind.heading]
-    assert headings == ["Ketubot 62b", "Ketubot 63a"]
+    assert headings == ["Ketubot 62b"]
     verses = [b for b in document.blocks if b.kind is BlockKind.verse]
-    assert [b.ref for b in verses] == ["Ketubot 62b:15", "Ketubot 63a:1"]
+    assert [b.ref for b in verses] == ["Ketubot 62b:15"]
     assert all("<" not in b.text for b in verses)
     assert verses[0].text.startswith("The Gemara further relates: Rabbi Akiva")
 
@@ -114,7 +118,7 @@ def test_the_edition_is_served_under_the_commons(monkeypatch: pytest.MonkeyPatch
     assert found["versions"][0]["license"] in sefaria.COMMONS
     monkeypatch.setattr(sefaria, "get", lambda url: json.dumps(found))
     document = sefaria.SefariaFetcher().load(f"arc:{REF}")
-    assert [b.ref for b in document.blocks if b.ref] == ["Ketubot 62b:15", "Ketubot 63a:1"]
+    assert [b.ref for b in document.blocks if b.ref] == ["Ketubot 62b:15"]
 
 
 @pytest.mark.parametrize("licence", ["CC-BY-NC-SA", "CC-BY-SA", "unknown", ""])
@@ -126,3 +130,12 @@ def test_any_other_licence_on_the_gemara_is_refused(
     monkeypatch.setattr(sefaria, "get", lambda url: json.dumps(found))
     with pytest.raises(TargumError, match="which targum may not serve"):
         sefaria.SefariaFetcher().load(f"arc:{REF}")
+
+
+def test_a_hebrew_segment_across_the_page_from_an_aramaic_one_stays_apart() -> None:
+    """Both sides read the join off the Hebrew table, never the text, so they join alike;
+    a Mishnah line in Hebrew is not run into the Aramaic after it (Akhnai, 59a:12)."""
+    from targum.ingest.fetch.sefaria import HEBREW_IN_TALMUD
+
+    assert 12 in HEBREW_IN_TALMUD["Bava Metzia 59a"]
+    assert 1 not in HEBREW_IN_TALMUD.get("Bava Metzia 59b", frozenset())
