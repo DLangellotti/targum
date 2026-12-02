@@ -389,7 +389,7 @@ fallen behind the entries by half; the dates are the index.)
 
 ### Aramaic's Alpha is a reader's, not a speaker's — 2026-12-02
 
-**Proposed 2026-12-02, for David's decision. Not decided.** Alpha ("A badge is a promise,
+**Decided by David, 2026-12-02.** Alpha ("A badge is a promise,
 checked", 2026-10-12) was written for spoken modern languages: the chat talks it, a voice
 reads it, David reads ten texts as a learner. Aramaic can meet none of the three as
 written, and two of them it must not meet. Nobody has spoken this Aramaic for a thousand

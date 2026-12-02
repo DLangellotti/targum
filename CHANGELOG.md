@@ -5,7 +5,7 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
-### Proposed (draft, for David's decision)
+### Changed
 - Aramaic's own Alpha (design.md §12, "Aramaic's Alpha is a reader's, not a speaker's"):
   the chat explains in English and quotes only the text in place of talking it, a licensed
   Orthodox recording or a plain line saying there is none in place of a voice, no

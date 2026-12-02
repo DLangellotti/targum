@@ -232,8 +232,8 @@ class Record:
     issues_listed: date | None = None
     blockers_read: date | None = None
     where: str = ""
-    #: Who read the ten texts, where a language's `Bar` names who may (Aramaic's, a
-    #: proposal of 2026-12-02). Empty for a read-through by David, which every other
+    #: Who read the ten texts, where a language's `Bar` names who may (Aramaic's, David's
+    #: decision of 2026-12-02). Empty for a read-through by David, which every other
     #: language's is.
     reader: str = ""
 
@@ -333,8 +333,8 @@ class Bar:
     readers: tuple[str, ...] = ()
 
 
-#: The languages under a bar of their own, each with its design.md entry. A proposal for
-#: Aramaic, 2026-12-02 (draft, for David's decision).
+#: The languages under a bar of their own, each with its design.md entry: Aramaic's,
+#: decided by David 2026-12-02.
 BARS: dict[str, Bar] = {
     "arc": Bar(
         why=(
