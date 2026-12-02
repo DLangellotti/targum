@@ -410,9 +410,11 @@ where it departs from what is written above:
 - **Shekalim is not in the corpus.** The Vilna prints the Yerushalmi's, and Sefaria files
   it under the Jerusalem Talmud, not the William Davidson Edition.
 - **The Gemara's Hebrew is marked by rule beyond the hand table** (`talmud.hebrew`): the
-  Mishnah from its head to the Gemara's, and a baraita only where a formula opens it and
-  not one Aramaic function word is in the segment. Where the hand table has an amud, it
-  is still the word there.
+  Mishnah from its head to the Gemara's; a baraita a formula opens, and the Hebrew that
+  goes on after it; and, David's call the same day, any segment plainly Hebrew without a
+  formula, five Hebrew function words or more. Never a segment with one Aramaic function
+  word in it. Against the hand table: precision 100%, recall 69.6% (16 of 23), held as
+  floors by the tests. Where the hand table has an amud, it is still the word there.
 
 ### The daf is laid out as Vilna printed it, with Steinsaltz beside each line — 2026-12-01
 

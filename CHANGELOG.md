@@ -16,8 +16,9 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   Shift with ← or → turns the amud, in the text's direction.
 - The Gemara's Mishnah and its baraitot are Hebrew by rule across the Bavli, not only in
   the story passages the hand table covers: a segment that opens with a baraita's
-  formula and has not one Aramaic function word in it, and the Hebrew that goes on
-  after it. Measured against the hand table, every segment it calls Hebrew is.
+  formula, the Hebrew that goes on after it, and any segment plainly Hebrew without one,
+  never with an Aramaic function word in it. Against the hand table every segment it
+  calls Hebrew is, and it finds 16 of the table's 23.
 
 ### Fixed
 - A Mishnah's or the Gemara's print head set `<strong><big>` rather than
