@@ -42,8 +42,6 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   its own slice for the suffix lens, and a tap on the stem opened the card on the stem
   alone (אדרה as אדר) and marked only it; either slice now opens the card on the whole
   word and marks both.
-
-### Fixed
 - Two texts with one title no longer share a built copy. A catalogue row was built into
   a folder named after its title, so the five Taanit 23a passages ("תענית כג."), five of
   Bava Metzia 59b, and thirteen pairs of Russian scenes were each built into one folder,
@@ -51,6 +49,12 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   English. A row whose title another text shares is built into a folder of its own;
   every other row keeps the folder it has. `targum seed` sets the old mixed folders aside
   beside the shelf, never deleting them, and builds each text again.
+- A Talmud passage that crosses a page is read as one passage. The printer turned the
+  page mid-sentence in Rabbi Akiva's story (`עד כמה | קא מדברת`) and in Kamtza and Bar
+  Kamtza, and each page turn was a heading and a new page of the reader. A passage cut
+  from the Gemara is headed once, and the segment the turn cut is joined to the one
+  before it on both sides alike; a Hebrew segment beside an Aramaic one stays apart. A
+  whole amud asked for keeps a heading each.
 
 ### Removed
 - The chanted Torah and haftarot (PocketTorah) are withdrawn: sources for Jewish texts are
