@@ -16,7 +16,7 @@ import pytest
 
 from targum import path as path_module
 from targum import today
-from targum.daily import daf_yomi
+from targum.talmud import shas
 
 
 @dataclass
@@ -99,8 +99,8 @@ def test_aramaic_s_strip_is_the_daf_and_the_week_s_onkelos(shelf: dict[str, Any]
     daf, onkelos = items
     assert (daf["tractate"], daf["daf"]) == ("Arakhin", 15)
     assert daf["said"] == "Arakhin 15" and daf["saidHebrew"] == "ערכין ט״ו"
-    # The shelf has Berakhot 2a alone until the whole Bavli lands (talmud-corpus).
-    assert daf["later"] is True and daf["href"] == today.TALMUD_DOOR
+    # The Bavli's own page for today's daf (#1410).
+    assert daf["href"] == "/daf/yomi"
     # Onkelos is the portion's reader opened Aramaic first (design.md §12, 2026-12-01).
     assert onkelos["href"] == "/parasha/read/vayeshev/reader/sec-0001.html?lead=arc"
     assert onkelos["said"] == "Vayeshev"
@@ -131,13 +131,8 @@ def test_the_schedule_is_handed_to_the_portion(shelf: dict[str, Any]) -> None:
 def test_the_daf_yomi_is_counted_from_the_fifteenth_cycle(
     day: date, expected: tuple[str, int]
 ) -> None:
-    assert daf_yomi.daf_yomi(day) == expected
-    assert daf_yomi.CYCLE_DAYS == 2711
-
-
-def test_berakhot_2_is_the_one_day_the_shelf_has_the_daf(shelf: dict[str, Any]) -> None:
-    item = today.daf_item(date(2027, 6, 8))
-    assert item["said"] == "Berakhot 2" and item["later"] is False
+    assert shas.daf_yomi(day) == expected
+    assert shas.CYCLE_DAYS == 2711
 
 
 # -- Your path's ladders ------------------------------------------------------------------

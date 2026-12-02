@@ -20,7 +20,14 @@ from pathlib import Path
 import pytest
 
 DEPLOY = Path(__file__).resolve().parent.parent / "deploy"
-SCRIPTS = ["ship-parasha.sh", "ship-daily.sh", "ship-weekly.sh", "ship-shared.sh", "ship-audio.sh"]
+SCRIPTS = [
+    "ship-parasha.sh",
+    "ship-daily.sh",
+    "ship-weekly.sh",
+    "ship-shared.sh",
+    "ship-audio.sh",
+    "ship-talmud.sh",
+]
 AS_TARGUM = 'AS_TARGUM="runuser -u targum --"'
 RSYNC_PATH = '--rsync-path="$AS_TARGUM rsync"'
 
@@ -126,6 +133,7 @@ def test_remote_file_operations_run_as_targum(name: str) -> None:
         ),
         ("ship-shared.sh", ["mkdir -p '$REMOTE'"]),
         ("ship-audio.sh", ["install -d -m 0755 '$REMOTE_RECORDINGS'"]),
+        ("ship-talmud.sh", ["mkdir -p '$REMOTE'", "mv '$REMOTE/index.json.new'"]),
     ],
 )
 def test_each_named_step_is_prefixed(name: str, expected: list[str]) -> None:

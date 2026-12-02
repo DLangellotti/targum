@@ -2543,8 +2543,6 @@
       said.setAttribute("dir", "auto");
       link.appendChild(said);
     }
-    // Today's daf where the shelf does not have it yet: the press opens what it has.
-    if (one.later) link.appendChild(el("span", "today-later", t("home.today.daf-later", "Only Berakhot 2a is here so far")));
     item.appendChild(link);
     return item;
   }

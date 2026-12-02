@@ -1895,8 +1895,25 @@ body.is-seeing .page-head { display: none; }
     box-shadow: var(--shadow-floating);
   }
   .see-menu-item { min-block-size: 44px; }
-  .lib-doors { margin-block-end: 2rem; }
-  .lib-doors-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  /* On a phone the doors are one row that scrolls sideways, so the shelves stay near the
+     top (David, 2026-12-02). It runs to the screen's edges and snaps a door to the
+     gutter. The padding keeps each door's shadow and focus ring inside the scroller,
+     which clips both otherwise; every door is a link, so Tab walks the row and the
+     browser scrolls the one focused into view. */
+  .lib-doors { margin-block-end: 1.25rem; }
+  .lib-doors-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -1rem;
+    padding: 0.25rem 1rem 0.875rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+  }
+  .lib-doors-row::-webkit-scrollbar { display: none; }
+  .lib-door-item { flex: none; inline-size: 8.75rem; scroll-snap-align: start; }
   .lib-door { min-block-size: 0; padding: 0.875rem 1rem; }
   .lib-door-hebrew { font-size: 1.25rem; }
   .band-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }

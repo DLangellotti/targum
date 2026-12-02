@@ -710,8 +710,8 @@
     };
   }
   // The Gemara, by what the catalogue says it teaches (`Entry.mix`): the daf and the
-  // Talmud's sets. TODO(talmud-corpus): the door opens `/daf/Berakhot/2a` once that
-  // branch serves the whole Bavli; until then it is the list of what the shelf has.
+  // Talmud's sets. The door opens the whole Bavli at its first amud (`/daf`, #1410), and
+  // `#see/door/talmud` is still the list of the Talmud's sets on the shelf.
   function isGemara(row) {
     return !!(row.entry && row.entry.mix && row.entry.mix.he === "gemara");
   }
@@ -735,7 +735,7 @@
         { id: "prayers", hebrew: "תפילות", name: t("library.door.prayers", "Prayers"), holds: inGroups(["aramaic-prayers"]) },
         { id: "daniel", hebrew: "דניאל", name: t("library.door.daniel", "Daniel"), holds: inGroups(["daniel-stories", "daniel-dreams"]) },
       ].map(function (door) {
-        door.href = "#" + SEE + "/door/" + door.id;
+        door.href = door.id === "talmud" ? keyed("/daf/Berakhot/2a") : "#" + SEE + "/door/" + door.id;
         return door;
       });
     }
@@ -1578,6 +1578,13 @@
       var map = el("a", "crumb crumb-map", t("library.door.tanakh-map", "Every chapter on one map"));
       map.href = keyed("/tanakh-map");
       host.appendChild(map);
+    }
+    // The Aramaic door leads on to the Bavli, an amud a page, at today's Daf Yomi
+    // (2026-12-02). The address sends on to Berakhot's row where the corpus is not here.
+    if (door[0] === "targum") {
+      var yomi = el("a", "crumb crumb-map", t("library.door.daf-yomi", "Today's Daf Yomi"));
+      yomi.href = keyed("/daf/yomi");
+      host.appendChild(yomi);
     }
   }
 

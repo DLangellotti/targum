@@ -2526,8 +2526,8 @@ def test_aramaic_s_doors_are_the_talmud_targumim_prayers_and_daniel(tmp_path: Pa
         "daniel",
     ]
     by_id = {door["id"]: door for door in drawn["kindDoors"]}
-    # The Talmud is what the shelf has of it until the whole Bavli lands (talmud-corpus).
-    assert by_id["talmud"]["href"] == "#see/door/talmud"
+    # The Talmud door opens the whole Bavli at its first amud (#1410).
+    assert by_id["talmud"]["href"] == "/daf/Berakhot/2a?k=k"
     assert by_id["talmud"]["says"] == ["תלמוד", "Talmud", "2 texts"]
     assert by_id["daniel"]["says"][1:] == ["Daniel", "1 text"]
 
@@ -2538,11 +2538,14 @@ def test_another_language_has_its_kinds_and_no_jewish_doors(tmp_path: Path) -> N
 
 
 def test_an_aramaic_door_opens_the_list_of_what_it_holds(tmp_path: Path) -> None:
-    drawn = doors_of(tmp_path, "arc", do=[{"kindDoor": "talmud"}])
-    assert drawn["hash"] == "#see/door/talmud"
+    drawn = doors_of(tmp_path, "arc", do=[{"kindDoor": "daniel"}])
+    assert drawn["hash"] == "#see/door/daniel"
     assert drawn["seeing"] is True
-    assert drawn["seeTitle"].startswith("Talmud")
-    assert {row["id"] for row in drawn["rows"]} == {"daf", "honi"}
+    assert drawn["seeTitle"].startswith("Daniel")
+    assert {row["id"] for row in drawn["rows"]} == {"lions-den"}
+    # And the Talmud's sets are a list of their own by address.
+    talmud = doors_of(tmp_path, "arc", hash="#see/door/talmud", view={"shape": "list"})
+    assert {row["id"] for row in talmud["rows"]} == {"daf", "honi"}
 
 
 def test_the_gemara_stands_on_the_hebrew_shelf_saying_what_of_it_is_hebrew(tmp_path: Path) -> None:

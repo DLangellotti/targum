@@ -28,11 +28,53 @@ STRIPS: dict[str, tuple[str, ...]] = {
     "arc": ("daf-yomi", "onkelos"),
 }
 
-#: Where the Talmud is opened until the whole Bavli is on the shelf. The talmud-corpus
-#: branch (targum-internal#775) serves `/daf/<Tractate>/<amud>`; until it lands the one
-#: daf the shelf has is the `daf-berakhot` set, and today's daf says it is not here yet.
-#: TODO(talmud-corpus): point `daf_href` at `/daf/<Tractate>/<daf>a` and drop `later`.
-TALMUD_DOOR = "/library#see/in/daf-berakhot"
+#: Today's daf, on the Bavli's own page (`/daf/yomi`, talmud/shas.py's count).
+DAF_YOMI_PAGE = "/daf/yomi"
+
+#: The Daf Yomi's tractates in Hebrew, as the strip writes them. The count itself is
+#: `talmud.shas.daf_yomi`'s, the one copy.
+TRACTATES_HE = {
+    "Berakhot": "ברכות",
+    "Shabbat": "שבת",
+    "Eruvin": "עירובין",
+    "Pesachim": "פסחים",
+    "Shekalim": "שקלים",
+    "Yoma": "יומא",
+    "Sukkah": "סוכה",
+    "Beitzah": "ביצה",
+    "Rosh Hashanah": "ראש השנה",
+    "Taanit": "תענית",
+    "Megillah": "מגילה",
+    "Moed Katan": "מועד קטן",
+    "Chagigah": "חגיגה",
+    "Yevamot": "יבמות",
+    "Ketubot": "כתובות",
+    "Nedarim": "נדרים",
+    "Nazir": "נזיר",
+    "Sotah": "סוטה",
+    "Gittin": "גיטין",
+    "Kiddushin": "קידושין",
+    "Bava Kamma": "בבא קמא",
+    "Bava Metzia": "בבא מציעא",
+    "Bava Batra": "בבא בתרא",
+    "Sanhedrin": "סנהדרין",
+    "Makkot": "מכות",
+    "Shevuot": "שבועות",
+    "Avodah Zarah": "עבודה זרה",
+    "Horayot": "הוריות",
+    "Zevachim": "זבחים",
+    "Menachot": "מנחות",
+    "Chullin": "חולין",
+    "Bekhorot": "בכורות",
+    "Arakhin": "ערכין",
+    "Temurah": "תמורה",
+    "Keritot": "כריתות",
+    "Meilah": "מעילה",
+    "Kinnim": "קינים",
+    "Tamid": "תמיד",
+    "Middot": "מדות",
+    "Niddah": "נדה",
+}
 
 
 def _portion(day: date, schedule: str) -> Any:
@@ -105,21 +147,19 @@ def cycle_item(slug: str, day: date) -> dict[str, Any]:
 
 
 def daf_item(day: date) -> dict[str, Any]:
-    """Today's daf, worked out here; the Talmud door until the Bavli is on the shelf."""
-    from .daily.daf_yomi import HEBREW, daf_yomi
+    """Today's daf, worked out by `talmud.shas`, opening on the Bavli's own page."""
     from .ingest.fetch.sefaria import hebrew_numeral
+    from .talmud.shas import daf_yomi
 
     tractate, daf = daf_yomi(day)
     return {
         "id": "daf-yomi",
         "hebrew": "דף יומי",
         "said": f"{tractate} {daf}",
-        "saidHebrew": f"{HEBREW[tractate]} {hebrew_numeral(daf)}",
+        "saidHebrew": f"{TRACTATES_HE.get(tractate, tractate)} {hebrew_numeral(daf)}",
         "tractate": tractate,
         "daf": daf,
-        "href": TALMUD_DOOR,
-        # The shelf has Berakhot 2a–2b alone: the press opens it, and the card says so.
-        "later": not (tractate == "Berakhot" and daf == 2),
+        "href": DAF_YOMI_PAGE,
     }
 
 

@@ -396,18 +396,17 @@ for David to accept or change before it goes live.
 
 - **The Library's doors are cards, not pills.** "Browse by kind:" and its row of pills
   become the Beit Midrash's door cards (§13: raised by their shadow, the Hebrew name in
-  the reading face, the name and the count in the chrome's), four to a row at a desk and
-  two on a phone, over the shelves. No accent: the doors are equal places. Hebrew keeps a
+  the reading face, the name and the count in the chrome's), four to a row at a desk, over
+  the shelves. On a phone they are one row that scrolls sideways, snapping a door to the
+  gutter, so the shelves stay near the top (David, 2026-12-02). No accent: the doors are equal places. Hebrew keeps a
   last door, Jewish texts (`#bm`), because Halakhah, Thought and the targums have no
   other door.
 - **Aramaic's doors are lists of their own** (`#see/door/<door>`), since the Beit Midrash
-  is Hebrew's tree. The Talmud's door lists the Gemara the shelf has until the whole Bavli
-  is served at `/daf/<Tractate>/<amud>`.
+  is Hebrew's tree, except the Talmud's, which opens the Bavli at `/daf/Berakhot/2a`.
 - **Today is a strip of small cards over Continue**, under a label rather than a title,
   so Continue stays the page's head (§12, "The boards are the desk"). Each card is the
   cycle's name, today's place in the reading face and the same in English, muted; the
-  whole card is the press. The Daf Yomi says plainly when today's daf is not on the shelf
-  yet.
+  whole card is the press. The Daf Yomi's opens `/daf/yomi`.
 - **Your path stands in the one card's place**, at a desk beside the shelf and on a phone
   straight after Continue. One block a path, split by a hairline: its name, the set and
   "4 of 11 read" over a leaf meter (§4: green is progress), the next text with Read, and
@@ -418,6 +417,32 @@ for David to accept or change before it goes live.
   gives way to what it teaches there: "Gemara · its Hebrew: Mishnah and baraitot",
   "Hebrew text, with Aramaic". Onkelos beside the Torah on the Hebrew tree says nothing
   new: it has no Hebrew in it.
+### The Bavli is an amud a page, with a strip under the bar to walk it — 2026-12-02
+
+David, 2026-12-02: the whole Bavli, prebuilt on the laptop and shipped as a corpus the
+way the Torah portions are; one amud a page; sourced notes only. What the page adds, and
+where it departs from what is written above:
+
+- **A strip under the bar**, the weekly's sections strip (`.parts`) holding the daf's
+  controls: the amud either side, a tractate (its Hebrew name, Sefaria's order), the daf
+  and its side as a `.seg`, Open, and the Daf Yomi. Not new chrome: the bar's own drawn
+  chevrons, the `.seg`, the tonal press. It lies in the text's direction, so in Hebrew
+  the next amud is to the left, and on a phone it is two rows rather than a strip that
+  scrolls sideways, because every control in it is pressed.
+- **Shift with ← or → turns the amud.** Plain ← and → walk the words in every reader
+  ("the whole of the navigation", `reader-rest.js`), and the daf keeps them. talmud.dev
+  turns the page on the bare arrows; here that would take the word walk away from the
+  one text where it matters most. Said in the Keys card.
+- **The Daf Yomi is worked out, not fetched**, on the reader's own clock in the page and
+  the box's at `/daf/yomi`. A day whose daf has no Gemara in the corpus (Shekalim's
+  twenty-two, Kinnim's three, Middot's four) opens the first amud after it that has
+  one, and the button's title says which daf the day is.
+- **Shekalim is not in the corpus.** The Vilna prints the Yerushalmi's, and Sefaria files
+  it under the Jerusalem Talmud, not the William Davidson Edition.
+- **The Gemara's Hebrew is marked by rule beyond the hand table** (`talmud.hebrew`): the
+  Mishnah from its head to the Gemara's, and a baraita only where a formula opens it and
+  not one Aramaic function word is in the segment. Where the hand table has an amud, it
+  is still the word there.
 
 ### The daf is laid out as Vilna printed it, with Steinsaltz beside each line — 2026-12-01
 

@@ -9,13 +9,14 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 - The Library opens on big doors, then its shelves, and each language has its own.
   Hebrew: the Tanakh map, the Mishnah, the Siddur and the weekly portion, then
   Conversations, News, Video and Books, and Jewish texts for the rest of the Beit
-  Midrash. Aramaic: the Talmud, the Targumim, the Prayers and Daniel, each a list of its
-  own (`#see/door/<door>`). Every other language: its kinds. Each door says how many
-  texts stand behind it (targum-internal#777, step 2).
+  Midrash. Aramaic: the Talmud, which opens the Bavli at Berakhot 2a (`/daf`), then the
+  Targumim, the Prayers and Daniel, each a list of its own (`#see/door/<door>`). Every
+  other language: its kinds. Each door says how many texts stand behind it. On a phone
+  the doors are one row that scrolls sideways (targum-internal#777, step 2).
 - Home has a Today strip over Continue. Hebrew: this week's portion, Nach Yomi, Mishnah
   Yomit and the day's Tehillim, each opening today's reader where it is built. Aramaic:
-  the Daf Yomi, counted here (`daily/daf_yomi.py`), and this week's Onkelos, opened
-  Aramaic first. Read off what is built and cached, never off the network (`/today`).
+  the Daf Yomi, counted by `talmud/shas.py` and opening `/daf/yomi`, and this week's
+  Onkelos, opened Aramaic first. Read off what is built and cached, never off the network (`/today`).
   Languages with no cycle have no strip (step 3).
 - Your path takes the place of One to try next in Hebrew and Aramaic: the set you are on
   and how much of it you have read, the next text in it with Read, what comes after, and
@@ -62,6 +63,29 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 - Continue and welcome back call a shelf text by the name the shelf gives it, in the
   page's language: "Rabbi Akiva and his wife (Ketubot 62b:15–63a:1)" where the card
   read the citation its copy was built under (targum-internal#777, step 1).
+- The whole Bavli, an amud a page, at `/daf/<Tractate>/<amud>` (`/daf/Berakhot/2a`).
+  `targum talmud build` cuts each amud of the thirty-seven tractates Sefaria holds into
+  `TARGUM_TALMUD_DIR` on the laptop, with an `index.json`, and `deploy/ship-talmud.sh`
+  puts the readers on the box. Free: published editions and the local annotator, and no
+  model is asked anything. A stopped build carries on where it was.
+- A strip under the daf's bar: the amud either side, crossing a tractate's end; the
+  tractate and the daf; and today's Daf Yomi, worked out on the reader's own clock.
+  Shift with ← or → turns the amud, in the text's direction.
+- The Gemara's Mishnah and its baraitot are Hebrew by rule across the Bavli, not only in
+  the story passages the hand table covers: a segment that opens with a baraita's
+  formula and has not one Aramaic function word in it, and the Hebrew that goes on
+  after it. Measured against the hand table, every segment it calls Hebrew is.
+
+### Fixed
+- A Mishnah's or the Gemara's print head set `<strong><big>` rather than
+  `<big><strong>`, or `מַתְנִי׳` in plain text, is read as a head. The Gemara after such
+  a Mishnah had read as the Mishnah's Hebrew, and such a Mishnah as Aramaic.
+
+### Fixed
+- The daf a reader builds for themselves carries Rashi, Tosafot and Steinsaltz. A build
+  from a reader's own press keeps a commentary only in the text's own language, and the
+  daf's commentaries are Hebrew beside its Aramaic, so a reader of English got the
+  Gemara alone, laid out as a page of lines rather than the daf.
 
 ### Fixed
 - A Talmud passage that crosses a page is read as one passage. The printer turned the
