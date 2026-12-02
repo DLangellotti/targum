@@ -849,6 +849,30 @@
   },
   {
     "stage": "lemma",
+    "corpus": "davidson-abbreviations",
+    "metric": "abbreviation_precision",
+    "system": "arc-abbreviations/1",
+    "at_least": 0.96,
+    "why": "0.9759 on 2026-12-02, first scored: a written-short word written out from the hand table (annotate/aramaic_abbreviations.py, Mielziner's key), right when the editor's full form is among the readings the card gives, against 4,214 places where the William Davidson Edition writes out a short form the Vilna text keeps, in Berakhot and Bava Metzia (evals/arc-abbreviations-gold.jsonl, made mechanically by scripts/eval_aramaic_abbreviations.py --gold). Bava Metzia, never read for the table, alone: 0.9785. Aramaic's sixth hard spot (design.md §12, 2026-10-25)"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "davidson-abbreviations",
+    "metric": "abbreviation_recall",
+    "system": "arc-abbreviations/1",
+    "at_least": 0.93,
+    "why": "0.9497 on 2026-12-02, first scored: over every gold item, a short form the table does not hold counting against it (בפה״א, ראב״י, אריב״ל); Bava Metzia alone 0.9574"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "davidson-abbreviations",
+    "metric": "abbreviation_first_precision",
+    "system": "arc-abbreviations/1",
+    "at_least": 0.93,
+    "why": "0.9454 on 2026-12-02, first scored: the card's first reading, the commonest, is the editor's; the card chooses none (design.md §12), so this guards the order of the table's readings. Most misses are א״ל in Hebrew, אמר לו, which the table does not hold"
+  },
+  {
+    "stage": "lemma",
     "corpus": "oshb-aramaic",
     "metric": "emphatic_precision",
     "system": "arc-state/3",

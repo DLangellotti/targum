@@ -143,7 +143,7 @@ class HardSpot:
     #: `annotate.aramaic_state`), "lookup:aramaic_particles" (read off the hand table's
     #: answer, `annotate.aramaic_particles`), "pointing:aramaic_suffixes"
     #: (`annotate.aramaic_suffixes`), "pointing:aramaic_stems" (`annotate.aramaic_stems`),
-    #: or "none".
+    #: "lookup:aramaic_abbreviations" (`annotate.aramaic_abbreviations`), or "none".
     computed: str
     #: "card", "lens", "marks" (in the text), "pieces" (the pieces line), or "none".
     shown: str
@@ -518,7 +518,9 @@ HARD_SPOTS: dict[str, tuple[HardSpot, ...]] = {
     # the second, read off the hand table's answer (`annotate.aramaic_particles`) and lit
     # by the particles lens beside ית; the pronoun on the end the third, read off the
     # pointing (`annotate.aramaic_suffixes`) and lit, ending alone, by the suffix lens.
-    # The rest are named and not yet covered; the list does not move the badge.
+    # The abbreviations are written out on the card from the hand table, every reading
+    # it holds (`annotate.aramaic_abbreviations`). The rest are named and not yet
+    # covered; the list does not move the badge.
     "arc": (
         HardSpot(
             "prefixed particles and ד־",
@@ -548,7 +550,14 @@ HARD_SPOTS: dict[str, tuple[HardSpot, ...]] = {
             "card",
             ("arc-stems/1", "oshb-aramaic", "stem_precision"),
         ),
-        HardSpot("abbreviations and roshei teivot", "none", "none", None),
+        # Written out on the card from the hand table (`annotate.aramaic_abbreviations`),
+        # scored on the William Davidson Edition's own expansions of the Vilna text's.
+        HardSpot(
+            "abbreviations and roshei teivot",
+            "lookup:aramaic_abbreviations",
+            "card",
+            ("arc-abbreviations/1", "davidson-abbreviations", "abbreviation_precision"),
+        ),
         HardSpot("the argument terms and the move each makes", "none", "none", None),
     ),
 }
