@@ -335,15 +335,6 @@ var targumReader = function () {
     Ithpaal: "אִתְפַּעַל",
     Shafel: "שַׁפְעֵל",
   };
-  // The five moves of the Gemara's argument, as the card names them
-  // (`annotate.aramaic_moves`).
-  var ARGUMENT_MOVES = {
-    source: ["reader.card.move.source", "brings a source"],
-    question: ["reader.card.move.question", "asks a question"],
-    objection: ["reader.card.move.objection", "raises an objection"],
-    answer: ["reader.card.move.answer", "answers the difficulty"],
-    verdict: ["reader.card.move.verdict", "closes the exchange"],
-  };
   var POINTED_BINYANIM = {
     "פעל": "פָּעַל",
     "נפעל": "נִפְעַל",
@@ -384,9 +375,6 @@ var targumReader = function () {
   // on annotations written before they existed, and the card then simply says less.
   var builts = data.built || [];
   var grammarTable = data.grammar || [];
-  // What each written-short Aramaic word on the page stands for, by the form as printed:
-  // `{ "א״ר": [["אמר רבי", "Rabbi [so-and-so] said"], ...] }`. Absent where none is.
-  var shortForms = data.abbreviations || {};
   // Whether a finite past is the passé simple: only on a text read wholly by the question
   // that tells it from the imparfait (targum-internal#264). Absent, a past is "past".
   var tensesApart = !!data.tensesApart;
@@ -3448,7 +3436,7 @@ var targumReader = function () {
       else if (particle === "Yat") classes.push("part-yat");
       // And the move an argument term makes, for the moves lens, one move at a time.
       var argMove = feat(governedLine, "Move");
-      if (Object.prototype.hasOwnProperty.call(ARGUMENT_MOVES, argMove)) classes.push("mv-" + argMove);
+      if (/^(source|question|objection|answer|verdict)$/.test(argMove)) classes.push("mv-" + argMove);
       var status = statusOf(lemma);
       // An Aramaic pronoun on the end, for the suffix lens: the ending its own slice, so
       // the lens can light it and leave the stem plain (design.md §12, "Aramaic's lenses").
@@ -7062,70 +7050,9 @@ var targumReader = function () {
       }
       facts.add(t("reader.card.binyan", "Binyan"), stemRow);
     }
-    // An Aramaic participle, which Aramaic uses as its present, with a pronoun fused onto
-    // its end and קא onto its front where it has them (`annotate.aramaic_participle`;
-    // design.md §12, "Aramaic has a hard-spot list"). Read off the pointing at the build.
-    if (!binyan && feat(stemLine, "Ptc") === "Pres") {
-      var present = [t("reader.card.arc-participle", "a participle, used as the present")];
-      var enclitic = feat(stemLine, "Encl");
-      var who = {
-        "1s": t("reader.card.arc-who.1s", "I"),
-        "1p": t("reader.card.arc-who.1p", "we"),
-        "2s": t("reader.card.arc-who.2s", "you"),
-        "2p": t("reader.card.arc-who.2p", "you (pl.)"),
-      };
-      if (Object.prototype.hasOwnProperty.call(who, enclitic)) {
-        present.push(t("reader.card.arc-enclitic", "“{who}” joined to its end", { who: who[enclitic] }));
-      }
-      if (feat(stemLine, "Ka") === "Yes") {
-        present.push(t("reader.card.arc-ka", "קא in front: it is going on"));
-      }
-      var presentRow = document.createElement("span");
-      presentRow.className = "card-present";
-      presentRow.textContent = present.join(" · ");
-      facts.add(t("reader.card.arc-present", "Present"), presentRow);
-    }
-    // A word the Gemara writes short, written out (`annotate.aramaic_abbreviations`;
-    // design.md §12, "Abbreviations written out"): every full form the hand table holds,
-    // one to a line with what it means, and none chosen, since the sentence decides.
-    var shortLine = row && row.length > 8 ? grammarTable[row[8]] || "" : "";
-    var shortForm = feat(shortLine, "Short");
-    var fullForms = shortForm && Object.prototype.hasOwnProperty.call(shortForms, shortForm)
-      ? shortForms[shortForm]
-      : null;
-    if (fullForms && fullForms.length) {
-      var shortRow = document.createElement("span");
-      fullForms.forEach(function (reading, i) {
-        if (i) shortRow.appendChild(document.createElement("br"));
-        var fullName = shortRow.appendChild(document.createElement("bdi"));
-        fullName.setAttribute("lang", "arc");
-        fullName.textContent = reading[0];
-        if (reading[1]) {
-          var fullSense = shortRow.appendChild(document.createElement("span"));
-          fullSense.className = "card-root-sense";
-          fullSense.textContent = " \u00b7 " + reading[1];
-        }
-      });
-      facts.add(t("reader.card.written-out", "Written out"), shortRow);
-    }
-    // The move an argument term of the Gemara makes: Aramaic's seventh hard spot
-    // (design.md §12, "Aramaic's lenses"), read off the words at the build
-    // (`annotate.aramaic_moves`). A term of several words is named whole, so a tap on שמע
-    // says it is part of תא שמע.
-    var move = feat(takesLine, "Move");
-    if (move && ARGUMENT_MOVES[move]) {
-      var moveRow = document.createElement("span");
-      moveRow.className = "card-move";
-      var term = feat(takesLine, "Term");
-      if (term.indexOf(" ") > 0) {
-        var termName = moveRow.appendChild(document.createElement("bdi"));
-        termName.setAttribute("lang", "arc");
-        termName.textContent = term;
-        moveRow.appendChild(document.createTextNode(" \u00b7 "));
-      }
-      moveRow.appendChild(document.createTextNode(t(ARGUMENT_MOVES[move][0], ARGUMENT_MOVES[move][1])));
-      facts.add(t("reader.card.move", "Move"), moveRow);
-    }
+    // An Aramaic participle as the present, a word the Gemara writes short written out,
+    // and the move an argument term makes (design.md §12), drawn by `reader-rest.js`.
+    passOn("aramaicRows", [facts, stemLine, binyan]);
     if (root || binyan) {
       var kin = siblingLine(index);
       if (kin) card.appendChild(kin);
@@ -11009,6 +10936,7 @@ var targumReader = function () {
     besideId: besideId,
     besideTables: besideTables,
     binyanim: binyanim,
+    shortForms: data.abbreviations || {},
     body: body,
     card: card,
     caseWord: caseWord,

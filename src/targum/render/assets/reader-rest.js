@@ -2392,6 +2392,74 @@ window.targumReaderRest = function (R) {
     }
   }
 
+  // The five moves of the Gemara's argument, as the card names them
+  // (`annotate.aramaic_moves`).
+  var ARGUMENT_MOVES = {
+    source: ["reader.card.move.source", "brings a source"],
+    question: ["reader.card.move.question", "asks a question"],
+    objection: ["reader.card.move.objection", "raises an objection"],
+    answer: ["reader.card.move.answer", "answers the difficulty"],
+    verdict: ["reader.card.move.verdict", "closes the exchange"],
+  };
+
+  // Aramaic's card rows read off the word's grammar line, after its stem: the participle
+  // as the present, a word the Gemara writes short written out, and the move an argument
+  // term makes. Here rather than in `reader.js`, which a tap waits for.
+  function aramaicRows(facts, line, binyan) {
+    // An Aramaic participle, which Aramaic uses as its present, with a pronoun fused onto
+    // its end and קא onto its front where it has them (`annotate.aramaic_participle`;
+    // design.md §12, "Aramaic has a hard-spot list"). Read off the pointing at the build.
+    if (!binyan && feat(line, "Ptc") === "Pres") {
+      var present = [t("reader.card.arc-participle", "a participle, used as the present")];
+      var enclitic = feat(line, "Encl");
+      var who = {
+        "1s": t("reader.card.arc-who.1s", "I"),
+        "1p": t("reader.card.arc-who.1p", "we"),
+        "2s": t("reader.card.arc-who.2s", "you"),
+        "2p": t("reader.card.arc-who.2p", "you (pl.)"),
+      };
+      if (Object.prototype.hasOwnProperty.call(who, enclitic)) {
+        present.push(t("reader.card.arc-enclitic", "“{who}” joined to its end", { who: who[enclitic] }));
+      }
+      if (feat(line, "Ka") === "Yes") {
+        present.push(t("reader.card.arc-ka", "קא in front: it is going on"));
+      }
+      facts.add(t("reader.card.arc-present", "Present"), piece("span", "card-present", present.join(" · ")));
+    }
+    // A word the Gemara writes short, written out (`annotate.aramaic_abbreviations`;
+    // design.md §12, "Abbreviations written out"): every full form the hand table holds,
+    // one to a line with what it means, and none chosen, since the sentence decides.
+    var shortForm = feat(line, "Short");
+    var fullForms = shortForm && Object.prototype.hasOwnProperty.call(R.shortForms, shortForm)
+      ? R.shortForms[shortForm]
+      : null;
+    if (fullForms && fullForms.length) {
+      var shortRow = document.createElement("span");
+      fullForms.forEach(function (reading, i) {
+        if (i) shortRow.appendChild(document.createElement("br"));
+        shortRow.appendChild(piece("bdi", "", reading[0], "arc"));
+        if (reading[1]) shortRow.appendChild(piece("span", "card-root-sense", " \u00b7 " + reading[1]));
+      });
+      facts.add(t("reader.card.written-out", "Written out"), shortRow);
+    }
+    // The move an argument term of the Gemara makes: Aramaic's seventh hard spot
+    // (design.md §12, "Aramaic's lenses"), read off the words at the build
+    // (`annotate.aramaic_moves`). A term of several words is named whole, so a tap on שמע
+    // says it is part of תא שמע.
+    var move = feat(line, "Move");
+    if (move && Object.prototype.hasOwnProperty.call(ARGUMENT_MOVES, move)) {
+      var moveRow = document.createElement("span");
+      moveRow.className = "card-move";
+      var term = feat(line, "Term");
+      if (term.indexOf(" ") > 0) {
+        moveRow.appendChild(piece("bdi", "", term, "arc"));
+        moveRow.appendChild(document.createTextNode(" \u00b7 "));
+      }
+      moveRow.appendChild(document.createTextNode(t(ARGUMENT_MOVES[move][0], ARGUMENT_MOVES[move][1])));
+      facts.add(t("reader.card.move", "Move"), moveRow);
+    }
+  }
+
   /* What the account's answer changes on the page (beta review, 2026-11-03). Signed out
      (RDR-01): public shelves let a stranger open a reader, and every word they marked
      stayed in this browser with nothing to say so; one quiet line under the bar says how
@@ -2434,6 +2502,7 @@ window.targumReaderRest = function (R) {
     hideChip: hideChip,
     binyanMeaning: binyanMeaning,
     lexiconRows: lexiconRows,
+    aramaicRows: aramaicRows,
     mishkalMeaning: mishkalMeaning,
     rootValue: rootValue,
     offerLenses: offerLenses,
