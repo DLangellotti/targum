@@ -51,8 +51,8 @@ class Passage:
     number: int
     #: As Sefaria takes it, so it is the row's source and the English's too.
     ref: str
-    #: The Hebrew citation, which is what the row shows.
-    title: str
+    #: The passage in Hebrew, which the row's title gives after the story's name.
+    citation: str
     story: str
     story_ru: str
     blurb: str
@@ -75,16 +75,33 @@ class Passage:
         return self.ref.removeprefix("Daniel ").replace("-", "–")
 
     @property
+    def title(self) -> str:
+        """The story's name, and the passage after it."""
+        return f"{STORY_HE[self.story]} ({self.citation})"
+
+    @property
     def english(self) -> str:
-        return f"{self.story} · Daniel {self.span}"
+        return f"{self.story} (Daniel {self.span})"
 
     @property
     def russian_name(self) -> str:
-        return f"{self.story_ru} · Даниэль {self.span}"
+        return f"{self.story_ru} (Даниэль {self.span})"
 
 
 DEN, FURNACE, WALL = "The lions' den", "The fiery furnace", "The writing on the wall"
 DEN_RU, FURNACE_RU, WALL_RU = "Львиный ров", "Огненная печь", "Надпись на стене"
+
+STATUE, TREE = "The dream of the statue", "The dream of the tree"
+STATUE_RU, TREE_RU = "Сон о статуе", "Сон о дереве"
+
+#: Each story's name in Hebrew, as a row's title gives it before the passage.
+STORY_HE: dict[str, str] = {
+    DEN: "דניאל בגוב האריות",
+    FURNACE: "כבשן האש",
+    WALL: "משתה בלשאצר",
+    STATUE: "חלום הצלם",
+    TREE: "חלום האילן",
+}
 
 PASSAGES: tuple[Passage, ...] = (
     Passage(
@@ -205,8 +222,6 @@ PASSAGES: tuple[Passage, ...] = (
 #: book turns to Aramaic) and the tree (Daniel 4, with its opening letter at 3:31-33).
 #: Longer arguments and fewer stories than the first set, so it is read after it.
 DREAMS_SET = "daniel-dreams"
-STATUE, TREE = "The dream of the statue", "The dream of the tree"
-STATUE_RU, TREE_RU = "Сон о статуе", "Сон о дереве"
 
 DREAMS: tuple[Passage, ...] = (
     Passage(

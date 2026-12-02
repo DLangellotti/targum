@@ -138,8 +138,8 @@ class Passage:
         return f"{chapter}:{first}–{last}"
 
     @property
-    def title(self) -> str:
-        """The Hebrew citation the row shows: `בראשית ב, ח-יז`."""
+    def citation(self) -> str:
+        """The passage in Hebrew numbers: `בראשית ב, ח-יז`."""
         book, chapter, first, last = self.place
         return (
             f"{BOOKS[book][0]} {hebrew_number(chapter)}, "
@@ -147,12 +147,21 @@ class Passage:
         )
 
     @property
+    def story_he(self) -> str:
+        return STORY_HE[self.story]
+
+    @property
+    def title(self) -> str:
+        """The story's name, and the passage after it: `גן עדן (בראשית ב, ח-יז)`."""
+        return f"{self.story_he} ({self.citation})"
+
+    @property
     def english(self) -> str:
-        return f"{self.story} · {self.book} {self.span}"
+        return f"{self.story} ({self.book} {self.span})"
 
     @property
     def russian_name(self) -> str:
-        return f"{self.story_ru} · {BOOKS[self.book][1]} {self.span}"
+        return f"{self.story_ru} ({BOOKS[self.book][1]} {self.span})"
 
     @property
     def verses(self) -> list[str]:
@@ -770,6 +779,24 @@ TALES: dict[str, str] = {
     BROTHERS: "Joseph",
     DREAMS: "Joseph",
     EGYPT: "Joseph",
+}
+
+#: Each story's name in Hebrew, as a row's title gives it before the passage.
+STORY_HE: dict[str, str] = {
+    BUSH: "הסנה הבוער",
+    PLAGUES: "עשר המכות",
+    SEA: "קריעת ים סוף",
+    GOLIATH: "דוד וגלית",
+    GARDEN: "גן עדן",
+    CAIN: "קין והבל",
+    CREATION: "בריאת העולם",
+    FLOOD: "המבול",
+    BABEL: "מגדל בבל",
+    BROTHERS: "יוסף ואחיו",
+    DREAMS: "חלומות פרעה",
+    EGYPT: "האחים במצרים",
+    RUTH: "מגילת רות",
+    JONAH: "יונה הנביא",
 }
 
 #: The four sets, easiest first.

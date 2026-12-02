@@ -224,3 +224,47 @@ def test_no_line_shouts() -> None:
     for passage in baraita.PASSAGES:
         assert "!" not in passage.blurb + passage.russian, passage.id
     assert "!" not in baraita.BLURB + baraita.BLURB_RU
+
+
+def _load_bible() -> ModuleType:
+    path = ROOT / "scripts" / "file_bible_stories.py"
+    spec = importlib.util.spec_from_file_location("file_bible_stories", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+BIBLE = sys.modules.get("file_bible_stories") or _load_bible()
+
+
+TRACTATES = {
+    "Taanit": "תענית",
+    "Ketubot": "כתובות",
+    "Bava Metzia": "בבא מציעא",
+    "Gittin": "גיטין",
+    "Avodah Zarah": "עבודה זרה",
+    "Shabbat": "שבת",
+}
+
+
+def _daf(amud: str) -> str:
+    """`62b` -> `סב:`, as a printed Gemara cites a page."""
+    return BIBLE.hebrew_number(int(amud[:-1])) + {"a": ".", "b": ":"}[amud[-1]]
+
+
+def test_each_row_is_named_for_its_story_and_cites_its_pages() -> None:
+    """David, 2026-12-02: the story's name, with the passage in parentheses."""
+    for passage in baraita.PASSAGES:
+        name, cited = re.fullmatch(r"(.+) \((.+)\)", passage.title).groups()  # type: ignore[union-attr]
+        assert name == baraita.STORY_HE[passage.story], passage.id
+        assert re.fullmatch(r"[א-ת ]+", name), name
+        tractate = sefaria.tractate_of(passage.ref)
+        first, _, last = passage.ref.removeprefix(f"{tractate} ").partition("-")
+        start = first.split(":")[0]
+        end = last.split(":")[0] if ":" in last else start
+        pages = _daf(start) if start == end else f"{_daf(start)} – {_daf(end)}"
+        assert cited == f"{TRACTATES[tractate]} {pages}", passage.id
+        assert passage.english == f"{passage.story} ({passage.span})"
+        assert passage.russian_name == f"{passage.story_ru} ({passage.span})"
