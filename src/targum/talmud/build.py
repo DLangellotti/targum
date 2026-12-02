@@ -41,8 +41,9 @@ from ..paths import write_atomic
 from .shas import DAF_YOMI, Tractate, amud_index, slug, tractate_from_index
 
 #: The corpus's own version: a stamp of another is not current, and its amud is cut again.
-#: 1: the first corpus (2026-12-02).
-VERSION = "1"
+#: 1: the first corpus (2026-12-02). 2: the Gemara's Hebrew read by all three rules,
+#: "clear" among them (`talmud.hebrew.RULES`, David, 2026-12-02).
+VERSION = "2"
 
 #: The environment variable that names the corpus's root, on the laptop and on the box.
 ROOT_ENV = "TARGUM_TALMUD_DIR"
@@ -333,6 +334,10 @@ def build_one(
         difficulty=True,
         lemmatizer=lemmatizer,
         daf_nav=nav(corpus, places, at),
+        # Read again from the edition, never from what an older cut left in the folder:
+        # the Hebrew rule can change while the text, which keys every artifact, does not.
+        # Costs no money; a cut fetches and reads every amud afresh anyway.
+        force=True,
     )
     result = build.run()
     annotation = Path(result.out_dir) / "annotation.json"

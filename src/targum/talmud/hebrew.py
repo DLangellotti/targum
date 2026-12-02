@@ -19,6 +19,9 @@ whole Bavli this marks two kinds of segment, and nothing else:
   one Aramaic function word in it. **A segment with an Aramaic sentence in it stays
   Aramaic**, as the hand table's own rule has it: a segment is one block, and a block has
   one language, and a wrong card is worse than none.
+* **And a segment that is plainly Hebrew without a formula** (David, 2026-12-02): five
+  Hebrew function words or more and not one Aramaic one, a baraita's story going on or
+  an Amora's saying in Hebrew. The same veto holds: one Aramaic word and it is Aramaic.
 
 Conservative on purpose: measured against the hand table (`scripts/measure_talmud_hebrew.
 py`), every segment this calls Hebrew should be one a person would, and recall is what is
@@ -192,9 +195,12 @@ CONTINUED_FLOOR = 3
 CLEAR_FLOOR = 5
 
 #: The rules `tag` applies, weakest last. Each is measured by `scripts/
-#: measure_talmud_hebrew.py`, and the default is the set whose every call agreed with the
-#: hand table.
-RULES: tuple[str, ...] = ("baraita", "continued")
+#: measure_talmud_hebrew.py` against the hand table, over the 51 segments the story
+#: passages cover (23 Hebrew): with "baraita" and "continued" alone, precision 100% and
+#: recall 39.1%; with "clear" as well, precision 100% and recall 69.6%. David chose the
+#: three on 2026-12-02. `tests/test_talmud_hebrew.py` holds both floors: precision may
+#: never fall, and recall may only rise.
+RULES: tuple[str, ...] = ("baraita", "continued", "clear")
 
 _SENTENCE = re.compile(r"[.:?!;]\s+")
 

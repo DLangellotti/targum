@@ -440,9 +440,82 @@ where it departs from what is written above:
 - **Shekalim is not in the corpus.** The Vilna prints the Yerushalmi's, and Sefaria files
   it under the Jerusalem Talmud, not the William Davidson Edition.
 - **The Gemara's Hebrew is marked by rule beyond the hand table** (`talmud.hebrew`): the
-  Mishnah from its head to the Gemara's, and a baraita only where a formula opens it and
-  not one Aramaic function word is in the segment. Where the hand table has an amud, it
-  is still the word there.
+  Mishnah from its head to the Gemara's; a baraita a formula opens, and the Hebrew that
+  goes on after it; and, David's call the same day, any segment plainly Hebrew without a
+  formula, five Hebrew function words or more. Never a segment with one Aramaic function
+  word in it. Against the hand table: precision 100%, recall 69.6% (16 of 23), held as
+  floors by the tests. Where the hand table has an amud, it is still the word there.
+
+### Aramaic's Alpha is a reader's, not a speaker's — 2026-12-02
+
+**Decided by David, 2026-12-02.** Alpha ("A badge is a promise,
+checked", 2026-10-12) was written for spoken modern languages: the chat talks it, a voice
+reads it, David reads ten texts as a learner. Aramaic can meet none of the three as
+written, and two of them it must not meet. Nobody has spoken this Aramaic for a thousand
+years, a model never writes it ("Aramaic is never written by a model", 2026-10-25), no
+reading tradition has been chosen for a voice, and David does not read it. Held to the
+standard as written, Aramaic is Experimental for good, however well a reader is served.
+This entry gives it an Alpha of its own: what a learner of a language that is only read
+can be promised.
+
+- **Kept as written:** every hard spot on its list covered, lemma floors, a ladder of
+  levels (the climb of Targums, with no CEFR letter), the shelf's text floors at every
+  level, and a known-issues list.
+- **The chat explains, and quotes only the text.** In place of "the chat talks it":
+  Aramaic is never a language the chat converses in (#284 stands), and a reply about an
+  Aramaic text is in English, with every Aramaic word in it quoted from the text the
+  reader has open. A reply carrying an Aramaic word the text does not have is not shown.
+  That check is what earns the line (`stages.QUOTES_ONLY`), and it is not built yet: the
+  find mode answers in English today, and nothing stops a model writing Aramaic into it.
+- **A recording where a licensed one exists, otherwise none, said plainly.** In place of
+  "a voice reads it": the voice targum synthesises lists no Aramaic, and a Hebrew voice
+  reading Aramaic would say the letters in the wrong language. A recording counts where it
+  is licensed for the shelf and is an Orthodox recording by a man ("Sources for Jewish
+  texts are Orthodox Jewish, and the chanted Torah is withdrawn", 2026-12-01). Where none exists, the page says so where a
+  voice would be, in a line of its own (`stages.UNVOICED`), not by silence. That line is
+  not written yet.
+- **The shelf asks no recordings until a source exists.** Its text floors stand (36 a
+  level for Alpha), and its recording floors are 0 at every level (`Bar.recordings`), since
+  no licensed Aramaic recording is known. The day one is found, this line comes back to
+  be read again rather than the floor rising by itself.
+- **The read-through is ling-arc's, or a reader David names.** In place of David: ten
+  texts end to end, A1 to B2 and up, filed with the date and the ten named, in
+  targum-internal `languages/arc.md`, and the reader named in the record
+  (`Record.reader`). A reader David names is added to the bar by a commit beside this
+  line.
+
+The bar is `stages.BARS["arc"]`, and `tests/test_stages.py` holds Aramaic to it as written
+here: talking it fails the bar rather than passing it. Beta's criteria are not touched;
+Aramaic is a long way from them, and a reader's Beta is a decision for later. The badge
+does not move by this entry: `DECLARED` stays Experimental until the facts earn Alpha.
+
+### Aramaic is placed by its words alone — 2026-12-02
+
+On Aramaic's path to Alpha (2026-12-02). A text's level is placed by two measures, the
+share of words a reader looks up and the words per sentence, against the weekly's
+ceilings ("A badge is a promise, checked", 2026-10-12). Every Aramaic row on the shelf
+stood unmeasured, so the Aramaic shelf counted 0 at every level. Measured, the second
+half did not measure sentences. The shelf's Aramaic is printed without punctuation, so the
+splitter's sentence is a verse: Onkelos's narrative came out at 13 to 15 words a
+"sentence" and the Talmud's passages at 28 to 75. Against Easy's ceiling of 9.5, not one
+verse of Onkelos could be Easy, and the Torah a reader already knows by heart would start
+at B1.
+
+- **An Aramaic text is placed by its share alone**, against the same ceilings as every
+  language (Easy at 15, Simplified at 20), and A1 is Easy and short, as everywhere
+  (`levelmap.BY_SHARE`). The share is counted on Aramaic's own list (2026-10-25), and it
+  orders the sets the way the climb does: Onkelos's passages 4 to 21, the prayers 9 to
+  35, the Targum of Ruth and Jonah 13 to 26, the Talmud's stories 34 to 49, its baraitot
+  45 to 67.
+- **Too short to say is still too short.** A passage under a hundred words is not placed
+  Native, as in every language, so eleven short Talmud passages stay unmeasured.
+- **Nothing else moves.** The reader's own Aramaic level is still the climb of Targums,
+  with no CEFR letter ("Aramaic climbs from Onkelos to the daf", 2026-10-25), and a passage
+  is on none of its rungs: a rung is a whole body of Targum. What the levels feed is the
+  Library's level filter and the stage standard's shelf floors.
+- **What was measured is written by a command**, not by hand:
+  `scripts/measure_difficulty.py --language arc --write` gives each Aramaic row its share,
+  its verse length and, where it was filed without them, its running words.
 
 ### The daf is laid out as Vilna printed it, with Steinsaltz beside each line — 2026-12-01
 
