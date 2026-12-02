@@ -1564,27 +1564,22 @@ var targumReader = function () {
     return read(LOOKED, "{}");
   }
 
-  /* Which languages a text's words were tapped in, by document (targum-internal#777,
-     step 5): home's Continue shows a text under a language once its words were looked up
-     or saved there, so the daf, Aramaic, comes home on the Hebrew side once its Mishnah's
-     words are. This browser's, as the taps are; the word itself is filed as before. */
-  var TAPPED = "targum:tapped";
-  function noteTapped(lemma, tongue) {
-    if (!lemma || !tongue || !documentId) return;
+  // The languages a text's words were tapped in, for home's Continue (targum-internal#777).
+  function noteTapped(index) {
+    var tongue = besideIndex(index) ? besideTongue : tongueOf(lemmas[index]);
     try {
-      var all = read(TAPPED, "{}");
-      var mine = all[documentId] && typeof all[documentId] === "object" ? all[documentId] : {};
-      if (mine[tongue]) return;
+      var all = read("targum:tapped", "{}");
+      var mine = (all[documentId] = all[documentId] || {});
+      if (!tongue || !documentId || mine[tongue]) return;
       mine[tongue] = Date.now();
-      all[documentId] = mine;
-      targumKeep(TAPPED, JSON.stringify(all));
+      targumKeep("targum:tapped", JSON.stringify(all));
     } catch (e) {}
   }
 
   function noteLookUp(index) {
     var lemma = lemmas[index];
     if (!lemma || isNameAt(index)) return;
-    noteTapped(lemma, besideIndex(index) ? besideTongue : tongueOf(lemma));
+    noteTapped(index);
     try {
       // An Onkelos word counts in Aramaic's taps, and not in this section's foot.
       if (besideIndex(index)) {
@@ -3272,7 +3267,7 @@ var targumReader = function () {
     if (status === null || status === undefined) {
       forgetWord(lemma);
     } else {
-      noteTapped(lemma, besideIndex(index) ? besideTongue : tongueOf(lemma));
+      noteTapped(index);
       var ear = earOf(lemma);
       vocab[lemma] = {
         status: status,
