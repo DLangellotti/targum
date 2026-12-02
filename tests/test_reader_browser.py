@@ -8673,7 +8673,9 @@ def test_a_line_heard_first_is_played_without_its_text(scene) -> None:
 ONKELOS_1_1 = "בְּקַדְמִין בְּרָא יְיָ יָת שְׁמַיָּא וְיָת אַרְעָא חִוְיָא דִּי עֲבַד יְיָ דְאַרְעָא׃"
 
 
-def onkelos_1_1(out: Path, language: str = "arc", text: str = ONKELOS_1_1) -> Path:
+def onkelos_1_1(
+    out: Path, language: str = "arc", text: str = ONKELOS_1_1, ref: str = "Onkelos Genesis 1:1"
+) -> Path:
     """Onkelos as the shelf builds it: the verse pointed as its edition writes it, read by
     the Aramaic annotator on the bare text and its offsets carried back onto the pointed
     one, as `annotate.Annotator` does."""
@@ -8688,7 +8690,7 @@ def onkelos_1_1(out: Path, language: str = "arc", text: str = ONKELOS_1_1) -> Pa
         index=0,
         kind=BlockKind.verse,
         text=text,
-        ref="Onkelos Genesis 1:1",
+        ref=ref,
     )
     plain = segment.model_copy(update={"text": strip_nikkud(text)[0]})
     at = pointed_positions(text)
@@ -8802,6 +8804,50 @@ def test_the_state_lens_lights_a_construct_bound_to_the_word_after_it(
     context.close()
 
 
+def test_the_gemara_s_argument_terms_name_their_move_and_the_lens_lights_one(
+    browser, tmp_path: Path
+) -> None:
+    """Aramaic's seventh hard spot (design.md §12, "Aramaic's lenses"): a tap on any word
+    of an argument term names its move on the card, a term of several words named whole,
+    and the moves lens lights one move at a time, the term and not the clause after it.
+    Onkelos's same letters are not read: the Gemara alone has these terms."""
+    text = "מֵיתִיבִי: תָּא שְׁמַע מֵהָא"
+    reader = onkelos_1_1(tmp_path / "gemara", text=text, ref="Berakhot 2a:5")
+    context, page = open_reader(browser, reader)
+    page.click("#done-go")
+    words = page.locator(".pair:not([hidden]) .src .w")
+    said = []
+    for n in (0, 2, 3):
+        words.nth(n).click()
+        page.wait_for_selector("#gloss-card .card-facts")
+        said.append(
+            page.evaluate(
+                """() => {
+                  const terms = [...document.querySelectorAll('#gloss-card .card-facts dt')];
+                  const move = terms.find((dt) => dt.textContent === 'Move');
+                  const value = move && move.nextElementSibling;
+                  return value ? value.textContent : null;
+                }"""
+            )
+        )
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(100)
+    assert said == ["raises an objection", "תא שמע · brings a source", None], said
+    page.evaluate(
+        """() => {
+          const menu = document.querySelector('[data-move-lens]');
+          menu.value = 'source';
+          menu.dispatchEvent(new Event('change'));
+        }"""
+    )
+    assert _bare(page.evaluate(GOVERNED_SHOWN)) == ["תא", "שמע"]
+    said_aloud = page.evaluate("() => document.getElementById('spoken').textContent")
+    assert said_aloud.startswith("Each term lit brings a source")
+    context.close()
+    onkelos = onkelos_1_1(tmp_path / "onkelos", text=text)
+    assert 'm-select" data-move-lens' not in onkelos.read_text(encoding="utf-8")
+
+
 def test_an_aramaic_verb_s_card_names_its_stem_and_a_noun_s_none(browser, tmp_path: Path) -> None:
     """Aramaic's verb stems, on the card as a Hebrew binyan is (design.md §12, "Aramaic has
     a hard-spot list"): the stem pointed, with what it usually does after a middle dot,
@@ -8830,6 +8876,71 @@ def test_an_aramaic_verb_s_card_names_its_stem_and_a_noun_s_none(browser, tmp_pa
         "פְּעַל · the basic pattern",
         None,
         "פַּעֵל · often doing it actively or with force",
+    ], said
+    context.close()
+
+
+def test_an_aramaic_word_written_short_is_written_out_on_its_card(browser, tmp_path: Path) -> None:
+    """Aramaic's abbreviations, written out on the card (design.md §12, "Abbreviations
+    written out"): every full form the hand table holds, one to a line with what it means,
+    the prefix put back on, and none chosen. A word with no mark gets no row."""
+    text = "וְא״ר ר׳ יוֹחָנָן ת״ר"
+    context, page = open_reader(browser, onkelos_1_1(tmp_path / "onkelos", text=text))
+    page.click("#done-go")
+    words = page.locator(".pair:not([hidden]) .src .w")
+    said = []
+    for n in (0, 1, 2, 3):
+        words.nth(n).click()
+        page.wait_for_selector("#gloss-card")
+        said.append(
+            page.evaluate(
+                """() => {
+                  const terms = [...document.querySelectorAll('#gloss-card .card-facts dt')];
+                  const out = terms.find((dt) => dt.textContent === 'Written out');
+                  const value = out && out.nextElementSibling;
+                  return value ? value.innerText : null;
+                }"""
+            )
+        )
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(100)
+    assert said == [
+        "ואמר רבי · Rabbi [so-and-so] said\nואמר רב · Rav said",
+        "רבי · Rabbi\nרב · Rav",
+        None,
+        "תנו רבנן · the rabbis taught [a baraita]",
+    ], said
+    context.close()
+
+
+def test_an_aramaic_participle_s_card_says_it_is_the_present(browser, tmp_path: Path) -> None:
+    """Aramaic's participle as its present, on the card (design.md §12, "Aramaic has a
+    hard-spot list"): said under Present, with a pronoun fused onto its end named, and no
+    row for the perfect. Read off the pointing at the build."""
+    text = "וַאֲמַר יְיָ עָבֵד יָדַעְנָא"
+    context, page = open_reader(browser, onkelos_1_1(tmp_path / "onkelos", text=text))
+    page.click("#done-go")
+    words = page.locator(".pair:not([hidden]) .src .w")
+    said = []
+    for n in (0, 2, 3):
+        words.nth(n).click()
+        page.wait_for_selector("#gloss-card .card-facts")
+        said.append(
+            page.evaluate(
+                """() => {
+                  const terms = [...document.querySelectorAll('#gloss-card .card-facts dt')];
+                  const present = terms.find((dt) => dt.textContent === 'Present');
+                  const value = present && present.nextElementSibling;
+                  return value ? value.textContent : null;
+                }"""
+            )
+        )
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(100)
+    assert said == [
+        None,
+        "a participle, used as the present",
+        "a participle, used as the present \u00b7 \u201cI\u201d joined to its end",
     ], said
     context.close()
 

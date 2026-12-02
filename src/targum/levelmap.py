@@ -73,17 +73,30 @@ MEDIA = ("text", "audio", "video")
 UNMEASURED = "unmeasured"
 
 
-def place(difficulty: int, sentence: float) -> Level | None:
+#: Languages whose texts are placed by the hard share alone (2026-12-02; design.md §12,
+#: "Aramaic is placed by its words alone"). The shelf's Aramaic is printed without
+#: punctuation, so the splitter's sentence is a verse: Onkelos's narrative measured 13 to
+#: 15 words a "sentence" and the Talmud's passages 28 to 75, and against Easy's ceiling of
+#: 9.5 not one Onkelos verse could be Easy. The hard share, counted on Aramaic's own list
+#: (`annotate.aramaic_frequency`), orders the sets the way the climb does: Onkelos's
+#: passages 4 to 21, the prayers 9 to 35, the Targum of Ruth and Jonah 13 to 26, the
+#: Talmud's stories 34 to 49 and its baraitot 45 to 67.
+BY_SHARE: frozenset[str] = frozenset({"arc"})
+
+
+def place(difficulty: int, sentence: float, *, share_only: bool = False) -> Level | None:
     """The first level whose two ceilings this text fits under, or None if unmeasured.
 
     Zero on either half is "not measured", as it is everywhere the catalogue is read: a
-    text with no sentences counted is not a text of no sentences.
+    text with no sentences counted is not a text of no sentences. With `share_only` (a
+    language in `BY_SHARE`) only the share's ceilings are read, and only the share must
+    be measured.
     """
-    if difficulty <= 0 or sentence <= 0:
+    if difficulty <= 0 or (sentence <= 0 and not share_only):
         return None
     for level in (Level.aleph, Level.bet):
         spec = LEVELS[level]
-        if difficulty <= spec.band[1] and sentence <= spec.sentence[1]:
+        if difficulty <= spec.band[1] and (share_only or sentence <= spec.sentence[1]):
             return level
     return Level.gimel
 
@@ -100,7 +113,7 @@ def meets_easy(difficulty: int, sentence: float, minutes: int) -> bool:
     )
 
 
-def places_a1(difficulty: int, sentence: float, minutes: int) -> bool:
+def places_a1(difficulty: int, sentence: float, minutes: int, *, share_only: bool = False) -> bool:
     """Whether a measured text is placed A1: under both of Easy's ceilings, and short
     (design.md §12, "A1 is Easy's two ceilings and short", 2026-11-15).
 
@@ -109,7 +122,8 @@ def places_a1(difficulty: int, sentence: float, minutes: int) -> bool:
     harder than it, ran the ladder backwards at the easy end. The floors stay the weekly
     writer's: `meets_easy` is what an issue is written to and what the Easy-spec row counts.
     """
-    return place(difficulty, sentence) is Level.aleph and 0 < minutes <= EASY_MINUTES
+    placed = place(difficulty, sentence, share_only=share_only)
+    return placed is Level.aleph and 0 < minutes <= EASY_MINUTES
 
 
 def medium(
@@ -544,18 +558,22 @@ def level_for(entry: Any, sentence: float, native: Callable[[Any], str]) -> str:
     short (`places_a1`, the Easy spec without its floors) and A2 otherwise, Simplified is
     B1, and Native is placed by `native` on B2, C1, C2 or Past C2, unless it is shorter
     than `NATIVE_MIN_WORDS`, when it is unmeasured: too short to say, never easy. A scene
-    whose rung is not on this machine is measured, and never placed Native.
+    whose rung is not on this machine is measured, and never placed Native. A text in a
+    language of `BY_SHARE` (Aramaic) is placed by `difficulty` alone.
     """
     written = authored_level(entry)
     if written and written != UNKNOWN_RUNG:
         return written
     difficulty = int(getattr(entry, "difficulty", 0) or 0)
-    placed = place(difficulty, float(sentence or 0))
+    language = str(getattr(entry, "language", "") or "").split("-")[0].lower()
+    share_only = language in BY_SHARE
+    placed = place(difficulty, float(sentence or 0), share_only=share_only)
     if placed is None:
         return ""
     if placed is Level.aleph:
         minutes = int(getattr(entry, "minutes", 0) or 0)
-        return "A1" if places_a1(difficulty, float(sentence), minutes) else "A2"
+        short = places_a1(difficulty, float(sentence or 0), minutes, share_only=share_only)
+        return "A1" if short else "A2"
     if placed is Level.bet:
         return "B1"
     if written or int(getattr(entry, "words", 0) or 0) < NATIVE_MIN_WORDS:
