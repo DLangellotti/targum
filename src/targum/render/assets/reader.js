@@ -4706,7 +4706,9 @@ var targumReader = function () {
   // one thing.
   function letGo() {
     if (lookedUp) {
-      lookedUp.classList.remove("looked-up");
+      wordPieces(lookedUp).forEach(function (piece) {
+        piece.classList.remove("looked-up");
+      });
       lookedUp.removeAttribute("aria-describedby");
     }
     lookedUp = null;
@@ -6535,8 +6537,17 @@ var targumReader = function () {
     return box.firstChild ? box : null;
   }
 
+  // A word's spans: an Aramaic ending is its own slice, sharing the word's data-bare.
+  function wordPieces(word) {
+    var bare = word.getAttribute("data-bare");
+    var cell = bare && word.closest("p, h2, .cmp-text, li");
+    var all = cell ? cell.querySelectorAll('.w[data-bare="' + bare + '"]') : [];
+    return all.length ? Array.prototype.slice.call(all) : [word];
+  }
+
   function showCard(word) {
     if (!card) return;
+    word = wordPieces(word)[0];
     var index = parseInt(word.getAttribute("data-lemma"), 10);
     var lemma = lemmas[index];
     if (!lemma) return;
@@ -6572,7 +6583,9 @@ var targumReader = function () {
     hideCard();
     occupy("card");
     lookedUp = word;
-    word.classList.add("looked-up");
+    wordPieces(word).forEach(function (piece) {
+      piece.classList.add("looked-up");
+    });
     card.textContent = "";
     card.appendChild(grabHandle(hideCard));
     // The sheet's ×, at its start, as board WordCardPhone draws it (design.md §12, "The
@@ -6592,7 +6605,10 @@ var targumReader = function () {
     // Two different things. The card shows the word as it sits on the page, points and
     // all, because that is what was tapped; the list stores the bare form, so the same
     // word kept with the vowels showing and without is one entry rather than two.
-    var shown = word.textContent;
+    var shown = "";
+    wordPieces(word).forEach(function (piece) {
+      shown += piece.textContent;
+    });
     var surface = bareSurface(word);
 
     // The word you tapped, then its dictionary form, labelled. Leading with the
@@ -7024,7 +7040,7 @@ var targumReader = function () {
       // All its forms, under the list: the table this page carries where it carries one
       // (targum-internal#300, about six verbs in ten), and Pealim for the rest, and for
       // anybody who wants more than a table.
-      table = conjugations(index, word.textContent, word, row);
+      table = conjugations(index, shown, word, row);
       var pealim = document.createElement("a");
       pealim.className = table ? "pealim" : "pealim card-all";
       // Pealim has a Russian site; a Russian page's reader goes to it (targum-internal#287).
@@ -7115,7 +7131,7 @@ var targumReader = function () {
       // The citation leads a parse and is never the whole line: alone, "Here: לקחת" names
       // the infinitive as if it were the word in front of you, and on an infinitive it
       // only says the word again (targum-internal#489).
-      if (cite && usage && bareOf(cite) !== bareOf(word.textContent)) usage = cite + " · " + usage;
+      if (cite && usage && bareOf(cite) !== bareOf(shown)) usage = cite + " · " + usage;
       var rule = endingLine(grammarHere, endings[index]);
       if (rule) usage = usage ? usage + " · " + rule : rule;
       if (lying) {

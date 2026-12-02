@@ -38,6 +38,12 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   recall, 0.957 and 0.894 on the half held out. The Russian lines are drafts for ling-ru.
 
 ### Fixed
+- An Aramaic word with a pronoun on the end is looked up whole. The ending is drawn as
+  its own slice for the suffix lens, and a tap on the stem opened the card on the stem
+  alone (אדרה as אדר) and marked only it; either slice now opens the card on the whole
+  word and marks both.
+
+### Fixed
 - Two texts with one title no longer share a built copy. A catalogue row was built into
   a folder named after its title, so the five Taanit 23a passages ("תענית כג."), five of
   Bava Metzia 59b, and thirteen pairs of Russian scenes were each built into one folder,

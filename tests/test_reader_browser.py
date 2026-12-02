@@ -9009,6 +9009,37 @@ def test_the_suffix_lens_lights_an_aramaic_ending_and_leaves_the_stem_plain(
     context.close()
 
 
+def test_a_word_drawn_in_two_slices_is_looked_up_whole(browser, tmp_path: Path) -> None:
+    """2026-12-02: אדרה was looked up as אדר, its ה outside the word. A word whose
+    ending is its own slice is one word: either slice opens the card on the whole word,
+    and both are marked as the word looked up."""
+    path = onkelos_1_1(tmp_path / "onkelos", text=ONKELOS_37_4)
+    context, page = open_reader(browser, path)
+    page.click("#done-go")
+    ending = page.locator(".pair:not([hidden]) .src .w.arc-ending").first
+    stem = page.locator(".pair:not([hidden]) .src .w:has(+ .w.arc-ending)").first
+    whole = page.evaluate(
+        """() => {
+          const e = document.querySelector('.pair:not([hidden]) .src .w.arc-ending');
+          return e.previousElementSibling.textContent + e.textContent;
+        }"""
+    )
+    for piece in (stem, ending):
+        piece.click()
+        page.wait_for_selector("#gloss-card .lemma")
+        head = page.evaluate("() => document.querySelector('#gloss-card .lemma').textContent")
+        assert head == whole, (head, whole)
+        marked = page.evaluate(
+            "() => [...document.querySelectorAll('.w.looked-up')]"
+            ".map((w) => w.textContent).join('')"
+        )
+        assert marked == whole, marked
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(100)
+        assert page.evaluate("() => document.querySelectorAll('.w.looked-up').length") == 0
+    context.close()
+
+
 # -- Onkelos first, from the Aramaic side (targum-internal#770) ------------------------
 
 #: What the first verse shows: which of its lines are on show, the Onkelos's size against
