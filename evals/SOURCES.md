@@ -262,6 +262,10 @@ off and asking where the stress falls has an answer on the page (`pronounce.stre
 - **And by:** `scripts/eval_aramaic_stems.py` (`lemma/oshb-aramaic-stems`), which scores
   an Aramaic verb's stem read off the pointing against OSHB's stem letter, every word of
   the Aramaic of Daniel and Ezra. Nothing is trained.
+- **And by:** `scripts/eval_aramaic_participle.py` (`lemma/oshb-aramaic-participle`),
+  which scores an Aramaic participle read off the pointing against OSHB's participle tags
+  (`Vqrmsa`, `Vpsmsa`), every word of the Aramaic of Daniel and Ezra. Nothing is trained.
+  OSHB has no fused pronoun and no קא, so those are not scored.
 
 ## Wiktionary Russian examples
 

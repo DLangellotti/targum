@@ -111,6 +111,9 @@ SCRIPTS = {
     # The Gemara's abbreviations written out, against the William Davidson Edition's own
     # expansions of the Vilna text's (the same section).
     "lemma/davidson-abbreviations": "eval_aramaic_abbreviations.py",
+    # An Aramaic participle read off the pointing, against OSHB's participle tags (the
+    # same section).
+    "lemma/oshb-aramaic-participle": "eval_aramaic_participle.py",
     # The pointing's stress rules for modern text, against the accents (#454, #500).
     "stress/tanakh-segolate": "eval_segolate.py",
     "align": "eval_align.py",

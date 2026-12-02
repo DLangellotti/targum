@@ -3697,6 +3697,28 @@ def _short_line(aramaic: bool, token: Token, text: str, shorts: dict[str, list[l
     return f"Short={form}"
 
 
+def _participle_line(aramaic: bool, token: Token, text: str) -> str:
+    """`Ptc=Pres` for an Aramaic participle, which Aramaic uses as its present, with
+    `Encl=1s` and the like for a pronoun fused onto its end and `Ka=Yes` for קָא written
+    onto its front: Aramaic's fourth hard spot (design.md §12, "Aramaic has a hard-spot
+    list", 2026-10-25), on the card. Read off the pointed text the page carries
+    (`annotate.aramaic_participle`), so Onkelos shows it without being annotated again. A
+    name is never read."""
+    if not aramaic or token.entity or token.pos == "PROPN":
+        return ""
+    from ..annotate.aramaic_participle import reading
+
+    found = reading(text[token.start : token.end])
+    if found is None:
+        return ""
+    parts = ["Ptc=Pres"]
+    if found.enclitic:
+        parts.append(f"Encl={found.enclitic}")
+    if found.ka:
+        parts.append("Ka=Yes")
+    return "|".join(parts)
+
+
 def _particle_line(aramaic: bool, token: Token) -> str:
     """`Particle=D` for an Aramaic word that is or starts with ד־, and `Particle=Yat` for
     the object marker, which the particles lens lights one at a time (design.md §12,
@@ -7957,6 +7979,7 @@ def render(
                             _arc_suffix_line(aramaic, token, as_written.get(sid, "")),
                             _stem_line(aramaic, token, as_written.get(sid, "")),
                             _short_line(aramaic, token, as_written.get(sid, ""), shorts),
+                            _participle_line(aramaic, token, as_written.get(sid, "")),
                         )
                         if part
                     )

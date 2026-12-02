@@ -143,6 +143,7 @@ class HardSpot:
     #: `annotate.aramaic_state`), "lookup:aramaic_particles" (read off the hand table's
     #: answer, `annotate.aramaic_particles`), "pointing:aramaic_suffixes"
     #: (`annotate.aramaic_suffixes`), "pointing:aramaic_stems" (`annotate.aramaic_stems`),
+    #: "pointing:aramaic_participle" (`annotate.aramaic_participle`),
     #: "lookup:aramaic_abbreviations" (`annotate.aramaic_abbreviations`), or "none".
     computed: str
     #: "card", "lens", "marks" (in the text), "pieces" (the pieces line), or "none".
@@ -518,9 +519,11 @@ HARD_SPOTS: dict[str, tuple[HardSpot, ...]] = {
     # the second, read off the hand table's answer (`annotate.aramaic_particles`) and lit
     # by the particles lens beside ית; the pronoun on the end the third, read off the
     # pointing (`annotate.aramaic_suffixes`) and lit, ending alone, by the suffix lens.
-    # The abbreviations are written out on the card from the hand table, every reading
-    # it holds (`annotate.aramaic_abbreviations`). The rest are named and not yet
-    # covered; the list does not move the badge.
+    # The participle as present is read off the pointing (`annotate.aramaic_participle`)
+    # and said on the card; its floor scores the participle, and the fused pronoun and קא
+    # wait on ling-arc's hand gold. The abbreviations are written out on the card from the
+    # hand table, every reading it holds (`annotate.aramaic_abbreviations`). The rest are
+    # named and not yet covered; the list does not move the badge.
     "arc": (
         HardSpot(
             "prefixed particles and ד־",
@@ -543,7 +546,12 @@ HARD_SPOTS: dict[str, tuple[HardSpot, ...]] = {
             ("arc-suffixes/1", "oshb-aramaic", "suffix_precision"),
             lens=True,
         ),
-        HardSpot("the participle as present, its enclitics and קא", "none", "none", None),
+        HardSpot(
+            "the participle as present, its enclitics and קא",
+            "pointing:aramaic_participle",
+            "card",
+            ("arc-participle/1", "oshb-aramaic", "participle_precision"),
+        ),
         HardSpot(
             "the verb stems",
             "pointing:aramaic_stems",
