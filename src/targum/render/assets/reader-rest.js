@@ -2405,7 +2405,30 @@ window.targumReaderRest = function (R) {
   // Aramaic's card rows read off the word's grammar line, after its stem: the participle
   // as the present, a word the Gemara writes short written out, and the move an argument
   // term makes. Here rather than in `reader.js`, which a tap waits for.
+  // Aramaic's stems, as `annotate.aramaic_stems` names them and a grammar of Onkelos
+  // prints them.
+  var ARAMAIC_STEMS = {
+    Peal: "פְּעַל",
+    Pael: "פַּעֵל",
+    Afel: "אַפְעֵל",
+    Ithpeel: "אִתְפְּעֵל",
+    Ithpaal: "אִתְפַּעַל",
+    Shafel: "שַׁפְעֵל",
+  };
+
   function aramaicRows(facts, line, binyan) {
+    // An Aramaic verb's stem, read off its pointing at the build (`annotate.aramaic_stems`;
+    // design.md §12, "Aramaic has a hard-spot list"): named as a grammar of Onkelos names
+    // it, pointed, with what it usually does, as a Hebrew binyan is. No table and no
+    // Pealim: neither has Aramaic.
+    var arcStem = binyan ? "" : feat(line, "Stem");
+    if (Object.prototype.hasOwnProperty.call(ARAMAIC_STEMS, arcStem)) {
+      var stemRow = piece("span", "", "");
+      stemRow.appendChild(piece("bdi", "", ARAMAIC_STEMS[arcStem], "arc"));
+      var stemSaid = binyanMeaning(arcStem);
+      if (stemSaid) stemRow.appendChild(piece("span", "card-root-sense", " \u00b7 " + stemSaid));
+      facts.add(t("reader.card.binyan", "Binyan"), stemRow);
+    }
     // An Aramaic participle, which Aramaic uses as its present, with a pronoun fused onto
     // its end and קא onto its front where it has them (`annotate.aramaic_participle`;
     // design.md §12, "Aramaic has a hard-spot list"). Read off the pointing at the build.

@@ -325,16 +325,6 @@ var targumReader = function () {
   function bareOf(text) {
     return String(text || "").replace(/[\u0591-\u05C7]/g, "");
   }
-  // Aramaic's stems, as `annotate.aramaic_stems` names them and a grammar of Onkelos
-  // prints them.
-  var ARAMAIC_STEMS = {
-    Peal: "פְּעַל",
-    Pael: "פַּעֵל",
-    Afel: "אַפְעֵל",
-    Ithpeel: "אִתְפְּעֵל",
-    Ithpaal: "אִתְפַּעַל",
-    Shafel: "שַׁפְעֵל",
-  };
   var POINTED_BINYANIM = {
     "פעל": "פָּעַל",
     "נפעל": "נִפְעַל",
@@ -7059,28 +7049,10 @@ var targumReader = function () {
       if (table) facts.after(table, pealim);
       else facts.add("", pealim);
     }
-    // An Aramaic verb's stem, read off its pointing at the build (`annotate.aramaic_stems`;
-    // design.md §12, "Aramaic has a hard-spot list"): named as a grammar of Onkelos names
-    // it, pointed, with what it usually does, as a Hebrew binyan is. No table and no
-    // Pealim: neither has Aramaic.
     var stemLine = row && row.length > 8 ? grammarTable[row[8]] || "" : "";
-    var arcStem = binyan ? "" : feat(stemLine, "Stem");
-    if (arcStem && ARAMAIC_STEMS[arcStem]) {
-      var stemName = document.createElement("bdi");
-      stemName.setAttribute("lang", "arc");
-      stemName.textContent = ARAMAIC_STEMS[arcStem];
-      var stemRow = document.createElement("span");
-      stemRow.appendChild(stemName);
-      var stemSaid = passOn("binyanMeaning", [arcStem]);
-      if (stemSaid) {
-        var stemSense = stemRow.appendChild(document.createElement("span"));
-        stemSense.className = "card-root-sense";
-        stemSense.textContent = " \u00b7 " + stemSaid;
-      }
-      facts.add(t("reader.card.binyan", "Binyan"), stemRow);
-    }
-    // An Aramaic participle as the present, a word the Gemara writes short written out,
-    // and the move an argument term makes (design.md §12), drawn by `reader-rest.js`.
+    // An Aramaic verb's stem, an Aramaic participle as the present, a word the Gemara
+    // writes short written out, and the move an argument term makes (design.md §12),
+    // drawn by `reader-rest.js`.
     passOn("aramaicRows", [facts, stemLine, binyan]);
     if (root || binyan) {
       var kin = siblingLine(index);
