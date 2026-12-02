@@ -261,6 +261,9 @@ def test_aramaic_s_bar_is_not_built_yet_and_says_so() -> None:
     assert "the chat does not talk it" not in short and "no voice reads it" not in short
     assert not any("recordings of" in line for line in short), short
     assert "no known-issues list" not in short
+    # The lemma floors and the ladder (#1403), and all seven hard spots covered (#1406).
+    assert "no lemma floors named for it" not in short and "no ladder of levels" not in short
+    assert not any(line.startswith("hard spot") for line in short), short
     assert DECLARED["arc"] is Stage.experimental
 
 
