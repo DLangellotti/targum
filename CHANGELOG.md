@@ -5,6 +5,14 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
+### Fixed
+- A Talmud passage that crosses a page is read as one passage. The printer turned the
+  page mid-sentence in Rabbi Akiva's story (`עד כמה | קא מדברת`) and in Kamtza and Bar
+  Kamtza, and each page turn was a heading and a new page of the reader. A passage cut
+  from the Gemara is headed once, and the segment the turn cut is joined to the one
+  before it on both sides alike; a Hebrew segment beside an Aramaic one stays apart. A
+  whole amud asked for keeps a heading each.
+
 ### Removed
 - The chanted Torah and haftarot (PocketTorah) are withdrawn: sources for Jewish texts are
   Orthodox Jewish only (design.md §12, 2026-12-01), and its readers were many volunteers,
