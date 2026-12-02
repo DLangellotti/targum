@@ -850,6 +850,22 @@
   {
     "stage": "lemma",
     "corpus": "oshb-aramaic",
+    "metric": "lemma_precision",
+    "system": "aramaic/2",
+    "at_least": 0.92,
+    "why": "0.9346 on 2026-12-02, first scored: of the words of the Aramaic of Daniel and Ezra the hand table gave a headword (annotate/aramaic.py), the share whose headword is Open Scriptures' lexeme, a name answered counting against it (scripts/eval_aramaic_lemma.py, which lists the headword pairings read by hand). Nearly held out: the table was written from Onkelos and the prayers. Aramaic's lemma floor for the stage standard (design.md §12, 2026-10-12)"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "oshb-aramaic",
+    "metric": "lemma_recall",
+    "system": "aramaic/2",
+    "at_least": 0.43,
+    "why": "0.4441 on 2026-12-02, first scored: of every word that is not a name, the share given the right headword. Low by design, since a word the table does not know is left unanswered rather than guessed (targum-internal#64), and Biblical Aramaic spells many words otherwise than Onkelos (דנה, אדין and טעם are its commonest misses). The way up is more of the table"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "oshb-aramaic",
     "metric": "emphatic_precision",
     "system": "arc-state/3",
     "at_least": 0.89,

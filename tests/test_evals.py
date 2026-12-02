@@ -247,12 +247,13 @@ def test_a_stage_measured_two_ways_names_both_rather_than_picking() -> None:
     # construct state's (targum-internal#454), six since the passé composé against the
     # imparfait's (targum-internal#644), seven since Aramaic's emphatic state's
     # (design.md §12, "Aramaic's lenses"), eight since ד־'s, nine since Aramaic's suffixes',
-    # ten since Aramaic's verb stems'.
+    # ten since Aramaic's verb stems', eleven since Aramaic's lemmas' (2026-12-02).
     with pytest.raises(
         ValueError,
         match=(
-            "lemma/iahlt, lemma/oshb, lemma/oshb-aramaic, lemma/oshb-aramaic-particles, "
-            "lemma/oshb-aramaic-stems, lemma/oshb-aramaic-suffixes, lemma/oshb-construct, "
+            "lemma/iahlt, lemma/oshb, lemma/oshb-aramaic, lemma/oshb-aramaic-lemma, "
+            "lemma/oshb-aramaic-particles, lemma/oshb-aramaic-stems, "
+            "lemma/oshb-aramaic-suffixes, lemma/oshb-construct, "
             "lemma/oshb-suffixes, "
             "lemma/pc-imparfait, lemma/ud"
         ),

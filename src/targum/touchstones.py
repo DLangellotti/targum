@@ -61,10 +61,19 @@ ARAMAIC_FAMILIES: tuple[tuple[str, Callable[[str], bool]], ...] = (
 
 
 def aramaic_family(source: str) -> str | None:
-    """Which body of Targum an Aramaic source belongs to, or None for anything else."""
+    """Which body of Targum an Aramaic source belongs to, or None for anything else.
+
+    A whole book only. A passage (`Genesis 2:8-17`, `Targum Jonathan on Jonah 4:1-11`,
+    `Taanit 23a:14-15`) names a chapter, and a rung is a body of Targum, not a lesson cut
+    from one: before 2026-12-02 every passage on the shelf, the Talmud's among them, was
+    counted as Onkelos, because the Onkelos test asks only that "Targum" is not in the name.
+    It went unseen while no Aramaic row was measured.
+    """
     if not source.startswith("sefaria:arc:"):
         return None
     book = source.removeprefix("sefaria:arc:")
+    if any(character.isdigit() for character in book):
+        return None
     for family, belongs in ARAMAIC_FAMILIES:
         if belongs(book):
             return family

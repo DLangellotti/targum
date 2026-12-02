@@ -108,6 +108,9 @@ SCRIPTS = {
     # An Aramaic verb's stem read off the pointing, against OSHB's stem letter (the same
     # section).
     "lemma/oshb-aramaic-stems": "eval_aramaic_stems.py",
+    # The Aramaic lemmatiser's headwords against OSHB's lexemes, the stage standard's
+    # lemma floor for Aramaic (the same section, 2026-12-02).
+    "lemma/oshb-aramaic-lemma": "eval_aramaic_lemma.py",
     # The pointing's stress rules for modern text, against the accents (#454, #500).
     "stress/tanakh-segolate": "eval_segolate.py",
     "align": "eval_align.py",

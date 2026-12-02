@@ -5,7 +5,20 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
+### Added
+- Aramaic's lemmatiser has floors for the stage standard: its headwords against Open
+  Scriptures' lexemes over the Aramaic of Daniel and Ezra (`scripts/eval_aramaic_lemma.py`),
+  0.9346 precision and 0.4441 recall on 2026-12-02, floors 0.92 and 0.43. Aramaic's ladder
+  is its climb of Targums, so the stage check no longer says it has none.
+- Aramaic texts have levels. An Aramaic text is placed by the share of words a reader looks
+  up alone, since the shelf's Aramaic has no punctuation and its "sentence" is a verse
+  (design.md §12, "Aramaic is placed by its words alone"). `scripts/measure_difficulty.py
+  --language arc --write` writes the measure into the catalogue.
+
 ### Fixed
+- The difficulty measure refused every Aramaic row as scripture not read by the Hebrew hand
+  tagging, so all 121 stood unmeasured. A passage of a Targum or the Talmud is no longer
+  counted on the Onkelos rung of the Aramaic climb.
 - Two texts with one title no longer share a built copy. A catalogue row was built into
   a folder named after its title, so the five Taanit 23a passages ("תענית כג."), five of
   Bava Metzia 59b, and thirteen pairs of Russian scenes were each built into one folder,
