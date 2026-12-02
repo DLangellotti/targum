@@ -6538,23 +6538,16 @@ var targumReader = function () {
     return box.firstChild ? box : null;
   }
 
-  // Every span the word is drawn in. The Aramaic pronoun lens draws an ending as its
-  // own slice beside the stem, both carrying the word's place in the bare text, so the
-  // word is all the spans of its cell that carry that place (2026-12-02: אדרה was
-  // looked up as אדר, and its ה stood outside the word).
+  // A word's spans: an Aramaic ending is its own slice, sharing the word's data-bare.
   function wordPieces(word) {
-    var bare = word && word.getAttribute ? word.getAttribute("data-bare") : "";
-    var cell = bare && word.parentNode ? word.closest("p, h2, .cmp-text, li") || word.parentNode : null;
-    if (!cell) return [word];
-    var pieces = Array.prototype.filter.call(cell.querySelectorAll(".w[data-bare]"), function (one) {
-      return one.getAttribute("data-bare") === bare;
-    });
-    return pieces.length ? pieces : [word];
+    var bare = word.getAttribute("data-bare");
+    var cell = bare && word.closest("p, h2, .cmp-text, li");
+    var all = cell ? cell.querySelectorAll('.w[data-bare="' + bare + '"]') : [];
+    return all.length ? Array.prototype.slice.call(all) : [word];
   }
 
   function showCard(word) {
     if (!card) return;
-    // The word, from its first span, whichever of its spans was tapped.
     word = wordPieces(word)[0];
     var index = parseInt(word.getAttribute("data-lemma"), 10);
     var lemma = lemmas[index];
@@ -6613,11 +6606,10 @@ var targumReader = function () {
     // Two different things. The card shows the word as it sits on the page, points and
     // all, because that is what was tapped; the list stores the bare form, so the same
     // word kept with the vowels showing and without is one entry rather than two.
-    var shown = wordPieces(word)
-      .map(function (piece) {
-        return piece.textContent;
-      })
-      .join("");
+    var shown = "";
+    wordPieces(word).forEach(function (piece) {
+      shown += piece.textContent;
+    });
     var surface = bareSurface(word);
 
     // The word you tapped, then its dictionary form, labelled. Leading with the
