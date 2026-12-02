@@ -165,6 +165,82 @@ def _all_good(language: str = "ru") -> Facts:
     )
 
 
+def _aramaic_ready() -> Facts:
+    """Aramaic with everything its own bar asks: no talk, the chat explaining and
+    quoting, no recording and the page saying so, ling-arc's read-through."""
+    known = _all_good("arc")
+    known.talk = False
+    known.voice = False
+    known.explains = True
+    known.unvoiced_said = True
+    known.reader = "ling-arc"
+    known.shelf = {level: Floor(40, 0) for level in stages.CEFR_LEVELS}
+    return known
+
+
+def test_a_bar_names_the_design_entry_that_sets_it() -> None:
+    """A language held to a bar of its own (`stages.BARS`) names the design.md §12 entry
+    that sets it, as a kept badge does."""
+    design = (Path(__file__).parents[1] / "design.md").read_text(encoding="utf-8")
+    for code, held in stages.BARS.items():
+        named = re.search(r'"([^"]+)"', held.why)
+        assert named and f"### {named.group(1)}" in design, code
+        assert code in DECLARED, code
+
+
+def test_aramaic_is_held_to_a_reader_s_alpha() -> None:
+    """Proposed 2026-12-02 (design.md §12, "Aramaic's Alpha is a reader's, not a
+    speaker's"): the chat explains Aramaic in English and quotes only the text, a voice
+    is a licensed recording or none said plainly, the shelf floors ask no recordings, and
+    the read-through is ling-arc's. Everything else stands as written."""
+    assert stages.earned(_aramaic_ready()) is Stage.alpha
+    assert stages.shortfall(_aramaic_ready(), Stage.alpha) == []
+    assert stages.floors_for("arc", Stage.alpha)["B1"] == Floor(36, 0)
+    assert stages.floors_for("ru", Stage.alpha)["B1"] == Floor(36, 14)
+
+
+@pytest.mark.parametrize(
+    ("flip", "said"),
+    [
+        (dict(talk=True), "the chat talks it, which its bar rules out"),
+        (dict(explains=False), "does not yet keep to explaining it and quoting the text"),
+        (dict(unvoiced_said=False), "no licensed recording, and the page does not say so"),
+        (dict(reader=""), "the read-through is not by ling-arc"),
+        (dict(read_through=False), "no read-through of 10 texts"),
+        (dict(lemmatiser=None), "no lemma floors named"),
+        (dict(known_issues=False), "no known-issues list"),
+    ],
+)
+def test_each_of_aramaic_s_criteria_alone_decides(flip: dict[str, object], said: str) -> None:
+    known = _aramaic_ready()
+    for name, value in flip.items():
+        setattr(known, name, value)
+    assert stages.earned(known) is Stage.experimental, flip
+    assert any(said in line for line in stages.shortfall(known, Stage.alpha)), said
+
+
+def test_a_licensed_recording_is_aramaic_s_voice_without_a_line_saying_none() -> None:
+    known = _aramaic_ready()
+    known.unvoiced_said = False
+    assert known.shelf is not None
+    known.shelf["A1"] = Floor(40, 3)
+    assert stages.earned(known) is Stage.alpha
+
+
+def test_aramaic_s_bar_is_not_built_yet_and_says_so() -> None:
+    """Today: the chat's quote check and the line saying there is no recording are not
+    built, so neither fact holds, and the shortfall says both. The draft known-issues list
+    is on record (targum-internal, languages/arc.md, unmerged)."""
+    assert stages.QUOTES_ONLY == frozenset() and stages.UNVOICED == {}
+    short = stages.shortfall(stages.facts("arc"), Stage.alpha)
+    assert "the chat does not yet keep to explaining it and quoting the text" in short
+    assert "no licensed recording, and the page does not say so" in short
+    assert "the chat does not talk it" not in short and "no voice reads it" not in short
+    assert not any("recordings of" in line for line in short), short
+    assert "no known-issues list" not in short
+    assert DECLARED["arc"] is Stage.experimental
+
+
 def test_every_criterion_holding_earns_beta() -> None:
     assert stages.earned(_all_good()) is Stage.beta
     assert stages.shortfall(_all_good(), Stage.beta) == []
