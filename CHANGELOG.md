@@ -5,6 +5,26 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
+### Added
+- The whole Bavli, an amud a page, at `/daf/<Tractate>/<amud>` (`/daf/Berakhot/2a`).
+  `targum talmud build` cuts each amud of the thirty-seven tractates Sefaria holds into
+  `TARGUM_TALMUD_DIR` on the laptop, with an `index.json`, and `deploy/ship-talmud.sh`
+  puts the readers on the box. Free: published editions and the local annotator, and no
+  model is asked anything. A stopped build carries on where it was.
+- A strip under the daf's bar: the amud either side, crossing a tractate's end; the
+  tractate and the daf; and today's Daf Yomi, worked out on the reader's own clock.
+  Shift with ← or → turns the amud, in the text's direction.
+- The Gemara's Mishnah and its baraitot are Hebrew by rule across the Bavli, not only in
+  the story passages the hand table covers: a segment that opens with a baraita's
+  formula, the Hebrew that goes on after it, and any segment plainly Hebrew without one,
+  never with an Aramaic function word in it. Against the hand table every segment it
+  calls Hebrew is, and it finds 16 of the table's 23.
+
+### Fixed
+- A Mishnah's or the Gemara's print head set `<strong><big>` rather than
+  `<big><strong>`, or `מַתְנִי׳` in plain text, is read as a head. The Gemara after such
+  a Mishnah had read as the Mishnah's Hebrew, and such a Mishnah as Aramaic.
+
 ### Changed
 - Aramaic's own Alpha (design.md §12, "Aramaic's Alpha is a reader's, not a speaker's"):
   the chat explains in English and quotes only the text in place of talking it, a licensed

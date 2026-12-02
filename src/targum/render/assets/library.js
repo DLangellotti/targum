@@ -1442,6 +1442,13 @@
       map.href = keyed("/tanakh-map");
       host.appendChild(map);
     }
+    // The Aramaic door leads on to the Bavli, an amud a page, at today's Daf Yomi
+    // (2026-12-02). The address sends on to Berakhot's row where the corpus is not here.
+    if (door[0] === "targum") {
+      var yomi = el("a", "crumb crumb-map", t("library.door.daf-yomi", "Today's Daf Yomi"));
+      yomi.href = keyed("/daf/yomi");
+      host.appendChild(yomi);
+    }
   }
 
   /* The tree has an address — `#bm`, `#bm/tanakh` — the first view of this page that

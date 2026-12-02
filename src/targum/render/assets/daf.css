@@ -134,3 +134,85 @@ body.daf .w.daf-quoted { background: var(--paper-raised); outline: 1px solid var
 @media (hover: none) and (pointer: coarse) {
   .daf-close, .daf-pager button { min-height: 2.75rem; }
 }
+
+/* -- the way through the Bavli (2026-12-02): the strip under the bar --------------------
+   The weekly's sections strip (`.parts`, reader.css), holding the daf's own controls: the
+   amud either side as the bar's back is drawn, the tractate as the ⋯ menu's quiet select,
+   the side as a `.seg`, Open in the tonal press and the Daf Yomi in the same. In the
+   text's direction, so in Hebrew the next amud is to the left; the arrows turn with it. */
+.daf-nav {
+  max-width: none;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--chrome);
+  font-size: 0.875rem;
+}
+.daf-nav .daf-go { display: flex; align-items: center; gap: 0.5rem; margin: 0; }
+.daf-nav a.daf-step {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+}
+.daf-nav a.daf-step:hover { background: var(--teal-wash); color: var(--teal); }
+.daf-nav a.daf-step[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+.daf-nav a.daf-step svg {
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[dir="rtl"] .daf-nav a.daf-step svg { transform: scaleX(-1); }
+.daf-nav .daf-tractate {
+  min-block-size: 2.25rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--reading-hebrew);
+  font-size: 1.0625rem;
+  cursor: pointer;
+}
+.daf-nav .daf-number {
+  inline-size: 3.25rem;
+  min-block-size: 2.25rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--chrome);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+.daf-nav .daf-tractate:focus-visible,
+.daf-nav .daf-number:focus-visible,
+.daf-nav a.daf-step:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.daf-nav .daf-side > button { min-inline-size: 2.25rem; padding: 0 0.5rem; }
+.daf-nav .daf-said { flex-basis: 100%; text-align: center; color: var(--clay); font-size: 0.8125rem; }
+.daf-nav .daf-said:empty { display: none; }
+/* On a phone the strip is two rows rather than a strip to scroll: every control on it is
+   pressed, and one cut at the edge is one a thumb cannot reach. */
+@media (max-width: 40rem) {
+  .daf-nav { flex-wrap: wrap; overflow: visible; gap: 0.5rem; padding-inline: 1rem; }
+  .daf-nav .daf-go { order: 1; flex-basis: 100%; justify-content: center; }
+  .daf-nav .daf-yomi { order: 0; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .daf-nav a.daf-step,
+  .daf-nav .daf-tractate,
+  .daf-nav .daf-number,
+  .daf-nav .daf-side > button,
+  .daf-nav .daf-open,
+  .daf-nav .daf-yomi { min-block-size: 44px; }
+  .daf-nav a.daf-step { min-inline-size: 44px; }
+}

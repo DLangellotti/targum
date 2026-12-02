@@ -7082,8 +7082,14 @@ def render(
     commentary_words: Mapping[str, Annotation] | None = None,
     carries_from: str = "",
     beyond: Mapping[str, Mapping[str, str]] | None = None,
+    daf_nav: Mapping[str, Any] | None = None,
 ) -> list[Path]:
     """Write the reader. Returns every file written, index first.
+
+    `daf_nav` is an amud's way through the Bavli, for one cut into the corpus
+    (`talmud.build.nav`): the band under the bar with the tractates, the daf, the amud
+    either side and the Daf Yomi. None for every other text, the daf a reader built
+    among them.
 
     `beyond` is where the text goes past its own ends: `before` for its first section's
     previous and `after` for its last section's next, each an `href`, a `hebrew` and a
@@ -8410,6 +8416,7 @@ def render(
             # The daf: the Gemara with Rashi and Tosafot beside it, laid out as Vilna
             # printed it on a desk (design.md §12, 2026-12-01; targum-internal#775).
             daf=is_daf(document.source, translations),
+            daf_nav=daf_nav,
             # CC BY asks to be named where the work is used, and the words are used in
             # the reader, so the naming goes in the reader rather than in a file about
             # the reader. Keyed off what actually ran: a text annotated before the swap

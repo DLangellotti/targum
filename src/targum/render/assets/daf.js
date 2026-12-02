@@ -402,3 +402,186 @@
     }
   }).observe(body, { attributes: true, attributeFilter: ["class"], attributeOldValue: true });
 })();
+
+/* The way through the Bavli (David, 2026-12-02), on an amud cut into the corpus and read
+ * at /daf/<Tractate>/<amud>: the strip under the bar. Its links and its form work with no
+ * script at all; this makes a choice go at once, checks a daf is in its tractate before
+ * going, works out the Daf Yomi on the reader's own clock, and turns the amud on
+ * Shift with ← or →, in the text's direction: in Hebrew the next amud is to the left.
+ * Plain ← and → stay the reader's own, a word at a time.
+ */
+(function () {
+  "use strict";
+  var nav = document.getElementById("daf-nav");
+  var held = document.getElementById("daf-nav-data");
+  if (!nav || !held) return;
+  var data;
+  try {
+    data = JSON.parse(held.textContent || "{}");
+  } catch (error) {
+    return;
+  }
+  function t(key, english, fill) {
+    var said = window.TargumStrings;
+    if (said && said.t) return said.t(key, english, fill);
+    return english.replace(/\{(\w+)\}/g, function (all, name) {
+      return fill && Object.prototype.hasOwnProperty.call(fill, name) ? String(fill[name]) : all;
+    });
+  }
+  // A page served with a key keeps it on every address it goes to, as the bar's do.
+  function keyed(href) {
+    var key = /[?&]k=([^&#]+)/.exec(window.location.search);
+    return key ? href + (href.indexOf("?") < 0 ? "?" : "&") + "k=" + key[1] : href;
+  }
+  function index(amud) {
+    var found = /^(\d+)([ab])$/.exec(String(amud || ""));
+    return found ? Number(found[1]) * 2 - 1 + (found[2] === "b" ? 1 : 0) : -1;
+  }
+  function address(slug, amud) {
+    return "/daf/" + encodeURIComponent(slug) + "/" + amud;
+  }
+  var tractates = data.tractates || [];
+  function bySlug(slug) {
+    for (var n = 0; n < tractates.length; n++) if (tractates[n].slug === slug) return tractates[n];
+    return null;
+  }
+  function byName(name) {
+    for (var n = 0; n < tractates.length; n++) if (tractates[n].name === name) return tractates[n];
+    return null;
+  }
+  function holds(one, amud) {
+    var at = index(amud);
+    return !!one && at >= index(one.first) && at <= index(one.last);
+  }
+  function go(href) {
+    window.location.href = keyed(href);
+  }
+
+  // -- the Daf Yomi ------------------------------------------------------------------
+  // The cycle is 2,711 days, and the fifteenth began on 2020-01-05 at Berakhot 2 (the
+  // same arithmetic as `talmud.shas.daf_yomi`, which the tests hold to Hebcal's dates).
+  var START = Date.UTC(2020, 0, 5);
+  var DAY = 86400000;
+  function dafYomi(day) {
+    var rows = data.yomi || [];
+    var total = 0;
+    rows.forEach(function (row) {
+      total += row[2] - row[1] + 1;
+    });
+    if (!total) return null;
+    var left = Math.floor((day - START) / DAY) % total;
+    if (left < 0) left += total;
+    for (var n = 0; n < rows.length; n++) {
+      var span = rows[n][2] - rows[n][1] + 1;
+      if (left < span) return [rows[n][0], rows[n][1] + left];
+      left -= span;
+    }
+    return null;
+  }
+  // Where a daf of the cycle opens here: its first side, or its second where the
+  // tractate starts there (Tamid 25b); a daf with no Gemara (Shekalim, Kinnim, Middot)
+  // opens the first tractate after it that has one.
+  function opens(name, daf) {
+    var held = byName(name);
+    if (held) {
+      if (holds(held, daf + "a")) return [held, daf + "a"];
+      if (holds(held, daf + "b")) return [held, daf + "b"];
+    }
+    var rows = data.yomi || [];
+    var at = -1;
+    for (var n = 0; n < rows.length; n++) if (rows[n][0] === name) at = n;
+    for (var step = 1; step <= rows.length; step++) {
+      var onward = byName(rows[(at + step) % rows.length][0]);
+      if (onward) return [onward, onward.first];
+    }
+    return null;
+  }
+  window.targumDafYomi = { dafYomi: dafYomi, opens: opens };
+  var yomi = document.getElementById("daf-yomi");
+  if (yomi) {
+    var now = new Date();
+    var today = dafYomi(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    var target = today && opens(today[0], today[1]);
+    if (target) {
+      yomi.href = keyed(address(target[0].slug, target[1]));
+      var name = today[0] + " " + today[1];
+      var here = byName(today[0]);
+      yomi.title = here
+        ? t("reader.daf.yomi-today", "Today's daf: {name}", { name: name })
+        : t("reader.daf.yomi-elsewhere", "Today's daf is {name}, which has no Gemara. This opens {opens}.", {
+            name: name,
+            opens: target[0].name + " " + target[1],
+          });
+      if (target[0].slug === data.slug && target[1] === data.amud) yomi.setAttribute("aria-current", "page");
+    }
+  }
+
+  // -- the arrows, and the keys ------------------------------------------------------
+  Array.prototype.forEach.call(nav.querySelectorAll("a.daf-step[href]"), function (link) {
+    link.href = keyed(link.getAttribute("href"));
+  });
+  window.addEventListener(
+    "keydown",
+    function (event) {
+      if (!event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test((event.target && event.target.tagName) || "")) return;
+      var rtl = window.getComputedStyle(nav).direction === "rtl";
+      var onward = (event.key === "ArrowLeft") === rtl;
+      var to = onward ? data.next : data.prev;
+      if (!to) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      go(to.href);
+    },
+    true
+  );
+
+  // -- the tractate, the daf and its side --------------------------------------------
+  var form = document.getElementById("daf-go");
+  if (!form) return;
+  var select = form.querySelector(".daf-tractate");
+  var number = form.querySelector(".daf-number");
+  var side = form.querySelector('input[name="side"]');
+  var said = document.getElementById("daf-said");
+  function say(text) {
+    if (said) said.textContent = text;
+  }
+  function wanted() {
+    var daf = String(number.value || "").replace(/[^0-9]/g, "");
+    return daf ? daf + (side.value === "b" ? "b" : "a") : "";
+  }
+  function open() {
+    var one = bySlug(select.value);
+    var amud = wanted();
+    if (!one) return;
+    if (!holds(one, amud)) {
+      say(t("reader.daf.not-in", "{tractate} runs from {first} to {last}.", {
+        tractate: one.name,
+        first: one.first,
+        last: one.last,
+      }));
+      number.focus();
+      return;
+    }
+    go(address(one.slug, amud));
+  }
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    open();
+  });
+  // A tractate chosen opens at its start, as a book opens at its first page.
+  select.addEventListener("change", function () {
+    var one = bySlug(select.value);
+    if (one) go(address(one.slug, one.first));
+  });
+  Array.prototype.forEach.call(form.querySelectorAll(".daf-side [data-side]"), function (button) {
+    button.addEventListener("click", function () {
+      side.value = button.getAttribute("data-side");
+      Array.prototype.forEach.call(form.querySelectorAll(".daf-side [data-side]"), function (other) {
+        other.setAttribute("aria-pressed", other === button ? "true" : "false");
+      });
+      open();
+    });
+  });
+})();

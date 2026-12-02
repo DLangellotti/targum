@@ -5542,5 +5542,18 @@
   "reader.daf.next-line": "Строка вперёд",
   "reader.daf.comments": "Раши и Тосафот",
   "reader.daf.rashi": "Раши",
-  "reader.daf.tosafot": "Тосафот"
+  "reader.daf.tosafot": "Тосафот",
+  "reader.daf.nav": "Страницы Талмуда",
+  "reader.daf.previous": "Предыдущий амуд",
+  "reader.daf.next": "Следующий амуд",
+  "reader.daf.tractate": "Трактат",
+  "reader.daf.daf": "Лист",
+  "reader.daf.amud": "Амуд",
+  "reader.daf.open": "Открыть",
+  "reader.daf.yomi": "Даф йоми",
+  "reader.daf.yomi-today": "Лист на сегодня: {name}",
+  "reader.daf.yomi-elsewhere": "Лист на сегодня — {name}, в нём нет Гемары. Откроется {opens}.",
+  "reader.daf.not-in": "Трактат {tractate} идёт с {first} по {last}.",
+  "reader.daf.keys-amud": "предыдущий или следующий амуд, через границы трактатов",
+  "library.door.daf-yomi": "Даф йоми на сегодня"
 }

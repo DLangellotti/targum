@@ -387,6 +387,35 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### The Bavli is an amud a page, with a strip under the bar to walk it — 2026-12-02
+
+David, 2026-12-02: the whole Bavli, prebuilt on the laptop and shipped as a corpus the
+way the Torah portions are; one amud a page; sourced notes only. What the page adds, and
+where it departs from what is written above:
+
+- **A strip under the bar**, the weekly's sections strip (`.parts`) holding the daf's
+  controls: the amud either side, a tractate (its Hebrew name, Sefaria's order), the daf
+  and its side as a `.seg`, Open, and the Daf Yomi. Not new chrome: the bar's own drawn
+  chevrons, the `.seg`, the tonal press. It lies in the text's direction, so in Hebrew
+  the next amud is to the left, and on a phone it is two rows rather than a strip that
+  scrolls sideways, because every control in it is pressed.
+- **Shift with ← or → turns the amud.** Plain ← and → walk the words in every reader
+  ("the whole of the navigation", `reader-rest.js`), and the daf keeps them. talmud.dev
+  turns the page on the bare arrows; here that would take the word walk away from the
+  one text where it matters most. Said in the Keys card.
+- **The Daf Yomi is worked out, not fetched**, on the reader's own clock in the page and
+  the box's at `/daf/yomi`. A day whose daf has no Gemara in the corpus (Shekalim's
+  twenty-two, Kinnim's three, Middot's four) opens the first amud after it that has
+  one, and the button's title says which daf the day is.
+- **Shekalim is not in the corpus.** The Vilna prints the Yerushalmi's, and Sefaria files
+  it under the Jerusalem Talmud, not the William Davidson Edition.
+- **The Gemara's Hebrew is marked by rule beyond the hand table** (`talmud.hebrew`): the
+  Mishnah from its head to the Gemara's; a baraita a formula opens, and the Hebrew that
+  goes on after it; and, David's call the same day, any segment plainly Hebrew without a
+  formula, five Hebrew function words or more. Never a segment with one Aramaic function
+  word in it. Against the hand table: precision 100%, recall 69.6% (16 of 23), held as
+  floors by the tests. Where the hand table has an amud, it is still the word there.
+
 ### Aramaic's Alpha is a reader's, not a speaker's — 2026-12-02
 
 **Decided by David, 2026-12-02.** Alpha ("A badge is a promise,

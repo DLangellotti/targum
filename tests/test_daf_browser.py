@@ -58,7 +58,7 @@ def _tokens(text: str, language_word: str = "") -> list[Token]:
     return out
 
 
-def daf(out: Path, reads: list[str] | None = None) -> Path:
+def daf(out: Path, reads: list[str] | None = None, daf_nav: dict | None = None) -> Path:
     heading = Segment(
         id="0000.head-aaaaaa",
         block_id="h0",
@@ -137,6 +137,7 @@ def daf(out: Path, reads: list[str] | None = None) -> Path:
             words_key(steinsaltz): words_of(steinsaltz),
         },
         reads=reads,
+        daf_nav=daf_nav,
     )
     return pages[0]
 
