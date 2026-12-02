@@ -7071,6 +7071,52 @@ _SERVED_MOST = 64
 _SERVED_LOCK = threading.Lock()
 
 
+#: A cut reading's contents list and the text it lists (`index.html.j2`), and one row of
+#: it: the section's number, and the row up to its end.
+TOC_DOCUMENT = re.compile(rb'<ol class="toc"[^>]*\bdata-document="([0-9a-f]{16,})"')
+_TOC_ROW = re.compile(rb'<li data-chapter="(\d+)"([^>]*)>(.*?)</li>', re.S)
+#: The check the desk contents page draws beside Read (`contents.html.j2`).
+_CHECK = (
+    b'<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
+    b'<path d="M3.5 8.5l3 3 6-7"/></svg>'
+)
+
+
+def read_marks(page: bytes, finished: Iterable[str], read: str) -> bytes:
+    """A portion's or a day's contents page with each finished section's row checked
+    Read, as a library text's contents page checks it (design.md §12, "A portion's aliyot
+    are ticked where they are read", 2026-12-02), and the few rules that draw the check
+    (`toc-read.css`) put in its head: the page was built once, maybe before the rules
+    were written. `read` is the word, in the reader's language. The page as it was where
+    no row is finished."""
+    from html import escape
+
+    from .render.builder import _asset_text
+
+    done = {str(one) for one in finished}
+    word = escape(read).encode("utf-8")
+    marked = 0
+
+    def row(match: re.Match[bytes]) -> bytes:
+        nonlocal marked
+        number, attributes, inside = match.group(1), match.group(2), match.group(3)
+        if number.decode("ascii") not in done or b"toc-read" in inside:
+            return match.group(0)
+        marked += 1
+        if b'class="' in attributes:
+            attributes = attributes.replace(b'class="', b'class="read ', 1)
+        else:
+            attributes += b' class="read"'
+        mark = b' <span class="toc-read">' + _CHECK + word + b"</span>"
+        return b'<li data-chapter="' + number + b'"' + attributes + b">" + inside + mark + b"</li>"
+
+    out = _TOC_ROW.sub(row, page)
+    if not marked:
+        return page
+    rules = _asset_text("toc-read.css").encode("utf-8")
+    return out.replace(b"</head>", b"<style>" + rules + b"</style>\n</head>", 1)
+
+
 def chromed_page(body: bytes, language: str) -> bytes:
     """A reader's page with its chrome in `language` where the page carries that
     language's words (`render.chromed`; design.md §12, "A reader's chrome is the reader's
@@ -7613,9 +7659,15 @@ class Handler(BaseHTTPRequestHandler):
             return body
         return chromed_page(body, self._reader_language())
 
-    def _send_public_reader(self, target: Path) -> None:
+    def _send_public_reader(self, target: Path, *, marks: bool = False) -> None:
         """A portion's, a day's or a weekly issue's reader file (`_public_reader`), with the
-        version of its page that a saved copy is held to (`reader_version`)."""
+        version of its page that a saved copy is held to (`reader_version`).
+
+        `marks` for a portion's and a day's: their contents page, opened by a signed-in
+        reader, checks the aliyot they have finished (`read_marks`; design.md §12, "A
+        portion's aliyot are ticked where they are read", 2026-12-02). Drawn on the copy
+        handed out, after `served_page` has kept the page everybody gets, so a stranger
+        is sent the same bytes as before and a save is still the page on disk."""
         kind = "text/html; charset=utf-8" if target.suffix == ".html" else "text/plain"
         body = target.read_bytes()
         if target.suffix == ".html":
@@ -7626,7 +7678,25 @@ class Handler(BaseHTTPRequestHandler):
             body = without_withdrawn(body)
         version = reader_version(body, self._reader_language()) if target.suffix == ".html" else ""
         page = self._public_reader(target, body)
+        if marks and target.name == "index.html" and self._navigating():
+            page = self._marked_contents(page)
         return self._send(200, page, kind, frames="out", version=version)
+
+    def _marked_contents(self, page: bytes) -> bytes:
+        """A cut reading's contents page with the sections this reader has finished
+        checked, or as it was for anybody signed out or a page that names no text."""
+        person = self._person()
+        if person is None:
+            return page
+        found = TOC_DOCUMENT.search(page)
+        if found is None:
+            return page
+        finished = self.store.finished_sections(person.id, found.group(1).decode("ascii"))
+        if not finished:
+            return page
+        from .strings import text as said
+
+        return read_marks(page, finished, said("parts.page.read", self._ui_language()))
 
     def _public_reader(self, target: Path, body: bytes | None = None) -> bytes:
         """A portion's, a day's or a weekly issue's reader, which strangers open under its
@@ -8541,7 +8611,7 @@ class Handler(BaseHTTPRequestHandler):
                 # Withdrawn (design.md §12, 2026-12-01), though still on the disk.
                 return self._send(404, b"not found", "text/plain")
             return self._send_file(target, moving)
-        return self._send_public_reader(target)
+        return self._send_public_reader(target, marks=True)
 
     def _serve_parasha_reader(self, folder: str, name: str | None) -> None:
         """One file out of a built portion, and nothing else.
@@ -8574,7 +8644,7 @@ class Handler(BaseHTTPRequestHandler):
                 # Withdrawn (design.md §12, 2026-12-01), though still on the disk.
                 return self._send(404, b"not found", "text/plain")
             return self._send_file(target, moving)
-        return self._send_public_reader(target)
+        return self._send_public_reader(target, marks=True)
 
     def _parasha_next(self, folder: str) -> None:
         """What a reading leads on to, for the end of its reader (#416, #446).
@@ -17531,6 +17601,7 @@ class Handler(BaseHTTPRequestHandler):
         marked = self.store.marked(person, "he")
         known = {lemma for lemma, status in marked.items() if status == coverage_module.KNOWN}
         shares = coverage_module.chapter_map(known)
+        read, partly, portions = self._read_on_the_map(person)
         self._json(
             {
                 "signedIn": True,
@@ -17541,13 +17612,25 @@ class Handler(BaseHTTPRequestHandler):
                 },
                 "week": week,
                 "portion": portion,
-                "finished": sorted(self._finished_chapters(person)),
+                "finished": sorted(read),
+                # A chapter read in part, and how many of its verses (design.md §12, "A
+                # portion's aliyot are ticked where they are read", 2026-12-02).
+                "partly": dict(sorted(partly.items())),
+                # Each portion of the year, by slug, as [aliyot finished, aliyot]: the
+                # strip fills a tick by the share. Only those with one read.
+                "portions": portions,
             }
         )
 
-    def _finished_chapters(self, person: Person) -> set[str]:
-        """The chapters this reader has read through, in any Hebrew text that names its
-        verses: the map checks them (targum-internal#144)."""
+    def _read_on_the_map(
+        self, person: Person
+    ) -> tuple[set[str], dict[str, int], dict[str, list[int]]]:
+        """What the Tanakh map says this reader has read: the chapters read through in any
+        Hebrew text that names its verses (targum-internal#144), the
+        chapters read in part with how many verses of each, and the portions of the year
+        they have finished an aliyah of, by slug, as [finished, aliyot] (design.md §12,
+        "A portion's aliyot are ticked where they are read", 2026-12-02)."""
+        from . import coverage as coverage_module
         from . import occurrences as occurrences_module
 
         homes = [self.library.home(person), self.library.shared, self.library.weekly]
@@ -17557,8 +17640,6 @@ class Handler(BaseHTTPRequestHandler):
             if hash_ not in folders:
                 folders[hash_] = self.library.document_folder(homes, hash_)
             return folders[hash_]
-
-        from . import coverage as coverage_module
 
         counted = coverage_module.read_map()
         verses = {ref: chapter.verses for ref, chapter in counted.chapters.items()}
@@ -17571,9 +17652,42 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:  # noqa: BLE001 - no corpus is a map without its portions
             log.exception("could not read the cut readings' verses")
             cut = {}
-        return occurrences_module.finished_chapters(
-            self.store.finished(person.id), folder_for, "he", verses, cut
-        )
+        finished = self.store.finished(person.id)
+        read, partly = occurrences_module.chapters_read(finished, folder_for, "he", verses, cut)
+        return read, partly, self._portions_read(finished, cut)
+
+    @staticmethod
+    def _portions_read(
+        finished: Iterable[tuple[str, str, int]], cut: Mapping[str, Mapping[int, Any]]
+    ) -> dict[str, list[int]]:
+        """Each listed portion this reader has finished an aliyah of, by slug, as
+        [aliyot finished, aliyot]: its reader's document (`corpus.document_of`) and the
+        sections that reader holds (`cut_verses`, else its files counted). A portion's
+        sections are its aliyot. Nothing where there is no corpus."""
+        try:
+            from .parasha import build as corpus
+
+            listed = corpus.load().listed()
+        except Exception:  # noqa: BLE001 - no corpus is a strip with nothing filled
+            return {}
+        done: dict[str, set[int]] = {}
+        for document, section, _at in finished:
+            if str(section).isdigit():
+                done.setdefault(document, set()).add(int(section))
+        if not done:
+            return {}
+        out: dict[str, list[int]] = {}
+        for portion in listed:
+            document, files = corpus.document_of(portion.folder)
+            if not document or document not in done:
+                continue
+            held = set(cut.get(document) or ()) or set(range(1, files + 1))
+            if not held:
+                continue
+            count = len(done[document] & held)
+            if count:
+                out[portion.slug] = [count, len(held)]
+        return out
 
     @staticmethod
     def _portion_slug() -> str:

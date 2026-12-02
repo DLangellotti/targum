@@ -797,7 +797,21 @@ def finished_chapters(
 ) -> set[str]:
     """The chapters a reader has read every verse of, named as the Tanakh map names
     them, "Genesis 12" (targum-internal#144: "chapters the reader has finished are solid
-    leaf").
+    leaf"). `chapters_read`'s first half: see there."""
+    return chapters_read(finished, folder_for, language, verses, cut)[0]
+
+
+def chapters_read(
+    finished: Iterable[tuple[str, str, int]],
+    folder_for: FolderFor,
+    language: str = "he",
+    verses: Mapping[str, int] | None = None,
+    cut: Mapping[str, Mapping[int, Sequence[str]]] | None = None,
+) -> tuple[set[str], dict[str, int]]:
+    """The chapters a reader has read every verse of, and those they have read some of
+    and not all, with how many verses of each (design.md §12, "A portion's aliyot are
+    ticked where they are read", 2026-12-02: one aliyah is seldom a whole chapter, and
+    the map showed nothing for it).
 
     `verses`, where given, is how many verses each chapter has — the Tanakh map's own
     count — and then a chapter is read only when that many of its verses have been read,
@@ -826,6 +840,9 @@ def finished_chapters(
         for document, numbers in by_document.items():
             held = [(n, ref) for n, refs in cut[document].items() for ref in refs]
             texts.append((held, dict.fromkeys(numbers, 0)))
+    # Every verse read, by chapter, whatever the count knows: what a chapter read in part
+    # says it has read.
+    some: dict[str, set[str]] = {}
     for places, sections in texts:
         every: dict[str, set[str]] = {}
         read: dict[str, set[str]] = {}
@@ -837,13 +854,15 @@ def finished_chapters(
             if section in sections:
                 read.setdefault(chapter, set()).add(ref)
         for chapter, refs in read.items():
+            some.setdefault(chapter, set()).update(refs)
             if verses is not None and chapter in verses:
                 pooled.setdefault(chapter, set()).update(refs)
             elif refs == every[chapter]:
                 out.add(chapter)
     if verses is not None:
         out.update(chapter for chapter, refs in pooled.items() if len(refs) >= verses[chapter] > 0)
-    return out
+    partly = {chapter: len(refs) for chapter, refs in some.items() if chapter not in out and refs}
+    return out, partly
 
 
 # -- what the card says ----------------------------------------------------------------
