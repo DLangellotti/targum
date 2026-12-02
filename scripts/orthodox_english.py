@@ -95,8 +95,12 @@ def replaced(translation: dict[str, Any]) -> bool:
     return name == COMMUNITY and source.startswith("sefaria:en:Mishneh Torah")
 
 
-def orthodox(translation: dict[str, Any]) -> dict[str, Any] | None:
-    """The English this one becomes, or None where none may be served."""
+def orthodox(translation: dict[str, Any], row_id: str = "") -> dict[str, Any] | None:
+    """The English this one becomes, or None where none may be served.
+
+    Where the fetcher pins an English `EDITIONS` does not name, the row is printed and
+    this one handed back as it is: a row is not left with no English because this file
+    is behind the fetcher, and the run goes on to the rest."""
     source = str(translation.get("source") or "")
     if not source.startswith("sefaria:en:"):
         return None
@@ -104,7 +108,11 @@ def orthodox(translation: dict[str, Any]) -> dict[str, Any] | None:
         version = sefaria.version_for("en", source.removeprefix("sefaria:en:"))
     except TargumError:
         return None
-    publisher, licence, note, note_ru = EDITIONS[version]
+    edition = EDITIONS.get(version)
+    if edition is None:
+        print(f"  {row_id or source}: {version!r} is not in EDITIONS; left as it was")
+        return translation
+    publisher, licence, note, note_ru = edition
     return {
         "name": version,
         "source": source,
@@ -125,7 +133,10 @@ def rewrite(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[tupl
             if not replaced(translation):
                 kept.append(translation)
                 continue
-            becomes = orthodox(translation)
+            becomes = orthodox(translation, str(row.get("id") or ""))
+            if becomes is translation:
+                kept.append(translation)
+                continue
             changes.append(
                 (
                     str(row.get("id")),

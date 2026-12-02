@@ -671,7 +671,8 @@ HEBREW_IN_PRAYERS: dict[str, frozenset[int]] = {
 #: The segments of the Gemara that are Hebrew, not Aramaic, by amud and the segment
 #: Sefaria numbers them by (targum-internal#771). A baraita, the Gemara quoting the
 #: Mishnaic Hebrew of the Tannaim, is Hebrew: Honi's rain is Hebrew from end to end, and
-#: so is most of Hillel and the convert, the oven of Akhnai and Elazar ben Durdaya.
+#: so is most of Hillel and the convert, the oven of Akhnai and Elazar ben Durdaya, and
+#: Rabbi Yochanan's saying at the end of Kamtza and Bar Kamtza (Gittin 56a:5).
 #: Marked here rather than detected, for the reason Daniel's Aramaic is (`BIBLICAL_ARAMAIC`),
 #: and Hebrew in the Gemara opens the Hebrew card, "a baraita where its ends are sure"
 #: (design.md §12, "The daf is the Gemara", 2026-10-25).
@@ -687,9 +688,11 @@ HEBREW_IN_PRAYERS: dict[str, frozenset[int]] = {
 #: would be read by a Hebrew model, and a wrong card is worse than none.
 HEBREW_IN_TALMUD: dict[str, frozenset[int]] = {
     "Shabbat 31a": frozenset({7, 8, 9}),
+    "Bava Metzia 59a": frozenset({12}),
     "Bava Metzia 59b": frozenset({2, 3, 4, 6, 7, 8, 9}),
     "Taanit 23a": frozenset({4, 5, 6, 7, 8, 9, 10}),
     "Avodah Zarah 17a": frozenset({12, 13, 14, 16}),
+    "Gittin 56a": frozenset({5}),
 }
 
 #: What a prayer says differently on some days, printed in brackets after a small-printed

@@ -654,7 +654,8 @@ def test_with_is_not_the_object_marker(tagged: Path) -> None:
     )
     meanings = from_the_tagging(annotation)
     assert meanings["אֵת (H854)"].gloss == "with; near"
-    assert oshb.sense_for("אֵת (H854)") == "", "the fixture's lexicon has no senses"
+    # The fixture's lexicon has no senses, so what is said is targum's fix to Klein.
+    assert oshb.sense_for("אֵת (H854)") == "with"
 
 
 def test_in_it_is_filed_under_in_and_not_and() -> None:
