@@ -8944,6 +8944,7 @@ def test_an_aramaic_participle_s_card_says_it_is_the_present(browser, tmp_path: 
     ], said
     context.close()
 
+
 def test_a_hebrew_page_has_no_state_lens(browser, tmp_path: Path) -> None:
     """The same words on a page that is not Aramaic are not this spot."""
     context, page = open_reader(browser, onkelos_1_1(tmp_path / "hebrew", language="he"))
