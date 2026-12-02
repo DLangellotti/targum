@@ -178,9 +178,15 @@ def refresh(folder: Path, *, fetch: Fetch | None = None, dry_run: bool = False) 
         for file, translation, alignment in made:
             translation.write(folder / "translations" / file)
             alignment.write(folder / "alignments" / named[file])
-        for path, _held in held:
+        aligned = set(named.values())
+        for path, old in held:
             if path.name not in names:
                 path.unlink()
+                # Its pairing goes with it, as it does where the English is withheld:
+                # left behind, it is an alignment for an English the copy no longer has.
+                pairing = f"{slug(old.name)}.en.json"
+                if pairing not in aligned:
+                    (folder / "alignments" / pairing).unlink(missing_ok=True)
         for path in _withheld_files(folder):
             path.unlink()
     return Refreshed(folder, "written", removed=removed)

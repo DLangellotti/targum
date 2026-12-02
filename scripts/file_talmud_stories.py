@@ -16,8 +16,9 @@ reads each one in that segment of the saved edition. The lines in Russian are dr
 until ling-ru has read them.
 
 Some segments still carry Hebrew inside the Aramaic: a verse quoted, a line of a baraita
-(Bava Metzia 84a:13), Rabbi Yochanan's saying at Gittin 56a:5. They are read as Aramaic,
-like the rest of the segment.
+(Bava Metzia 84a:13). They are read as Aramaic, like the rest of the segment. A segment
+that is Hebrew whole is read as Hebrew: Rabbi Yochanan's saying at Gittin 56a:5, marked
+in `sefaria.HEBREW_IN_TALMUD`.
 
 The catalogue is private data, so this runs on the machine that holds it, the same way
 as `file_daniel_stories.py`. It prints what it would do unless given `--write`, and

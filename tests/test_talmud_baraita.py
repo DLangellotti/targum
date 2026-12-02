@@ -89,8 +89,13 @@ HEBREW = {
     *(f"Taanit 23a:{n}" for n in range(4, 11)),
     *(f"Avodah Zarah 17a:{n}" for n in (12, 13, 14, 16)),
     *(f"Shabbat 31a:{n}" for n in (7, 8, 9)),
+    "Bava Metzia 59a:12",
     *(f"Bava Metzia 59b:{n}" for n in (2, 3, 4, 6, 7, 8, 9)),
 }
+
+#: Marked Hebrew in a passage of the first set, `file_talmud_stories.py`: Rabbi
+#: Yochanan's saying in Kamtza and Bar Kamtza.
+HEBREW_ELSEWHERE = {"Gittin 56a:5"}
 
 
 def test_thirteen_passages_honi_first_akhnai_last() -> None:
@@ -98,7 +103,7 @@ def test_thirteen_passages_honi_first_akhnai_last() -> None:
         "Taanit 23a:4-5", "Taanit 23a:6-8", "Taanit 23a:9-10",
         "Avodah Zarah 17a:12-14", "Avodah Zarah 17a:15-16",
         "Shabbat 31a:5", "Shabbat 31a:6", "Shabbat 31a:7-9",
-        "Bava Metzia 59b:1-3", "Bava Metzia 59b:4-5", "Bava Metzia 59b:6-7",
+        "Bava Metzia 59a:12-59b:3", "Bava Metzia 59b:4-5", "Bava Metzia 59b:6-7",
         "Bava Metzia 59b:8-9", "Bava Metzia 59b:10-11",
     ]  # fmt: skip
     group = baraita.collection()
@@ -109,14 +114,14 @@ def test_thirteen_passages_honi_first_akhnai_last() -> None:
 
 def test_every_passage_is_saved_whole_on_both_sides() -> None:
     covered = [ref for passage in baraita.PASSAGES for ref in segments_of(passage)]
-    assert len(covered) == len(set(covered)) == 28
+    assert len(covered) == len(set(covered)) == 29
     for ref in covered:
         assert SEGMENTS[ref]["arc"] and SEGMENTS[ref]["en"], ref
 
 
 def test_the_hebrew_segments_are_the_ones_the_table_marks() -> None:
     marked = {f"{amud}:{n}" for amud, numbers in sefaria.HEBREW_IN_TALMUD.items() for n in numbers}
-    assert marked == HEBREW
+    assert marked == HEBREW | HEBREW_ELSEWHERE
     covered = {ref for passage in baraita.PASSAGES for ref in segments_of(passage)}
     assert HEBREW <= covered, "the table marks nothing outside the set"
 
