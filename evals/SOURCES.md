@@ -51,6 +51,7 @@ found one, and is not read as free.
 | French false friends in context | hand-read (ling-fr, 2026-11-05) | the texts public domain; the labels targum's own | eval only | `friends/pd-fr-friends` |
 | French register: *ne* dropped, *on* for "we" | hand-written (builder as ling-fr, traps by qa-claude, 2026-11-14) | 120 sentences targum's own; 32 public domain; the labels targum's own | eval only | `register/fr-register-own` |
 | French passé composé and imparfait | hand-read (ling-fr, 2026-11-05) | the texts public domain; the labels targum's own | eval only | `lemma/pd-fr-pc-imp` |
+| The Gemara's abbreviations, written out by its editors | human-written (Koren's William Davidson Edition against the Vilna text), matched mechanically | short forms from `Wikisource Talmud Bavli`, CC-BY-SA; full forms from `William Davidson Edition - Aramaic`, CC-BY-NC | eval only | `lemma/davidson-abbreviations` |
 
 No fetch below pins a commit or a checksum except where it says so. Most read the
 default branch of a repository or a live dump, so the files can change under the same
@@ -88,6 +89,7 @@ different set, and the two numbers are not measured on the same thing.
 | `register/fr-register-own` | `evals/french-register-gold.jsonl` (in the repository) |
 | `register/fr-register-heldout` | `evals/french-register-heldout.jsonl` (in the repository) |
 | `lemma/pd-fr-pc-imp` | `evals/french-pc-imparfait-gold.jsonl` (in the repository) |
+| `lemma/davidson-abbreviations` | `evals/arc-abbreviations-gold.jsonl` (in the repository) |
 | `chat/fr-cases*` | `evals/chat-fr-cases.jsonl` (in the repository) |
 | `grading/` with `--pool` | the pool the openers were drawn from; without it there is no reference, and no pin |
 
@@ -260,6 +262,15 @@ off and asking where the stress falls has an answer on the page (`pronounce.stre
 - **And by:** `scripts/eval_aramaic_stems.py` (`lemma/oshb-aramaic-stems`), which scores
   an Aramaic verb's stem read off the pointing against OSHB's stem letter, every word of
   the Aramaic of Daniel and Ezra. Nothing is trained.
+- **And by:** `scripts/eval_aramaic_participle.py` (`lemma/oshb-aramaic-participle`),
+  which scores an Aramaic participle read off the pointing against OSHB's participle tags
+  (`Vqrmsa`, `Vpsmsa`), every word of the Aramaic of Daniel and Ezra. Nothing is trained.
+  OSHB has no fused pronoun and no קא, so those are not scored.
+- **And by:** `scripts/eval_aramaic_lemma.py` (`lemma/oshb-aramaic-lemma`), which scores
+  the Aramaic annotator's headword against OSHB's lexeme number on every word of the
+  Aramaic of Daniel and Ezra, the stage standard's lemma floor for Aramaic. A headword is
+  held against Strong's spelling by a reduction both share, and the pairings that
+  reduction gets wrong are listed in the script by hand (2026-12-02). Nothing is trained.
 
 ## Wiktionary Russian examples
 
@@ -579,6 +590,53 @@ and licence on the row.
 - **Where:** `evals/french-pc-imparfait-gold.jsonl`, in the repository.
 - **Use:** evaluation only. The tags are the tagger's, so a run may spend a few cents.
 - **Scored by:** `scripts/eval_pc_imparfait.py`. **Ledger:** `lemma/pd-fr-pc-imp`.
+
+## The Gemara's abbreviations, written out by its editors
+
+Where the Vilna text writes a word short and Koren's William Davidson Edition (the
+Steinsaltz text) writes the same word out, an editor has said what the short form stands
+for in that line (design.md §12, "Abbreviations written out", 2026-10-25). 4,214 such
+places: 2,219 in Berakhot, whose counts the hand table was written beside, and 1,995 in
+Bava Metzia, which was never read for it and is the held-out half.
+
+- **Kind: human-written, matched mechanically.** Nobody here and no model wrote an item.
+  `scripts/eval_aramaic_abbreviations.py --gold` fetches both editions of each tractate
+  from Sefaria (free), matches each segment's bare words (`difflib`), and keeps a place
+  only where one Vilna word written short (gershayim inside, or a geresh on the end) is
+  replaced by one to five Davidson words with no mark, and the short form's letters read
+  off the full words in order, each word taking the next of them from its own first
+  letter, and the full form says more than the short one. Everything else is left out
+  rather than guessed: a short form Davidson keeps short (ה׳, וגו׳), two side by side, a
+  letter as a number (ג׳ for שלשה), a censor's substitution (עכו״ם), a letter's name
+  (וי״ו). An amud whose segments the two editions number differently is skipped.
+- **Licence:** the short forms are the Vilna print's, from `Wikisource Talmud Bavli`
+  (CC-BY-SA), used as a checker only, as ling-arc's plan of 2026-10-25 allows; the full
+  forms are the William Davidson Edition's (CC-BY-NC), the edition the shelf already
+  carries. Each line keeps the segment's reference, the short form and the full form,
+  and no more of either text.
+- **Where:** `evals/arc-abbreviations-gold.jsonl`, in the repository.
+- **Use:** evaluation only.
+- **Scored by:** `scripts/eval_aramaic_abbreviations.py`, no key and no network.
+  **Ledger:** `lemma/davidson-abbreviations`.
+## The Gemara's argument terms, against the William Davidson English
+
+- **What:** every segment of Berakhot 2a–64a where the Aramaic has a term of the hand
+  table (`closed.TALMUD_TERMS`), and, per term, how many times the English of the same
+  segment renders it as that term ("Come and hear", "raised an objection", "What is the
+  reason?", "a conclusive refutation"), capped at the times the Aramaic has it. The three
+  amudim whose two sides Sefaria numbers differently (34b, 53b, 64a) are left out.
+- **Made by:** nobody by hand and no model. Built mechanically from Sefaria's William
+  Davidson Edition, the Vocalized Aramaic beside Steinsaltz's English (both CC-BY-NC), by
+  the patterns in `scripts/eval_aramaic_moves.py` (`RENDERED`), which `--fetch` runs
+  again. The Aramaic is kept with its points taken off; the English is not kept.
+- **Left out, not guessed:** the terms whose rendering does not say their move (אלא, מאי,
+  קשיא, הא, השתא, אמרי) and the frame terms.
+- **Held out:** the patterns and the ambiguous list were written reading 2a–30b; 31a–64a
+  is scored on its own (`davidson-berakhot-31-64`).
+- **Licence:** CC-BY-NC, as the shelf serves the same edition (`sefaria.COMMONS`).
+- **Where:** `evals/arc-moves-gold.jsonl`, in the repository.
+- **Use:** evaluation only. No key, no network.
+- **Scored by:** `scripts/eval_aramaic_moves.py`. **Ledger:** `moves/davidson-berakhot`.
 
 ## Sets with no reference
 

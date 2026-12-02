@@ -644,7 +644,7 @@
     "corpus": "iahltknesset",
     "metric": "lemma",
     "system": "dicta/dicta-il/dictabert-joint",
-    "at_least": 0.76,
+    "at_least": 0.77,
     "why": "0.7836 on 2026-09-28 over the dev split, the shelf's annotator (targum-internal#351)"
   },
   {
@@ -846,6 +846,62 @@
     "system": "arc-stems/1",
     "at_least": 0.24,
     "why": "0.2634 on 2026-11-29, first scored: low by design, since a verb the hand table does not know is given no stem unless its front is the reflexive's; Biblical Aramaic's verbs are also not Onkelos's, which the table was written from"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "davidson-abbreviations",
+    "metric": "abbreviation_precision",
+    "system": "arc-abbreviations/1",
+    "at_least": 0.96,
+    "why": "0.9759 on 2026-12-02, first scored: a written-short word written out from the hand table (annotate/aramaic_abbreviations.py, Mielziner's key), right when the editor's full form is among the readings the card gives, against 4,214 places where the William Davidson Edition writes out a short form the Vilna text keeps, in Berakhot and Bava Metzia (evals/arc-abbreviations-gold.jsonl, made mechanically by scripts/eval_aramaic_abbreviations.py --gold). Bava Metzia, never read for the table, alone: 0.9785. Aramaic's sixth hard spot (design.md §12, 2026-10-25)"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "davidson-abbreviations",
+    "metric": "abbreviation_recall",
+    "system": "arc-abbreviations/1",
+    "at_least": 0.93,
+    "why": "0.9497 on 2026-12-02, first scored: over every gold item, a short form the table does not hold counting against it (בפה״א, ראב״י, אריב״ל); Bava Metzia alone 0.9574"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "davidson-abbreviations",
+    "metric": "abbreviation_first_precision",
+    "system": "arc-abbreviations/1",
+    "at_least": 0.93,
+    "why": "0.9454 on 2026-12-02, first scored: the card's first reading, the commonest, is the editor's; the card chooses none (design.md §12), so this guards the order of the table's readings. Most misses are א״ל in Hebrew, אמר לו, which the table does not hold"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "oshb-aramaic",
+    "metric": "participle_precision",
+    "system": "arc-participle/1",
+    "at_least": 0.96,
+    "why": "0.9839 on 2026-12-02, first scored: a participle, which Aramaic uses as its present, read off the pointing (annotate/aramaic_participle.py) against Open Scriptures' participle tags over every word of the Aramaic of Daniel and Ezra, so a noun read as one counts against it; not held out, and 0.8719 without the twenty words NOT_PARTICIPLE names, eleven of them found reading this text. The fused pronoun and קא are not scored: Biblical Aramaic writes neither, and ling-arc's hand gold on the Gemara is owed. Aramaic's fourth hard spot (design.md §12, 2026-10-25)"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "oshb-aramaic",
+    "metric": "participle_recall",
+    "system": "arc-participle/1",
+    "at_least": 0.76,
+    "why": "0.7980 on 2026-12-02, first scored: over active and passive participles both (0.8707 over the active alone); the peal's passive (יְדִיעַ) is left unread, since Biblical Aramaic's perfect passive is spelled the same"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "oshb-aramaic",
+    "metric": "lemma_precision",
+    "system": "aramaic/2",
+    "at_least": 0.92,
+    "why": "0.9346 on 2026-12-02, first scored: of the words of the Aramaic of Daniel and Ezra the hand table gave a headword (annotate/aramaic.py), the share whose headword is Open Scriptures' lexeme, a name answered counting against it (scripts/eval_aramaic_lemma.py, which lists the headword pairings read by hand). Nearly held out: the table was written from Onkelos and the prayers. Aramaic's lemma floor for the stage standard (design.md §12, 2026-10-12)"
+  },
+  {
+    "stage": "lemma",
+    "corpus": "oshb-aramaic",
+    "metric": "lemma_recall",
+    "system": "aramaic/2",
+    "at_least": 0.43,
+    "why": "0.4441 on 2026-12-02, first scored: of every word that is not a name, the share given the right headword. Low by design, since a word the table does not know is left unanswered rather than guessed (targum-internal#64), and Biblical Aramaic spells many words otherwise than Onkelos (דנה, אדין and טעם are its commonest misses). The way up is more of the table"
   },
   {
     "stage": "lemma",
@@ -1174,5 +1230,37 @@
     "system": "chat-contract/fr2",
     "at_least": 0.8,
     "why": "12 of the 15 correct lines said back as written, punctuation and case aside; proposed by ling-fr on 2026-11-17 before the first run, for David to confirm or move with it"
+  },
+  {
+    "stage": "moves",
+    "corpus": "davidson-berakhot",
+    "metric": "move_precision",
+    "system": "arc-moves/1",
+    "at_least": 0.95,
+    "why": "0.9560 on 2026-12-02, first scored: the Gemara's argument terms found in the words (annotate/aramaic_moves.py), against the William Davidson English's renderings of them over all of Berakhot (evals/arc-moves-gold.jsonl, built mechanically from the two published sides); a term marked where the English renders it otherwise, or in words no pattern knows, counts against it. Aramaic's seventh hard spot (design.md §12, 2026-10-25)"
+  },
+  {
+    "stage": "moves",
+    "corpus": "davidson-berakhot",
+    "metric": "move_recall",
+    "system": "arc-moves/1",
+    "at_least": 0.85,
+    "why": "0.8688 on 2026-12-02, first scored: counted over every term with a pattern, shown or not, so the seven left unmarked as ambiguous (והא, כאן, שאני, איני, לעולם, לימא, בעי) count against it wherever the English renders them"
+  },
+  {
+    "stage": "moves",
+    "corpus": "davidson-berakhot-31-64",
+    "metric": "move_precision",
+    "system": "arc-moves/1",
+    "at_least": 0.94,
+    "why": "0.9570 on 2026-12-02, first scored: the held-out half, 31a–64a, scored once the patterns and the ambiguous list had been written reading 2a–30b"
+  },
+  {
+    "stage": "moves",
+    "corpus": "davidson-berakhot-31-64",
+    "metric": "move_recall",
+    "system": "arc-moves/1",
+    "at_least": 0.87,
+    "why": "0.8942 on 2026-12-02, first scored: the held-out half, as above"
   }
 ]

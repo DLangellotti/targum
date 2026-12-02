@@ -319,3 +319,38 @@ def test_the_sentences_are_read_off_the_copy_on_disk(
     monkeypatch.setattr(script, "hard_share", lambda annotation, language: 9)
     assert script.measured(entry(MODERN), tmp_path) == (9, 4.0, "on disk")
     assert script.in_folder(folder)[1] == 4.0
+
+
+def test_an_aramaic_targum_is_not_held_to_the_hebrew_hand_tagging(script: ModuleType) -> None:
+    """Onkelos is scripture by its address, and no Open Scriptures tagging of it exists:
+    asked of Aramaic, the guard refused all 121 Aramaic rows (2026-12-02)."""
+    assert script.hand_tagged("sefaria:arc:Genesis 2:8-17", "arc") is False
+    assert script.hand_tagged(GENESIS, "he") is True
+    assert script.hand_tagged(MODERN, "he") is False
+
+
+def test_write_fills_a_language_s_rows_after_keeping_a_copy(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    catalogue = tmp_path / "catalogue.json"
+    rows = [
+        {"id": "aramaic-genesis-1", "language": "arc", "difficulty": 0, "words": 0},
+        {"id": "onkelos-genesis", "language": "arc", "difficulty": 0, "words": 21463},
+        {"id": "ruth", "language": "he", "difficulty": 9, "sentence": 11.0, "words": 2000},
+    ]
+    catalogue.write_text(json.dumps({"entries": rows}), encoding="utf-8")
+    monkeypatch.setenv("TARGUM_CATALOGUE", str(catalogue))
+    script.write({"aramaic-genesis-1": (14, 12.6, 132), "onkelos-genesis": (12, 0.0, 99)})
+    written = {row["id"]: row for row in json.loads(catalogue.read_text())["entries"]}
+    assert written["aramaic-genesis-1"] == {
+        "id": "aramaic-genesis-1",
+        "language": "arc",
+        "difficulty": 14,
+        "words": 132,
+        "sentence": 12.6,
+    }
+    # Words a row has are kept, and a sentence of 0 is not written.
+    assert written["onkelos-genesis"]["words"] == 21463
+    assert "sentence" not in written["onkelos-genesis"]
+    assert written["ruth"] == rows[2]
+    assert len(list(tmp_path.glob("catalogue.before-measure-*.json"))) == 1
