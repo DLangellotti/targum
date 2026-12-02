@@ -613,6 +613,25 @@ Bava Metzia, which was never read for it and is the held-out half.
 - **Use:** evaluation only.
 - **Scored by:** `scripts/eval_aramaic_abbreviations.py`, no key and no network.
   **Ledger:** `lemma/davidson-abbreviations`.
+## The Gemara's argument terms, against the William Davidson English
+
+- **What:** every segment of Berakhot 2a–64a where the Aramaic has a term of the hand
+  table (`closed.TALMUD_TERMS`), and, per term, how many times the English of the same
+  segment renders it as that term ("Come and hear", "raised an objection", "What is the
+  reason?", "a conclusive refutation"), capped at the times the Aramaic has it. The three
+  amudim whose two sides Sefaria numbers differently (34b, 53b, 64a) are left out.
+- **Made by:** nobody by hand and no model. Built mechanically from Sefaria's William
+  Davidson Edition, the Vocalized Aramaic beside Steinsaltz's English (both CC-BY-NC), by
+  the patterns in `scripts/eval_aramaic_moves.py` (`RENDERED`), which `--fetch` runs
+  again. The Aramaic is kept with its points taken off; the English is not kept.
+- **Left out, not guessed:** the terms whose rendering does not say their move (אלא, מאי,
+  קשיא, הא, השתא, אמרי) and the frame terms.
+- **Held out:** the patterns and the ambiguous list were written reading 2a–30b; 31a–64a
+  is scored on its own (`davidson-berakhot-31-64`).
+- **Licence:** CC-BY-NC, as the shelf serves the same edition (`sefaria.COMMONS`).
+- **Where:** `evals/arc-moves-gold.jsonl`, in the repository.
+- **Use:** evaluation only. No key, no network.
+- **Scored by:** `scripts/eval_aramaic_moves.py`. **Ledger:** `moves/davidson-berakhot`.
 
 ## Sets with no reference
 

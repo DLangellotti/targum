@@ -3732,6 +3732,29 @@ def _particle_line(aramaic: bool, token: Token) -> str:
     return f"Particle={said}" if said else ""
 
 
+def _is_gemara(ref: str) -> bool:
+    from ..ingest.fetch.sefaria import tractate_of
+
+    return tractate_of(ref) is not None
+
+
+def _move_lines(text: str, tokens: list[Token]) -> dict[int, str]:
+    """`Move=source|Term=תא שמע` for each word of an argument term in a line of the Gemara,
+    the term as the hand table files it, unpointed, which the card names and
+    the moves lens lights one move at a time: Aramaic's seventh hard spot (design.md §12,
+    "Aramaic's lenses", 2026-10-25). Read off the words (`annotate.aramaic_moves`), so a
+    text already annotated shows it without being annotated again. Only the term is
+    marked, never the clause after it."""
+    from ..annotate.aramaic_moves import moves
+
+    found = moves(text, [(token.start, token.end) for token in tokens])
+    out: dict[int, str] = {}
+    for token, (move, term) in zip(tokens, found, strict=True):
+        if move:
+            out[id(token)] = f"Move={move}|Term={term}"
+    return out
+
+
 def _arc_suffix_line(aramaic: bool, token: Token, text: str) -> str:
     """`Ending=3` for an Aramaic word with a pronoun on the end, the ending's letters
     counted, which the suffix lens lights and leaves the stem plain: Aramaic's third hard
@@ -7775,6 +7798,12 @@ def render(
             segment.id: segment.language_in(segmented.language).split("-")[0].lower() == "arc"
             for segment in segmented.segments
         }
+        # And which are the Gemara's, for its argument terms: an Aramaic segment of an amud
+        # of the Bavli, so Onkelos's וְהָא, "and behold", is never read as "but surely".
+        gemara_at = {
+            segment.id: aramaic_at[segment.id] and _is_gemara(segment.ref or "")
+            for segment in segmented.segments
+        }
         # Whether a subject after its verb is looked for: Russian alone, where the case
         # says who did it and the order is free (`annotate.word_order`).
         ordered = segmented.language.split("-")[0].lower() == "ru"
@@ -7866,6 +7895,11 @@ def render(
                         said_with[key] = "|".join(p for p in (said_with.get(key), line) if p)
                 if french:
                     for key, line in _register_lines(as_written.get(sid, ""), tokens).items():
+                        said_with[key] = "|".join(p for p in (said_with.get(key), line) if p)
+                # And the Gemara's argument terms, each word with the move its term makes:
+                # Aramaic's seventh hard spot (`annotate.aramaic_moves`).
+                if gemara_at.get(sid, False):
+                    for key, line in _move_lines(as_written.get(sid, ""), tokens).items():
                         said_with[key] = "|".join(p for p in (said_with.get(key), line) if p)
                 heard: dict[int, str] = {}
                 if pronouncing is not None:
@@ -8340,6 +8374,13 @@ def render(
                 name
                 for name in ("D", "Yat")
                 if any(f"Particle={name}" in line.split("|") for line in grammar)
+            ],
+            # The moves lens, one move at a time, on a page of the Gemara with an argument
+            # term on it (design.md §12, "Aramaic's lenses").
+            moves=[
+                name
+                for name in ("source", "question", "objection", "answer", "verdict")
+                if any(f"Move={name}" in line.split("|") for line in grammar)
             ],
             # CC BY asks to be named where the work is used, and the words are used in
             # the reader, so the naming goes in the reader rather than in a file about

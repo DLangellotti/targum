@@ -144,7 +144,9 @@ class HardSpot:
     #: answer, `annotate.aramaic_particles`), "pointing:aramaic_suffixes"
     #: (`annotate.aramaic_suffixes`), "pointing:aramaic_stems" (`annotate.aramaic_stems`),
     #: "pointing:aramaic_participle" (`annotate.aramaic_participle`),
-    #: "lookup:aramaic_abbreviations" (`annotate.aramaic_abbreviations`), or "none".
+    #: "lookup:aramaic_abbreviations" (`annotate.aramaic_abbreviations`),
+    #: "lookup:aramaic_moves" (the Gemara's argument terms, `annotate.aramaic_moves`), or
+    #: "none".
     computed: str
     #: "card", "lens", "marks" (in the text), "pieces" (the pieces line), or "none".
     shown: str
@@ -522,8 +524,11 @@ HARD_SPOTS: dict[str, tuple[HardSpot, ...]] = {
     # The participle as present is read off the pointing (`annotate.aramaic_participle`)
     # and said on the card; its floor scores the participle, and the fused pronoun and קא
     # wait on ling-arc's hand gold. The abbreviations are written out on the card from the
-    # hand table, every reading it holds (`annotate.aramaic_abbreviations`). The rest are
-    # named and not yet covered; the list does not move the badge.
+    # hand table, every reading it holds (`annotate.aramaic_abbreviations`). The argument
+    # terms are found in the Gemara's words (`annotate.aramaic_moves`), named on the card
+    # and lit one move at a time by the moves lens, and scored on the William Davidson
+    # English's renderings over Berakhot. All seven are covered; the list does not move
+    # the badge.
     "arc": (
         HardSpot(
             "prefixed particles and ד־",
@@ -566,7 +571,13 @@ HARD_SPOTS: dict[str, tuple[HardSpot, ...]] = {
             "card",
             ("arc-abbreviations/1", "davidson-abbreviations", "abbreviation_precision"),
         ),
-        HardSpot("the argument terms and the move each makes", "none", "none", None),
+        HardSpot(
+            "the argument terms and the move each makes",
+            "lookup:aramaic_moves",
+            "lens",
+            ("arc-moves/1", "davidson-berakhot", "move_precision"),
+            lens=True,
+        ),
     ),
 }
 

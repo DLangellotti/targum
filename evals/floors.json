@@ -1214,5 +1214,37 @@
     "system": "chat-contract/fr2",
     "at_least": 0.8,
     "why": "12 of the 15 correct lines said back as written, punctuation and case aside; proposed by ling-fr on 2026-11-17 before the first run, for David to confirm or move with it"
+  },
+  {
+    "stage": "moves",
+    "corpus": "davidson-berakhot",
+    "metric": "move_precision",
+    "system": "arc-moves/1",
+    "at_least": 0.95,
+    "why": "0.9560 on 2026-12-02, first scored: the Gemara's argument terms found in the words (annotate/aramaic_moves.py), against the William Davidson English's renderings of them over all of Berakhot (evals/arc-moves-gold.jsonl, built mechanically from the two published sides); a term marked where the English renders it otherwise, or in words no pattern knows, counts against it. Aramaic's seventh hard spot (design.md §12, 2026-10-25)"
+  },
+  {
+    "stage": "moves",
+    "corpus": "davidson-berakhot",
+    "metric": "move_recall",
+    "system": "arc-moves/1",
+    "at_least": 0.85,
+    "why": "0.8688 on 2026-12-02, first scored: counted over every term with a pattern, shown or not, so the seven left unmarked as ambiguous (והא, כאן, שאני, איני, לעולם, לימא, בעי) count against it wherever the English renders them"
+  },
+  {
+    "stage": "moves",
+    "corpus": "davidson-berakhot-31-64",
+    "metric": "move_precision",
+    "system": "arc-moves/1",
+    "at_least": 0.94,
+    "why": "0.9570 on 2026-12-02, first scored: the held-out half, 31a–64a, scored once the patterns and the ambiguous list had been written reading 2a–30b"
+  },
+  {
+    "stage": "moves",
+    "corpus": "davidson-berakhot-31-64",
+    "metric": "move_recall",
+    "system": "arc-moves/1",
+    "at_least": 0.87,
+    "why": "0.8942 on 2026-12-02, first scored: the held-out half, as above"
   }
 ]
