@@ -21701,6 +21701,11 @@ class Handler(BaseHTTPRequestHandler):
                         return self._send(
                             200, target.read_bytes(), kind, cache="private, max-age=86400"
                         )
+        # Nothing of its own, asked by a page that sets the text's title as its cover
+        # (`TargumCovers.picture(..., {typeset: true})`): no content rather than a 404,
+        # so a shelf of texts with no picture asks quietly and the console stays clean.
+        if "bare" in parse_qs(urlparse(self.path).query):
+            return self._send(204, b"", "text/plain", cache="private, max-age=86400")
         # Nothing of its own: the drawn tile, for a page that asks for one with
         # `?drawn=1` rather than drawing its own letter (#429). Made here, from what the
         # catalogue or the reader's own folder says the text is; nothing is stored.

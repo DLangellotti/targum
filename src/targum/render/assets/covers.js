@@ -65,6 +65,57 @@
     glyph.setAttribute("aria-hidden", "true");
     box.appendChild(glyph);
 
+    // A typeset cover (the Library, 2026-12-02 proposal): where a text has no picture,
+    // its title is set as a cover, in its own reading face, rather than its first letter.
+    // Nothing shows until the picture has answered, so a text with a picture never
+    // flashes its title first; `/thumb/<id>?bare=1` answers no content when it has none.
+    if (settings.typeset) {
+      box.classList.add("is-type");
+      // A Hebrew, Aramaic or Yiddish book is bound on the right: its spine follows it.
+      if (/^(he|arc|yi)\b/.test(settings.language || "")) box.setAttribute("dir", "rtl");
+      box.textContent = "";
+      var face = document.createElement("span");
+      face.className = "type-face";
+      face.setAttribute("aria-hidden", "true");
+      // "אלעזר בן דורדיא (עבודה זרה יז.)": the name large, where it is from under it.
+      var whole = String(settings.title || "").replace(NOT_A_LETTER, "");
+      var cut = whole.match(/^(.+?)\s*[(\[](.+?)[)\]]\s*$/);
+      [[cut ? cut[1] : whole, "type-title"], [cut ? cut[2] : "", "type-from"]].forEach(function (part) {
+        if (!part[0]) return;
+        var line = document.createElement("span");
+        line.className = part[1];
+        line.textContent = part[0];
+        line.setAttribute("lang", settings.language || "und");
+        line.setAttribute("dir", "auto");
+        face.appendChild(line);
+      });
+      // Its English under it, as the page holds a text and its translation.
+      if (settings.english && settings.english !== whole) {
+        var english = document.createElement("span");
+        english.className = "type-english";
+        english.textContent = settings.english;
+        english.setAttribute("lang", settings.englishLang || "en");
+        face.appendChild(english);
+      }
+      box.appendChild(face);
+      if (!source) {
+        box.classList.add("is-set");
+        return box;
+      }
+      var cover = new Image();
+      cover.onload = function () {
+        box.classList.remove("is-type");
+        box.textContent = "";
+        cover.alt = "";
+        box.appendChild(cover);
+      };
+      cover.onerror = function () {
+        box.classList.add("is-set");
+      };
+      cover.src = source;
+      return box;
+    }
+
     // `drawn: false` is the server saying outright that no picture exists. Asking
     // anyway bought nothing but a 404 in the console on every page that showed the
     // tile; the letter is the resting state, not the error.
@@ -112,13 +163,17 @@
     // `picture: false` is a text with no picture of ours to ask for: a web find
     // (targum-internal#619), whose own site is never fetched from. Its letter.
     var named = reader.picture === false ? "" : reader.entry || reader.id || reader.name || "";
-    var source = named ? address("/thumb/" + encodeURIComponent(named) + "?drawn=1") : "";
+    var asked = settings.typeset ? "?bare=1" : "?drawn=1";
+    var source = named ? address("/thumb/" + encodeURIComponent(named) + asked) : "";
     return tile(source, {
       title: reader.title,
       language: reader.language,
       kind: reader.kind,
       register: reader.register,
       drawn: !!source,
+      typeset: !!settings.typeset,
+      english: settings.english || "",
+      englishLang: settings.englishLang || "",
       className: settings.className || "thumb home-thumb",
     });
   }
