@@ -387,6 +387,38 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### Doors, Today and Your path, per language — 2026-12-02 (proposed, awaiting David)
+
+targum-internal#777, steps 2–5, decided in outline by David on 2026-12-02 (the language
+switch means the language you are learning; a text sits on every shelf it teaches). The
+layout below is not in this file anywhere else and is proposed here, with screenshots,
+for David to accept or change before it goes live.
+
+- **The Library's doors are cards, not pills.** "Browse by kind:" and its row of pills
+  become the Beit Midrash's door cards (§13: raised by their shadow, the Hebrew name in
+  the reading face, the name and the count in the chrome's), four to a row at a desk and
+  two on a phone, over the shelves. No accent: the doors are equal places. Hebrew keeps a
+  last door, Jewish texts (`#bm`), because Halakhah, Thought and the targums have no
+  other door.
+- **Aramaic's doors are lists of their own** (`#see/door/<door>`), since the Beit Midrash
+  is Hebrew's tree. The Talmud's door lists the Gemara the shelf has until the whole Bavli
+  is served at `/daf/<Tractate>/<amud>`.
+- **Today is a strip of small cards over Continue**, under a label rather than a title,
+  so Continue stays the page's head (§12, "The boards are the desk"). Each card is the
+  cycle's name, today's place in the reading face and the same in English, muted; the
+  whole card is the press. The Daf Yomi says plainly when today's daf is not on the shelf
+  yet.
+- **Your path stands in the one card's place**, at a desk beside the shelf and on a phone
+  straight after Continue. One block a path, split by a hairline: its name, the set and
+  "4 of 11 read" over a leaf meter (§4: green is progress), the next text with Read, and
+  "After this". The first path's Read is the card's one filled press; the second's is
+  tonal. The level is said at the card's head, and for Aramaic, which has no scale, the
+  words known.
+- **A mix is said where the kind would be.** On a shelf in another language a text's kind
+  gives way to what it teaches there: "Gemara · its Hebrew: Mishnah and baraitot",
+  "Hebrew text, with Aramaic". Onkelos beside the Torah on the Hebrew tree says nothing
+  new: it has no Hebrew in it.
+
 ### The daf is laid out as Vilna printed it, with Steinsaltz beside each line — 2026-12-01
 
 David, 2026-12-01 (targum-internal#775), on the daf's design and its first build,

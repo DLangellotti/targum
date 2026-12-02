@@ -68,6 +68,14 @@
     <p class="welcome-due" id="welcome-due" hidden><span id="welcome-due-says"></span> <a class="welcome-practise" href="/words" data-home-link>{{ t("home.back.practise", "Practise") }}</a></p>
   </section>
 
+  {#- Today (targum-internal#777, step 3): over Continue, what a daily learner reads today
+      in the language the menu is on. Hebrew's portion and cycles, Aramaic's Daf Yomi and
+      the week's Onkelos; a language with no cycle draws none. `home.js` fills it. -#}
+  <section class="today" id="today" aria-labelledby="today-head" hidden>
+    <h2 class="home-label today-head" id="today-head">{{ t("home.today.head", "Today") }}</h2>
+    <ul class="today-items" id="today-items"></ul>
+  </section>
+
   <section class="continue" id="continue" aria-labelledby="continue-head" hidden>
     <div class="continue-top">
       <h2 id="continue-head">{{ t("home.continue.head", "Continue") }}</h2>
@@ -158,6 +166,20 @@
       Under the card, More that fit you: library texts at the reader's level. `home.js`
       draws both. On a phone the side column comes straight after Continue. -#}
   <aside class="home-side is-one-card" aria-label="{{ t("home.side", "Something new") }}">
+    {#- Your path (targum-internal#777, step 4), in the one card's place where the
+        language has a ladder (`path.py`): the set the reader is on, the next text in it,
+        what comes after, and their level. `home.js` draws it, or leaves it down and the
+        one card up. -#}
+    <section class="card path-card" id="path-card" aria-labelledby="path-label" hidden>
+      <div class="rc-head">
+        <p class="home-label" id="path-label">{{ t("home.path.label", "Your path") }}</p>
+        <p class="path-level" id="path-level" hidden></p>
+      </div>
+      <div class="path-rows" id="path-rows"></div>
+      <div class="path-foot">
+        <a class="btn ghost outline" href="/add" data-home-link data-offline-say><svg class="upload-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3.5v9M3.5 8h9"/></svg>{{ t("home.card.upload", "Upload your own") }}</a>
+      </div>
+    </section>
     <section class="card read-card" id="read-card" aria-labelledby="rc-label">
       <div class="rc-head">
         <p class="home-label" id="rc-label">{{ t("home.try.next", "One to try next") }}</p>
@@ -182,6 +204,13 @@
       way to upload. Learn's suggestion, kept when the rest of Learn went (2026-10-08). On
       a phone the upload stands under Continue and the suggestion under the shelf. -#}
   <aside class="home-side" aria-label="{{ t("home.side", "Something new") }}">
+    <section class="card path-card" id="path-card" aria-labelledby="path-label" hidden>
+      <div class="rc-head">
+        <p class="home-label" id="path-label">{{ t("home.path.label", "Your path") }}</p>
+        <p class="path-level" id="path-level" hidden></p>
+      </div>
+      <div class="path-rows" id="path-rows"></div>
+    </section>
     <section class="card try-next" id="try-next" hidden></section>
     {#- Per language (the language boards): a language whose library is empty says so in
         place of a suggestion, and Aramaic says where its words are met. -#}

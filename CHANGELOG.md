@@ -6,6 +6,27 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Added
+- The Library opens on big doors, then its shelves, and each language has its own.
+  Hebrew: the Tanakh map, the Mishnah, the Siddur and the weekly portion, then
+  Conversations, News, Video and Books, and Jewish texts for the rest of the Beit
+  Midrash. Aramaic: the Talmud, the Targumim, the Prayers and Daniel, each a list of its
+  own (`#see/door/<door>`). Every other language: its kinds. Each door says how many
+  texts stand behind it (targum-internal#777, step 2).
+- Home has a Today strip over Continue. Hebrew: this week's portion, Nach Yomi, Mishnah
+  Yomit and the day's Tehillim, each opening today's reader where it is built. Aramaic:
+  the Daf Yomi, counted here (`daily/daf_yomi.py`), and this week's Onkelos, opened
+  Aramaic first. Read off what is built and cached, never off the network (`/today`).
+  Languages with no cycle have no strip (step 3).
+- Your path takes the place of One to try next in Hebrew and Aramaic: the set you are on
+  and how much of it you have read, the next text in it with Read, what comes after, and
+  your level. Hebrew shows a Biblical path and a Modern one. The sets follow their
+  measured easiest-first order (`path.py`, `/path`). Other languages keep their one
+  card (step 4).
+- A text stands on the shelf of every language it teaches. The Gemara and the Talmud's
+  sets are on the Hebrew shelf, labelled "Gemara · its Hebrew: Mishnah and baraitot"; a
+  Hebrew text on the Aramaic shelf says "Hebrew text, with Aramaic". Continue shows a text
+  under another language once you have looked up or saved its words in that language
+  (`targum:tapped`, this browser's). Words stay filed in their own lists (step 5).
 - A word the Gemara writes short is written out on its card: א״ר gets "Written out:
   אמר רבי · Rabbi [so-and-so] said" and "אמר רב · Rav said" beneath it, ר׳ gets רבי and רב,
   and וא״ר the same with its ו put back on. Every full form the hand table holds is given,

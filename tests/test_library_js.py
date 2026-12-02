@@ -1281,7 +1281,7 @@ def test_the_tanakh_map_is_a_door_at_the_head_of_the_hebrew_shelves(tmp_path: Pa
     assert drawn["kindDoors"][0] == {
         "id": "tanakh",
         "href": "/tanakh-map?k=k",
-        "says": ["תנ״ך", "Tanakh"],
+        "says": ["תנ״ך", "Tanakh map"],
     }
     assert [door["id"] for door in drawn["kindDoors"]] == ["tanakh", "article", "talk"]
     assert drawn["kindDoors"][1]["href"] == "#see/kind/article"
@@ -2244,7 +2244,7 @@ def test_dialogues_is_a_door_among_browse_by_kind(tmp_path: Path) -> None:
     assert "dialogue" in ids
     assert ids.index("dialogue") == (1 if ids[0] == "tanakh" else 0), "first after the Tanakh"
     door = drawn["kindDoors"][ids.index("dialogue")]
-    assert door["href"] == "#see/kind/dialogue" and door["says"] == ["Conversations"]
+    assert door["href"] == "#see/kind/dialogue" and door["says"] == ["Conversations", "4 texts"]
 
 
 BUILD_HARNESS = HERE / "js" / "library_build.js"
@@ -2428,3 +2428,145 @@ def test_from_the_aramaic_side_a_portion_opens_onkelos_first(tmp_path: Path) -> 
     )
     rows = {row["id"]: row for row in hebrew["rows"]}
     assert rows["parasha-noach"]["href"] == "/parasha/read/noach/reader/index.html?k=k"
+
+
+# -- the doors per language, and a text on every shelf it teaches (targum-internal#777) --
+#
+# The Library opens on big doors, then its shelves. Hebrew's Jewish texts lead and its
+# modern kinds follow; Aramaic's doors are the Talmud, the Targumim, the Prayers and
+# Daniel; every other language has its kinds. A text that teaches a language it is not
+# written in stands on that shelf too, and says what of it is in that language.
+
+
+def group(group_id: str, members: list[str], door: str = "", **extra: Any) -> dict[str, Any]:
+    return {
+        "id": group_id,
+        "title": group_id,
+        "english": group_id.replace("-", " ").title(),
+        "blurb": "",
+        "members": members,
+        "ordered": True,
+        "door": door,
+        **extra,
+    }
+
+
+GEMARA = {"he": "gemara"}
+EVERY_DOOR = [
+    text("genesis", "בראשית", kind="tanakh"),
+    text("berakhot-m", "ברכות", kind="mishnah"),
+    text("shacharit", "שחרית", kind="liturgy"),
+    text("bereshit-portion", "בראשית", kind="tanakh"),
+    text("scene-1", "שלום", kind="dialogue"),
+    text("news-one", "ידיעה", kind="article"),
+    text("physics", "פיזיקה", kind="talk", video=True),
+    text("novel-one", "רומן", kind="novel"),
+    text("daf", "ברכות ב.", language="arc", languages=["arc", "he"], kind="prose", mix=GEMARA),
+    text("honi", "חוני המעגל", language="arc", languages=["arc", "he"], kind="prose", mix=GEMARA),
+    text("onkelos-genesis", "בראשית", language="arc", languages=["arc"], kind="targum"),
+    text("kaddish", "קדיש", language="arc", languages=["arc"], kind="liturgy"),
+    text("lions-den", "דניאל בגוב האריות", languages=["he", "arc"], kind="prose"),
+    text("fr-news", "Nouvelles", language="fr", kind="article"),
+    text("fr-novel", "Roman", language="fr", kind="novel"),
+]
+EVERY_GROUP = [
+    group("torah", ["genesis"], door="tanakh"),
+    group("mishnah-zeraim", ["berakhot-m"], door="mishnah"),
+    group("siddur", ["shacharit"], door="liturgy"),
+    group("torah-portions", ["bereshit-portion"], door="portions"),
+    group("talmud-stories", ["honi"], door="targum"),
+    group("targum-onkelos", ["onkelos-genesis"], door="targum"),
+    group("aramaic-prayers", ["kaddish"], door="targum", swipe=True),
+    group("daniel-stories", ["lions-den"], door="targum", swipe=True),
+]
+NAMES = {"he": "Hebrew", "arc": "Aramaic", "fr": "French", "ru": "Russian"}
+
+
+def doors_of(tmp_path: Path, language: str, **extra: Any) -> dict[str, Any]:
+    return browse(
+        tmp_path,
+        shelves=True,
+        catalogue=EVERY_DOOR,
+        collections=EVERY_GROUP,
+        language=language,
+        learning=["he", "arc", "fr"],
+        names=NAMES,
+        **extra,
+    )
+
+
+def test_hebrew_s_doors_lead_with_its_jewish_texts_then_its_modern_kinds(tmp_path: Path) -> None:
+    drawn = doors_of(tmp_path, "he")
+    assert [door["id"] for door in drawn["kindDoors"]] == [
+        "tanakh",
+        "mishnah",
+        "siddur",
+        "portions",
+        "dialogue",
+        "article",
+        "talk",
+        "books",
+        "midrash",
+    ]
+    by_id = {door["id"]: door for door in drawn["kindDoors"]}
+    assert by_id["tanakh"]["href"] == "/tanakh-map?k=k"
+    assert by_id["mishnah"]["href"] == "#bm/mishnah"
+    assert by_id["siddur"]["href"] == "#bm/liturgy"
+    assert by_id["siddur"]["says"] == ["סידור", "Siddur", "1 text"]
+    assert by_id["portions"]["href"] == "#bm/portions"
+    assert by_id["books"]["href"] == "#see/kind/books"
+
+
+def test_aramaic_s_doors_are_the_talmud_targumim_prayers_and_daniel(tmp_path: Path) -> None:
+    drawn = doors_of(tmp_path, "arc")
+    assert [door["id"] for door in drawn["kindDoors"]] == [
+        "talmud",
+        "targumim",
+        "prayers",
+        "daniel",
+    ]
+    by_id = {door["id"]: door for door in drawn["kindDoors"]}
+    # The Talmud is what the shelf has of it until the whole Bavli lands (talmud-corpus).
+    assert by_id["talmud"]["href"] == "#see/door/talmud"
+    assert by_id["talmud"]["says"] == ["תלמוד", "Talmud", "2 texts"]
+    assert by_id["daniel"]["says"][1:] == ["Daniel", "1 text"]
+
+
+def test_another_language_has_its_kinds_and_no_jewish_doors(tmp_path: Path) -> None:
+    drawn = doors_of(tmp_path, "fr")
+    assert [door["id"] for door in drawn["kindDoors"]] == ["article", "books"]
+
+
+def test_an_aramaic_door_opens_the_list_of_what_it_holds(tmp_path: Path) -> None:
+    drawn = doors_of(tmp_path, "arc", do=[{"kindDoor": "talmud"}])
+    assert drawn["hash"] == "#see/door/talmud"
+    assert drawn["seeing"] is True
+    assert drawn["seeTitle"].startswith("Talmud")
+    assert {row["id"] for row in drawn["rows"]} == {"daf", "honi"}
+
+
+def test_the_gemara_stands_on_the_hebrew_shelf_saying_what_of_it_is_hebrew(tmp_path: Path) -> None:
+    drawn = doors_of(tmp_path, "he", hash="#see", view={"shape": "list"})
+    rows = {row["id"]: row for row in drawn["rows"]}
+    assert "daf" in rows, "the Gemara teaches Hebrew, so it is on the Hebrew shelf"
+    assert rows["daf"]["meta"].startswith("Gemara · its Hebrew: Mishnah and baraitot")
+    # Onkelos is Aramaic alone: not on the Hebrew shelf's list.
+    assert "onkelos-genesis" not in rows
+    # And on its own shelf the Gemara is labelled by its kind, as everything else.
+    own = doors_of(tmp_path, "arc", hash="#see", view={"shape": "list"})
+    daf = next(row for row in own["rows"] if row["id"] == "daf")
+    assert "Gemara" not in daf["meta"]
+
+
+def test_a_hebrew_text_on_the_aramaic_shelf_says_the_mix(tmp_path: Path) -> None:
+    drawn = doors_of(tmp_path, "arc", hash="#see", view={"shape": "list"})
+    rows = {row["id"]: row for row in drawn["rows"]}
+    assert rows["lions-den"]["meta"].startswith("Hebrew text, with Aramaic")
+
+
+def test_the_talmud_s_list_answers_on_the_hebrew_shelf_too(tmp_path: Path) -> None:
+    """Today's daf links to it from either side; on the Hebrew shelf it lists the Gemara,
+    labelled, and nothing written in Aramaic alone."""
+    drawn = doors_of(tmp_path, "he", hash="#see/door/talmud", view={"shape": "list"})
+    assert {row["id"] for row in drawn["rows"]} == {"daf", "honi"}
+    assert all(row["meta"].startswith("Gemara · its Hebrew") for row in drawn["rows"])
