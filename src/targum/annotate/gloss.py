@@ -722,6 +722,42 @@ class _Held:
         raise TargumError("Nothing is bought here.")
 
 
+#: The provider a glossary names when its every meaning is the edition's own or a hand
+#: table's, never bought and never taken from the cache (targum-internal#775): the daf.
+EDITION = "edition/steinsaltz-1"
+
+
+def edition_glossary(
+    annotation: Annotation, target_language: str, given: Mapping[str, str]
+) -> Glossary:
+    """A glossary of what the text's own edition and targum's hand tables say, and
+    nothing else: no cache, no purchase (David, 2026-12-01, targum-internal#775: "No model
+    writes meanings"). `given` is the edition's meaning for each glossary key, Steinsaltz's
+    bold spans on the daf (`annotate.talmud_meanings`). A hand table answers first, because
+    it was written for the word rather than read off one sentence."""
+    entries: dict[str, str] = {}
+    parts: dict[str, str] = {}
+    tagged = from_the_tagging(annotation) if target_language == "en" else {}
+    for lemma in unique_lemmas(annotation):
+        written = closed.function_gloss(annotation.language, lemma, target_language)
+        if written:
+            entries[lemma] = written
+            parts[lemma] = ""
+        elif lemma in tagged:
+            entries[lemma] = tagged[lemma].gloss
+            parts[lemma] = tagged[lemma].part
+        elif lemma in given and target_language == "en":
+            entries[lemma] = given[lemma]
+            parts[lemma] = ""
+    return Glossary(
+        source_language=annotation.language,
+        target_language=target_language,
+        provider=EDITION,
+        entries=entries,
+        parts_of_speech=parts,
+    )
+
+
 def fill_from_cache(
     annotation: Annotation,
     glossaries: dict[str, Glossary],
@@ -747,6 +783,13 @@ def fill_from_cache(
     cache = cache or Cache()
     grown: dict[str, Glossary] = {}
     for target in sorted(set(targets) | set(glossaries)):
+        have_now = glossaries.get(target)
+        if have_now is not None and have_now.provider == EDITION:
+            # The daf's meanings are its edition's and the hand tables' alone: nothing
+            # bought or cached is added to them, by a rebuild or anything else.
+            continue
+        if any(g.provider == EDITION for g in glossaries.values()):
+            continue
         if provider is None:
             held, _ = build_glossary(annotation, target, _Held(), cache=cache, buy=False)
         else:
