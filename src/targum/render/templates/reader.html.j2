@@ -12,6 +12,7 @@
 <title>⁨{{ title }}⁩{% if english %} · {{ english }}{% endif %}{% if not standalone %} — {{ section.title }}{% endif %}</title>
 {% include '_icons.html.j2' %}
 {{ styles('tokens.css', 'shared.css', 'reader.css') }}{% if said %}{{ styles('said.css') }}{% endif %}
+{%- if daf %}{{ styles('vendor/daf-renderer/daf-renderer.css', 'daf.css') }}{% endif %}
 {%- if preread %}
 {{ styles('preread.css') }}
 {% endif %}
@@ -19,7 +20,7 @@
 {{ script('durable.js') }}
 {{ script('keep.js') }}
 </head>
-<body class="reader mode-parallel{% if post %} is-post{% endif %}{% if words %} has-list{% endif %}{% if mark_guessed %} mark-guessed{% endif %}{% if verse_by_verse %} verses{% endif %}">
+<body class="reader mode-parallel{% if daf %} daf{% endif %}{% if post %} is-post{% endif %}{% if words %} has-list{% endif %}{% if mark_guessed %} mark-guessed{% endif %}{% if verse_by_verse %} verses{% endif %}">
 <header class="bar">
   {#- One calm row (targum-internal#421, David, 2026-10-05): the mark, the title, how much
       of it you know, and on the far side Listen, Aa, print and ⋯. It had grown to about
@@ -1631,6 +1632,7 @@
 {{ script('offline.js') }}
 {{ script('playlist-menu.js') }}
 {{ script('reader-after.js') }}{% if said %}{{ script('said.js') }}{% endif %}
+{%- if daf %}{{ script('vendor/daf-renderer/daf-renderer.min.js') }}{{ script('daf.js') }}{% endif %}
 {%- if preread %}
 {{ script('preread.js') }}
 {% endif %}

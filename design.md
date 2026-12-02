@@ -387,6 +387,50 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### The daf is laid out as Vilna printed it, with Steinsaltz beside each line — 2026-12-01
+
+David, 2026-12-01 (targum-internal#775), on the daf's design and its first build,
+Berakhot 2a–2b. Five calls, and what they amend.
+
+- **The Gemara on the daf is the William Davidson Edition's, under CC BY-NC.** It amends
+  "The daf is still public domain only" in "Gifts keep targum free" (above, the same
+  day). The Vilna OCR (#192) is not needed for it. Rashi and Tosafot stay the Vilna
+  Edition, public domain, and Rabbi Steinsaltz's Hebrew explanation is the same edition's,
+  CC BY-NC. One licence does travel over a daf, and it is the commons' own.
+- **Pointed by default, with the vowels switch to unpoint it.** It amends "The Gemara is
+  unpointed, as it was printed" in "The daf is the Gemara" (2026-10-25), written while
+  the only pointed Gemara was out of reach. The pointing is the edition's, never a
+  model's: nothing guesses a mark the edition lacks.
+- **The margins flow as printed.** On a desk each amud is laid out by daf-renderer
+  (vendored, MIT): the Gemara down the centre, Rashi in the inner margin and Tosafot in
+  the outer, wrapping as Vilna wraps them. It amends "each beside the passage it comments
+  on" in "The daf is the Gemara". What stood in for adjacency is a link: a tap in a
+  comment lights the Gemara words its catchword quotes, matched by rule (its opening
+  words up to the dash, against the longest run of the line's words they spell). On a
+  phone the Gemara is the spine, as before, and a line's comments open in a sheet.
+- **The commentaries are set smaller than the Gemara, as print sets them.** Hebrew below
+  Hebrew, never Hebrew below Latin: "never scale Hebrew down" (§5) is about the two
+  scripts' parity and holds.
+- **Steinsaltz stands beside the line asked about.** A line's number opens his Hebrew and
+  the edition's English for that line: a column at the end side on a desk, which the page
+  makes room for and is laid out again beside, and a sheet on a phone. Nothing else
+  opens it, and it names the line by its address (2a:6).
+- **The Gemara's meanings are Steinsaltz's own words.** His bold literal spans, paired
+  with the Hebrew's bold runs by rule where the two agree, and a hand table for the
+  commonest misses, each line a run of words inside one of his bold spans. No model
+  writes a meaning, nothing is bought, and nothing is taken from the cache: a Gemara
+  word with no meaning from these says so (`annotate.talmud_meanings`). Measured on
+  2a–2b, the Gemara's words with a meaning go from 23.1% (the hand table built from
+  Onkelos) to 47.9%.
+- **The Mishnah on the amud is Hebrew**, from its print head to the Gemara's גמ׳, and its
+  words open the Hebrew card and go to the Hebrew list, as "One page, two cards" asks.
+  So do Rashi's and Tosafot's: a commentary beside a text in another language files its
+  words in its own language's list, as Onkelos's do beside the Torah.
+- **The moves lens is built** ("Aramaic's lenses"), on the key `q` (`o` was already
+  Source only, so it never reached the lens), and the daf shows it on a second read as
+  every lens is shown. Its moves are `annotate.aramaic_moves`'s, the hard spot's, scored
+  against the William Davidson English (2026-12-02).
+
 ### Sources for Jewish texts are Orthodox Jewish, and the chanted Torah is withdrawn — 2026-12-01
 
 David, 2026-12-01: "We want only orthodox jewish sources." Whatever a reader of a Jewish

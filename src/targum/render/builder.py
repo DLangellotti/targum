@@ -118,7 +118,9 @@ class Section:
 #: line, so it is the one part of a ref a link is allowed to name. A course book's line,
 #: `L3:2`, is lesson and line the same way (`ingest/fetch/course.py`): the `L` is the
 #: whole of what comes before it, so `Ruth L1:2` and `XL1:2` are still no address.
-_VERSE_ADDRESS = re.compile(r"(?:^L?|\s)(\d+):(\d+)$")
+# An amud's line answers the same way, `2a:3` (targum-internal#775): the daf's lines are
+# numbered by page and side, as Sefaria and every learner address them.
+_VERSE_ADDRESS = re.compile(r"(?:^L?|\s)(\d+[ab]?):(\d+)$")
 
 
 def verse_address(ref: str) -> str:
@@ -264,7 +266,8 @@ def chapter_label(section: Section, by_id: Mapping[str, Segment], language: str)
         (by_id[sid].ref for sid in section.segment_ids if sid in by_id and by_id[sid].ref), ""
     )
     found = _VERSE_ADDRESS.search(first.strip())
-    if not found:
+    # An amud ("2a") is a page, not a chapter: the daf keeps its own heading.
+    if not found or not found[1].isdigit():
         return ""
     number = int(found[1])
     numeral = hebrew_numeral(number)
@@ -495,9 +498,13 @@ def commentary_beside_words(
     }
     return {
         "language": translation.target_language,
-        # Filed with the page's own words, not under a prefix of their own the way
-        # Onkelos's Aramaic is: they are Hebrew words.
-        "own": True,
+        # Filed with the page's own words where the commentary is in the page's language
+        # — Rashi beside the Torah: they are Hebrew words, as the verse's are. Beside the
+        # daf's Aramaic, Rashi and Tosafot are Hebrew, filed in the Hebrew list under a
+        # prefix of their own, the way Onkelos's Aramaic is beside the Torah
+        # (targum-internal#775).
+        "own": translation.target_language.split("-")[0]
+        == translation.source_language.split("-")[0],
         "words": rows_by,
         "lemmas": lemmas,
         "heads": heads,
@@ -776,6 +783,20 @@ def _companion_label(translation: Translation, source_language: str, chrome: str
     if "onkelos" in named.lower() or "אונקלוס" in named:
         return work("Onkelos")
     return _language_said(translation.target_language, code)
+
+
+def is_daf(source: str, translations: list[Any]) -> bool:
+    """Whether a text is read as the daf: an amud range of the Gemara in Aramaic, with
+    Rashi or Tosafot beside it (targum-internal#775). The Talmud's story sets are amudim
+    too, with only an English beside them, and stay a reader of lines."""
+    from ..ingest.fetch.sefaria import tractate_of
+    from ..renderings import commentator
+
+    text = str(source or "")
+    ref = text.removeprefix("sefaria:arc:")
+    if not text.startswith("sefaria:arc:") or tractate_of(ref) is None:
+        return False
+    return any(commentator(getattr(t, "name", "")) in ("Rashi", "Tosafot") for t in translations)
 
 
 def _commentary_named(name: str) -> bool:
@@ -8382,6 +8403,9 @@ def render(
                 for name in ("source", "question", "objection", "answer", "verdict")
                 if any(f"Move={name}" in line.split("|") for line in grammar)
             ],
+            # The daf: the Gemara with Rashi and Tosafot beside it, laid out as Vilna
+            # printed it on a desk (design.md §12, 2026-12-01; targum-internal#775).
+            daf=is_daf(document.source, translations),
             # CC BY asks to be named where the work is used, and the words are used in
             # the reader, so the naming goes in the reader rather than in a file about
             # the reader. Keyed off what actually ran: a text annotated before the swap
@@ -9004,8 +9028,8 @@ def portion_groups(
     def opens_at(section: Section) -> tuple[int, int]:
         for sid in section.segment_ids:
             address = verses.get(sid, "")
-            if address:
-                chapter, _, verse = address.partition(":")
+            chapter, _, verse = address.partition(":")
+            if chapter.isdigit() and verse.isdigit():
                 return int(chapter), int(verse)
         return (0, 0)
 

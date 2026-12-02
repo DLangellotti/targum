@@ -5111,5 +5111,12 @@
   "about.page.targum-is-free": "targum is free. If it helps you, you can support it.",
   "about.page.support-link": "Buy targum a coffee",
   "reader.lead.show-hebrew": "Show the Hebrew",
-  "reader.lead.hide-hebrew": "Hide the Hebrew"
+  "reader.lead.hide-hebrew": "Hide the Hebrew",
+  "reader.daf.close": "Close",
+  "reader.daf.steinsaltz-on": "Steinsaltz on {n}",
+  "reader.daf.previous-line": "Previous line",
+  "reader.daf.next-line": "Next line",
+  "reader.daf.comments": "Rashi and Tosafot",
+  "reader.daf.rashi": "Rashi",
+  "reader.daf.tosafot": "Tosafot"
 }

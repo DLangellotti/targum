@@ -54,6 +54,17 @@ Progress = Callable[[int], None]
 Ready = Callable[["Result"], None]
 
 
+def talmud_ref(source: str) -> str | None:
+    """`sefaria:arc:Berakhot 2a-2b` -> `Berakhot 2a-2b`: an amud range of the Gemara in
+    Aramaic, whose meanings are the edition's own (targum-internal#775); None otherwise."""
+    if not source.startswith("sefaria:arc:"):
+        return None
+    from .ingest.fetch.sefaria import tractate_of
+
+    ref = source.removeprefix("sefaria:arc:")
+    return ref if tractate_of(ref) is not None else None
+
+
 @dataclass(slots=True)
 class AudioPlan:
     """The audio half of a plan: parts, seconds, and dollars, before a cent is spent."""
@@ -1247,7 +1258,11 @@ class Build:
         for translation in translations:
             if not is_commentary(translation.name):
                 continue
-            if translation.target_language.split("-")[0] != own:
+            # In the text's own language, or Hebrew beside the Gemara's Aramaic: Rashi and
+            # Tosafot on the daf are Hebrew, read by the Hebrew annotator, and their words
+            # go to the Hebrew list (targum-internal#775).
+            said_in = translation.target_language.split("-")[0]
+            if said_in != own and not (own == "arc" and said_in == "he"):
                 continue
             text = as_segmented(translation, segmented)
             if not text.segments:
@@ -1256,7 +1271,7 @@ class Build:
                 # Not the Torah's chain: scripture is looked up in the Open Scriptures
                 # tagging by verse, and a verse of Rashi is not that verse. Its source is
                 # the commentary's, which `is_biblical` reads as rabbinic.
-                lemmatizer=lemma.for_text(f"sefaria:{translation.name}", own),
+                lemmatizer=lemma.for_text(f"sefaria:{translation.name}", said_in),
                 bands=None,
             )
             path = words_path(self.resolved_out, translation)
@@ -1290,7 +1305,11 @@ class Build:
         other language has nothing to toggle. The source's own pointing is used wherever
         it exists, so a Tanakh or a pointed poem needs no diacritizer at all.
         """
-        if not vocalize_module.supports(segmented.language):
+        # The daf's Gemara is the William Davidson Edition's own pointing: the vowels
+        # switch shows it and hides it, and nothing guesses a mark it lacks (David,
+        # 2026-12-01, targum-internal#775: "pointed by default, with an unpointed switch").
+        talmud = talmud_ref(str(self.source)) is not None
+        if not vocalize_module.supports(segmented.language) and not talmud:
             return None
         self.notify("Adding vowel points…")
         path = self.resolved_out / "vocalization.json"
@@ -1313,7 +1332,7 @@ class Build:
 
         engine = self._vocalizer
         only_bare = False
-        if keeps_its_own_pointing(self.source):
+        if keeps_its_own_pointing(self.source) or talmud:
             # Not merely unused: never loaded. A diacritizer has nothing to offer a text
             # it must not touch, and the ONNX model costs a second and a few hundred
             # megabytes to open for the privilege of being ignored.
@@ -1495,6 +1514,13 @@ class Build:
 
         wanted = {segment.id for segment in only} if only is not None else None
 
+        # The Gemara's meanings are Steinsaltz's own bold spans and targum's hand tables,
+        # and nothing is bought or taken from the cache for it (David, 2026-12-01,
+        # targum-internal#775: "No model writes meanings").
+        talmud = talmud_ref(str(self.source))
+        if talmud is not None:
+            return self._edition_glossary(annotation, talmud)
+
         provider = AnthropicGlosses(self.gloss_model or self.model)
         if not self.gloss:
             # Nothing is bought, but what is already held is still handed over: a
@@ -1547,6 +1573,27 @@ class Build:
         else:
             self.reused.append("glossary")
         glossary.write(destination)
+        return glossary
+
+    def _edition_glossary(self, annotation: Annotation, ref: str) -> Glossary | None:
+        from .annotate import talmud_meanings
+        from .annotate.gloss import edition_glossary
+
+        try:
+            by_form = talmud_meanings.for_ref(ref)
+        except TargumError as error:
+            # Without the edition's meanings the hand tables still answer: a card with
+            # fewer meanings, never a bought one.
+            self.notify(f"Steinsaltz's meanings could not be read: {error}")
+            by_form = {}
+        tokens = [token for items in annotation.tokens.values() for token in items]
+        glossary = edition_glossary(
+            annotation, self.target_language, talmud_meanings.glossed(tokens, by_form)
+        )
+        if not glossary.entries:
+            return None
+        glossary.write(glossary_path(self.resolved_out, self.target_language))
+        self.reused.append("glossary (the edition's)")
         return glossary
 
     def _translation_name(self) -> str:

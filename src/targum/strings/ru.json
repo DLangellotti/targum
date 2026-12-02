@@ -5535,5 +5535,12 @@
   "about.page.targum-is-free": "targum бесплатный. Если он вам помогает, вы можете его поддержать.",
   "about.page.support-link": "Угостить targum кофе",
   "reader.lead.show-hebrew": "Показать иврит",
-  "reader.lead.hide-hebrew": "Скрыть иврит"
+  "reader.lead.hide-hebrew": "Скрыть иврит",
+  "reader.daf.close": "Закрыть",
+  "reader.daf.steinsaltz-on": "Штайнзальц к {n}",
+  "reader.daf.previous-line": "Строка назад",
+  "reader.daf.next-line": "Строка вперёд",
+  "reader.daf.comments": "Раши и Тосафот",
+  "reader.daf.rashi": "Раши",
+  "reader.daf.tosafot": "Тосафот"
 }
