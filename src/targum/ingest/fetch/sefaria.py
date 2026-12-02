@@ -1178,6 +1178,9 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
     # And which verses are not in the document's language. Only the Hebrew side: the
     # English of Daniel 2 is English, whatever the Hebrew beside it is.
     languages: dict[int, str] = {}
+    # A passage cut from the Gemara by segment, as against a whole amud: see the page turn
+    # below.
+    cut = tractate is not None and ":" in ref
     for offset, verses in enumerate(chapters(payload)):
         number = start + offset
         label = hebrew_numeral(number) if language in _HEBREW_SCRIPT else str(number)
@@ -1189,7 +1192,6 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
         # turned it, often mid-sentence: Rabbi Akiva's story broke at `עד כמה | קא מדברת`
         # under a heading of its own, a new page in the reader (2026-12-02). Headed once,
         # at its start. A whole amud asked for (`Berakhot 2a-2b`) keeps a heading each.
-        cut = tractate is not None and ":" in ref
         if not (cut and offset > 0):
             paragraphs.append((BlockKind.heading, 2, f"{headed} {label}".strip()))
         for count, verse in enumerate(verses, start=opening if offset == 0 else 1):
@@ -1276,7 +1278,10 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
     document = build_document(
         f"sefaria:{ref}" if language == DEFAULT_LANGUAGE else f"sefaria:{language}:{ref}",
         blocks,
-        ingester=SefariaFetcher.name,
+        # Its own reading for a cut passage, so a copy built before the page turns were
+        # joined is read again rather than kept as if somebody had edited it; every other
+        # Sefaria text keeps the reading it was built with.
+        ingester=f"{SefariaFetcher.name}+pages" if cut else SefariaFetcher.name,
         language=language,
         title=title,
     )
