@@ -143,7 +143,8 @@ class HardSpot:
     #: `annotate.aramaic_state`), "lookup:aramaic_particles" (read off the hand table's
     #: answer, `annotate.aramaic_particles`), "pointing:aramaic_suffixes"
     #: (`annotate.aramaic_suffixes`), "pointing:aramaic_stems" (`annotate.aramaic_stems`),
-    #: or "none".
+    #: "lookup:aramaic_moves" (the Gemara's argument terms, `annotate.aramaic_moves`), or
+    #: "none".
     computed: str
     #: "card", "lens", "marks" (in the text), "pieces" (the pieces line), or "none".
     shown: str
@@ -517,7 +518,10 @@ HARD_SPOTS: dict[str, tuple[HardSpot, ...]] = {
     # the state lens and scored on Open Scriptures' state letter in Daniel and Ezra; ד־
     # the second, read off the hand table's answer (`annotate.aramaic_particles`) and lit
     # by the particles lens beside ית; the pronoun on the end the third, read off the
-    # pointing (`annotate.aramaic_suffixes`) and lit, ending alone, by the suffix lens.
+    # pointing (`annotate.aramaic_suffixes`) and lit, ending alone, by the suffix lens;
+    # the argument terms another, found in the Gemara's words (`annotate.aramaic_moves`),
+    # named on the card and lit one move at a time by the moves lens, and scored on the
+    # William Davidson English's renderings over Berakhot.
     # The rest are named and not yet covered; the list does not move the badge.
     "arc": (
         HardSpot(
@@ -549,7 +553,13 @@ HARD_SPOTS: dict[str, tuple[HardSpot, ...]] = {
             ("arc-stems/1", "oshb-aramaic", "stem_precision"),
         ),
         HardSpot("abbreviations and roshei teivot", "none", "none", None),
-        HardSpot("the argument terms and the move each makes", "none", "none", None),
+        HardSpot(
+            "the argument terms and the move each makes",
+            "lookup:aramaic_moves",
+            "lens",
+            ("arc-moves/1", "davidson-berakhot", "move_precision"),
+            lens=True,
+        ),
     ),
 }
 

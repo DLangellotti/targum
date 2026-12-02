@@ -335,6 +335,15 @@ var targumReader = function () {
     Ithpaal: "אִתְפַּעַל",
     Shafel: "שַׁפְעֵל",
   };
+  // The five moves of the Gemara's argument, as the card names them
+  // (`annotate.aramaic_moves`).
+  var ARGUMENT_MOVES = {
+    source: ["reader.card.move.source", "brings a source"],
+    question: ["reader.card.move.question", "asks a question"],
+    objection: ["reader.card.move.objection", "raises an objection"],
+    answer: ["reader.card.move.answer", "answers the difficulty"],
+    verdict: ["reader.card.move.verdict", "closes the exchange"],
+  };
   var POINTED_BINYANIM = {
     "פעל": "פָּעַל",
     "נפעל": "נִפְעַל",
@@ -3434,6 +3443,9 @@ var targumReader = function () {
       var particle = feat(governedLine, "Particle");
       if (particle === "D") classes.push("part-d");
       else if (particle === "Yat") classes.push("part-yat");
+      // And the move an argument term makes, for the moves lens, one move at a time.
+      var argMove = feat(governedLine, "Move");
+      if (Object.prototype.hasOwnProperty.call(ARGUMENT_MOVES, argMove)) classes.push("mv-" + argMove);
       var status = statusOf(lemma);
       // An Aramaic pronoun on the end, for the suffix lens: the ending its own slice, so
       // the lens can light it and leave the stem plain (design.md §12, "Aramaic's lenses").
@@ -6903,6 +6915,24 @@ var targumReader = function () {
       whose.className = "card-suffix";
       whose.textContent = pronoun;
       facts.add(t("reader.card.suffix", "Pronoun"), whose);
+    }
+    // The move an argument term of the Gemara makes: Aramaic's seventh hard spot
+    // (design.md §12, "Aramaic's lenses"), read off the words at the build
+    // (`annotate.aramaic_moves`). A term of several words is named whole, so a tap on שמע
+    // says it is part of תא שמע.
+    var move = feat(takesLine, "Move");
+    if (move && ARGUMENT_MOVES[move]) {
+      var moveRow = document.createElement("span");
+      moveRow.className = "card-move";
+      var term = feat(takesLine, "Term");
+      if (term.indexOf(" ") > 0) {
+        var termName = moveRow.appendChild(document.createElement("bdi"));
+        termName.setAttribute("lang", "arc");
+        termName.textContent = term;
+        moveRow.appendChild(document.createTextNode(" \u00b7 "));
+      }
+      moveRow.appendChild(document.createTextNode(t(ARGUMENT_MOVES[move][0], ARGUMENT_MOVES[move][1])));
+      facts.add(t("reader.card.move", "Move"), moveRow);
     }
     // French register, not error (French's seventh hard spot, D5 2026-11-05): a negation
     // said without its ne, with the formal clause beside it, and what an on stands for.

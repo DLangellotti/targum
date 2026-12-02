@@ -5,6 +5,20 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
+### Added
+- The Gemara's argument terms say the move they make. On a page of the Talmud, a tap on
+  מיתיבי, תא שמע, מאי טעמא, תיובתא or any of some fifty terms from the hand table shows a
+  Move row on the card ("raises an objection", "brings a source", "asks a question",
+  "answers the difficulty", "closes the exchange"), naming a term of several words whole
+  (תא שמע · brings a source). A moves lens, on `q` and in the Aa panel from a second
+  read, lights one move at a time, the term and never the clause after it. Read off the
+  words when the page is built, so nothing is annotated again. A term whose move the word
+  alone does not say (אלא, מאי, קשיא) is left unmarked, as are seven the published
+  English renders as plain words too often (והא, כאן, לעולם, לימא, בעי, איני, שאני).
+  Aramaic's seventh hard spot (design.md §12, 2026-10-25), held to floors against the
+  William Davidson English's renderings over all of Berakhot: 0.956 precision and 0.869
+  recall, 0.957 and 0.894 on the half held out. The Russian lines are drafts for ling-ru.
+
 ### Fixed
 - Two texts with one title no longer share a built copy. A catalogue row was built into
   a folder named after its title, so the five Taanit 23a passages ("תענית כג."), five of

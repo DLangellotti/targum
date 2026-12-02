@@ -150,6 +150,7 @@ window.targumReaderRest = function (R) {
     if (suffixLens) suffixLens.setAttribute("aria-pressed", name === "suffix" ? "true" : "false");
     if (stateLens) stateLens.value = name.indexOf("state-") === 0 ? name.slice(6) : "";
     if (particleLens) particleLens.value = name.indexOf("part-") === 0 ? name.slice(5) : "";
+    if (moveLens) moveLens.value = name.indexOf("move-") === 0 ? name.slice(5) : "";
   }
 
   function showGoverned(on, quietly) {
@@ -403,6 +404,71 @@ window.targumReaderRest = function (R) {
     var on = body.getAttribute("data-lens") || "";
     var at = present.indexOf(on.indexOf("part-") === 0 ? on.slice(5) : "");
     return showParticle(present[(at + 1) % present.length]);
+  }
+
+  /* The moves lens: the Gemara's argument terms, one move at a time (design.md §12,
+   * "Aramaic's lenses", 2026-10-25). מיתיבי says an objection is coming before a word of
+   * it is read. Only the term is lit, never the clause after it: where an objection ends
+   * is a reading, and the lens does not claim it. */
+  var moveLens = document.querySelector("[data-move-lens]");
+  var MOVE_CUES = {
+    source: ["reader.lens.move-source-cue", "Each term lit brings a source: a Mishnah, a baraita, a verse or a ruling."],
+    question: ["reader.lens.move-question-cue", "Each term lit asks a question."],
+    objection: ["reader.lens.move-objection-cue", "Each term lit raises an objection."],
+    answer: ["reader.lens.move-answer-cue", "Each term lit answers a difficulty."],
+    verdict: ["reader.lens.move-verdict-cue", "Each term lit closes an exchange."],
+  };
+  var MOVE_SAID = {
+    source: ["reader.lens.move-source-said", "Sources brought, {n} here."],
+    question: ["reader.lens.move-question-said", "Questions, {n} here."],
+    objection: ["reader.lens.move-objection-said", "Objections, {n} here."],
+    answer: ["reader.lens.move-answer-said", "Answers, {n} here."],
+    verdict: ["reader.lens.move-verdict-said", "Verdicts, {n} here."],
+  };
+  // Terms, not words: a term of several words is counted once, at its first word.
+  function moveCount(name) {
+    var count = 0;
+    Object.keys(wordData).forEach(function (segmentId) {
+      var before = "";
+      (wordData[segmentId] || []).forEach(function (token) {
+        var line = token.length > 8 ? grammarTable[token[8]] || "" : "";
+        var term = feat(line, "Term");
+        if (feat(line, "Move") === name && !(term.indexOf(" ") > 0 && term === before)) count++;
+        before = term;
+      });
+    });
+    return count;
+  }
+
+  function showMove(name, quietly) {
+    if (!moveLens) return false;
+    if (name) lensOn("move-" + name);
+    else if ((body.getAttribute("data-lens") || "").indexOf("move-") === 0) lensOn("");
+    if (quietly) return true;
+    say(
+      name
+        ? cueOnce("move-" + name, t(MOVE_CUES[name][0], MOVE_CUES[name][1])) ||
+            t(MOVE_SAID[name][0], MOVE_SAID[name][1], { n: moveCount(name) })
+        : t("reader.lens.none", "No lens shown.")
+    );
+    return true;
+  }
+
+  if (moveLens) {
+    moveLens.addEventListener("change", function () {
+      showMove(moveLens.value);
+    });
+  }
+
+  // `q` steps through the moves this page has and none, where the lens is offered.
+  function nextMove() {
+    if (!moveLens || moveLens.closest(".lens-row").hidden) return false;
+    var present = Array.prototype.map.call(moveLens.options, function (option) {
+      return option.value;
+    });
+    var on = body.getAttribute("data-lens") || "";
+    var at = present.indexOf(on.indexOf("move-") === 0 ? on.slice(5) : "");
+    return showMove(present[(at + 1) % present.length]);
   }
 
   if (openedBefore || finishedAt()) offerLenses();
@@ -1583,6 +1649,9 @@ window.targumReaderRest = function (R) {
         break;
       case "d":
         if (!nextParticle()) return;
+        break;
+      case "q":
+        if (!nextMove()) return;
         break;
       case "c":
         if (!nextCase()) return;

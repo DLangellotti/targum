@@ -77,6 +77,9 @@ STAGES = (
     # The French card's register lines, *ne* dropped and *on* for "we" (French hard spot
     # 7), on ling-fr's own gold, from scripts/eval_register.py.
     "register",
+    # The Gemara's argument terms and the move each makes, against the William Davidson
+    # English (Aramaic's seventh hard spot), from scripts/eval_aramaic_moves.py.
+    "moves",
 )
 
 
@@ -134,6 +137,8 @@ SCRIPTS = {
     "register": "eval_register.py",
     # The passé composé against the imparfait, on ling-fr's French-shelf gold (#644).
     "lemma/pc-imparfait": "eval_pc_imparfait.py",
+    # The Gemara's argument terms, against the William Davidson English's renderings.
+    "moves": "eval_aramaic_moves.py",
 }
 
 
