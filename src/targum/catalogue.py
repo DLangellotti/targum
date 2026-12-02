@@ -1065,6 +1065,37 @@ def beit_midrash() -> list[Entry]:
     return [entry for entry in CATALOGUE if entry.tags & JEWISH]
 
 
+def crowded_titles(entries: list[Entry] | None = None) -> frozenset[tuple[str, str]]:
+    """The (folder name, language) pairs that more than one text's title comes to.
+
+    A catalogue row is built into `<slug(title)>-<language>` in the shared home, so two
+    rows of different texts under one title — the five passages of Taanit 23a, each
+    titled "תענית כג.", or two Russian scenes both called «Где здесь аптека?» — were
+    built into one folder, each build writing over the last. A reader then opened one
+    passage's Aramaic beside another's English (2026-12-02). Rows of one source sharing
+    a folder are one text, which is how the shelf finds a copy, so they are not counted.
+    """
+    from .ids import slug
+
+    sources: dict[tuple[str, str], set[str]] = {}
+    for entry in everything() if entries is None else entries:
+        if entry.title:
+            sources.setdefault((slug(entry.title), entry.language), set()).add(_key(entry.source))
+    return frozenset(name for name, held in sources.items() if len(held) > 1)
+
+
+def own_folder(entry: Entry, crowded: frozenset[tuple[str, str]] | None = None) -> str | None:
+    """The folder a row is built into when its title alone would share one with another
+    text's, or `None` where the title names it alone, as every row's has until now — so
+    no copy already on the shelf moves."""
+    from .ids import slug
+
+    name = slug(entry.title or "")
+    if (name, entry.language) not in (crowded_titles() if crowded is None else crowded):
+        return None
+    return f"{name}-{entry.id}-{entry.language}"
+
+
 def everything() -> list[Entry]:
     """The curated catalogue, plus whatever the box has published this week.
 
