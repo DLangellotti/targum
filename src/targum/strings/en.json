@@ -5123,5 +5123,18 @@
   "reader.daf.next-line": "Next line",
   "reader.daf.comments": "Rashi and Tosafot",
   "reader.daf.rashi": "Rashi",
-  "reader.daf.tosafot": "Tosafot"
+  "reader.daf.tosafot": "Tosafot",
+  "reader.daf.nav": "Pages of the Talmud",
+  "reader.daf.previous": "Previous amud",
+  "reader.daf.next": "Next amud",
+  "reader.daf.tractate": "Tractate",
+  "reader.daf.daf": "Daf",
+  "reader.daf.amud": "Amud",
+  "reader.daf.open": "Open",
+  "reader.daf.yomi": "Daf Yomi",
+  "reader.daf.yomi-today": "Today's daf: {name}",
+  "reader.daf.yomi-elsewhere": "Today's daf is {name}, which has no Gemara. This opens {opens}.",
+  "reader.daf.not-in": "{tractate} runs from {first} to {last}.",
+  "reader.daf.keys-amud": "the amud before or after, across the tractates",
+  "library.door.daf-yomi": "Today's Daf Yomi"
 }

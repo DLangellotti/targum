@@ -598,6 +598,14 @@ THUMBED = (
     ".gate .aside a",  # the refused Connect's only way on (targum-internal#721)
     ".gate .join-link",
     ".public .door-in a",
+    # The daf's way through the Bavli (2026-12-02): the amud either side, the tractate,
+    # the daf, its side, Open and the Daf Yomi.
+    ".daf-nav a.daf-step",
+    ".daf-nav .daf-tractate",
+    ".daf-nav .daf-number",
+    ".daf-nav .daf-side > button",
+    ".daf-nav .daf-open",
+    ".daf-nav .daf-yomi",
 )
 
 

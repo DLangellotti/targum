@@ -79,6 +79,10 @@ grow_app = typer.Typer(
     help="What grows a language's shelf by itself, on the box (design.md §12, 2026-11-17).",
 )
 app.add_typer(grow_app, name="grow")
+talmud_app = typer.Typer(
+    no_args_is_help=True, help="The Bavli, an amud a reader, read at /daf (2026-12-02)."
+)
+app.add_typer(talmud_app, name="talmud")
 
 console = Console()
 err = Console(stderr=True)
@@ -4794,7 +4798,8 @@ def models_fetch(
         # with every book still fetches them: `fetch` skips what is already on disk.
         from .annotate import klein, oshb
 
-        if oshb.available() and (oshb.root() / klein.FILE).is_file():
+        # A table chosen the old way is written again from its raw answers (`klein.current`).
+        if oshb.available() and klein.current(oshb.root()):
             console.print("[dim]The Hebrew Bible morphology is already downloaded.[/dim]")
             return
         console.print(
@@ -6847,6 +6852,52 @@ def parasha_build(
     here = corpus.current(index=index)
     if here is not None:
         console.print(f"[dim]This Shabbat: {here.name} — {here.summary}[/dim]")
+
+
+@talmud_app.command("build")
+def talmud_build(
+    tractate: Annotated[
+        str, typer.Option("--tractate", help="One tractate, as Sefaria names it: Bava Kamma.")
+    ] = "",
+    first: Annotated[str, typer.Option("--from", help="The first amud to build: 2a.")] = "",
+    last: Annotated[str, typer.Option("--to", help="The last amud to build: 5b.")] = "",
+    resume: Annotated[
+        bool,
+        typer.Option(
+            "--resume/--again",
+            help="Skip the amudim already built and current (the default), or build them again.",
+        ),
+    ] = True,
+    limit: Annotated[int, typer.Option("--limit", help="Build at most this many.")] = 0,
+) -> None:
+    """Cut the Bavli into the corpus: one reader an amud, into TARGUM_TALMUD_DIR.
+
+    Free: the texts are Sefaria's published editions and the words are read here. No model
+    is asked anything. Stopped at any point, the same command carries on where it was.
+    """
+    from .talmud import build as corpus
+
+    console.print(f"[dim]Into {corpus.root()}[/dim]")
+    try:
+        report = corpus.run(
+            tractate=tractate,
+            first=first,
+            last=last,
+            resume=resume,
+            limit=limit,
+            notify=lambda line: console.print(f"[dim]{line}[/dim]"),
+        )
+    except TargumError as error:
+        fail(error)
+    if report.built:
+        seconds = sum(one.seconds for one in report.built) / len(report.built)
+        size = sum(one.reader_bytes for one in report.built) / len(report.built)
+        console.print(
+            f"[green]{len(report.built)} amudim built[/green], {seconds:.1f}s and "
+            f"{size / 1e6:.2f} MB of reader each on average."
+        )
+    for ref, why in report.failed:
+        console.print(f"[dim]  not built: {ref} — {why}[/dim]")
 
 
 @daily_app.command("build")

@@ -872,6 +872,27 @@ def parasha_reader(entry_id: str) -> str | None:
     return corpus.reader_href(portion)
 
 
+def daf_reader(entry_id: str) -> str | None:
+    """Where the Library's daf row opens, where the corpus has its first amud: the daf the
+    corpus holds (`/daf/Berakhot/2a`) rather than a reader of one's own to build. None
+    for any other row, or where the corpus is not on this machine."""
+    if not entry_id.startswith("daf-"):
+        return None
+    from .catalogue import CATALOGUE
+    from .ingest.fetch.sefaria import tractate_of
+    from .talmud import build as talmud
+
+    entry = next((one for one in CATALOGUE if one.id == entry_id), None)
+    if entry is None or not entry.source.startswith("sefaria:arc:"):
+        return None
+    ref = entry.source.removeprefix("sefaria:arc:")
+    tractate = tractate_of(ref)
+    first = ref.removeprefix(f"{tractate} ").split("-")[0].split(":")[0] if tractate else ""
+    if not tractate or talmud.built(tractate, first) is None:
+        return None
+    return talmud.href(tractate, first)
+
+
 #: The three the weekly's own door answers, all of them plain forms so they work with
 #: no JavaScript at all — which matters because two of them are followed out of an email
 #: client, where JavaScript is not a thing that exists.
@@ -1139,6 +1160,11 @@ PARASHA_NEXT = re.compile(r"^/parasha/next/([a-z0-9-]{1,64})$")
 #: percent-encoded — answered with the portion that reads it, open at the verse
 #: (targum-internal#446). Every way into the Torah is pointed here.
 TORAH_ROUTE = re.compile(r"^/torah/([^/]{1,160})$")
+
+#: The Bavli, an amud a page (David, 2026-12-02): `/daf/Berakhot/2a`, `/daf/Bava_Kamma/2a`,
+#: `/daf/Berakhot` for a tractate's first amud, `/daf/yomi` for today's, and `/daf` itself,
+#: which the strip's form posts to without a script.
+DAF_ROUTE = re.compile(r"^/daf(?:/(?P<tractate>[^/]{1,40})(?:/(?P<amud>\d{1,3}[ab]))?)?/?$")
 
 #: A learning cycle at its own address: `/mishna-yomi`, `/mishna-yomi/2026-09-01`, and
 #: one file of a built reader under `/mishna-yomi/read/<date>/reader/…`. The slugs are the
@@ -7838,7 +7864,7 @@ class Handler(BaseHTTPRequestHandler):
             return False
         if not (
             route == "/library"
-            or route.startswith(("/library/", "/weekly", "/parasha", "/torah/"))
+            or route.startswith(("/library/", "/weekly", "/parasha", "/torah/", "/daf"))
             or DAILY_ROUTE.match(route)
         ):
             return False
@@ -11203,6 +11229,9 @@ class Handler(BaseHTTPRequestHandler):
         torah = TORAH_ROUTE.match(route)
         if torah is not None and (shelves_are_public() or self._authorised()):
             return self._torah(torah.group(1))
+        daf = DAF_ROUTE.match(route)
+        if daf is not None and (shelves_are_public() or self._authorised()):
+            return self._serve_daf(daf.group("tractate"), daf.group("amud"))
         if shelves_are_public() and (route == "/parasha" or route.startswith("/parasha/")):
             return self._serve_parasha(route)
         # A portion's reader is in the Library too (targum-internal#410), so a reader who
@@ -21216,6 +21245,11 @@ class Handler(BaseHTTPRequestHandler):
         reading_at = parasha_reader(entry_id)
         if reading_at is not None:
             return sent(reading_at)
+        # And the daf, where the corpus holds it (2026-12-02): the Bavli is read where
+        # everybody reads it too.
+        daf_at = daf_reader(entry_id)
+        if daf_at is not None:
+            return sent(daf_at)
         entry = next((e for e in catalogue_module.CATALOGUE if e.id == entry_id), None)
         if entry is None:
             return sent("/library")
@@ -21245,6 +21279,76 @@ class Handler(BaseHTTPRequestHandler):
         # `#build:` rather than `#<id>`: the library opens the row's offer on this one
         # instead of only marking it, so the press that spends is still a press.
         return sent("/library", "#build:" + quote(entry.id))
+
+    def _serve_daf(self, tractate: str | None, amud: str | None) -> None:
+        """The Bavli, an amud a page, from the corpus (`talmud.build`; David, 2026-12-02).
+
+            /daf/<Tractate>/<amud>   that amud's reader
+            /daf/<Tractate>          sent on to its first amud
+            /daf/yomi                sent on to today's Daf Yomi
+            /daf                     the strip's form without a script, else /daf/yomi
+
+        The reader is built once on the laptop and opened by everybody, as a portion's is,
+        and handed with today's files named (`_send_public_reader`). Kept out of the
+        index, as every series is until David says otherwise. A 302 where it sends on:
+        what an address opens onto moves with the calendar and the corpus.
+        """
+        from datetime import date as _date
+
+        from .talmud import build as talmud
+        from .talmud import shas
+
+        self._robots_tag = "noindex"
+        query = parse_qs(urlparse(self.path).query)
+        kept = {key: values for key, values in query.items() if key == "k"}
+        carried = ("?" + urlencode(kept, doseq=True)) if kept else ""
+        index = talmud.load()
+        listed = index.get("tractates") or []
+        if not listed:
+            # No corpus on this machine: the Daf Yomi's door is Berakhot's row, which the
+            # Library has everywhere, rather than a page that is not there.
+            if not tractate or unquote(tractate).casefold() == "yomi":
+                return self._sent_on("/open/daf-berakhot-2a-2b" + carried)
+            return self._not_found()
+        corpus = [
+            shas.Tractate(
+                str(one["name"]), str(one.get("hebrew") or ""), str(one["first"]), str(one["last"])
+            )
+            for one in listed
+        ]
+        named = unquote(tractate or "")
+        if not tractate or named.casefold() == "yomi":
+            asked = query.get("tractate", [""])[0]
+            if not tractate and asked:
+                name = shas.unslug(asked)
+                daf = re.sub(r"\D", "", query.get("daf", [""])[0])[:3]
+                side = "b" if query.get("side", ["a"])[0] == "b" else "a"
+                one = next((t for t in corpus if t.name == name), None)
+                if one is None:
+                    return self._not_found()
+                wanted = f"{daf}{side}" if daf else one.first
+                inside = daf and shas.amud_index(one.first) <= shas.amud_index(
+                    wanted
+                ) <= shas.amud_index(one.last)
+                return self._sent_on(
+                    talmud.href(one.name, wanted if inside else one.first) + carried
+                )
+            name, number = shas.daf_yomi(_date.today())
+            where = shas.opens(name, number, corpus)
+            return self._sent_on(talmud.href(*where) + carried)
+        name = shas.unslug(named)
+        one = next((t for t in corpus if t.name == name), None)
+        if one is None:
+            return self._not_found()
+        if amud is None:
+            return self._sent_on(talmud.href(one.name, one.first) + carried)
+        # The address as it is written everywhere else, `Bava_Kamma`: one page, one address.
+        if named != shas.slug(one.name):
+            return self._sent_on(talmud.href(one.name, amud) + carried)
+        target = talmud.built(one.name, amud)
+        if target is None:
+            return self._not_found()
+        return self._send_public_reader(target)
 
     def _torah(self, asked: str) -> None:
         """A verse of the Torah, opened in the portion that reads it (targum-internal#446).

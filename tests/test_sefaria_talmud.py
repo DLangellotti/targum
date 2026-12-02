@@ -90,7 +90,7 @@ def test_the_aramaic_is_headed_by_amud_in_hebrew_letters() -> None:
     assert refs == ["Ketubot 62b:15"]
     assert "עַד כַּמָּה קָא מִדַּבְּרַתְּ אַלְמְנוּת חַיִּים" in document.blocks[-1].text
     # Read its own way, so a copy built before the join is read again, not kept.
-    assert document.ingester == f"{sefaria.SefariaFetcher.name}+pages"
+    assert document.ingester == f"{sefaria.SefariaFetcher.name}+pages+hebrew"
     assert document.source == f"sefaria:arc:{REF}"
 
 

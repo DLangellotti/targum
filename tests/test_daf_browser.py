@@ -58,7 +58,7 @@ def _tokens(text: str, language_word: str = "") -> list[Token]:
     return out
 
 
-def daf(out: Path) -> Path:
+def daf(out: Path, reads: list[str] | None = None, daf_nav: dict | None = None) -> Path:
     heading = Segment(
         id="0000.head-aaaaaa",
         block_id="h0",
@@ -136,8 +136,18 @@ def daf(out: Path) -> Path:
             words_key(rashi): words_of(rashi),
             words_key(steinsaltz): words_of(steinsaltz),
         },
+        reads=reads,
+        daf_nav=daf_nav,
     )
     return pages[0]
+
+
+def test_a_reader_of_english_gets_the_daf_with_its_commentaries(tmp_path: Path) -> None:
+    """Built from a reader's own press, the build knows which languages they read. Rashi
+    and Steinsaltz are Hebrew beside the Aramaic, the daf's own as Rashi is the Torah's,
+    and were taken away from a reader of English (2026-12-02)."""
+    page = daf(tmp_path / "reader", reads=["en"]).read_text(encoding="utf-8")
+    assert "Rashi on Berakhot" in page and "Steinsaltz on Berakhot" in page
 
 
 @pytest.fixture(scope="module")

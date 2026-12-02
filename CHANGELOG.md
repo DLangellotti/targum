@@ -14,6 +14,34 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   the share of its aliyot finished, and says "3 of 7 aliyot read" when pointed at
   (design.md §12, "A portion's aliyot are ticked where they are read"). The Russian lines
   are drafts for ling-ru.
+
+- The whole Bavli, an amud a page, at `/daf/<Tractate>/<amud>` (`/daf/Berakhot/2a`).
+  `targum talmud build` cuts each amud of the thirty-seven tractates Sefaria holds into
+  `TARGUM_TALMUD_DIR` on the laptop, with an `index.json`, and `deploy/ship-talmud.sh`
+  puts the readers on the box. Free: published editions and the local annotator, and no
+  model is asked anything. A stopped build carries on where it was.
+- A strip under the daf's bar: the amud either side, crossing a tractate's end; the
+  tractate and the daf; and today's Daf Yomi, worked out on the reader's own clock.
+  Shift with ← or → turns the amud, in the text's direction.
+- The Gemara's Mishnah and its baraitot are Hebrew by rule across the Bavli, not only in
+  the story passages the hand table covers: a segment that opens with a baraita's
+  formula, the Hebrew that goes on after it, and any segment plainly Hebrew without one,
+  never with an Aramaic function word in it. Against the hand table every segment it
+  calls Hebrew is, and it finds 16 of the table's 23.
+
+### Fixed
+- A Mishnah's or the Gemara's print head set `<strong><big>` rather than
+  `<big><strong>`, or `מַתְנִי׳` in plain text, is read as a head. The Gemara after such
+  a Mishnah had read as the Mishnah's Hebrew, and such a Mishnah as Aramaic.
+
+### Changed
+- Aramaic's own Alpha (design.md §12, "Aramaic's Alpha is a reader's, not a speaker's"):
+  the chat explains in English and quotes only the text in place of talking it, a licensed
+  Orthodox recording or a plain line saying there is none in place of a voice, no
+  recording floors until a source exists, and ling-arc's read-through in place of David's.
+  `stages.BARS` holds Aramaic to it; the badge does not move.
+
+### Added
 - Aramaic's lemmatiser has floors for the stage standard: its headwords against Open
   Scriptures' lexemes over the Aramaic of Daniel and Ezra (`scripts/eval_aramaic_lemma.py`),
   0.9346 precision and 0.4441 recall on 2026-12-02, floors 0.92 and 0.43. Aramaic's ladder
@@ -52,6 +80,23 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   Aramaic's seventh hard spot (design.md §12, 2026-10-25), held to floors against the
   William Davidson English's renderings over all of Berakhot: 0.956 precision and 0.869
   recall, 0.957 and 0.894 on the half held out. The Russian lines are drafts for ling-ru.
+
+### Fixed
+- `targum models fetch scripture` writes Klein's table again where it was chosen before
+  shin and sin were told apart. It stopped at "already downloaded" as soon as the table
+  existed, so the box kept the old choices (שָׁבַר "to look out") and the stamp beside the
+  table was never read.
+
+### Fixed
+- The daf a reader builds for themselves carries Rashi, Tosafot and Steinsaltz. A build
+  from a reader's own press keeps a commentary only in the text's own language, and the
+  daf's commentaries are Hebrew beside its Aramaic, so a reader of English got the
+  Gemara alone, laid out as a page of lines rather than the daf.
+
+### Fixed
+- Continue and welcome back call a shelf text by the name the shelf gives it, in the
+  page's language: "Rabbi Akiva and his wife (Ketubot 62b:15–63a:1)" where the card
+  read the citation its copy was built under (targum-internal#777, step 1).
 
 ### Fixed
 - A Talmud passage that crosses a page is read as one passage. The printer turned the
