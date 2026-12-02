@@ -53,6 +53,12 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   recall, 0.957 and 0.894 on the half held out. The Russian lines are drafts for ling-ru.
 
 ### Fixed
+- `targum models fetch scripture` writes Klein's table again where it was chosen before
+  shin and sin were told apart. It stopped at "already downloaded" as soon as the table
+  existed, so the box kept the old choices (שָׁבַר "to look out") and the stamp beside the
+  table was never read.
+
+### Fixed
 - A Talmud passage that crosses a page is read as one passage. The printer turned the
   page mid-sentence in Rabbi Akiva's story (`עד כמה | קא מדברת`) and in Kamtza and Bar
   Kamtza, and each page turn was a heading and a new page of the reader. A passage cut

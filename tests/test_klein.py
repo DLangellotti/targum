@@ -346,3 +346,28 @@ def test_a_definition_that_is_only_a_comma_is_passed_over_for_the_next() -> None
         klein.first_definition({"senses": [{"definition": "(dual עֵינַיִם)"}, {"definition": "eye."}]})
         == "eye."
     )
+
+
+def test_the_scripture_fetch_writes_a_stale_table_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The books on disk are not the whole of it: a table chosen the old way sends the
+    fetch on, to write it again from its raw answers (2026-12-02, the box kept the table
+    `pick` chose before shin and sin were told apart)."""
+    from typer.testing import CliRunner
+
+    from targum import cli
+    from targum.annotate import oshb
+
+    called: list[bool] = []
+    monkeypatch.setattr(oshb, "available", lambda: True)
+    monkeypatch.setattr(oshb, "root", lambda: tmp_path)
+    monkeypatch.setattr(klein, "current", lambda home: False)
+    monkeypatch.setattr(oshb, "fetch", lambda **kwargs: called.append(True) or 39)
+    result = CliRunner().invoke(cli.app, ["models", "fetch", "scripture"])
+    assert result.exit_code == 0, result.output
+    assert called, result.output
+    called.clear()
+    monkeypatch.setattr(klein, "current", lambda home: True)
+    assert CliRunner().invoke(cli.app, ["models", "fetch", "scripture"]).exit_code == 0
+    assert not called
