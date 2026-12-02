@@ -4794,7 +4794,8 @@ def models_fetch(
         # with every book still fetches them: `fetch` skips what is already on disk.
         from .annotate import klein, oshb
 
-        if oshb.available() and (oshb.root() / klein.FILE).is_file():
+        # A table chosen the old way is written again from its raw answers (`klein.current`).
+        if oshb.available() and klein.current(oshb.root()):
             console.print("[dim]The Hebrew Bible morphology is already downloaded.[/dim]")
             return
         console.print(
