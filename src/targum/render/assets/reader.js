@@ -457,6 +457,19 @@ var targumReader = function () {
         var index = lemmas.length;
         at[i] = index;
         lemmas.push(own ? lemma : BESIDE_KEY + lemma);
+        // A rendering in another language than the page's files its words in that
+        // language's list: Onkelos's in the Aramaic, and Rashi's beside the daf's Gemara
+        // in the Hebrew (targum-internal#775). Done here as well as once at the start,
+        // because a commentary's table arrives after the start, in the late block.
+        if (!own && tongueOfLemma) {
+          var tongue = String(table.language || besideTongue || "arc")
+            .split("-")[0]
+            .toLowerCase();
+          tongueOfLemma[BESIDE_KEY + lemma] = tongue;
+          if (otherTongues && tongue !== language && otherTongues.indexOf(tongue) < 0) {
+            otherTongues.push(tongue);
+          }
+        }
         heads[index] = head || (own ? "" : lemma);
         lemmaTable[index] = ids[r];
         if (own) tableAt[lemma + "\u0001" + head] = index;
@@ -3434,6 +3447,10 @@ var targumReader = function () {
       var particle = feat(governedLine, "Particle");
       if (particle === "D") classes.push("part-d");
       else if (particle === "Yat") classes.push("part-yat");
+      // And the argument's move a Gemara term makes, for the moves lens (design.md §12,
+      // "Aramaic's lenses", 2026-10-25).
+      var move = feat(governedLine, "Move");
+      if (move) classes.push("move-" + move);
       var status = statusOf(lemma);
       // An Aramaic pronoun on the end, for the suffix lens: the ending its own slice, so
       // the lens can light it and leave the stem plain (design.md §12, "Aramaic's lenses").
@@ -4690,7 +4707,9 @@ var targumReader = function () {
   // one thing.
   function letGo() {
     if (lookedUp) {
-      lookedUp.classList.remove("looked-up");
+      wordPieces(lookedUp).forEach(function (piece) {
+        piece.classList.remove("looked-up");
+      });
       lookedUp.removeAttribute("aria-describedby");
     }
     lookedUp = null;
@@ -6519,8 +6538,17 @@ var targumReader = function () {
     return box.firstChild ? box : null;
   }
 
+  // A word's spans: an Aramaic ending is its own slice, sharing the word's data-bare.
+  function wordPieces(word) {
+    var bare = word.getAttribute("data-bare");
+    var cell = bare && word.closest("p, h2, .cmp-text, li");
+    var all = cell ? cell.querySelectorAll('.w[data-bare="' + bare + '"]') : [];
+    return all.length ? Array.prototype.slice.call(all) : [word];
+  }
+
   function showCard(word) {
     if (!card) return;
+    word = wordPieces(word)[0];
     var index = parseInt(word.getAttribute("data-lemma"), 10);
     var lemma = lemmas[index];
     if (!lemma) return;
@@ -6556,7 +6584,9 @@ var targumReader = function () {
     hideCard();
     occupy("card");
     lookedUp = word;
-    word.classList.add("looked-up");
+    wordPieces(word).forEach(function (piece) {
+      piece.classList.add("looked-up");
+    });
     card.textContent = "";
     card.appendChild(grabHandle(hideCard));
     // The sheet's ×, at its start, as board WordCardPhone draws it (design.md §12, "The
@@ -6576,7 +6606,10 @@ var targumReader = function () {
     // Two different things. The card shows the word as it sits on the page, points and
     // all, because that is what was tapped; the list stores the bare form, so the same
     // word kept with the vowels showing and without is one entry rather than two.
-    var shown = word.textContent;
+    var shown = "";
+    wordPieces(word).forEach(function (piece) {
+      shown += piece.textContent;
+    });
     var surface = bareSurface(word);
 
     // The word you tapped, then its dictionary form, labelled. Leading with the
@@ -7008,7 +7041,7 @@ var targumReader = function () {
       // All its forms, under the list: the table this page carries where it carries one
       // (targum-internal#300, about six verbs in ten), and Pealim for the rest, and for
       // anybody who wants more than a table.
-      table = conjugations(index, word.textContent, word, row);
+      table = conjugations(index, shown, word, row);
       var pealim = document.createElement("a");
       pealim.className = table ? "pealim" : "pealim card-all";
       // Pealim has a Russian site; a Russian page's reader goes to it (targum-internal#287).
@@ -7096,7 +7129,7 @@ var targumReader = function () {
       // The citation leads a parse and is never the whole line: alone, "Here: לקחת" names
       // the infinitive as if it were the word in front of you, and on an infinitive it
       // only says the word again (targum-internal#489).
-      if (cite && usage && bareOf(cite) !== bareOf(word.textContent)) usage = cite + " · " + usage;
+      if (cite && usage && bareOf(cite) !== bareOf(shown)) usage = cite + " · " + usage;
       var rule = endingLine(grammarHere, endings[index]);
       if (rule) usage = usage ? usage + " · " + rule : rule;
       if (lying) {
@@ -8571,6 +8604,15 @@ var targumReader = function () {
   // reader arriving from outside sees, and it is the same origin, so it calls in here
   // rather than reaching into the markup and clicking a button that may not be drawn.
   window.targumReader = window.targumReader || {};
+  // A commentary's cell drawn where it stands now, which on the daf is in the page's
+  // margin rather than inside its verse (targum-internal#775): its words drawn from its
+  // own rows, as `markPair` draws them beside the verse.
+  window.targumReader.drawBeside = function (cell) {
+    var holder = cell && cell.closest ? cell.closest(".pair") : null;
+    var segmentId = holder ? holder.getAttribute("data-id") : "";
+    var id = tableOf(cell);
+    if (id && segmentId && besideTables[id].rows[segmentId]) markSegment(cell);
+  };
   window.targumReader.setTaamim = setTaamim;
   window.targumReader.hasTaamim = function () {
     return hasTaamim;
@@ -8638,7 +8680,17 @@ var targumReader = function () {
      never written to — this reads it, so pages come back the moment the picture is put
      away. A word's card is a visit and puts nothing away, so it changes nothing here. */
   function pagingSuspended() {
+    if (dafDesk()) return true;
     return !!videoPanel && !videoPanel.hidden;
+  }
+
+  /* The daf on a desk is one page an amud, laid out as Vilna printed it (daf.js), so
+     paging stands aside there as it does while a picture is docked; the setting is kept
+     (targum-internal#775). */
+  var DAF_DESK = "(min-width: 48rem)";
+  function dafDesk() {
+    if (!window.matchMedia || !body.classList.contains("daf")) return false;
+    return window.matchMedia(DAF_DESK).matches;
   }
 
   /* What the last layout was told, so a picture docking or closing can be noticed. */

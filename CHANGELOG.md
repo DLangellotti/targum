@@ -12,6 +12,13 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   from the Gemara is headed once, and the segment the turn cut is joined to the one
   before it on both sides alike; a Hebrew segment beside an Aramaic one stays apart. A
   whole amud asked for keeps a heading each.
+
+- An Aramaic word with a pronoun on the end is looked up whole. The ending is drawn as
+  its own slice for the suffix lens, and a tap on the stem opened the card on the stem
+  alone (אדרה as אדר) and marked only it; either slice now opens the card on the whole
+  word and marks both.
+
+### Fixed
 - Two texts with one title no longer share a built copy. A catalogue row was built into
   a folder named after its title, so the five Taanit 23a passages ("תענית כג."), five of
   Bava Metzia 59b, and thirteen pairs of Russian scenes were each built into one folder,
@@ -19,6 +26,13 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   English. A row whose title another text shares is built into a folder of its own;
   every other row keeps the folder it has. `targum seed` sets the old mixed folders aside
   beside the shelf, never deleting them, and builds each text again.
+
+- A Talmud passage that crosses a page is read as one passage. The printer turned the
+  page mid-sentence in Rabbi Akiva's story (`עד כמה | קא מדברת`) and in Kamtza and Bar
+  Kamtza, and each page turn was a heading and a new page of the reader. A passage cut
+  from the Gemara is headed once, and the segment the turn cut is joined to the one
+  before it on both sides alike; a Hebrew segment beside an Aramaic one stays apart. A
+  whole amud asked for keeps a heading each.
 
 ### Removed
 - The chanted Torah and haftarot (PocketTorah) are withdrawn: sources for Jewish texts are
@@ -84,6 +98,15 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   `scripts/orthodox_english.py` prints a row whose English it cannot name and goes on.
 
 ### Added
+- The daf, laid out as Vilna printed it: Berakhot 2a–2b in the reader, the William
+  Davidson Edition's pointed Gemara down the centre with Rashi and Tosafot in its margins
+  (daf-renderer, vendored, MIT), every word a card. A Gemara word goes to the Aramaic
+  list; a Mishnah, Rashi or Tosafot word to the Hebrew. A line's number opens Steinsaltz's
+  Hebrew and the English beside it, and a tap in a comment lights the words it quotes.
+  The Gemara's meanings are Steinsaltz's own bold spans and a hand table, never bought or
+  written by a model: 23.1% of 2a–2b's Gemara words had a meaning, now 47.9%. The moves
+  lens lights the argument's terms one move at a time (`o`). `scripts/file_daf.py`
+  files the row (targum-internal#775).
 - The Bible stories for beginners in Aramaic: the same 53 passages in the same four sets
   and order, each in the targum read beside its book, with the Hebrew row's English:
   Onkelos (Torat Emet, CC-BY-NC) for Genesis and Exodus, Targum Jonathan for I Samuel
