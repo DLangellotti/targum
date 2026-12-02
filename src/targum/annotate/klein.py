@@ -54,6 +54,24 @@ FILE = "klein.json"
 #: Kept so a fetch that stops is picked up where it stopped, and the table rebuilt from it
 #: without asking Sefaria again.
 RAW = "klein-raw.json"
+#: Which way `pick` chose between Klein's headwords when the table was written. A box
+#: writes the table once and keeps it, so a better choice reached nobody until the file
+#: was deleted by hand (shin and sin told apart, 2026-12-02). When the stamp beside the
+#: table is not this, the next fetch writes the table again from `RAW`, asking Sefaria
+#: nothing it was asked before.
+PICKER = "2"
+STAMP = "klein.picker"
+
+
+def current(home: Path) -> bool:
+    """Whether the table at `home` is there and was chosen the way `pick` chooses now."""
+    stamp = home / STAMP
+    return (
+        (home / FILE).is_file()
+        and stamp.is_file()
+        and stamp.read_text(encoding="utf-8").strip() == PICKER
+    )
+
 
 CREDIT = "Klein's Comprehensive Etymological Dictionary of the Hebrew Language"
 PUBLISHER = "Carta Jerusalem"
@@ -400,4 +418,5 @@ def fetch(
         )
     glosses = table(headwords, raw, verb_numbers, name_numbers)
     write_atomic(home / FILE, json.dumps(glosses, ensure_ascii=False, sort_keys=True))
+    write_atomic(home / STAMP, PICKER)
     return len(glosses)

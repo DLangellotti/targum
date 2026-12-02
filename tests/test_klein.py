@@ -153,6 +153,34 @@ def test_the_fetch_asks_once_per_spelling_and_resumes(tmp_path: Path) -> None:
     assert len(asked) == 2, "what was asked before is not asked again"
 
 
+def test_a_table_chosen_the_old_way_is_written_again_without_asking(tmp_path: Path) -> None:
+    # A box keeps its table, so a better `pick` reached nobody until the file was
+    # deleted by hand. The stamp says how it was chosen; a stale one is written again
+    # from what Sefaria already answered.
+    (tmp_path / klein.RAW).write_text(
+        json.dumps(
+            {
+                "שבר": [
+                    {"hw": "שׂבר ᴵ", "def": "to look out."},
+                    {"hw": "שׁבר ᴵ", "def": "to break."},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / klein.FILE).write_text(json.dumps({"7665": "to look out"}), encoding="utf-8")
+    assert not klein.current(tmp_path), "no stamp: written before stamps"
+
+    def get(url: str) -> object:
+        raise AssertionError("nothing is asked again")
+
+    klein.fetch(tmp_path, {"7665": "שָׁבַר"}, {"7665"}, get=get)
+    assert klein.current(tmp_path)
+    assert json.loads((tmp_path / klein.FILE).read_text(encoding="utf-8")) == {"7665": "to break"}
+    (tmp_path / klein.STAMP).write_text("1", encoding="utf-8")
+    assert not klein.current(tmp_path)
+
+
 def test_a_card_reads_klein_with_targum_s_fixes_on_top(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
