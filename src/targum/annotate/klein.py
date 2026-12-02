@@ -64,13 +64,15 @@ STAMP = "klein.picker"
 
 
 def current(home: Path) -> bool:
-    """Whether the table at `home` is there and was chosen the way `pick` chooses now."""
+    """Whether the table at `home` is there and was chosen the way `pick` chooses now —
+    or is there with nothing to choose it again from: written again only from `RAW`,
+    never by asking Sefaria for all of it a second time."""
     stamp = home / STAMP
-    return (
-        (home / FILE).is_file()
-        and stamp.is_file()
-        and stamp.read_text(encoding="utf-8").strip() == PICKER
-    )
+    if not (home / FILE).is_file():
+        return False
+    if not (home / RAW).is_file():
+        return True
+    return stamp.is_file() and stamp.read_text(encoding="utf-8").strip() == PICKER
 
 
 CREDIT = "Klein's Comprehensive Etymological Dictionary of the Hebrew Language"
