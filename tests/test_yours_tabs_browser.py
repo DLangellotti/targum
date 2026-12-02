@@ -112,9 +112,10 @@ def test_a_continue_card_s_bar_is_the_share_it_says_you_know(browser, tmp_path: 
                ? card.querySelector('.home-fill').style.getPropertyValue('--done') : null }))"""
     )
     context.close()
+    # A shelf text is called by the shelf's name for it (targum-internal#777).
     by = {card["title"]: card for card in cards}
-    assert "You know 40% of the whole text" in by["ידוע"]["facts"] and by["ידוע"]["done"] == "0.4"
-    assert by["לא נמדד"]["done"] is None, "no figure, no bar"
+    assert "You know 40% of the whole text" in by["Known"]["facts"] and by["Known"]["done"] == "0.4"
+    assert by["Unmeasured"]["done"] is None, "no figure, no bar"
     assert not thrown
 
 

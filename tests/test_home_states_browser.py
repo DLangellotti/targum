@@ -249,6 +249,37 @@ def test_a_text_read_on_another_device_is_started_here(browser) -> None:
     assert not thrown, thrown
 
 
+def test_continue_calls_a_shelf_text_by_its_story_not_its_citation(browser) -> None:
+    """targum-internal#777: the card read "Ketubot 62b:15-63a:1", the title the copy was
+    built under; the shelf names it by its story, in the page's language."""
+    akiva = dict(
+        reader_row(1, chapters=3, document=HASH),
+        title="Ketubot 62b:15-63a:1",
+        entry="talmud-stories-3",
+        english="Rabbi Akiva and his wife (Ketubot 62b:15–63a:1)",
+        named={"ru": "Рабби Акива и его жена (Ketubot 62b:15–63a:1)"},
+    )
+    place = {
+        "hash": HASH,
+        "section": "2",
+        "path": "/reader/text-1-he/reader/sec-0002.html",
+        "segment": "",
+        "seconds": 0,
+        "at": int(time.time() * 1000) - 3_600_000,
+    }
+    answers = {
+        "/readers": {"readers": [akiva], "shared": [], "trash": []},
+        "/account/places": {"signedIn": True, "places": [place]},
+    }
+    context, page, thrown, _, _ = home(browser, answers)
+    page.goto(SITE + "/")
+    page.wait_for_selector("#continue:not([hidden]) .home-card")
+    said = page.inner_text("#continue")
+    assert "Rabbi Akiva and his wife" in said and "Ketubot 62b:15-63a:1" not in said, said
+    context.close()
+    assert not thrown, thrown
+
+
 def test_a_subscriptions_hebrew_name_stands_in_its_own_isolate(browser) -> None:
     item = {
         "subscription": 3,
