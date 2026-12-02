@@ -109,16 +109,15 @@ def test_the_moves_lens_lights_a_term_whole_and_nothing_after_it() -> None:
     for word in text.split():
         tokens.append(_token(text, word, at))
         at = tokens[-1].end
-    moves = builder.moves_on_row(True, tokens, text)
+    moves = builder._move_lines(text, tokens)
     lit = {tokens[n].surface: moves.get(id(tokens[n])) for n in range(len(tokens))}
     assert lit == {
-        "מאי": "question",
-        "טעמא": "question",
+        "מאי": "Move=question|Term=מאי טעמא",
+        "טעמא": "Move=question|Term=מאי טעמא",
         "דרבי": None,
-        "מיתיבי": "objection",
-        "תניא": "source",
+        "מיתיבי": "Move=objection|Term=מיתיבי",
+        "תניא": "Move=source|Term=תניא",
     }
-    assert builder.moves_on_row(False, tokens, text) == {}
 
 
 def test_a_text_is_read_as_the_daf_only_with_rashi_or_tosafot_beside_it() -> None:
