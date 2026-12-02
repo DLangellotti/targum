@@ -5,6 +5,13 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
+### Changed
+- Aramaic's own Alpha (design.md §12, "Aramaic's Alpha is a reader's, not a speaker's"):
+  the chat explains in English and quotes only the text in place of talking it, a licensed
+  Orthodox recording or a plain line saying there is none in place of a voice, no
+  recording floors until a source exists, and ling-arc's read-through in place of David's.
+  `stages.BARS` holds Aramaic to it; the badge does not move.
+
 ### Added
 - Aramaic's lemmatiser has floors for the stage standard: its headwords against Open
   Scriptures' lexemes over the Aramaic of Daniel and Ezra (`scripts/eval_aramaic_lemma.py`),

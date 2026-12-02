@@ -232,6 +232,10 @@ class Record:
     issues_listed: date | None = None
     blockers_read: date | None = None
     where: str = ""
+    #: Who read the ten texts, where a language's `Bar` names who may (Aramaic's, David's
+    #: decision of 2026-12-02). Empty for a read-through by David, which every other
+    #: language's is.
+    reader: str = ""
 
 
 #: How many texts a read-through names, and how long a reading for blockers holds.
@@ -268,6 +272,13 @@ RECORDED: dict[str, Record] = {
         issues_listed=date(2026, 10, 12),
         where="targum-internal b4c0740 (languages/fr.md)",
     ),
+    # A draft list, drawn up 2026-12-02 with the proposal for Aramaic's own Alpha
+    # (design.md §12, "Aramaic's Alpha is a reader's, not a speaker's"), on a targum-internal
+    # branch not yet merged. No read-through, and no reading for blockers.
+    "arc": Record(
+        issues_listed=date(2026, 12, 2),
+        where="targum-internal 8941a14 (languages/arc.md, branch arc-known-issues)",
+    ),
 }
 
 
@@ -296,6 +307,74 @@ KEPT: dict[str, Kept] = {
         ),
     ),
 }
+
+
+@dataclass(frozen=True)
+class Bar:
+    """Where a language's Alpha asks something else of it than the standard does, by a
+    design.md §12 entry named in `why`.
+
+    The standard was written for spoken modern languages: the chat talks it, a voice reads
+    it, David reads ten texts. A language nobody speaks is held to what a reader of it can
+    be given, and every other criterion stands as written.
+    """
+
+    why: str
+    #: The chat explains the language in English and quotes only the text's own words,
+    #: in place of talking it: the language is never in `TALKED`, and is in `QUOTES_ONLY`.
+    explains: bool = False
+    #: A voice where a licensed recording exists, and where none does, none, with the page
+    #: saying so (`UNVOICED`), in place of a synthetic voice reading it.
+    recordings_or_said: bool = False
+    #: The shelf's recording floor at every level, in place of the stage's, while no
+    #: recording a reader may be given exists.
+    recordings: int | None = None
+    #: Who may do the read-through, by the name `Record.reader` carries.
+    readers: tuple[str, ...] = ()
+
+
+#: The languages under a bar of their own, each with its design.md entry: Aramaic's,
+#: decided by David 2026-12-02.
+BARS: dict[str, Bar] = {
+    "arc": Bar(
+        why=(
+            "design.md §12, \"Aramaic's Alpha is a reader's, not a speaker's\" (proposed "
+            "2026-12-02): Aramaic is never written by a model (2026-10-25), no reading "
+            "tradition has been chosen for a voice, and nobody here but ling-arc reads it."
+        ),
+        explains=True,
+        recordings_or_said=True,
+        recordings=0,
+        readers=("ling-arc",),
+    ),
+}
+
+#: Languages the chat answers in English, quoting only the words of the text the reader
+#: has open: every word of the language in a reply is checked against that text, and a
+#: reply that carries one the text does not have is not shown. A language enters when
+#: that check is built and tested. None has it yet (Aramaic's bar asks for it).
+QUOTES_ONLY: frozenset[str] = frozenset()
+
+#: Languages with no licensed recording on the shelf, and the string that tells a reader
+#: so where a voice would be (`strings/en.json`). A language enters with its string; the
+#: string must exist for the fact to hold. None is written yet.
+UNVOICED: dict[str, str] = {}
+
+
+def bar(language: str) -> Bar | None:
+    return BARS.get(_code(language))
+
+
+def floors_for(language: str, stage: Stage) -> dict[str, Floor]:
+    """The shelf floors a language is held to at a stage: the stage's, with the
+    language's bar's recording floor in place of the stage's where it names one."""
+    wanted = SHELF[stage]
+    held = bar(language)
+    if held is None or held.recordings is None:
+        return dict(wanted)
+    count = held.recordings
+    return {level: Floor(floor.texts, count) for level, floor in wanted.items()}
+
 
 _DICTA = "dicta/dicta-il/dictabert-joint"
 _MENAKED = "dicta-il/dictabert-large-char-menaked"
@@ -663,6 +742,13 @@ class Facts:
     second_medium: bool | None = None
     growing: bool = False
     no_blocker: bool = False
+    #: The chat answers in English and quotes only the text's words (`QUOTES_ONLY`), and
+    #: never holds a conversation in the language.
+    explains: bool = False
+    #: The page says plainly that no licensed recording exists (`UNVOICED`).
+    unvoiced_said: bool = False
+    #: Who did the read-through, as the record names them ("" for David).
+    reader: str = ""
 
 
 def reading_codes() -> set[str]:
@@ -898,9 +984,8 @@ def facts(
     ledger = rows if rows is not None else evals.read(LEDGER)
     snapshot = shelf if shelf is not None else read_shelf()
     filmed = videos if videos is not None else read_videos()
-    read, listed, clear = _record_holds(
-        record if record is not None else RECORDED.get(code), today or date.today()
-    )
+    held = record if record is not None else RECORDED.get(code)
+    read, listed, clear = _record_holds(held, today or date.today())
     spots = HARD_SPOTS.get(code, ())
     counts = snapshot.get(code)
     return Facts(
@@ -922,7 +1007,18 @@ def facts(
         second_medium=None if code not in filmed else filmed[code] > 0,
         growing=code in GROWING,
         no_blocker=clear,
+        explains=code in QUOTES_ONLY and code not in TALKED,
+        unvoiced_said=code in UNVOICED and _string_exists(UNVOICED[code]),
+        reader=held.reader if held is not None else "",
     )
+
+
+def _string_exists(key: str) -> bool:
+    """Whether the English strings carry this key."""
+    strings = Path(__file__).resolve().parent / "strings" / "en.json"
+    if not strings.is_file():
+        return False
+    return key in json.loads(strings.read_text(encoding="utf-8"))
 
 
 def _shelf_short(counts: Mapping[str, Floor] | None, wanted: Mapping[str, Floor]) -> list[str]:
@@ -949,15 +1045,27 @@ def shortfall(known: Facts, stage: Stage) -> list[str]:
         missing.append("no lemma floors named for it")
     elif not known.lemmatiser:
         missing.append("a lemma floor is breached")
+    held = bar(known.language)
     if not known.ladder:
         missing.append("no ladder of levels")
-    if not known.talk:
+    if held is not None and held.explains:
+        if known.talk:
+            missing.append("the chat talks it, which its bar rules out")
+        elif not known.explains:
+            missing.append("the chat does not yet keep to explaining it and quoting the text")
+    elif not known.talk:
         missing.append("the chat does not talk it")
-    if not known.voice:
+    if held is not None and held.recordings_or_said:
+        recorded = sum(floor.recordings for floor in (known.shelf or {}).values())
+        if not recorded and not known.unvoiced_said:
+            missing.append("no licensed recording, and the page does not say so")
+    elif not known.voice:
         missing.append("no voice reads it")
-    missing.extend(_shelf_short(known.shelf, SHELF[Stage.alpha]))
+    missing.extend(_shelf_short(known.shelf, floors_for(known.language, Stage.alpha)))
     if not known.read_through:
         missing.append(f"no read-through of {READ_THROUGH_TEXTS} texts on record")
+    elif held is not None and held.readers and known.reader not in held.readers:
+        missing.append(f"the read-through is not by {' or '.join(held.readers)}")
     spots = HARD_SPOTS.get(known.language, ())
     if not spots:
         missing.append("no hard-spot list")
@@ -968,7 +1076,7 @@ def shortfall(known: Facts, stage: Stage) -> list[str]:
         missing.append("no known-issues list")
     if stage is Stage.alpha:
         return missing
-    missing.extend(_shelf_short(known.shelf, SHELF[Stage.beta]))
+    missing.extend(_shelf_short(known.shelf, floors_for(known.language, Stage.beta)))
     if known.second_medium is not True:
         missing.append("no second medium on the shelf")
     if not known.growing:
