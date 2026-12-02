@@ -1052,14 +1052,15 @@ def test_the_library_is_shelved_by_how_much_you_would_follow(tmp_path: Path) -> 
     assert drawn["shelvesNote"] == "", "a reader with words is measured by them"
 
 
-def test_every_card_on_a_shelf_is_its_picture_from_the_server(tmp_path: Path) -> None:
-    """The Library draws no letter of its own any more: `?drawn=1` answers with the text's
-    own picture or the server's letter on the colour of its kind (§12, 2026-10-08)."""
+def test_every_card_on_a_shelf_is_its_picture_or_its_title_set(tmp_path: Path) -> None:
+    """A shelf card asks the server for the text's own picture with `?bare=1`, which
+    answers no content where there is none, and the card then sets the title as its cover
+    (§12, "A text with no picture is its title, set", proposed 2026-12-02)."""
     drawn = browse(tmp_path, shelves=True, catalogueKnown=BANDED)
     cards = [card for one in drawn["shelves"] for card in one["cards"]]
     assert cards and all(card["pictures"] == 1 for card in cards)
     assert drawn["pictures"], "the cover asks the server"
-    assert all("drawn=1" in address for address in drawn["pictures"])
+    assert all("bare=1" in address for address in drawn["pictures"])
 
 
 def test_see_all_is_the_list_under_that_band_and_back_is_the_shelves(tmp_path: Path) -> None:
@@ -1331,7 +1332,8 @@ def test_targums_own_playlists_are_a_shelf_of_their_own(tmp_path: Path) -> None:
     assert [card["id"] for card in played["cards"]] == ["couples"]
     assert played["cards"][0]["title"] == "Couples and everyday life"
     assert played["cards"][0]["kind"] == "2 texts"
-    assert played["cards"][0]["pictures"] == 2
+    # Fewer than four is the playlist's own name set as its cover, not a mosaic.
+    assert played["cards"][0]["pictures"] == 1
     assert played["cards"][0]["opens"] == "button", "opening one is a press, as on Your targums"
 
 

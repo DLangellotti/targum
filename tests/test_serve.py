@@ -2785,6 +2785,9 @@ def test_a_text_with_no_picture_is_drawn_when_asked(served: tuple[int, str, Path
     assert status == 200 and ">ש</text>" in body and "#1f6f6b" in body, "an article is news"
     nobody, _, _ = fetch(f"/thumb/..%2Fnotes?k={key}&drawn=1")
     assert nobody == 404
+    # A shelf that sets the title as the cover asks with `?bare=1`: no content, not a 404.
+    quiet, body, _ = fetch(f"/thumb/psalms-c003?k={key}&bare=1")
+    assert quiet == 204 and body == ""
 
 
 def test_a_library_text_asked_for_by_its_folder_wears_its_catalogue_cover(

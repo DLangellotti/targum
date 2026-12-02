@@ -387,6 +387,32 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### A shelf leads with one text, and doors and covers are title pages — 2026-12-02 (proposed, Direction C, not merged)
+
+David, 2026-12-02, on #1411: "I would like the library to be designed in a more modern
+way." Three directions were built; this is the third. It is drafted here so the branch
+can pass its own checks, and it is not in force unless David picks it.
+
+- **The title is the cover**, as Direction A has it: on the Library's shelves a text with
+  no picture of its own is its title set as a title page, in its own reading face, with
+  where it is from and its English under a short rule, on the card's paper, and the
+  colour of its kind as a spine at the edge it is bound on. It amends "Every text has a
+  picture" (2026-10-08) for the Library's shelves only, and a playlist of fewer than four
+  is its own name, set. The cover is asked for with `/thumb/<id>?bare=1`, which answers
+  no content where there is no picture.
+- **A shelf leads with one text.** Its first is a card two books wide: the cover, its kind
+  and length, its title at the section's size, its English, two to four lines of what it
+  is about (the catalogue's blurb, which arrives a moment after the shelf) and how much
+  of it you know. The rest stand beside it as books on the ground, with no card round
+  them, so the feature is the shelf's one card. Narrower than a desk the feature takes
+  the row and three books stand under it, two on a phone; See all is the rest, as now.
+  A shelf of fewer than three, and the playlists, stay even.
+- **The doors are title pages too**: the Hebrew name large in the middle, the name in
+  small capitals under a short rule, and the count; a door with no Hebrew name is set in
+  its English in the serif. They are the same height and still equal, with no accent.
+- **What a card says once is said once.** The title under a set cover, and "Not measured
+  yet" under every book, are a screen reader's alone; the line over the shelves says it.
+
 ### Doors, Today and Your path, per language — 2026-12-02 (proposed, awaiting David)
 
 targum-internal#777, steps 2–5, decided in outline by David on 2026-12-02 (the language

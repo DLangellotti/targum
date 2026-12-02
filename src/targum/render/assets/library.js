@@ -979,10 +979,18 @@
      2026-10-08): `/thumb/<id>?drawn=1` answers with its own picture where it has one and
      the server's letter on the colour of its kind where it has none, so the library draws
      no letter of its own any more. */
-  function pictureOf(row, className) {
+  function pictureOf(row, className, typeset) {
     return window.TargumCovers.picture(
       { entry: row.id, title: row.title, language: row.language, kind: row.kind, register: row.register },
-      { keyed: keyed, className: className }
+      {
+        keyed: keyed,
+        className: className,
+        // On a shelf a text with no picture is its title set as a cover, with its
+        // English under it (proposed 2026-12-02); everywhere else it is its letter.
+        typeset: !!typeset,
+        english: typeset ? row.english : "",
+        englishLang: row.englishLang,
+      }
     );
   }
 
@@ -1790,7 +1798,7 @@
     }
     var cover = el("span", "band-cover");
     cover.setAttribute("aria-hidden", "true");
-    cover.appendChild(pictureOf(row, "thumb band-thumb"));
+    cover.appendChild(pictureOf(row, "thumb band-thumb", true));
     if (row.video || row.spoken) {
       var media = el("span", "card-media");
       media.appendChild(glyph(row.video ? "video" : "audio"));
@@ -1813,6 +1821,18 @@
     title.setAttribute("lang", row.language);
     title.setAttribute("dir", "auto");
     open.appendChild(title);
+    // What only the shelf's first card shows, which stands larger (proposed 2026-12-02,
+    // Direction C): the English name and what the text is about, filled in when the
+    // blurbs arrive, a moment after the shelf is drawn (`sayOn`).
+    if (row.english && row.english !== row.title) {
+      var english = el("span", "band-english", row.english);
+      english.setAttribute("lang", row.englishLang || "en");
+      open.appendChild(english);
+    }
+    var about = el("span", "band-about", blurbIn(row.entry));
+    about.setAttribute("data-about", row.id);
+    about.setAttribute("lang", saidIn);
+    open.appendChild(about);
     if (nextRow && row.id === nextRow.entry) {
       var next = el(
         "span",
@@ -1871,10 +1891,22 @@
     open.setAttribute("data-set", one.group.id);
     var mosaic = el("span", "band-cover band-mosaic");
     mosaic.setAttribute("aria-hidden", "true");
-    one.members.slice(0, 4).forEach(function (id) {
-      var entry = catalogued(id) || {};
-      mosaic.appendChild(pictureOf({ id: id, title: entry.title, language: entry.language }, "thumb"));
-    });
+    if (one.members.length < 4) {
+      // Fewer than four is not a mosaic: the playlist's own name, set as its cover, on
+      // the colour of a set (proposed 2026-12-02; it was a quarter of a square on beige).
+      mosaic.className = "band-cover";
+      mosaic.appendChild(
+        window.TargumCovers.picture(
+          { picture: false, title: titleIn(one.group) || one.group.title, language: namedIn(one.group) ? uiLanguage : "en", kind: "set" },
+          { className: "thumb band-thumb", typeset: true }
+        )
+      );
+    } else {
+      one.members.slice(0, 4).forEach(function (id) {
+        var entry = catalogued(id) || {};
+        mosaic.appendChild(pictureOf({ id: id, title: entry.title, language: entry.language }, "thumb"));
+      });
+    }
     open.appendChild(mosaic);
     var count = el("span", "band-kind", tn("library.group-texts", one.members.length, "{n} text", "{n} texts"));
     count.setAttribute("lang", saidIn);
@@ -1939,6 +1971,12 @@
     section.appendChild(head);
     if (note) section.appendChild(el("p", "band-note", note));
     var list = el("ul", "band-cards");
+    // A shelf of texts leads with its first, larger, so the eye has somewhere to land
+    // (Direction C). A shelf of fewer than three, or of playlists, stays even.
+    if (cards.length > 2 && id !== "sets") {
+      list.classList.add("has-feature");
+      cards[0].classList.add("is-feature");
+    }
     cards.forEach(function (card) {
       list.appendChild(card);
     });
@@ -3062,6 +3100,12 @@
         entry.blurbs[uiLanguage] = theirs[entry.id];
       }
       if (english[entry.id] && !entry.blurb) entry.blurb = english[entry.id];
+    });
+    // The first card of each shelf says what its text is about, once that has come.
+    Array.prototype.forEach.call(document.querySelectorAll(".band-about[data-about]"), function (line) {
+      if (line.textContent) return;
+      var entry = catalogued(line.getAttribute("data-about"));
+      line.textContent = blurbIn(entry);
     });
   }
 
