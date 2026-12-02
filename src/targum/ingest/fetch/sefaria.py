@@ -1249,6 +1249,9 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
     # And which verses are not in the document's language. Only the Hebrew side: the
     # English of Daniel 2 is English, whatever the Hebrew beside it is.
     languages: dict[int, str] = {}
+    # A passage cut from the Gemara by segment, as against a whole amud: see the page turn
+    # below.
+    cut = tractate is not None and ":" in ref
     for offset, verses in enumerate(chapters(payload)):
         number = start + offset
         label = hebrew_numeral(number) if language in _HEBREW_SCRIPT else str(number)
@@ -1256,7 +1259,12 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
             label = ""
         if tractate is not None:
             label = amud_hebrew(amud) if language in _HEBREW_SCRIPT else amud
-        paragraphs.append((BlockKind.heading, 2, f"{headed} {label}".strip()))
+        # A passage cut from the middle of the Gemara crosses its page where the printer
+        # turned it, often mid-sentence: Rabbi Akiva's story broke at `עד כמה | קא מדברת`
+        # under a heading of its own, a new page in the reader (2026-12-02). Headed once,
+        # at its start. A whole amud asked for (`Berakhot 2a-2b`) keeps a heading each.
+        if not (cut and offset > 0):
+            paragraphs.append((BlockKind.heading, 2, f"{headed} {label}".strip()))
         for count, verse in enumerate(verses, start=opening if offset == 0 else 1):
             # An empty verse still takes a place. Dropping it would shorten one side of a
             # pairing that only works because both sides count the same.
@@ -1273,6 +1281,38 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
                 raw = _MARKUP.sub("", raw) if whole else _RUBRIC.sub("", raw)
             clean = normalize(plain(raw)).strip()
             apart_here = marked(raw, commentary)
+            # And the sentence the page turn cut is one segment again: a new amud's first
+            # segment joins the last one before it, on both sides alike, so the pairing
+            # by number holds. Read by the table, never the text, so the two sides
+            # decide the same: a Hebrew segment beside an Aramaic one stays apart.
+            if (
+                cut
+                and offset > 0
+                and count == 1
+                and paragraphs
+                and paragraphs[-1][0] is BlockKind.verse
+            ):
+                before = len(paragraphs) - 1
+
+                def hebrew(address: str) -> bool:
+                    page, _, number = address.rpartition(":")
+                    return number.isdigit() and int(number) in HEBREW_IN_TALMUD.get(
+                        page, frozenset()
+                    )
+
+                hebrew_before = hebrew(refs.get(before, ""))
+                hebrew_here = hebrew(f"{tractate} {amud}:{count}")
+                if hebrew_before == hebrew_here:
+                    kind, level, text = paragraphs[before]
+                    paragraphs[before] = (kind, level, f"{text} {clean}".strip())
+                    if apart_here != Marked():
+                        was = sets_apart.get(before, Marked())
+                        sets_apart[before] = Marked(
+                            was.cites + apart_here.cites,
+                            was.catches + apart_here.catches,
+                            was.notes + apart_here.notes,
+                        )
+                    continue
             if apart_here != Marked():
                 sets_apart[len(paragraphs)] = apart_here
             refs[len(paragraphs)] = (
@@ -1322,7 +1362,10 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
     document = build_document(
         f"sefaria:{ref}" if language == DEFAULT_LANGUAGE else f"sefaria:{language}:{ref}",
         blocks,
-        ingester=SefariaFetcher.name,
+        # Its own reading for a cut passage, so a copy built before the page turns were
+        # joined is read again rather than kept as if somebody had edited it; every other
+        # Sefaria text keeps the reading it was built with.
+        ingester=f"{SefariaFetcher.name}+pages" if cut else SefariaFetcher.name,
         language=language,
         title=title,
     )
