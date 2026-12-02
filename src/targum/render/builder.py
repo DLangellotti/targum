@@ -118,7 +118,9 @@ class Section:
 #: line, so it is the one part of a ref a link is allowed to name. A course book's line,
 #: `L3:2`, is lesson and line the same way (`ingest/fetch/course.py`): the `L` is the
 #: whole of what comes before it, so `Ruth L1:2` and `XL1:2` are still no address.
-_VERSE_ADDRESS = re.compile(r"(?:^L?|\s)(\d+):(\d+)$")
+# An amud's line answers the same way, `2a:3` (targum-internal#775): the daf's lines are
+# numbered by page and side, as Sefaria and every learner address them.
+_VERSE_ADDRESS = re.compile(r"(?:^L?|\s)(\d+[ab]?):(\d+)$")
 
 
 def verse_address(ref: str) -> str:
@@ -264,7 +266,8 @@ def chapter_label(section: Section, by_id: Mapping[str, Segment], language: str)
         (by_id[sid].ref for sid in section.segment_ids if sid in by_id and by_id[sid].ref), ""
     )
     found = _VERSE_ADDRESS.search(first.strip())
-    if not found:
+    # An amud ("2a") is a page, not a chapter: the daf keeps its own heading.
+    if not found or not found[1].isdigit():
         return ""
     number = int(found[1])
     numeral = hebrew_numeral(number)
@@ -495,9 +498,13 @@ def commentary_beside_words(
     }
     return {
         "language": translation.target_language,
-        # Filed with the page's own words, not under a prefix of their own the way
-        # Onkelos's Aramaic is: they are Hebrew words.
-        "own": True,
+        # Filed with the page's own words where the commentary is in the page's language
+        # — Rashi beside the Torah: they are Hebrew words, as the verse's are. Beside the
+        # daf's Aramaic, Rashi and Tosafot are Hebrew, filed in the Hebrew list under a
+        # prefix of their own, the way Onkelos's Aramaic is beside the Torah
+        # (targum-internal#775).
+        "own": translation.target_language.split("-")[0]
+        == translation.source_language.split("-")[0],
         "words": rows_by,
         "lemmas": lemmas,
         "heads": heads,
@@ -776,6 +783,20 @@ def _companion_label(translation: Translation, source_language: str, chrome: str
     if "onkelos" in named.lower() or "אונקלוס" in named:
         return work("Onkelos")
     return _language_said(translation.target_language, code)
+
+
+def is_daf(source: str, translations: list[Any]) -> bool:
+    """Whether a text is read as the daf: an amud range of the Gemara in Aramaic, with
+    Rashi or Tosafot beside it (targum-internal#775). The Talmud's story sets are amudim
+    too, with only an English beside them, and stay a reader of lines."""
+    from ..ingest.fetch.sefaria import tractate_of
+    from ..renderings import commentator
+
+    text = str(source or "")
+    ref = text.removeprefix("sefaria:arc:")
+    if not text.startswith("sefaria:arc:") or tractate_of(ref) is None:
+        return False
+    return any(commentator(getattr(t, "name", "")) in ("Rashi", "Tosafot") for t in translations)
 
 
 def _commentary_named(name: str) -> bool:
@@ -3678,6 +3699,47 @@ def _stem_line(aramaic: bool, token: Token, text: str) -> str:
     return f"Stem={said}" if said else ""
 
 
+def _short_line(aramaic: bool, token: Token, text: str, shorts: dict[str, list[list[str]]]) -> str:
+    """`Short=א״ר` for an Aramaic word written short, its full forms put in `shorts` for
+    the card to write out: Aramaic's sixth hard spot (design.md §12, "Abbreviations
+    written out", 2026-10-25). Read off the text the page carries, the geresh after the
+    word taken in (`annotate.aramaic_abbreviations`), so a text on the shelf writes its
+    abbreviations out without being annotated again."""
+    if not aramaic:
+        return ""
+    from ..annotate.aramaic_abbreviations import expansions, span
+
+    start, end = span(text, token.start, token.end)
+    form = re.sub(r"[֑-ׇ]", "", text[start:end])
+    said = expansions(form)
+    if not said:
+        return ""
+    shorts.setdefault(form, [[full, sense] for full, sense in said])
+    return f"Short={form}"
+
+
+def _participle_line(aramaic: bool, token: Token, text: str) -> str:
+    """`Ptc=Pres` for an Aramaic participle, which Aramaic uses as its present, with
+    `Encl=1s` and the like for a pronoun fused onto its end and `Ka=Yes` for קָא written
+    onto its front: Aramaic's fourth hard spot (design.md §12, "Aramaic has a hard-spot
+    list", 2026-10-25), on the card. Read off the pointed text the page carries
+    (`annotate.aramaic_participle`), so Onkelos shows it without being annotated again. A
+    name is never read."""
+    if not aramaic or token.entity or token.pos == "PROPN":
+        return ""
+    from ..annotate.aramaic_participle import reading
+
+    found = reading(text[token.start : token.end])
+    if found is None:
+        return ""
+    parts = ["Ptc=Pres"]
+    if found.enclitic:
+        parts.append(f"Encl={found.enclitic}")
+    if found.ka:
+        parts.append("Ka=Yes")
+    return "|".join(parts)
+
+
 def _particle_line(aramaic: bool, token: Token) -> str:
     """`Particle=D` for an Aramaic word that is or starts with ד־, and `Particle=Yat` for
     the object marker, which the particles lens lights one at a time (design.md §12,
@@ -3689,6 +3751,29 @@ def _particle_line(aramaic: bool, token: Token) -> str:
 
     said = particle(token)
     return f"Particle={said}" if said else ""
+
+
+def _is_gemara(ref: str) -> bool:
+    from ..ingest.fetch.sefaria import tractate_of
+
+    return tractate_of(ref) is not None
+
+
+def _move_lines(text: str, tokens: list[Token]) -> dict[int, str]:
+    """`Move=source|Term=תא שמע` for each word of an argument term in a line of the Gemara,
+    the term as the hand table files it, unpointed, which the card names and
+    the moves lens lights one move at a time: Aramaic's seventh hard spot (design.md §12,
+    "Aramaic's lenses", 2026-10-25). Read off the words (`annotate.aramaic_moves`), so a
+    text already annotated shows it without being annotated again. Only the term is
+    marked, never the clause after it."""
+    from ..annotate.aramaic_moves import moves
+
+    found = moves(text, [(token.start, token.end) for token in tokens])
+    out: dict[int, str] = {}
+    for token, (move, term) in zip(tokens, found, strict=True):
+        if move:
+            out[id(token)] = f"Move={move}|Term={term}"
+    return out
 
 
 def _arc_suffix_line(aramaic: bool, token: Token, text: str) -> str:
@@ -7734,6 +7819,12 @@ def render(
             segment.id: segment.language_in(segmented.language).split("-")[0].lower() == "arc"
             for segment in segmented.segments
         }
+        # And which are the Gemara's, for its argument terms: an Aramaic segment of an amud
+        # of the Bavli, so Onkelos's וְהָא, "and behold", is never read as "but surely".
+        gemara_at = {
+            segment.id: aramaic_at[segment.id] and _is_gemara(segment.ref or "")
+            for segment in segmented.segments
+        }
         # Whether a subject after its verb is looked for: Russian alone, where the case
         # says who did it and the order is free (`annotate.word_order`).
         ordered = segmented.language.split("-")[0].lower() == "ru"
@@ -7748,6 +7839,8 @@ def render(
         built_at: dict[str, int] = {"": 0}
         grammar: list[str] = [""]
         grammar_at: dict[str, int] = {"": 0}
+        # A written-short Aramaic word's full forms, by the form as printed (`_short_line`).
+        shorts: dict[str, list[list[str]]] = {}
         words: dict[str, list[list[int]]] = {}
         # The "as said" marks, per row, where the page says how its French is said.
         said_marks: dict[str, list[list[object]]] = {}
@@ -7823,6 +7916,11 @@ def render(
                         said_with[key] = "|".join(p for p in (said_with.get(key), line) if p)
                 if french:
                     for key, line in _register_lines(as_written.get(sid, ""), tokens).items():
+                        said_with[key] = "|".join(p for p in (said_with.get(key), line) if p)
+                # And the Gemara's argument terms, each word with the move its term makes:
+                # Aramaic's seventh hard spot (`annotate.aramaic_moves`).
+                if gemara_at.get(sid, False):
+                    for key, line in _move_lines(as_written.get(sid, ""), tokens).items():
                         said_with[key] = "|".join(p for p in (said_with.get(key), line) if p)
                 heard: dict[int, str] = {}
                 if pronouncing is not None:
@@ -7935,6 +8033,8 @@ def render(
                             _particle_line(aramaic, token),
                             _arc_suffix_line(aramaic, token, as_written.get(sid, "")),
                             _stem_line(aramaic, token, as_written.get(sid, "")),
+                            _short_line(aramaic, token, as_written.get(sid, ""), shorts),
+                            _participle_line(aramaic, token, as_written.get(sid, "")),
                         )
                         if part
                     )
@@ -8296,6 +8396,16 @@ def render(
                 for name in ("D", "Yat")
                 if any(f"Particle={name}" in line.split("|") for line in grammar)
             ],
+            # The moves lens, one move at a time, on a page of the Gemara with an argument
+            # term on it (design.md §12, "Aramaic's lenses").
+            moves=[
+                name
+                for name in ("source", "question", "objection", "answer", "verdict")
+                if any(f"Move={name}" in line.split("|") for line in grammar)
+            ],
+            # The daf: the Gemara with Rashi and Tosafot beside it, laid out as Vilna
+            # printed it on a desk (design.md §12, 2026-12-01; targum-internal#775).
+            daf=is_daf(document.source, translations),
             # CC BY asks to be named where the work is used, and the words are used in
             # the reader, so the naming goes in the reader rather than in a file about
             # the reader. Keyed off what actually ran: a text annotated before the swap
@@ -8526,6 +8636,8 @@ def render(
                     # or a language they say nothing about — gave the tables nothing.
                     **({"built": builts} if len(builts) > 1 else {}),
                     **({"grammar": grammar} if len(grammar) > 1 else {}),
+                    # What each written-short word on the page stands for (`_short_line`).
+                    **({"abbreviations": shorts} if shorts else {}),
                     # Whether a finite past is the passé simple, which only a text read
                     # wholly by a question that tells it from the imparfait can say
                     # (`model_lemma.tenses_apart`). Left out everywhere else, and the
@@ -8916,8 +9028,8 @@ def portion_groups(
     def opens_at(section: Section) -> tuple[int, int]:
         for sid in section.segment_ids:
             address = verses.get(sid, "")
-            if address:
-                chapter, _, verse = address.partition(":")
+            chapter, _, verse = address.partition(":")
+            if chapter.isdigit() and verse.isdigit():
                 return int(chapter), int(verse)
         return (0, 0)
 

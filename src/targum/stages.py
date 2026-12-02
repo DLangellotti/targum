@@ -143,7 +143,10 @@ class HardSpot:
     #: `annotate.aramaic_state`), "lookup:aramaic_particles" (read off the hand table's
     #: answer, `annotate.aramaic_particles`), "pointing:aramaic_suffixes"
     #: (`annotate.aramaic_suffixes`), "pointing:aramaic_stems" (`annotate.aramaic_stems`),
-    #: or "none".
+    #: "pointing:aramaic_participle" (`annotate.aramaic_participle`),
+    #: "lookup:aramaic_abbreviations" (`annotate.aramaic_abbreviations`),
+    #: "lookup:aramaic_moves" (the Gemara's argument terms, `annotate.aramaic_moves`), or
+    #: "none".
     computed: str
     #: "card", "lens", "marks" (in the text), "pieces" (the pieces line), or "none".
     shown: str
@@ -518,7 +521,14 @@ HARD_SPOTS: dict[str, tuple[HardSpot, ...]] = {
     # the second, read off the hand table's answer (`annotate.aramaic_particles`) and lit
     # by the particles lens beside ית; the pronoun on the end the third, read off the
     # pointing (`annotate.aramaic_suffixes`) and lit, ending alone, by the suffix lens.
-    # The rest are named and not yet covered; the list does not move the badge.
+    # The participle as present is read off the pointing (`annotate.aramaic_participle`)
+    # and said on the card; its floor scores the participle, and the fused pronoun and קא
+    # wait on ling-arc's hand gold. The abbreviations are written out on the card from the
+    # hand table, every reading it holds (`annotate.aramaic_abbreviations`). The argument
+    # terms are found in the Gemara's words (`annotate.aramaic_moves`), named on the card
+    # and lit one move at a time by the moves lens, and scored on the William Davidson
+    # English's renderings over Berakhot. All seven are covered; the list does not move
+    # the badge.
     "arc": (
         HardSpot(
             "prefixed particles and ד־",
@@ -541,15 +551,33 @@ HARD_SPOTS: dict[str, tuple[HardSpot, ...]] = {
             ("arc-suffixes/1", "oshb-aramaic", "suffix_precision"),
             lens=True,
         ),
-        HardSpot("the participle as present, its enclitics and קא", "none", "none", None),
+        HardSpot(
+            "the participle as present, its enclitics and קא",
+            "pointing:aramaic_participle",
+            "card",
+            ("arc-participle/1", "oshb-aramaic", "participle_precision"),
+        ),
         HardSpot(
             "the verb stems",
             "pointing:aramaic_stems",
             "card",
             ("arc-stems/1", "oshb-aramaic", "stem_precision"),
         ),
-        HardSpot("abbreviations and roshei teivot", "none", "none", None),
-        HardSpot("the argument terms and the move each makes", "none", "none", None),
+        # Written out on the card from the hand table (`annotate.aramaic_abbreviations`),
+        # scored on the William Davidson Edition's own expansions of the Vilna text's.
+        HardSpot(
+            "abbreviations and roshei teivot",
+            "lookup:aramaic_abbreviations",
+            "card",
+            ("arc-abbreviations/1", "davidson-abbreviations", "abbreviation_precision"),
+        ),
+        HardSpot(
+            "the argument terms and the move each makes",
+            "lookup:aramaic_moves",
+            "lens",
+            ("arc-moves/1", "davidson-berakhot", "move_precision"),
+            lens=True,
+        ),
     ),
 }
 

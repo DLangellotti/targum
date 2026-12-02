@@ -813,7 +813,7 @@ def fetch(books: list[str] | None = None, notify: Callable[[str], None] | None =
 
     # STEP Bible's table, from before Klein replaced it, is not kept anywhere.
     (root() / "tbesh.json").unlink(missing_ok=True)
-    if not (root() / klein.FILE).exists():
+    if not klein.current(root()):
         say(f"Fetching the brief glosses from {klein.CREDIT}, via Sefaria…")
         try:
             codes = sorted(set(BOOKS.values()))

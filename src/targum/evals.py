@@ -77,6 +77,9 @@ STAGES = (
     # The French card's register lines, *ne* dropped and *on* for "we" (French hard spot
     # 7), on ling-fr's own gold, from scripts/eval_register.py.
     "register",
+    # The Gemara's argument terms and the move each makes, against the William Davidson
+    # English (Aramaic's seventh hard spot), from scripts/eval_aramaic_moves.py.
+    "moves",
 )
 
 
@@ -108,6 +111,12 @@ SCRIPTS = {
     # An Aramaic verb's stem read off the pointing, against OSHB's stem letter (the same
     # section).
     "lemma/oshb-aramaic-stems": "eval_aramaic_stems.py",
+    # The Gemara's abbreviations written out, against the William Davidson Edition's own
+    # expansions of the Vilna text's (the same section).
+    "lemma/davidson-abbreviations": "eval_aramaic_abbreviations.py",
+    # An Aramaic participle read off the pointing, against OSHB's participle tags (the
+    # same section).
+    "lemma/oshb-aramaic-participle": "eval_aramaic_participle.py",
     # The Aramaic lemmatiser's headwords against OSHB's lexemes, the stage standard's
     # lemma floor for Aramaic (the same section, 2026-12-02).
     "lemma/oshb-aramaic-lemma": "eval_aramaic_lemma.py",
@@ -137,6 +146,8 @@ SCRIPTS = {
     "register": "eval_register.py",
     # The passé composé against the imparfait, on ling-fr's French-shelf gold (#644).
     "lemma/pc-imparfait": "eval_pc_imparfait.py",
+    # The Gemara's argument terms, against the William Davidson English's renderings.
+    "moves": "eval_aramaic_moves.py",
 }
 
 

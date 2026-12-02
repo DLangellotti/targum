@@ -50,8 +50,8 @@ class Passage:
     number: int
     #: As Sefaria takes it, so it is the row's source and the English's too.
     ref: str
-    #: The Hebrew citation, which is what the row shows.
-    title: str
+    #: The passage in Hebrew, which the row's title gives after the story's name.
+    citation: str
     story: str
     story_ru: str
     blurb: str
@@ -73,18 +73,31 @@ class Passage:
         return self.ref.replace("-", "–")
 
     @property
+    def title(self) -> str:
+        """The story's name, and the passage after it."""
+        return f"{STORY_HE[self.story]} ({self.citation})"
+
+    @property
     def english(self) -> str:
-        return f"{self.story} · {self.span}"
+        return f"{self.story} ({self.span})"
 
     @property
     def russian_name(self) -> str:
-        return f"{self.story_ru} · {self.span}"
+        return f"{self.story_ru} ({self.span})"
 
 
 HONI, ELAZAR = "Honi's rain", "Elazar ben Durdaya"
 HILLEL, AKHNAI = "Hillel and the convert", "The oven of Akhnai"
 HONI_RU, ELAZAR_RU = "Хони и дождь", "Элазар бен Дурдая"
 HILLEL_RU, AKHNAI_RU = "Гилель и прозелит", "Печь Ахная"
+
+#: Each story's name in Hebrew, as a row's title gives it before the passage.
+STORY_HE: dict[str, str] = {
+    HONI: "חוני המעגל והגשם",
+    ELAZAR: "אלעזר בן דורדיא",
+    HILLEL: "הלל והגר",
+    AKHNAI: "תנורו של עכנאי",
+}
 
 PASSAGES: tuple[Passage, ...] = (
     Passage(
@@ -233,8 +246,8 @@ PASSAGES: tuple[Passage, ...] = (
     ),
     Passage(
         9,
-        "Bava Metzia 59b:1-3",
-        "בבא מציעא נט:",
+        "Bava Metzia 59a:12-59b:3",
+        "בבא מציעא נט. – נט:",
         AKHNAI,
         AKHNAI_RU,
         "Rabbi Eliezer stands alone against the sages over an oven. He says אִם הֲלָכָה "

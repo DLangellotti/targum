@@ -162,7 +162,9 @@ class Twin:
 
     @property
     def title(self) -> str:
-        return f"{TARGUM_OF[self.of.book][4]} · {self.of.title}"
+        """The Hebrew row's story, and the targum and passage after it:
+        `יוסף ואחיו (תרגום אונקלוס, בראשית לז, א-יא)`."""
+        return f"{self.of.story_he} ({TARGUM_OF[self.of.book][4]}, {self.of.citation})"
 
     @property
     def english(self) -> str:
@@ -257,9 +259,10 @@ EXODUS_DAVID = _twins(
         ),
         (
             "אַבְנָא is “the stone”. פְּלִשְׁתָּאָה is “the Philistine” and פְּלִשְׁתָּאֵי "
-            "“the Philistines”, both with the ־א of “the”.",
+            "“the Philistines”: a people's name ends in ־אָה for one and ־אֵי for many.",
             "אַבְנָא — «камень». פְּלִשְׁתָּאָה — «филистимлянин», а פְּלִשְׁתָּאֵי — "
-            "«филистимляне», оба с ־א, которое значит «этот, тот самый».",
+            "«филистимляне»: название народа кончается на ־אָה в единственном числе и на "
+            "־אֵי во множественном.",
             (
                 ("I Samuel 17:49", "אַבְנָא"),
                 ("I Samuel 17:48", "פְּלִשְׁתָּאָה"),

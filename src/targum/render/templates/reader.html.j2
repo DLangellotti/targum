@@ -12,6 +12,7 @@
 <title>⁨{{ title }}⁩{% if english %} · {{ english }}{% endif %}{% if not standalone %} — {{ section.title }}{% endif %}</title>
 {% include '_icons.html.j2' %}
 {{ styles('tokens.css', 'shared.css', 'reader.css') }}{% if said %}{{ styles('said.css') }}{% endif %}
+{%- if daf %}{{ styles('vendor/daf-renderer/daf-renderer.css', 'daf.css') }}{% endif %}
 {%- if preread %}
 {{ styles('preread.css') }}
 {% endif %}
@@ -19,7 +20,7 @@
 {{ script('durable.js') }}
 {{ script('keep.js') }}
 </head>
-<body class="reader mode-parallel{% if post %} is-post{% endif %}{% if words %} has-list{% endif %}{% if mark_guessed %} mark-guessed{% endif %}{% if verse_by_verse %} verses{% endif %}">
+<body class="reader mode-parallel{% if daf %} daf{% endif %}{% if post %} is-post{% endif %}{% if words %} has-list{% endif %}{% if mark_guessed %} mark-guessed{% endif %}{% if verse_by_verse %} verses{% endif %}">
 <header class="bar">
   {#- One calm row (targum-internal#421, David, 2026-10-05): the mark, the title, how much
       of it you know, and on the far side Listen, Aa, print and ⋯. It had grown to about
@@ -301,6 +302,22 @@
           <option value="">{{ t("reader.bar.case-none", "none") }}</option>
           {%- if "D" in particles %}<option value="D" lang="arc" dir="rtl">ד־</option>{% endif %}
           {%- if "Yat" in particles %}<option value="Yat" lang="arc" dir="rtl">ית</option>{% endif %}
+        </select>
+      </label>
+      {% endif %}
+      {#- The moves lens: the Gemara's argument terms, one move at a time, the term lit and
+          not the clause after it (design.md §12, "Aramaic's lenses"). -#}
+      {% if moves %}
+      <label class="m-row aa-row lens-row" hidden>
+        <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><circle cx="7" cy="7" r="4.25"></circle><path d="M10.25 10.25 14 14"></path></svg></span>
+        <span class="m-label aa-label">{{ t("reader.page.show-a-move", "Show a move") }}</span>
+        <select class="m-end m-select" data-move-lens aria-label="{{ t("reader.page.show-a-move", "Show a move") }}" title="{{ t("reader.page.show-a-move-q", "Show a move (q)") }}">
+          <option value="">{{ t("reader.bar.case-none", "none") }}</option>
+          {%- if "source" in moves %}<option value="source">{{ t("reader.page.move-source", "source") }}</option>{% endif %}
+          {%- if "question" in moves %}<option value="question">{{ t("reader.page.move-question", "question") }}</option>{% endif %}
+          {%- if "objection" in moves %}<option value="objection">{{ t("reader.page.move-objection", "objection") }}</option>{% endif %}
+          {%- if "answer" in moves %}<option value="answer">{{ t("reader.page.move-answer", "answer") }}</option>{% endif %}
+          {%- if "verdict" in moves %}<option value="verdict">{{ t("reader.page.move-verdict", "verdict") }}</option>{% endif %}
         </select>
       </label>
       {% endif %}
@@ -1527,6 +1544,7 @@
     {% if suffixes %}<dt>e</dt><dd>{{ t("reader.page.pronoun-endings-lower", "pronoun endings") }}</dd>{% endif %}
     {% if states %}<dt>x</dt><dd>{{ t("reader.page.states-lower", "the states, in turn") }}</dd>{% endif %}
     {% if particles %}<dt>d</dt><dd>{{ t("reader.page.particles-lower", "the particles, in turn") }}</dd>{% endif %}
+    {% if moves %}<dt>q</dt><dd>{{ t("reader.page.moves-lower", "the argument's moves, in turn") }}</dd>{% endif %}
     {% if said %}<dt>n</dt><dd>{{ t("said.key", "the French as said") }}</dd>{% endif %}
     {% if has_nikkud %}<dt>n</dt><dd>{% if stress_marks %}{{ t("reader.page.key-stress-marks", "stress marks") }}{% else %}{{ t("reader.page.key-vowel-points", "vowel points") }}{% endif %}</dd>{% endif %}
     {% if has_taamim %}<dt>a</dt><dd>{{ t("reader.page.the-chanting-marks-with-the-vowels-on", "the chanting marks, with the vowels on") }}</dd>{% endif %}
@@ -1614,6 +1632,7 @@
 {{ script('offline.js') }}
 {{ script('playlist-menu.js') }}
 {{ script('reader-after.js') }}{% if said %}{{ script('said.js') }}{% endif %}
+{%- if daf %}{{ script('vendor/daf-renderer/daf-renderer.min.js') }}{{ script('daf.js') }}{% endif %}
 {%- if preread %}
 {{ script('preread.js') }}
 {% endif %}
