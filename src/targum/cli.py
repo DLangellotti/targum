@@ -2989,8 +2989,24 @@ def seed(
     # (2026-12-02, when the story passages took their stories' names). A folder holding a
     # source this run builds, under a name no row of that source is built into, is set
     # aside the same way.
+    #
+    # Moved to the name it is built under now where that is free, so a title changed is a
+    # rename and not a rebuild: on the box a rebuild is a minute a text, and whether there
+    # were a handful of these or hundreds could not be told from here. Set aside only
+    # where a copy already stands under the new name.
+    wanted = {
+        catalogue_module._key(entry.source): catalogue_module.own_folder(entry, crowded)
+        or f"{slug(entry.title)}-{entry.language}"
+        for entry in entries
+        if entry.title
+    }
     for folder in _stale_copies(shared, entries, crowded):
-        set_aside(folder, "the text is built under another name now")
+        now = wanted.get(catalogue_module._key(_built_source(folder) or ""))
+        if now and not (shared / now).exists():
+            folder.rename(shared / now)
+            console.print(f"[dim]moved {folder.name} to {now}: its title changed[/dim]")
+        else:
+            set_aside(folder, "the text is built under another name now")
     for entry in entries:
         scripture = is_biblical(entry.source)
         shared_lemmatizer: LemmatizerProtocol | None = None

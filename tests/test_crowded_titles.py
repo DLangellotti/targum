@@ -128,6 +128,24 @@ def test_seed_sets_a_copy_built_under_an_old_title_aside(tmp_path: Path, monkeyp
     assert json.loads((aside[0] / "document.json").read_text())["source"] == renamed.source
 
 
+def test_a_copy_under_an_old_title_is_moved_to_its_new_name(tmp_path: Path, monkeypatch) -> None:
+    """Where nothing stands under the new name, the old copy is renamed, not rebuilt."""
+    from targum import cli
+
+    renamed = row("bible-joseph-1", "יוסף ואחיו (בראשית לז, א-יא)", "sefaria:Genesis 37:1-11", "he")
+    monkeypatch.setattr(catalogue, "CATALOGUE", [renamed])
+    monkeypatch.setattr(catalogue, "everything", lambda: [renamed])
+    root = tmp_path / "targums"
+    old = root / "shared" / "בראשית-לז-א-יא-he"
+    _built(old, "sefaria:Genesis 37:1-11")
+    monkeypatch.setattr(cli, "seeds", lambda: ["bible-joseph-1"])
+    monkeypatch.setattr(cli, "Build", _NoBuild)
+    cli.seed(out=root, to="en", kind="")
+    new = root / "shared" / f"{slug(renamed.title)}-he"
+    assert not old.exists() and (new / "document.json").is_file()
+    assert not (tmp_path / "targums-aside").exists()
+
+
 class _NoBuild:
     """A build that stops before it starts, as a row this machine cannot build does."""
 
