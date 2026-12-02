@@ -6,6 +6,13 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Fixed
+- A Talmud passage that crosses a page is read as one passage. The printer turned the
+  page mid-sentence in Rabbi Akiva's story (`עד כמה | קא מדברת`) and in Kamtza and Bar
+  Kamtza, and each page turn was a heading and a new page of the reader. A passage cut
+  from the Gemara is headed once, and the segment the turn cut is joined to the one
+  before it on both sides alike; a Hebrew segment beside an Aramaic one stays apart. A
+  whole amud asked for keeps a heading each.
+
 - An Aramaic word with a pronoun on the end is looked up whole. The ending is drawn as
   its own slice for the suffix lens, and a tap on the stem opened the card on the stem
   alone (אדרה as אדר) and marked only it; either slice now opens the card on the whole
@@ -35,6 +42,14 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   credit. Rabbi Dan Be'eri's spoken reading stays and is what a portion plays.
 
 ### Changed
+- A story passage is called by its story, with the passage after it in parentheses
+  (David, 2026-12-02): "יוסף ואחיו (בראשית לז, א-יא)" where the row read "בראשית לז,
+  א-יא", "Joseph and his brothers (Genesis 37:1–11)" in English, and the same in
+  Russian. Every passage of the four Bible story sets, their Aramaic twins (which name
+  their targum in the parentheses), both Talmud story sets and both Daniel sets; each
+  script holds its stories' Hebrew names. The scripts' `--write` renames the rows.
+  `targum seed` sets aside a copy built under a row's old title, as it does a mixed
+  folder, so the shelf does not see two copies of one text.
 - The English beside a Jewish text is an Orthodox translation, or none (David,
   2026-12-01, targum-internal#774). The twenty books of the Prophets and Writings that
   read JPS 1917, and the Jonah stories with their Aramaic twins, read the Koren Jerusalem

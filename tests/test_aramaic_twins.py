@@ -111,6 +111,17 @@ def test_each_row_reads_the_hebrew_row_s_own_english() -> None:
         assert [t.name for t in entry.translations] == [t.name for t in hebrew.translations]
 
 
+def test_each_row_is_named_for_the_hebrew_row_s_story_and_cites_its_targum() -> None:
+    first = next(t for t in twins.ALL if t.of.ref == "Genesis 37:1-11")
+    assert first.title == "יוסף ואחיו (תרגום אונקלוס, בראשית לז, א-יא)"
+    assert first.english == "Joseph and his brothers (Genesis 37:1–11), in Aramaic"
+    for twin in twins.ALL:
+        assert twin.title == (
+            f"{twin.of.story_he} ({twins.TARGUM_OF[twin.of.book][4]}, {twin.of.citation})"
+        )
+        assert twin.title != twin.of.title, twin.id
+
+
 class _Doc:
     def __init__(self, source: str) -> None:
         self.source = source

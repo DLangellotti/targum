@@ -122,8 +122,25 @@ def test_a_row_is_cited_in_hebrew_numbers() -> None:
     assert stories.hebrew_number(15) == "טו" and stories.hebrew_number(16) == "טז"
     assert stories.hebrew_number(37) == "לז" and stories.hebrew_number(10) == "י"
     first = next(p for p in stories.ALL if p.ref == "Genesis 2:8-17")
-    assert first.title == "בראשית ב, ח-יז"
-    assert first.english == "The garden of Eden · Genesis 2:8–17"
+    assert first.citation == "בראשית ב, ח-יז"
+
+
+def test_a_row_is_named_for_its_story_and_cites_its_passage() -> None:
+    """David, 2026-12-02: the story's name, with the passage in parentheses."""
+    first = next(p for p in stories.ALL if p.ref == "Genesis 2:8-17")
+    assert first.title == "גן עדן (בראשית ב, ח-יז)"
+    assert first.english == "The garden of Eden (Genesis 2:8–17)"
+    assert first.russian_name == "Эдемский сад (Берешит 2:8–17)"
+    for passage in stories.ALL:
+        name, cited = re.fullmatch(r"(.+) \((.+)\)", passage.title).groups()  # type: ignore[union-attr]
+        assert name == stories.STORY_HE[passage.story], passage.id
+        assert re.fullmatch(r"[א-ת ]+", name), name
+        book, chapter, first_verse, last_verse = passage.place
+        assert cited == (
+            f"{stories.BOOKS[book][0]} {stories.hebrew_number(chapter)}, "
+            f"{stories.hebrew_number(first_verse)}-{stories.hebrew_number(last_verse)}"
+        ), passage.id
+        assert passage.english == f"{passage.story} ({book} {passage.span})"
 
 
 def test_each_word_a_line_names_is_in_its_verse() -> None:
