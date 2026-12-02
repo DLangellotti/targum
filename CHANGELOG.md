@@ -59,6 +59,12 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   table was never read.
 
 ### Fixed
+- The daf a reader builds for themselves carries Rashi, Tosafot and Steinsaltz. A build
+  from a reader's own press keeps a commentary only in the text's own language, and the
+  daf's commentaries are Hebrew beside its Aramaic, so a reader of English got the
+  Gemara alone, laid out as a page of lines rather than the daf.
+
+### Fixed
 - A Talmud passage that crosses a page is read as one passage. The printer turned the
   page mid-sentence in Rabbi Akiva's story (`עד כמה | קא מדברת`) and in Kamtza and Bar
   Kamtza, and each page turn was a heading and a new page of the reader. A passage cut
