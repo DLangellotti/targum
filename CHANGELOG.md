@@ -47,6 +47,18 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   haftarah or a daily page. Those readings are cut outside the library, so their sections
   were never counted; their verses are now read off their own pages, and every portion
   already finished shows its checks.
+- The oven of Akhnai starts at the Mishnah it argues over (Bava Metzia 59a:12), not
+  mid-story, and that line is read as Hebrew. Rabbi Yochanan's saying at Gittin 56a:5 is
+  read as Hebrew too.
+- A Tanakh word spelled with ש no longer takes the meaning of its shin or sin twin from
+  Klein: שָׁבַע is "to swear", not "to be sated", and שָׁבַר "to break". 42 hand fixes in
+  `klein_changes.tsv` cover common words whose first sense in Klein is not the one the
+  Tanakh uses.
+- The last Aramaic twin of David and Goliath says what the ־אָה and ־אֵי of a people's
+  name are, not that both are the ־א of "the". Three Bible stories no longer quote a word
+  with a dagesh in its first letter that it does not carry.
+- `targum english` takes a replaced English's alignment away with it, and
+  `scripts/orthodox_english.py` prints a row whose English it cannot name and goes on.
 
 ### Added
 - The Bible stories for beginners in Aramaic: the same 53 passages in the same four sets

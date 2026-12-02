@@ -13,6 +13,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+import pytest
+
 from targum.ingest.fetch import sefaria
 
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "orthodox_english.py"
@@ -105,6 +107,16 @@ def test_every_english_it_can_put_on_has_a_name_and_a_licence_the_shelf_serves()
         assert publisher and note and note_ru, version
     for book in sefaria.MISHNAH_ENGLISH.values():
         assert book in script.EDITIONS
+
+
+def test_an_english_it_cannot_name_is_printed_and_left_as_it_was(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(sefaria, "version_for", lambda _language, _ref: "An Unknown English")
+    rows = [_row("jonah", "sefaria:en:Jonah", JPS)]
+    out, changes = script.rewrite(rows)
+    assert out == rows and changes == []
+    assert "jonah: 'An Unknown English' is not in EDITIONS" in capsys.readouterr().out
 
 
 def test_a_touger_footnote_with_italics_inside_is_read_whole() -> None:
