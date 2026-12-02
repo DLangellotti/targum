@@ -24,6 +24,10 @@ from targum.models import (
 from targum.render import render
 from targum.renderings import words_key
 
+pytest.importorskip(
+    "playwright.sync_api", reason="Playwright is not installed: uv sync --extra browser"
+)
+
 WINDOW = {"width": 1280, "height": 900}
 
 GEMARA = [
