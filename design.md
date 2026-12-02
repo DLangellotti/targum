@@ -430,6 +430,78 @@ here: talking it fails the bar rather than passing it. Beta's criteria are not t
 Aramaic is a long way from them, and a reader's Beta is a decision for later. The badge
 does not move by this entry: `DECLARED` stays Experimental until the facts earn Alpha.
 
+### Aramaic is placed by its words alone — 2026-12-02
+
+On Aramaic's path to Alpha (2026-12-02). A text's level is placed by two measures, the
+share of words a reader looks up and the words per sentence, against the weekly's
+ceilings ("A badge is a promise, checked", 2026-10-12). Every Aramaic row on the shelf
+stood unmeasured, so the Aramaic shelf counted 0 at every level. Measured, the second
+half did not measure sentences. The shelf's Aramaic is printed without punctuation, so the
+splitter's sentence is a verse: Onkelos's narrative came out at 13 to 15 words a
+"sentence" and the Talmud's passages at 28 to 75. Against Easy's ceiling of 9.5, not one
+verse of Onkelos could be Easy, and the Torah a reader already knows by heart would start
+at B1.
+
+- **An Aramaic text is placed by its share alone**, against the same ceilings as every
+  language (Easy at 15, Simplified at 20), and A1 is Easy and short, as everywhere
+  (`levelmap.BY_SHARE`). The share is counted on Aramaic's own list (2026-10-25), and it
+  orders the sets the way the climb does: Onkelos's passages 4 to 21, the prayers 9 to
+  35, the Targum of Ruth and Jonah 13 to 26, the Talmud's stories 34 to 49, its baraitot
+  45 to 67.
+- **Too short to say is still too short.** A passage under a hundred words is not placed
+  Native, as in every language, so eleven short Talmud passages stay unmeasured.
+- **Nothing else moves.** The reader's own Aramaic level is still the climb of Targums,
+  with no CEFR letter ("Aramaic climbs from Onkelos to the daf", 2026-10-25), and a passage
+  is on none of its rungs: a rung is a whole body of Targum. What the levels feed is the
+  Library's level filter and the stage standard's shelf floors.
+- **What was measured is written by a command**, not by hand:
+  `scripts/measure_difficulty.py --language arc --write` gives each Aramaic row its share,
+  its verse length and, where it was filed without them, its running words.
+
+### The daf is laid out as Vilna printed it, with Steinsaltz beside each line — 2026-12-01
+
+David, 2026-12-01 (targum-internal#775), on the daf's design and its first build,
+Berakhot 2a–2b. Five calls, and what they amend.
+
+- **The Gemara on the daf is the William Davidson Edition's, under CC BY-NC.** It amends
+  "The daf is still public domain only" in "Gifts keep targum free" (above, the same
+  day). The Vilna OCR (#192) is not needed for it. Rashi and Tosafot stay the Vilna
+  Edition, public domain, and Rabbi Steinsaltz's Hebrew explanation is the same edition's,
+  CC BY-NC. One licence does travel over a daf, and it is the commons' own.
+- **Pointed by default, with the vowels switch to unpoint it.** It amends "The Gemara is
+  unpointed, as it was printed" in "The daf is the Gemara" (2026-10-25), written while
+  the only pointed Gemara was out of reach. The pointing is the edition's, never a
+  model's: nothing guesses a mark the edition lacks.
+- **The margins flow as printed.** On a desk each amud is laid out by daf-renderer
+  (vendored, MIT): the Gemara down the centre, Rashi in the inner margin and Tosafot in
+  the outer, wrapping as Vilna wraps them. It amends "each beside the passage it comments
+  on" in "The daf is the Gemara". What stood in for adjacency is a link: a tap in a
+  comment lights the Gemara words its catchword quotes, matched by rule (its opening
+  words up to the dash, against the longest run of the line's words they spell). On a
+  phone the Gemara is the spine, as before, and a line's comments open in a sheet.
+- **The commentaries are set smaller than the Gemara, as print sets them.** Hebrew below
+  Hebrew, never Hebrew below Latin: "never scale Hebrew down" (§5) is about the two
+  scripts' parity and holds.
+- **Steinsaltz stands beside the line asked about.** A line's number opens his Hebrew and
+  the edition's English for that line: a column at the end side on a desk, which the page
+  makes room for and is laid out again beside, and a sheet on a phone. Nothing else
+  opens it, and it names the line by its address (2a:6).
+- **The Gemara's meanings are Steinsaltz's own words.** His bold literal spans, paired
+  with the Hebrew's bold runs by rule where the two agree, and a hand table for the
+  commonest misses, each line a run of words inside one of his bold spans. No model
+  writes a meaning, nothing is bought, and nothing is taken from the cache: a Gemara
+  word with no meaning from these says so (`annotate.talmud_meanings`). Measured on
+  2a–2b, the Gemara's words with a meaning go from 23.1% (the hand table built from
+  Onkelos) to 47.9%.
+- **The Mishnah on the amud is Hebrew**, from its print head to the Gemara's גמ׳, and its
+  words open the Hebrew card and go to the Hebrew list, as "One page, two cards" asks.
+  So do Rashi's and Tosafot's: a commentary beside a text in another language files its
+  words in its own language's list, as Onkelos's do beside the Torah.
+- **The moves lens is built** ("Aramaic's lenses"), on the key `q` (`o` was already
+  Source only, so it never reached the lens), and the daf shows it on a second read as
+  every lens is shown. Its moves are `annotate.aramaic_moves`'s, the hard spot's, scored
+  against the William Davidson English (2026-12-02).
+
 ### Sources for Jewish texts are Orthodox Jewish, and the chanted Torah is withdrawn — 2026-12-01
 
 David, 2026-12-01: "We want only orthodox jewish sources." Whatever a reader of a Jewish

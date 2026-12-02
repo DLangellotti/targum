@@ -2741,6 +2741,13 @@ def abbreviation(form: str) -> Abbreviation | None:
     looked up whole, then with up to two of `ABBREVIATION_PREFIXES` taken off the front,
     so `וא״ר` and `כדאמ״ר` find their entries and no row spells the prefixes out.
     """
+    found = written_out(form)
+    return found[1] if found is not None else None
+
+
+def written_out(form: str) -> tuple[str, Abbreviation] | None:
+    """`abbreviation`, with the letters taken off the front to find it: `("ד", א״ר's
+    entry)` for `דא״ר`, so a card can write the prefix onto the full form."""
     text = re.sub(r"[֑-ׇ]", "", (form or "").translate(_GERSHAYIM)).replace("״״", "״")
     found = _ABBREVIATED.search(text.replace("׳׳", "״"))
     if found is None:
@@ -2751,7 +2758,7 @@ def abbreviation(form: str) -> Abbreviation | None:
             break
         held = TALMUD_ABBREVIATIONS.get(word[cut:])
         if held is not None:
-            return held
+            return word[:cut], held
     return None
 
 

@@ -12,7 +12,60 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   recording floors until a source exists, and ling-arc's read-through in place of David's.
   `stages.BARS` holds Aramaic to it; the badge does not move.
 
+### Added
+- Aramaic's lemmatiser has floors for the stage standard: its headwords against Open
+  Scriptures' lexemes over the Aramaic of Daniel and Ezra (`scripts/eval_aramaic_lemma.py`),
+  0.9346 precision and 0.4441 recall on 2026-12-02, floors 0.92 and 0.43. Aramaic's ladder
+  is its climb of Targums, so the stage check no longer says it has none.
+- Aramaic texts have levels. An Aramaic text is placed by the share of words a reader looks
+  up alone, since the shelf's Aramaic has no punctuation and its "sentence" is a verse
+  (design.md §12, "Aramaic is placed by its words alone"). `scripts/measure_difficulty.py
+  --language arc --write` writes the measure into the catalogue.
+- A word the Gemara writes short is written out on its card: א״ר gets "Written out:
+  אמר רבי · Rabbi [so-and-so] said" and "אמר רב · Rav said" beneath it, ר׳ gets רבי and רב,
+  and וא״ר the same with its ו put back on. Every full form the hand table holds is given,
+  commonest first, and none is chosen, since the sentence decides. From the table written
+  from Mielziner's key (1894), read off the page when it is built, so nothing is
+  annotated again; a word with no mark, or one the table does not hold, gets no row.
+  Aramaic's sixth hard spot (design.md §12, 2026-10-25), held to floors against 4,214
+  places where the William Davidson Edition writes out a short form the Vilna text keeps
+  (Berakhot, and Bava Metzia held out): 0.976 precision, 0.950 recall.
+- An Aramaic participle's card says it is the present, as Aramaic uses it: "a participle,
+  used as the present", under Present, so אָמַר reads "he says" and not, as a reader from
+  Hebrew takes it, a noun or "he said". Read off the pointing when the page is built, for
+  the peal's shapes (CָCֵC, CָCְCִין, CָCְCָא, CָCְCָן) and the derived stems' מְ־, מַ־ and מִתְ־,
+  with a pronoun fused onto its end named ("“I” joined to its end", יָדַעְנָא) and the
+  Talmud's קָא written onto it said. Aramaic's fourth hard spot (design.md §12,
+  2026-10-25), held to a floor against Open Scriptures' participle tags in Daniel and Ezra:
+  0.98 precision and 0.80 recall over every word. The fused pronoun and קָא have no
+  published gold, and are not yet measured.
+- The Gemara's argument terms say the move they make. On a page of the Talmud, a tap on
+  מיתיבי, תא שמע, מאי טעמא, תיובתא or any of some fifty terms from the hand table shows a
+  Move row on the card ("raises an objection", "brings a source", "asks a question",
+  "answers the difficulty", "closes the exchange"), naming a term of several words whole
+  (תא שמע · brings a source). A moves lens, on `q` and in the Aa panel from a second
+  read, lights one move at a time, the term and never the clause after it. Read off the
+  words when the page is built, so nothing is annotated again. A term whose move the word
+  alone does not say (אלא, מאי, קשיא) is left unmarked, as are seven the published
+  English renders as plain words too often (והא, כאן, לעולם, לימא, בעי, איני, שאני).
+  Aramaic's seventh hard spot (design.md §12, 2026-10-25), held to floors against the
+  William Davidson English's renderings over all of Berakhot: 0.956 precision and 0.869
+  recall, 0.957 and 0.894 on the half held out. The Russian lines are drafts for ling-ru.
+
 ### Fixed
+- An Aramaic word with a pronoun on the end is looked up whole. The ending is drawn as
+  its own slice for the suffix lens, and a tap on the stem opened the card on the stem
+  alone (אדרה as אדר) and marked only it; either slice now opens the card on the whole
+  word and marks both.
+- A Talmud passage that crosses a page is read as one passage. The printer turned the
+  page mid-sentence in Rabbi Akiva's story (`עד כמה | קא מדברת`) and in Kamtza and Bar
+  Kamtza, and each page turn was a heading and a new page of the reader. A passage cut
+  from the Gemara is headed once, and the segment the turn cut is joined to the one
+  before it on both sides alike; a Hebrew segment beside an Aramaic one stays apart. A
+  whole amud asked for keeps a heading each.
+- The difficulty measure refused every Aramaic row as scripture not read by the Hebrew hand
+  tagging, so all 121 stood unmeasured. A passage of a Targum or the Talmud is no longer
+  counted on the Onkelos rung of the Aramaic climb.
 - Two texts with one title no longer share a built copy. A catalogue row was built into
   a folder named after its title, so the five Taanit 23a passages ("תענית כג."), five of
   Bava Metzia 59b, and thirteen pairs of Russian scenes were each built into one folder,
@@ -29,6 +82,14 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   credit. Rabbi Dan Be'eri's spoken reading stays and is what a portion plays.
 
 ### Changed
+- A story passage is called by its story, with the passage after it in parentheses
+  (David, 2026-12-02): "יוסף ואחיו (בראשית לז, א-יא)" where the row read "בראשית לז,
+  א-יא", "Joseph and his brothers (Genesis 37:1–11)" in English, and the same in
+  Russian. Every passage of the four Bible story sets, their Aramaic twins (which name
+  their targum in the parentheses), both Talmud story sets and both Daniel sets; each
+  script holds its stories' Hebrew names. The scripts' `--write` renames the rows.
+  `targum seed` sets aside a copy built under a row's old title, as it does a mixed
+  folder, so the shelf does not see two copies of one text.
 - The English beside a Jewish text is an Orthodox translation, or none (David,
   2026-12-01, targum-internal#774). The twenty books of the Prophets and Writings that
   read JPS 1917, and the Jonah stories with their Aramaic twins, read the Koren Jerusalem
@@ -63,8 +124,29 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   haftarah or a daily page. Those readings are cut outside the library, so their sections
   were never counted; their verses are now read off their own pages, and every portion
   already finished shows its checks.
+- The oven of Akhnai starts at the Mishnah it argues over (Bava Metzia 59a:12), not
+  mid-story, and that line is read as Hebrew. Rabbi Yochanan's saying at Gittin 56a:5 is
+  read as Hebrew too.
+- A Tanakh word spelled with ש no longer takes the meaning of its shin or sin twin from
+  Klein: שָׁבַע is "to swear", not "to be sated", and שָׁבַר "to break". 42 hand fixes in
+  `klein_changes.tsv` cover common words whose first sense in Klein is not the one the
+  Tanakh uses.
+- The last Aramaic twin of David and Goliath says what the ־אָה and ־אֵי of a people's
+  name are, not that both are the ־א of "the". Three Bible stories no longer quote a word
+  with a dagesh in its first letter that it does not carry.
+- `targum english` takes a replaced English's alignment away with it, and
+  `scripts/orthodox_english.py` prints a row whose English it cannot name and goes on.
 
 ### Added
+- The daf, laid out as Vilna printed it: Berakhot 2a–2b in the reader, the William
+  Davidson Edition's pointed Gemara down the centre with Rashi and Tosafot in its margins
+  (daf-renderer, vendored, MIT), every word a card. A Gemara word goes to the Aramaic
+  list; a Mishnah, Rashi or Tosafot word to the Hebrew. A line's number opens Steinsaltz's
+  Hebrew and the English beside it, and a tap in a comment lights the words it quotes.
+  The Gemara's meanings are Steinsaltz's own bold spans and a hand table, never bought or
+  written by a model: 23.1% of 2a–2b's Gemara words had a meaning, now 47.9%. The moves
+  lens lights the argument's terms one move at a time (`o`). `scripts/file_daf.py`
+  files the row (targum-internal#775).
 - The Bible stories for beginners in Aramaic: the same 53 passages in the same four sets
   and order, each in the targum read beside its book, with the Hebrew row's English:
   Onkelos (Torat Emet, CC-BY-NC) for Genesis and Exodus, Targum Jonathan for I Samuel

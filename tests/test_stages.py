@@ -143,6 +143,29 @@ def test_a_claim_that_outruns_the_facts_is_refused_with_the_criterion_named() ->
     assert "no read-through of 10 texts on record" in french
 
 
+def test_aramaic_has_lemma_floors_that_hold_and_its_own_ladder() -> None:
+    """Aramaic's lemmatiser is measured against Open Scriptures' lexemes in Daniel and Ezra
+    (2026-12-02, `scripts/eval_aramaic_lemma.py`), with floors on precision and recall,
+    and its ladder is the climb of Targums (design.md §12, 2026-10-25), not a word ladder:
+    the reader is shown no CEFR letter, so `level.ladder_for` stays empty for it."""
+    from targum.level import ladder_for
+
+    named = stages._floors_for("arc", evals.floors(stages.FLOORS))
+    assert {(floor.system, floor.metric) for floor in named} == {
+        ("aramaic/2", "lemma_precision"),
+        ("aramaic/2", "lemma_recall"),
+    }
+    known = stages.facts("arc")
+    assert known.lemmatiser is True
+    assert known.ladder is True and ladder_for("arc") is None
+    short = stages.shortfall(known, Stage.alpha)
+    assert "no lemma floors named for it" not in short
+    assert "no ladder of levels" not in short
+    # Yiddish has neither, and still says so.
+    yiddish = stages.shortfall(stages.facts("yi"), Stage.alpha)
+    assert "no ladder of levels" in yiddish
+
+
 def _all_good(language: str = "ru") -> Facts:
     spots = HARD_SPOTS[language]
     return Facts(
