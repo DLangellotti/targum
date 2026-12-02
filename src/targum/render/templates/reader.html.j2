@@ -12,7 +12,7 @@
 <title>⁨{{ title }}⁩{% if english %} · {{ english }}{% endif %}{% if not standalone %} — {{ section.title }}{% endif %}</title>
 {% include '_icons.html.j2' %}
 {{ styles('tokens.css', 'shared.css', 'reader.css') }}{% if said %}{{ styles('said.css') }}{% endif %}
-{%- if daf %}{{ styles('vendor/daf-renderer/daf-renderer.css', 'daf.css') }}{% endif %}
+{%- if daf %}{{ styles('vendor/daf-renderer/daf-renderer.css', 'daf.css') }}{% elif daf_nav %}{{ styles('daf.css') }}{% endif %}
 {%- if preread %}
 {{ styles('preread.css') }}
 {% endif %}
@@ -635,6 +635,41 @@
   {#- Under a sheet on a phone, the page dims: a press on it puts the sheet away. -#}
   <div class="scrim m-scrim" aria-hidden="true"></div>
 </header>
+
+{#- The daf's way through the Bavli (David, 2026-12-02): an amud cut into the corpus is
+    read at /daf/<Tractate>/<amud>, and this strip under the bar goes anywhere in it, as
+    the weekly's sections strip goes anywhere in an issue. The amud either side, crossing
+    a tractate's end; a tractate and a daf and its side; and the Daf Yomi, worked out on
+    the reader's own clock by `daf.js`. In the text's direction, so in Hebrew the next
+    amud is to the left. Every address is targum's own: a plain form and plain links,
+    which a page with no script still follows. -#}
+{%- if daf_nav %}
+<nav class="parts daf-nav" id="daf-nav" aria-label="{{ t("reader.daf.nav", "Pages of the Talmud") }}">
+  <a class="daf-step daf-prev"{% if daf_nav.prev %} href="{{ daf_nav.prev.href }}" title="{{ daf_nav.prev.name }}"{% else %} aria-disabled="true"{% endif %} rel="prev" aria-label="{{ t("reader.daf.previous", "Previous amud") }}">
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
+  </a>
+  <form class="daf-go" id="daf-go" action="/daf" method="get">
+    <select class="daf-tractate" name="tractate" aria-label="{{ t("reader.daf.tractate", "Tractate") }}">
+      {%- for one in daf_nav.tractates %}
+      <option value="{{ one.slug }}" lang="he" dir="rtl" data-first="{{ one.first }}" data-last="{{ one.last }}"{% if one.slug == daf_nav.slug %} selected{% endif %}>{{ one.hebrew }}</option>
+      {%- endfor %}
+    </select>
+    <input class="daf-number" name="daf" type="text" inputmode="numeric" pattern="[0-9]*" size="3" maxlength="3" autocomplete="off" value="{{ daf_nav.daf }}" aria-label="{{ t("reader.daf.daf", "Daf") }}" dir="ltr">
+    <input type="hidden" name="side" value="{{ daf_nav.side }}">
+    <span class="seg daf-side" role="group" aria-label="{{ t("reader.daf.amud", "Amud") }}" dir="ltr">
+      <button type="button" data-side="a" aria-pressed="{{ 'true' if daf_nav.side == 'a' else 'false' }}">a</button>
+      <button type="button" data-side="b" aria-pressed="{{ 'true' if daf_nav.side == 'b' else 'false' }}">b</button>
+    </span>
+    <button type="submit" class="btn tonal small daf-open">{{ t("reader.daf.open", "Open") }}</button>
+  </form>
+  <a class="daf-step daf-next"{% if daf_nav.next %} href="{{ daf_nav.next.href }}" title="{{ daf_nav.next.name }}"{% else %} aria-disabled="true"{% endif %} rel="next" aria-label="{{ t("reader.daf.next", "Next amud") }}">
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+  </a>
+  <a class="btn small daf-yomi" id="daf-yomi" href="/daf/yomi">{{ t("reader.daf.yomi", "Daf Yomi") }}</a>
+  <span class="daf-said" id="daf-said" role="status" aria-live="polite"></span>
+</nav>
+<script type="application/json" id="daf-nav-data">{{ daf_nav|tojson }}</script>
+{%- endif %}
 
 {#- The sections, straight from the bar.
 
@@ -1511,6 +1546,7 @@
       whoever is reading. -#}
   <dl>
     {% if words %}<dt>&larr; &rarr;</dt><dd>{{ t("reader.page.forward-through-the-words-you-have-not", "on to the next word you haven't finished with, then the foot of the page, the next page and, after the last, the next chapter; back through every word in order") }}</dd>
+    {% if daf_nav %}<dt>Shift &larr; &rarr;</dt><dd>{{ t("reader.daf.keys-amud", "the amud before or after, across the tractates") }}</dd>{% endif %}
     <dt>k 4</dt><dd>{{ t("reader.page.known", "known") }}</dd>
     <dt>1 2 3</dt><dd>{{ t("reader.page.keys-steps", "new, learning, almost known") }}</dd>
     <dt>i</dt><dd>{{ t("reader.page.ignore-it-a-name-a-numeral-a", "ignore it — a name, a numeral, a word from another language") }}</dd>
@@ -1632,7 +1668,7 @@
 {{ script('offline.js') }}
 {{ script('playlist-menu.js') }}
 {{ script('reader-after.js') }}{% if said %}{{ script('said.js') }}{% endif %}
-{%- if daf %}{{ script('vendor/daf-renderer/daf-renderer.min.js') }}{{ script('daf.js') }}{% endif %}
+{%- if daf %}{{ script('vendor/daf-renderer/daf-renderer.min.js') }}{{ script('daf.js') }}{% elif daf_nav %}{{ script('daf.js') }}{% endif %}
 {%- if preread %}
 {{ script('preread.js') }}
 {% endif %}

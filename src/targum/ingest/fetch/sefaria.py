@@ -55,6 +55,10 @@ from __future__ import annotations
 
 import json
 import re
+import threading
+from collections import OrderedDict
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import quote
@@ -617,17 +621,17 @@ def talmud_commentary_of(ref: str) -> tuple[str, str] | None:
     return (match.group("who"), tractate) if tractate is not None else None
 
 
-#: The print heads the William Davidson Edition sets large at the start of a segment:
-#: `<big><strong>גְּמָ׳</strong></big>` opens the Gemara, and any other word set so opens
-#: a Mishnah (מתני׳, or the tractate's first word on its first amud).
-_PRINT_HEAD = re.compile(r"^\s*<big>\s*<strong>(?P<head>.*?)</strong>\s*</big>")
-_POINTS_ONLY = re.compile(r"[\u0591-\u05c7]")
-
-
 def print_head(segment: str) -> str:
-    """The word a segment opens with in large print, unpointed: "גמ׳", "מתני׳", or ""."""
-    found = _PRINT_HEAD.match(segment or "")
-    return _POINTS_ONLY.sub("", plain(found.group("head"))).strip() if found else ""
+    """The word a segment opens with in large print, unpointed: "גמ׳", "מתני׳", or "".
+
+    The William Davidson Edition sets `<big><strong>גְּמָ׳</strong></big>` to open the
+    Gemara and any other word so to open a Mishnah (מתני׳, or a chapter's first word),
+    and nests the two tags the other way round about two times in five: read either way
+    since 2026-12-02 (`talmud.hebrew.print_head`), when a Gemara head set
+    `<strong><big>` had left the Gemara after it read as the Mishnah's Hebrew."""
+    from ...talmud.hebrew import print_head as head
+
+    return head(segment)
 
 
 _DIBBUR = re.compile(r"^(?P<head>[^<–]+?)\s+–\s+")
@@ -1053,12 +1057,59 @@ def asked_as(ref: str, language: str) -> str:
     return f"Onkelos {ref}" if language == ARAMAIC and book_of(ref) in ONKELOS else ref
 
 
+#: What Sefaria answered, by address, while a run that asks for the same text more than
+#: once holds it (`holding`): the corpus builder reads an amud's Gemara, English and
+#: Steinsaltz for the document and again for its meanings, and fetches the next amud
+#: while this one is read. None outside such a run, when every ask is a fetch.
+_held: OrderedDict[str, str] | None = None
+_held_lock = threading.Lock()
+_fetching: dict[str, threading.Lock] = {}
+
+
+@contextmanager
+def holding() -> Iterator[None]:
+    """Keep the last answers (`_get`) for the length of the block, and drop them after."""
+    global _held
+    with _held_lock:
+        _held = OrderedDict()
+    try:
+        yield
+    finally:
+        with _held_lock:
+            _held = None
+            _fetching.clear()
+
+
+def _get(url: str, size: int = 96) -> str:
+    """`get`, answered from what is held where a run holds it. One fetch an address: a
+    second asker waits for the first rather than knocking again."""
+    if _held is None:
+        return get(url)
+    with _held_lock:
+        if _held is not None and url in _held:
+            _held.move_to_end(url)
+            return _held[url]
+        gate = _fetching.setdefault(url, threading.Lock())
+    with gate:
+        with _held_lock:
+            if _held is not None and url in _held:
+                return _held[url]
+        text = get(url)
+        with _held_lock:
+            if _held is not None:
+                _held[url] = text
+                while len(_held) > size:
+                    _held.popitem(last=False)
+            _fetching.pop(url, None)
+        return text
+
+
 def _payload(ref: str, language: str) -> dict[str, Any]:
     version = version_for(language, ref)
     ref = asked_as(ref, language)
     url = API.format(ref=quote(ref), version=quote(f"{_TAG[language]}|{version}", safe="|"))
     try:
-        body = json.loads(get(url))
+        body = json.loads(_get(url))
     except json.JSONDecodeError as error:
         raise TargumError(
             f"Sefaria sent something that is not JSON for {ref}.", str(error)
@@ -1188,6 +1239,35 @@ def first_verse(payload: dict[str, Any]) -> int:
     return 1
 
 
+def _hebrew_segments(
+    amudim: list[list[Any]], tractate: str, first_amud: str, opening: int
+) -> dict[str, bool]:
+    """Whether each segment of the Gemara asked for is Hebrew, by its address.
+
+    An amud the hand table has (`HEBREW_IN_TALMUD`) is read as it always was: the table's
+    segments, and the Mishnah from its print head to the Gemara's. Every other amud is
+    read by rule (`talmud.hebrew.tag`). A Mishnah that turns the page is carried over from
+    the amud before where both are asked for, and from `OPENS_IN_MISHNAH` where the amud
+    is asked for alone (the corpus builder fills it).
+    """
+    from ...talmud import hebrew
+
+    found: dict[str, bool] = {}
+    amud = first_amud
+    carried = f"{tractate} {amud}" in hebrew.OPENS_IN_MISHNAH
+    for offset, verses in enumerate(amudim):
+        said = [said_in(verse) for verse in verses]
+        page = f"{tractate} {amud}"
+        hand = HEBREW_IN_TALMUD.get(page)
+        rules = () if hand is not None else hebrew.RULES
+        tagged = hebrew.tag(said, in_mishnah=carried, rules=rules)
+        for count, one in enumerate(tagged, start=opening if offset == 0 else 1):
+            found[f"{page}:{count}"] = one.hebrew or (hand is not None and count in hand)
+        carried = hebrew.ends_in_mishnah(said, in_mishnah=carried)
+        amud = amud_after(amud)
+    return found
+
+
 def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> Document:
     """A Document of verse blocks under chapter headings.
 
@@ -1237,8 +1317,6 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
     paragraphs: list[Paragraph] = []
     # A commentary by its name, with or without a chapter after the book.
     commentary = bool(_A_COMMENTARY.match(ref.strip()))
-    # Whether the segment being read is the amud's Mishnah (`print_head`).
-    in_mishnah = False
     # What each verse's markup set apart, by its place in the list, found in the verse
     # once the document is built (`place`).
     sets_apart: dict[int, Marked] = {}
@@ -1252,6 +1330,12 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
     # A passage cut from the Gemara by segment, as against a whole amud: see the page turn
     # below.
     cut = tractate is not None and ":" in ref
+    # Which segments of the Gemara are Hebrew, by address (`talmud.hebrew`): the hand
+    # table where it has the amud, with the Mishnah's print heads beside it as before; the
+    # rule everywhere else, the Mishnah and a baraita where its Hebrew is sure.
+    hebrew_at: dict[str, bool] = {}
+    if language == ARAMAIC and tractate is not None and beside_the_daf is None:
+        hebrew_at = _hebrew_segments(chapters(payload), tractate, amud, opening)
     for offset, verses in enumerate(chapters(payload)):
         number = start + offset
         label = hebrew_numeral(number) if language in _HEBREW_SCRIPT else str(number)
@@ -1294,14 +1378,8 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
             ):
                 before = len(paragraphs) - 1
 
-                def hebrew(address: str) -> bool:
-                    page, _, number = address.rpartition(":")
-                    return number.isdigit() and int(number) in HEBREW_IN_TALMUD.get(
-                        page, frozenset()
-                    )
-
-                hebrew_before = hebrew(refs.get(before, ""))
-                hebrew_here = hebrew(f"{tractate} {amud}:{count}")
+                hebrew_before = hebrew_at.get(refs.get(before, ""), False)
+                hebrew_here = hebrew_at.get(f"{tractate} {amud}:{count}", False)
                 if hebrew_before == hebrew_here:
                     kind, level, text = paragraphs[before]
                     paragraphs[before] = (kind, level, f"{text} {clean}".strip())
@@ -1324,23 +1402,12 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
             )
             if language == ARAMAIC and count in hebrew_lines:
                 languages[len(paragraphs)] = DEFAULT_LANGUAGE
-            if (
-                language == ARAMAIC
-                and tractate is not None
-                and count in HEBREW_IN_TALMUD.get(f"{tractate} {amud}", frozenset())
-            ):
+            # The Mishnah on the amud is Hebrew, from its print head to the Gemara's, and so
+            # is a baraita where the rule is sure: its words open the Hebrew card and go to
+            # the Hebrew list (design.md §12, "The daf is the Gemara", 2026-10-25;
+            # targum-internal#775; `talmud.hebrew`).
+            if hebrew_at.get(f"{tractate} {amud}:{count}"):
                 languages[len(paragraphs)] = DEFAULT_LANGUAGE
-            # The Mishnah on the amud is Hebrew, from its print head to the Gemara's:
-            # its words open the Hebrew card and go to the Hebrew list (design.md §12,
-            # "The daf is the Gemara", 2026-10-25; targum-internal#775).
-            if language == ARAMAIC and tractate is not None and beside_the_daf is None:
-                head = print_head(str(verse))
-                if head and head.replace("׳", "") == "גמ":
-                    in_mishnah = False
-                elif head:
-                    in_mishnah = True
-                if in_mishnah:
-                    languages[len(paragraphs)] = DEFAULT_LANGUAGE
             if language == DEFAULT_LANGUAGE:
                 found = language_of(named_in_english, number, count)
                 if found is not None:
@@ -1365,7 +1432,15 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
         # Its own reading for a cut passage, so a copy built before the page turns were
         # joined is read again rather than kept as if somebody had edited it; every other
         # Sefaria text keeps the reading it was built with.
-        ingester=f"{SefariaFetcher.name}+pages" if cut else SefariaFetcher.name,
+        # And the Gemara its own since the Hebrew in it is read by rule (2026-12-02), so a
+        # copy built before is read again; nothing in the text changed.
+        ingester=(
+            f"{SefariaFetcher.name}+pages+hebrew"
+            if cut
+            else f"{SefariaFetcher.name}+hebrew"
+            if hebrew_at
+            else SefariaFetcher.name
+        ),
         language=language,
         title=title,
     )

@@ -661,6 +661,76 @@ def check_parasha(out: Path) -> Check:
     )
 
 
+def talmud_root(out: Path) -> Path:
+    """Where the Bavli's corpus is, asked as the server asks (`talmud.build.root`), and
+    beside the shelf where nothing names it, as `parasha_root` falls back."""
+    named = os.environ.get("TARGUM_TALMUD_DIR", "").strip()
+    return Path(named).expanduser() if named else out / "talmud"
+
+
+def check_talmud(out: Path) -> Check:
+    """How much of the Bavli the corpus holds, and whether it was all cut alike.
+
+    The corpus is cut on the laptop and shipped (`deploy/ship-talmud.sh`), and keeps its
+    artifacts beside each reader on the laptop only: so, as the parasha's, it is moved by
+    a re-cut (`targum talmud build --again`) and a ship, never by `rebuild`. A warning,
+    never a failure: an amud cut by an older annotator is still a page.
+    """
+    import json
+
+    from .talmud import build as talmud
+    from .talmud.shas import amud_index
+
+    corpus = talmud_root(out)
+    index_file = corpus / "index.json"
+    if not index_file.is_file():
+        return Check("talmud", True, f"no Talmud corpus at {corpus}", fatal=False)
+    try:
+        index = json.loads(index_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return Check("talmud", False, f"the index at {index_file} cannot be read", fatal=False)
+    listed = index.get("amudim") or []
+    total = sum(
+        amud_index(str(one["last"])) - amud_index(str(one["first"])) + 1
+        for one in index.get("tractates") or []
+    )
+    missing = [
+        one
+        for one in listed
+        if not (
+            corpus / str(one.get("slug")) / str(one.get("amud")) / "reader" / "index.html"
+        ).is_file()
+    ]
+    if missing:
+        return Check(
+            "talmud",
+            False,
+            f"{len(missing)} of {len(listed)} amudim the index lists have no reader beside it",
+            "Ship the corpus again with deploy/ship-talmud.sh, which sends the index last.",
+            fatal=False,
+        )
+    recut = "targum talmud build --again on the laptop, then deploy/ship-talmud.sh."
+    if index.get("version") != talmud.VERSION:
+        return Check(
+            "talmud",
+            False,
+            f"the corpus was cut at version {index.get('version')}, and this code cuts "
+            f"{talmud.VERSION}",
+            recut,
+            fatal=False,
+        )
+    annotators = {str(one.get("annotator") or "") for one in listed}
+    if len(annotators) > 1:
+        return Check(
+            "talmud",
+            False,
+            f"{len(listed)} of {total} amudim, cut by {len(annotators)} different annotators",
+            recut,
+            fatal=False,
+        )
+    return Check("talmud", True, f"{len(listed)} of {total} amudim of the Bavli", fatal=False)
+
+
 def check_daily(out: Path) -> Check:
     """How many days of the daily window are behind the books they were cut from.
 
@@ -951,6 +1021,7 @@ def preflight(store: Path, out: Path, port: int = 8420, connect: bool = True) ->
     checks.append(check_shelf(out))
     checks.append(check_stale_readers(out))
     checks.append(check_parasha(out))
+    checks.append(check_talmud(out))
     checks.append(check_daily(out))
     checks.append(check_backups_leave())
     checks.append(check_alerts())

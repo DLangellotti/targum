@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import Future
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -314,6 +314,10 @@ class Build:
         # Whether an Instagram post of pictures has its pictures read too. Off, the post
         # is its caption, which costs nothing to read — the hosted card's default.
         pictures: bool = False,
+        # The daf's way through the Bavli, for an amud cut into the corpus
+        # (`talmud.build`): where it stands, its neighbours and the tractates. Rides into
+        # `render` untouched, like `siblings`.
+        daf_nav: Mapping[str, Any] | None = None,
         notify: Notify | None = None,
     ) -> None:
         self.source = source
@@ -357,6 +361,7 @@ class Build:
         self._aligner = aligner
         # Glosses need the same lemmas difficulty does, so asking for one implies the other.
         self.siblings = siblings
+        self.daf_nav = daf_nav
         self.whole = whole
         self.difficulty = difficulty or gloss
         self.gloss = gloss
@@ -2899,6 +2904,7 @@ class Build:
                 folder=self.resolved_out,
                 moves=self.moves,
                 commentary_words=commentary_words,
+                daf_nav=self.daf_nav,
             )
 
         # Anything a source keeps beside the reader for the page to draw, before the
