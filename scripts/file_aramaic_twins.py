@@ -162,7 +162,9 @@ class Twin:
 
     @property
     def title(self) -> str:
-        return f"{TARGUM_OF[self.of.book][4]} · {self.of.title}"
+        """The Hebrew row's story, and the targum and passage after it:
+        `יוסף ואחיו (תרגום אונקלוס, בראשית לז, א-יא)`."""
+        return f"{self.of.story_he} ({TARGUM_OF[self.of.book][4]}, {self.of.citation})"
 
     @property
     def english(self) -> str:

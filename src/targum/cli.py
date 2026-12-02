@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -2956,24 +2957,25 @@ def seed(
             )
         )
     crowded = catalogue_module.crowded_titles()
+
+    def set_aside(folder: Path, why: str) -> None:
+        # Beside the root, not in it: everything under the root is a home or a text to
+        # somebody (`serve` moves a stray folder into a home; `rebuild` reads it).
+        aside = (
+            root.parent / f"{root.name}-aside" / f"{folder.name}-{time.strftime('%Y%m%dT%H%M%S')}"
+        )
+        aside.parent.mkdir(parents=True, exist_ok=True)
+        folder.rename(aside)
+        console.print(f"[dim]set aside {folder.name}: {why}[/dim]")
+
     # The folder several texts were once built into under one title holds whichever was
     # built last, and some of another (2026-12-02): it is set aside, never deleted, and
     # each of those texts is built again into its own (`catalogue.own_folder`).
     for name, language in sorted(crowded):
         mixed = shared / f"{name}-{language}"
         if mixed.is_dir():
-            # Beside the root, not in it: everything under the root is a home or a text
-            # to somebody (`serve` moves a stray folder into a home; `rebuild` reads it).
-            aside = (
-                root.parent
-                / f"{root.name}-aside"
-                / f"{mixed.name}-{time.strftime('%Y%m%dT%H%M%S')}"
-            )
-            aside.parent.mkdir(parents=True, exist_ok=True)
-            mixed.rename(aside)
-            console.print(
-                f"[dim]set aside {mixed.name}: more than one text was built into it[/dim]"
-            )
+            set_aside(mixed, "more than one text was built into it")
+    entries: list[catalogue_module.Entry] = []
     for entry_id in seeds():
         entry = next((e for e in catalogue_module.CATALOGUE if e.id == entry_id), None)
         if entry is None:
@@ -2981,6 +2983,15 @@ def seed(
             continue
         if kind and entry.kind.value != kind:
             continue
+        entries.append(entry)
+    # A row whose title changed is built into a new folder, and the copy built under the
+    # old title stays beside it; the shelf finds a copy by its source, so it would see two
+    # (2026-12-02, when the story passages took their stories' names). A folder holding a
+    # source this run builds, under a name no row of that source is built into, is set
+    # aside the same way.
+    for folder in _stale_copies(shared, entries, crowded):
+        set_aside(folder, "the text is built under another name now")
+    for entry in entries:
         scripture = is_biblical(entry.source)
         shared_lemmatizer: LemmatizerProtocol | None = None
         # A language the model reads is left to the build, which reads it the way every
@@ -3038,6 +3049,56 @@ def seed(
     for title, why in unbuilt:
         console.print(f"[dim]  unbuilt: {title} — {why}[/dim]")
     console.print("[dim]Done.[/dim]")
+
+
+_SOURCE_FIELD = re.compile(rb'"source"\s*:\s*("(?:[^"\\]|\\.)*")')
+
+
+def _built_source(folder: Path) -> str | None:
+    """The source a built copy says it is of, or `None` where it says nothing readable.
+
+    `document.json` writes its source in the first lines and a whole book after it, so
+    the head is read first and the rest only where the head does not say."""
+    path = folder / "document.json"
+    try:
+        with path.open("rb") as file:
+            head = file.read(4096)
+        found = _SOURCE_FIELD.search(head)
+        source = (
+            json.loads(found[1])
+            if found
+            else json.loads(path.read_text(encoding="utf-8"))["source"]
+        )
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return source if isinstance(source, str) else None
+
+
+def _stale_copies(
+    shared: Path, entries: list[Any], crowded: frozenset[tuple[str, str]]
+) -> list[Path]:
+    """Folders directly under `shared` holding the source of one of `entries` under a name
+    no row of that source is built into (`catalogue.own_folder`, or the title's slug)."""
+    from . import catalogue as catalogue_module
+
+    expected: dict[str, set[str]] = {}
+    for entry in catalogue_module.everything():
+        if entry.title:
+            name = catalogue_module.own_folder(entry, crowded) or (
+                f"{slug(entry.title)}-{entry.language}"
+            )
+            expected.setdefault(catalogue_module._key(entry.source), set()).add(name)
+    building = {catalogue_module._key(entry.source) for entry in entries}
+    stale: list[Path] = []
+    for folder in sorted(shared.iterdir()) if shared.is_dir() else []:
+        if not folder.is_dir():
+            continue
+        source = _built_source(folder)
+        if source is None or (key := catalogue_module._key(source)) not in building:
+            continue
+        if folder.name not in expected.get(key, set()):
+            stale.append(folder)
+    return stale
 
 
 def translation_source(given: str) -> Path | str:

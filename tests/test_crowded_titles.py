@@ -7,10 +7,13 @@ opened one passage's Aramaic beside another's English.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from targum import catalogue
 from targum.catalogue import Entry, crowded_titles, own_folder
+from targum.errors import TargumError
+from targum.ids import slug
 
 
 def row(id_: str, title: str, source: str, language: str = "arc") -> Entry:
@@ -80,3 +83,69 @@ def test_seed_sets_the_mixed_folder_aside(tmp_path: Path, monkeypatch) -> None:
     assert not mixed.exists()
     aside = list((tmp_path / "targums-aside").iterdir())
     assert len(aside) == 1 and (aside[0] / "document.json").is_file()
+
+
+def _built(folder: Path, source: str) -> None:
+    folder.mkdir(parents=True)
+    (folder / "document.json").write_text(
+        json.dumps({"schema_version": 4, "source": source, "title": "x"}), encoding="utf-8"
+    )
+
+
+def test_seed_sets_a_copy_built_under_an_old_title_aside(tmp_path: Path, monkeypatch) -> None:
+    """A row renamed is built into a new folder; the copy under its old title would be a
+    second copy of one source on the shelf (2026-12-02, the story passages' names)."""
+    from targum import cli
+
+    renamed = row("bible-joseph-1", "יוסף ואחיו (בראשית לז, א-יא)", "sefaria:Genesis 37:1-11", "he")
+    other = row("bible-joseph-2", "יוסף ואחיו (בראשית לז, יב-כד)", "sefaria:Genesis 37:12-24", "he")
+    monkeypatch.setattr(catalogue, "CATALOGUE", [renamed, other])
+    monkeypatch.setattr(catalogue, "everything", lambda: [renamed, other])
+    root = tmp_path / "targums"
+    shared = root / "shared"
+    old = shared / "בראשית-לז-א-יא-he"
+    _built(old, "sefaria:Genesis 37:1-11")
+    # Its new folder, a source seed does not build, a stray folder and a broken copy stay.
+    new = shared / f"{slug(renamed.title)}-he"
+    _built(new, "sefaria:Genesis 37:1-11")
+    unseeded = shared / "בראשית-לז-יב-כד-he"
+    _built(unseeded, "sefaria:Genesis 37:12-24")
+    (shared / "no-document").mkdir()
+    broken = shared / "broken"
+    broken.mkdir()
+    (broken / "document.json").write_text("{not json")
+    (shared / "a-file.json").write_text("{}")
+
+    assert cli._stale_copies(shared, [renamed], crowded_titles([renamed, other])) == [old]
+
+    monkeypatch.setattr(cli, "seeds", lambda: ["bible-joseph-1"])
+    monkeypatch.setattr(cli, "Build", _NoBuild)
+    cli.seed(out=root, to="en", kind="")
+    assert not old.exists()
+    assert new.is_dir() and unseeded.is_dir() and broken.is_dir()
+    aside = list((tmp_path / "targums-aside").iterdir())
+    assert len(aside) == 1 and aside[0].name.startswith(old.name)
+    assert json.loads((aside[0] / "document.json").read_text())["source"] == renamed.source
+
+
+class _NoBuild:
+    """A build that stops before it starts, as a row this machine cannot build does."""
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        pass
+
+    def run(self) -> None:
+        raise TargumError("not here", "")
+
+
+def test_a_built_source_is_read_off_the_head_or_the_whole_file(tmp_path: Path) -> None:
+    from targum import cli
+
+    head = tmp_path / "head"
+    _built(head, 'sefaria:Genesis 37:1-11 "quoted"')
+    assert cli._built_source(head) == 'sefaria:Genesis 37:1-11 "quoted"'
+    late = tmp_path / "late"
+    late.mkdir()
+    (late / "document.json").write_text(json.dumps({"blocks": ["x" * 5000], "source": "s:1"}))
+    assert cli._built_source(late) == "s:1"
+    assert cli._built_source(tmp_path / "missing") is None
