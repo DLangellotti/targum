@@ -9,7 +9,10 @@ body.daf .pair.verse > .tr,
 body.daf .pair.verse > .beside { display: none; }
 body.daf .pair.verse > .verse-number,
 body.daf .pair.verse .verse-number {
-  position: static;
+  /* Relative, and not moved by it: the number holds its own reach (below), which was
+     laid out against the whole line once the number stopped standing in the gutter. */
+  position: relative;
+  inset: auto;
   width: auto;
   display: inline;
   font-family: var(--chrome);
@@ -20,6 +23,20 @@ body.daf .pair.verse .verse-number {
   text-decoration: none;
 }
 body.daf .pair.verse > .verse-number:hover { color: var(--accent); }
+/* A thumb's reach for the number (reader.css gives the reader's 44px, out to the window's
+   edge) that never lies over the line's words. On a phone the number has a row of its
+   own over them: the reach is that row and the gutter beside it, and grows upward into
+   the space between lines rather than down over the first words. Inside the renderer's
+   columns the number stands in the run of the text, with words either side, so its
+   reach is its own box. */
+@media (max-width: 60rem) and (hover: none) and (pointer: coarse) {
+  body.daf .pair.verse .verse-number::after {
+    inset-inline: calc(-0.2rem - 1rem) 0;
+    inset-block: auto -0.25rem;
+    block-size: 44px;
+  }
+  body.daf .daf-page .pair.verse .verse-number::after { inset: 0; block-size: auto; }
+}
 /* The line being explained wears the raised band, as the line being said does (§8). */
 body.daf .pair.daf-lit { background: var(--paper-raised); border-radius: 4px; }
 /* The words a comment's catchword quotes: the same band, on the words alone. */

@@ -423,10 +423,13 @@ def test_a_word_s_card_stands_over_steinsaltz(
     else:
         word = tab.locator(".daf-page .pair.verse .w").first
     if phone and where == "gemara":
-        # Pressed as a click, not a tap: what is asked here is where the card is drawn,
-        # and on a phone the line number's reach lies over its line's first row.
-        word.dispatch_event("click")
-    elif phone:
+        # The line's number has a thumb's reach of its own, and it once lay over the
+        # line's first row of words, so a tap on the first word opened Steinsaltz.
+        hit = """(word) => { const r = word.getBoundingClientRect();
+          const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !!at && word.contains(at); }"""
+        assert word.evaluate(hit), "the line's number lies over its first word"
+    if phone:
         word.tap()
     else:
         word.click()

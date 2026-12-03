@@ -65,6 +65,9 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 - With Steinsaltz open on the daf, a word's card opens over his column and sheet rather
   than under it, where only its edge, "ignore" and Ask showed past the panel. Desk and
   phone; `targum talmud relay` carries it to the amudim already built.
+- On a phone, a daf line's first words answer a tap again. The line number's thumb reach
+  lay over its line's first row, so a tap on a word there opened Steinsaltz; it now
+  stands on the number's own row and the gutter beside it.
 - A Mishnah's or the Gemara's print head set `<strong><big>` rather than
   `<big><strong>`, or `מַתְנִי׳` in plain text, is read as a head. The Gemara after such
   a Mishnah had read as the Mishnah's Hebrew, and such a Mishnah as Aramaic.
