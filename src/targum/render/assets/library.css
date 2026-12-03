@@ -1889,12 +1889,15 @@ body.is-seeing .page-head { display: none; }
 .see-list > .empty { margin: 0; padding: 1.25rem; }
 
 /* Narrower than a desk, a shelf is one row that scrolls sideways and shows the edge of
-   the next book, so all five are a swipe away rather than hidden (Direction A). */
-@media (max-width: 64rem) {
+   the next book, so all five are a swipe away rather than hidden (Direction A). Below
+   1024px, not at it: at 1024 the desk's grid still fits beside the talk pill's room. */
+@media (max-width: 63.9375rem) {
   .band-cards {
     display: flex;
     gap: 1rem;
-    margin-inline: -1rem;
+    /* To the window's edge, except where the talk pill keeps its room (chrome.css,
+       `--talk-clear`): bled into that, the books scrolled under the pill. */
+    margin-inline: -1rem min(-1rem + var(--talk-clear, 0px), 0px);
     padding: 0.25rem 1rem 1.25rem;
     overflow-x: auto;
     overscroll-behavior-inline: contain;
