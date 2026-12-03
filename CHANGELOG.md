@@ -6,6 +6,22 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Added
+- Aramaic's chat explains and quotes. A conversation about an Aramaic text is told to
+  explain in your language and to write Aramaic only as quotation, and a check holds it
+  to that: every run in Hebrew letters in a reply is compared, points off, with the text
+  you have open, what you and targum's tools put in the conversation, and the shelf's
+  published Aramaic and Torah portions. Two words or more must stand there in that order,
+  one word must stand there at all, and a run that does not is taken out and shown as
+  "[…]" before you see it, then logged. Hebrew is held to the same check, since nothing
+  tells a Hebrew run from an Aramaic one reliably. No model is asked. Its eval runs on 22
+  recorded replies, every invented run out and every quotation kept, with floors of 1.0
+  (`quotes/arc-quotes`, `scripts/eval_aramaic_quotes.py`; `--live` prices a run of the
+  model and waits for David). Aramaic is in `stages.QUOTES_ONLY` (design.md §12, 2026-12-02).
+- An Aramaic text says it has no recording. Where Listen stands, and under Listening in the
+  menu, an Aramaic text with no recording says "No recording of this text yet." No voice
+  reads Aramaic and none is offered. Aramaic is in `stages.UNVOICED`. The Russian line is
+  a draft for ling-ru.
+
 - A finished aliyah shows. Signed in, a portion's contents (and a day's) checks each aliyah
   you have finished, Read in leaf as a library text's contents does; signed out, and in a
   save for offline, the page is as built. On the Tanakh map a chapter with some verses

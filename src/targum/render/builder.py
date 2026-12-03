@@ -6556,6 +6556,14 @@ def read_in_aramaic(entry: Any) -> str:
     return f"/torah/{book}?lead=arc" if corpus.readable() else ""
 
 
+def _unvoiced(language: str) -> str:
+    """The key of the line that tells a reader a text has no recording, for a language in
+    `stages.UNVOICED`, or "" for any other."""
+    from ..stages import UNVOICED
+
+    return UNVOICED.get((language or "").split("-")[0].lower(), "")
+
+
 #: What a row on the shelf carries in a file of its own rather than in its language's
 #: rows, so the first card does not wait for it (#484): its blurbs, which are a file per
 #: page language, and what a Build press sends.
@@ -8494,6 +8502,10 @@ def render(
             # whether there are spans. Prose has the first and not the second.
             spoken_audio=bool(spoken.audio),
             voice_offer=voice_offer,
+            # A language no voice reads and no licensed recording of is on the shelf
+            # (`stages.UNVOICED`, design.md §12, 2026-12-02): the line that says so, where
+            # Listen would be. Never beside a recording or a film, which are the voice.
+            unvoiced=_unvoiced(document.language) if not (spoken.audio or spoken_video) else "",
             spoken_video=spoken_video,
             # The cut's shape, so the frame is right before the film has loaded.
             spoken_frame=spoken.frame if spoken_video else [],
