@@ -9,19 +9,19 @@
  "languages": {
   "arc": {
    "A1": {
-    "texts": 0,
+    "texts": 42,
     "recordings": 0
    },
    "A2": {
-    "texts": 0,
+    "texts": 39,
     "recordings": 0
    },
    "B1": {
-    "texts": 0,
+    "texts": 45,
     "recordings": 0
    },
    "B2": {
-    "texts": 0,
+    "texts": 42,
     "recordings": 0
    },
    "C1": {
@@ -37,7 +37,7 @@
     "recordings": 0
    },
    "B2+": {
-    "texts": 0,
+    "texts": 42,
     "recordings": 0
    }
   },

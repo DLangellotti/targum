@@ -456,13 +456,15 @@ def test_the_foot_says_the_goal_once_a_day_and_only_good_news() -> None:
     """Decision 3: one line in the finished block, the day the goal is first met, kept in
     this browser by language so it is said once. Nothing on a day it is not met."""
     reader = (ASSETS / "reader.js").read_text(encoding="utf-8")
-    start = reader.index("  function goalFoot() {")
-    foot = reader[start : reader.index("\n  }\n", start)]
+    # In the rest of the reader since 2026-12-03, which a first tap does not wait for.
+    rest = (ASSETS / "reader-rest.js").read_text(encoding="utf-8")
+    start = rest.index("  function goalFoot(show) {")
+    foot = rest[start : rest.index("\n  }\n", start)]
     assert "said[language] === today" in foot, "once a day"
     assert "if (sum < " in foot and "return;" in foot, "nothing on a day under the goal"
     for banned in ("to go", "left", "streak", "missed", "%", "score", "point", "level"):
         assert banned not in foot.lower(), banned
-    assert "if (on) goalFoot();" in reader
+    assert 'if (on) {\n      passOn("goalFoot", [' in reader
     # Off the disk, signed out or with no goal it asks nothing and says nothing.
     assert "if (!served" in foot and "TargumSync.who" in foot and "if (!goal" in foot
     # The goals are asked alone first, and a finish with no goal in the language stops

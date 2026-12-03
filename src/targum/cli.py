@@ -6929,6 +6929,31 @@ def talmud_build(
         console.print(f"[dim]  not built: {ref} — {why}[/dim]")
 
 
+@talmud_app.command("relay")
+def talmud_relay(
+    tractate: Annotated[
+        str, typer.Option("--tractate", help="One tractate, as Sefaria names it: Bava Kamma.")
+    ] = "",
+    first: Annotated[str, typer.Option("--from", help="The first amud: 2a.")] = "",
+    last: Annotated[str, typer.Option("--to", help="The last amud: 5b.")] = "",
+) -> None:
+    """Put today's daf layout (`daf.js`, `daf.css`) into the amudim already built.
+
+    Free and quick: nothing is fetched or read again, each reader is rewritten where it
+    stands, and one already current is left alone.
+    """
+    from .talmud import build as corpus
+
+    console.print(f"[dim]In {corpus.root()}[/dim]")
+    report = corpus.relay(
+        tractate=tractate,
+        first=first,
+        last=last,
+        notify=lambda line: console.print(f"[dim]{line}[/dim]"),
+    )
+    console.print(f"[green]{report.amudim} amudim[/green], {report.changed} laid out anew.")
+
+
 @daily_app.command("build")
 def daily_build(
     ahead: Annotated[int, typer.Option("--ahead", help="How many days forward to build.")] = 14,
