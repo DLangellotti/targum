@@ -9,6 +9,11 @@
  * The ramp's turns are the page's `data-steps`, written from `coverage.MAP_STEPS`, so the
  * square, the legend and the server count one way.
  *
+ * A chapter read through wears a check; one read in part, a dot, and its card says how
+ * many verses (design.md §12, "A portion's aliyot are ticked where they are read",
+ * 2026-12-02): one aliyah is seldom a whole chapter. The year's ticks fill by the share
+ * of each portion's aliyot finished.
+ *
  * The card says what a square is on hover and on focus. On a phone a square is seven
  * pixels, a thing to point at rather than to press, so a tap there shows the card and
  * the card's Read is the press; with a mouse the square itself is the link.
@@ -60,6 +65,8 @@
   var shares = {};
   var week = {};
   var finished = {};
+  var partly = {};
+  var portions = {};
   var signedIn = false;
 
   cells.forEach(function (cell, at) {
@@ -83,7 +90,9 @@
       }
       cell.classList.toggle("week", !!week[ref]);
       // Read through: a check over the square's own step (#144; §12, 2026-10-08).
-      cell.classList.toggle("read", !!finished[ref] && !cell.classList.contains("away"));
+      cell.classList.toggle("read", !!finished[ref] && !away);
+      // Read in part: a dot, never over the check (§12, 2026-12-02).
+      cell.classList.toggle("part", !finished[ref] && !!partly[ref] && !away);
     });
     var sum = document.getElementById("tanakh-sum");
     if (!sum) return;
@@ -114,6 +123,8 @@
     if (portion) meta.push(portion);
     if (week[ref]) meta.push(t("tanakh.card.this-week", "This week's portion"));
     if (finished[ref]) meta.push(t("tanakh.card.finished", "You've read it"));
+    else if (partly[ref] && !away)
+      meta.push(tn("tanakh.card.partly", partly[ref], "You've read {n} verse of it", "You've read {n} verses of it"));
     document.getElementById("card-meta").textContent = meta.join(" · ");
 
     var said = "";
@@ -189,6 +200,7 @@
   // in, since a portion that shares a chapter starts partway through it.
   var tickFor = {};
   ticks.forEach(function (tick) {
+    tick.setAttribute("data-label", tick.getAttribute("aria-label") || "");
     var chapters = (tick.getAttribute("data-chapters") || "").split("|");
     tick.parentNode.style.flexGrow = String(chapters.length);
     tick.setAttribute("href", keyed(tick.getAttribute("href")));
@@ -215,6 +227,32 @@
     yearSaid.appendChild(name);
     var span = tick.getAttribute("data-span") || "";
     if (span) yearSaid.appendChild(document.createTextNode(" · " + span));
+    var done = readOf(tick);
+    if (done) yearSaid.appendChild(document.createTextNode(" · " + done));
+  }
+
+  /* "3 of 7 aliyot read", for a portion with any finished; "" for one with none. */
+  function readOf(tick) {
+    var counted = portions[tick.getAttribute("data-slug")];
+    if (!counted || !counted[0]) return "";
+    return tn("tanakh.year.read", counted[1], "{read} of {n} aliyah read", "{read} of {n} aliyot read", {
+      read: counted[0],
+    });
+  }
+
+  /* Each tick filled by the share of its aliyot finished, from the start of the tick, in
+     leaf (§4: progress). Signed out the answer names none, and nothing is filled. */
+  function fill() {
+    ticks.forEach(function (tick) {
+      var counted = portions[tick.getAttribute("data-slug")];
+      var share = counted && counted[1] ? Math.min(1, counted[0] / counted[1]) : 0;
+      tick.classList.toggle("some", share > 0);
+      if (share > 0) tick.style.setProperty("--read", String(share));
+      else tick.style.removeProperty("--read");
+      var done = readOf(tick);
+      var label = tick.getAttribute("data-label") || "";
+      tick.setAttribute("aria-label", done ? label + ", " + done : label);
+    });
   }
 
   function light(tick) {
@@ -279,6 +317,8 @@
       (said.finished || []).forEach(function (ref) {
         finished[ref] = true;
       });
+      partly = said.partly || {};
+      portions = said.portions || {};
       (said.week || []).forEach(function (ref) {
         week[ref] = true;
       });
@@ -288,6 +328,7 @@
         tick.classList.toggle("week", now);
         if (now) thisWeek = tick;
       });
+      fill();
       if (!lit) sayTick(thisWeek);
       shade();
     })

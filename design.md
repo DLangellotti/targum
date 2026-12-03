@@ -416,6 +416,43 @@ the same day.
 - **The doors are one line high** at a desk, the name and count at the start and the
   Hebrew name at the end, five to a line.
 
+### A portion's aliyot are ticked where they are read — 2026-12-02
+
+David, 2026-12-02. Finishing an aliyah was recorded, against the portion's own text and
+section, and shown nowhere: the Tanakh map checks a chapter only once every verse of it
+is read, and one aliyah is seldom a whole chapter (Vayeshev's second is Genesis
+37:12–22, eleven of thirty-six verses), while a portion's contents page is served as it
+was built and never says what the reader has read. He chose all three of these.
+
+- **A portion's contents checks the aliyot you finished.** Signed in, each finished row
+  of a portion's or a day's contents says Read beside its check, in leaf, as a library
+  text's contents page draws it (`.parts-state.read`). The server draws it on the copy it
+  hands the reader (`serve.read_marks`), after the page everybody gets has been kept, so
+  signed out the page is the same bytes as before, a save for offline is still the page
+  on disk, and its version does not move with what one reader has read. The rules for
+  the check ride in with the marks (`toc-read.css`), because a portion cut before today
+  carries none. This amends "A contents page is a page of its own" (2026-10-09), whose
+  carve-out keeps the parasha's corpus on its own page: it keeps its page, and gains the
+  checks. The desk's contents page was tried and not taken: it names a portion's aliyot
+  chapters and its rows by the chapter they open in.
+- **A chapter read in part wears a dot.** On the map a chapter with some of its verses
+  read and not all has a dot in the middle of its square, in the check's colours (ink
+  on the pale steps, the card's tone on the two deep ones), and its card says "You've
+  read 11 verses of it". The check still means the whole chapter, and a square is never
+  dotted and checked at once. The legend says Part read. `/tanakh-map.json` names these
+  chapters with how many verses (`partly`).
+- **The year's ticks fill by the aliyot finished.** Each portion's tick fills from its
+  start by the share of its aliyot the reader has finished, in leaf (§4, progress), and
+  in leaf's cut for ink on this week's ink tick; pointed at, its line says "3 of 7
+  aliyot read". The share is of the portion's own reader, by its document and its
+  sections (`portions`, as [finished, aliyot]). Signed out nothing is filled.
+
+What it does not overturn: a chapter is still read only when every verse is, in whatever
+texts, the book's own reader among them; a contents row and a tick count the portion's
+own reader only, so verses read inside the book of Genesis mark the map's chapters as
+before and fill no tick; and nothing about a reader is baked into a file.
+
+
 ### Doors, Today and Next up, per language — 2026-12-02
 
 targum-internal#777, steps 2–5, decided in outline by David on 2026-12-02 (the language
@@ -6615,7 +6652,9 @@ beside the pages, and each part's frame, cut from the film already on the disk
 a reader opened off a disk, which keeps the reader's own small list. A text built before
 this change has no `contents.json` and keeps the old page until it is built again; the
 rebuild every deploy runs writes it for the whole shelf, for nothing. The weekly's levels
-and the parasha's corpus keep their own pages.
+and the parasha's corpus keep their own pages. *(Amended 2026-12-02, David: a portion's and a day's
+page still keeps its own, and checks the aliyot a signed-in reader has finished — "A
+portion's aliyot are ticked where they are read".)*
 
 What it does not overturn: **a reader still fetches nothing** — this is a page of the
 desk, which asks the server as every desk page does, and the reader's own pages are
