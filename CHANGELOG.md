@@ -6,6 +6,18 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Added
+- Fifty-seven more Aramaic texts, filled up to the reader's Alpha floors at every level.
+  Twenty-three Torah stories in Onkelos (Abraham's visitors, the binding of Isaac, Jacob
+  and Esau, the golden calf, the spies, Balaam's donkey), each a whole scene beside
+  Metsudah's English; twelve stories from the Prophets in Targum Jonathan (Jericho,
+  Deborah, Gideon, Samson, Hannah, Elijah on Carmel, Elisha); the Megillah a chapter at a
+  time in the Targum to Esther; and thirteen Talmud passages in its own Aramaic beside
+  Steinsaltz's English: the fall of Jerusalem from where Kamtza and Bar Kamtza ends, and
+  tales of the sages (Rabbi Shimon bar Yochai in the cave, Abba Hilkiah, Rabbi Hanina ben
+  Dosa). Each line names words copied from its verse or segment, checked by a test. Filed
+  by `scripts/file_targum_stories.py` and `scripts/file_talmud_tales.py` into the private
+  catalogue, so they reach the box with the next deploy. The Russian lines are drafts
+  for ling-ru.
 - A finished aliyah shows. Signed in, a portion's contents (and a day's) checks each aliyah
   you have finished, Read in leaf as a library text's contents does; signed out, and in a
   save for offline, the page is as built. On the Tanakh map a chapter with some verses
