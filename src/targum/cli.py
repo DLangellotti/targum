@@ -6869,6 +6869,16 @@ def talmud_build(
         ),
     ] = True,
     limit: Annotated[int, typer.Option("--limit", help="Build at most this many.")] = 0,
+    meanings_only: Annotated[
+        bool,
+        typer.Option(
+            "--meanings-only",
+            help=(
+                "Fill the word meanings of the amudim already built, where they stand: "
+                "nothing is read or fetched again."
+            ),
+        ),
+    ] = False,
 ) -> None:
     """Cut the Bavli into the corpus: one reader an amud, into TARGUM_TALMUD_DIR.
 
@@ -6878,6 +6888,25 @@ def talmud_build(
     from .talmud import build as corpus
 
     console.print(f"[dim]Into {corpus.root()}[/dim]")
+    if meanings_only:
+        try:
+            done = corpus.refill(
+                tractate=tractate,
+                first=first,
+                last=last,
+                notify=lambda line: console.print(f"[dim]{line}[/dim]"),
+            )
+        except TargumError as error:
+            fail(error)
+        each = done.seconds / done.amudim if done.amudim else 0.0
+        console.print(
+            f"[green]{done.amudim} amudim filled[/green] ({done.changed} changed), "
+            f"{done.seconds:.0f}s, {each:.2f}s an amud."
+        )
+        for kind, (words, meant) in done.words.items():
+            share = meant / words if words else 0.0
+            console.print(f"[dim]  {kind}: {share:.1%} of {words} words have a meaning[/dim]")
+        return
     try:
         report = corpus.run(
             tractate=tractate,

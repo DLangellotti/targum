@@ -261,6 +261,8 @@ class Stamp:
     reader_bytes: int = 0
     folder_bytes: int = 0
     annotator: str = ""
+    #: The version of the meanings fill the reader carries (`talmud.meanings`), "" before.
+    meanings: str = ""
 
     def write(self, folder: Path) -> None:
         write_atomic(
@@ -349,6 +351,8 @@ def build_one(
             )
         except ValueError:
             annotator = ""
+    from . import meanings
+
     stamp = Stamp(
         tractate=place.tractate.name,
         amud=place.amud,
@@ -358,6 +362,8 @@ def build_one(
         reader_bytes=_size(folder / "reader"),
         folder_bytes=_size(folder),
         annotator=annotator,
+        # Filled by the build itself (`Build.run`, `talmud.meanings.refresh`).
+        meanings=meanings.VERSION,
     )
     stamp.write(folder)
     return stamp
@@ -570,6 +576,74 @@ def run(
                 carried = None
         ahead.wait()
         write_index(corpus, places, held)
+    return report
+
+
+@dataclass
+class Refilled:
+    """What a meanings-only run did."""
+
+    amudim: int = 0
+    changed: int = 0
+    seconds: float = 0.0
+    words: dict[str, tuple[int, int]] = field(default_factory=dict)
+
+
+def refill(
+    *,
+    tractate: str = "",
+    first: str = "",
+    last: str = "",
+    notify: Callable[[str], None] = print,
+) -> Refilled:
+    """Fill the meanings of every amud already built, where it stands (2026-12-03).
+
+    Nothing is annotated or fetched again: each reader is filled from the word tables it
+    carries, the amud's own `glossary.en.json` and what the shared cache already holds
+    (`talmud.meanings`), and its stamp says so. The pool of Steinsaltz's meanings across
+    the Bavli is read again first from every amud's glossary, so it is the whole corpus's
+    whichever amudim are asked for. Safe to stop and run again: a reader already filled
+    the same way is left as it is.
+    """
+    from . import meanings
+
+    report = Refilled()
+    started = time.monotonic()
+    with no_model_keys():
+        corpus = tractates()
+        places = sequence(corpus)
+        wanted = chosen(places, tractate=tractate, first=first, last=last)
+        sources = meanings.Sources(pool=meanings.write_pool(root()))
+        notify(
+            f"{len(wanted)} amudim asked for; Steinsaltz's meanings across the Bavli: "
+            f"{len(sources.pool)} words."
+        )
+        total = meanings.Count()
+        held = stamps(places)
+        for step, at in enumerate(wanted):
+            place = places[at]
+            if at not in held:
+                continue
+            folder = amud_dir(place.tractate.name, place.amud)
+            reader = folder / "reader" / "index.html"
+            before = reader.stat().st_mtime_ns if reader.is_file() else 0
+            count = meanings.refresh(folder, sources)
+            if count is None:
+                continue
+            report.amudim += 1
+            total.add(count)
+            stamp = held[at]
+            changed = reader.stat().st_mtime_ns != before
+            if changed or stamp.meanings != meanings.VERSION:
+                report.changed += changed
+                stamp.meanings = meanings.VERSION
+                stamp.reader_bytes = _size(folder / "reader")
+                stamp.write(folder)
+            if (step + 1) % 100 == 0:
+                notify(f"  {place.ref}  [{step + 1}/{len(wanted)}]")
+        write_index(corpus, places, held)
+    report.seconds = round(time.monotonic() - started, 1)
+    report.words = {kind: (total.words[kind], total.meant[kind]) for kind in sorted(total.words)}
     return report
 
 

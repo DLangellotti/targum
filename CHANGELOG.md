@@ -76,15 +76,18 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   calls Hebrew is, and it finds 16 of the table's 23.
 
 ### Fixed
-- A word marked on the daf stays marked. On 2a the Mishnah is Hebrew and Rashi quotes its
-  words, and the page held the Mishnah's word and Rashi's as two words that were one word
-  in your Hebrew list: Rashi's, unmarked, took the Mishnah's mark out of the list on every
-  save, so it was gone on the next visit and never reached your account. They are one word
-  now. A word marked in Rashi, Tosafot or Steinsaltz is shaded at once and on the next
-  visit too; their words came after the page had read your list, and the margins stand
-  outside the line the shading was redrawn in. `targum talmud relay` now puts today's
-  `reader.js` and `reader-rest.js` into the amudim already built, as well as `daf.js` and
-  `daf.css` (David, 2026-12-03).
+<<<<<<< HEAD
+- The daf's Hebrew words have meanings. The Mishnah, Rashi, Tosafot and Steinsaltz's
+  Hebrew had about one word in a hundred with a meaning on its card ("we found nothing"
+  on הָאַשְׁמוּרָה); they now take the Talmud's hand tables and the meanings targum
+  already holds, as a Hebrew card does on any other text, and nothing is bought. A word
+  of the Gemara still never takes the cache: it gains the argument terms, the
+  abbreviations and the meaning Steinsaltz gives the same word across the Bavli where
+  that is his habit. A word written short (מתני׳) is never looked up as the word it
+  spells. `targum talmud build --meanings-only` fills the built corpus where it stands,
+  with nothing read or fetched again (design.md §12, "The daf's Hebrew words take the
+  meanings targum holds").
+=======
 - The daf no longer draws words over words on a desk. The Gemara's last lines could run
   down over the Rashi or Tosafot that goes on across the page under it: 10 of 77 amudim
   sampled, Berakhot 2a among them. The renderer was told line heights the page did not
@@ -100,6 +103,7 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 - On a phone, a daf line's first words answer a tap again. The line number's thumb reach
   lay over its line's first row, so a tap on a word there opened Steinsaltz; it now
   stands on the number's own row and the gutter beside it.
+>>>>>>> origin/master
 - A Mishnah's or the Gemara's print head set `<strong><big>` rather than
   `<big><strong>`, or `מַתְנִי׳` in plain text, is read as a head. The Gemara after such
   a Mishnah had read as the Mishnah's Hebrew, and such a Mishnah as Aramaic.

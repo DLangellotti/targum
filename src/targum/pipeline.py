@@ -2885,7 +2885,7 @@ class Build:
             books = glossaries_in(self.resolved_out)
             if glossary is not None:
                 books[self.target_language] = glossary
-            return render.render(
+            written = render.render(
                 plan.document,
                 segmented,
                 translations,
@@ -2906,6 +2906,17 @@ class Build:
                 commentary_words=commentary_words,
                 daf_nav=self.daf_nav,
             )
+            if talmud_ref(str(self.source)) is not None:
+                # The daf's Hebrew words take the meanings targum already holds, and the
+                # Gemara's Steinsaltz's from across the Bavli (`talmud.meanings`). Free:
+                # read from the cache and the corpus, never bought.
+                from .talmud import build as corpus
+                from .talmud import meanings
+
+                meanings.refresh(
+                    self.resolved_out, meanings.Sources(pool=meanings.read_pool(corpus.root()))
+                )
+            return written
 
         # Anything a source keeps beside the reader for the page to draw, before the
         # first page is written for the same reason as the audio manifest above: a post's
