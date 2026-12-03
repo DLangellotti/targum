@@ -5,6 +5,11 @@
 # say is in about.py (UNSAID), and tests/test_about.py holds every line here to it.
 # deploy/built.md is the brief these are written to.
 
+2026-12-02
+The whole Talmud can be read a page at a time, laid out as printed, with Rashi and Tosafot around the Gemara.
+On a page of the Talmud, an argument's terms say the move they make, and a shortened word is written out.
+A story passage in the Library is called by its story's name, with the verse or page in parentheses.
+
 2026-12-01
 Bible stories for beginners, 53 short passages ordered easiest first, can be read in Hebrew or in Aramaic.
 Eight stories from the Talmud are in the Library, the Gemara pointed and its English beside it.
