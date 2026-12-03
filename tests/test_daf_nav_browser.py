@@ -116,6 +116,18 @@ def test_shift_and_the_left_arrow_turn_to_the_next_amud(page) -> None:
     assert asked[-1] == f"{ORIGIN}/daf/Shabbat/2a"
 
 
+def test_shift_and_an_arrow_turn_the_amud_from_a_word_in_the_margin(page) -> None:
+    """The arrows walk into Rashi now (2026-12-03), and Shift with one still turns the
+    amud from there rather than taking a step."""
+    tab, asked, _, _ = page
+    tab.locator(".daf-page .daf-shell[data-who=rashi] .w").first.click()
+    tab.keyboard.press("ArrowLeft")
+    assert tab.evaluate("() => !!document.querySelector('.daf-shell .w.queued')")
+    with tab.expect_navigation():
+        tab.keyboard.press("Shift+ArrowLeft")
+    assert asked[-1] == f"{ORIGIN}/daf/Shabbat/2a"
+
+
 def test_shift_and_the_right_arrow_turn_back(page) -> None:
     tab, asked, _, _ = page
     tab.locator("body").click(position={"x": 5, "y": 400})

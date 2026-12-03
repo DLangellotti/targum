@@ -5598,5 +5598,6 @@
   "reader.daf.yomi-elsewhere": "Лист на сегодня — {name}, в нём нет Гемары. Откроется {opens}.",
   "reader.daf.not-in": "Трактат {tractate} идёт с {first} по {last}.",
   "reader.daf.keys-amud": "предыдущий или следующий амуд, через границы трактатов",
+  "reader.daf.keys-columns": "предыдущий или следующий столбец: Гемара, Раши, Тосафот; под стихом — его Онкелос и его Раши",
   "library.door.daf-yomi": "Даф йоми на сегодня"
 }

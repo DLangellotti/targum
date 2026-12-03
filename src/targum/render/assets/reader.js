@@ -187,7 +187,10 @@ var targumReader = function () {
     return head;
   }
 
-  var pairs = Array.prototype.slice.call(main.querySelectorAll(".pair"));
+  // Not the daf's shells (`daf.js`), which hold a verse's commentary in a margin and may
+  // already stand when this runs: as pairs they were drawn again over a word being
+  // walked, and they named a verse's segment as well as the verse.
+  var pairs = Array.prototype.slice.call(main.querySelectorAll(".pair:not(.daf-shell)"));
   var dataNode = document.getElementById("targum-data");
   var data = {};
   try {
@@ -9709,7 +9712,16 @@ var targumReader = function () {
   // work instead of retracing it. The way back to a word you just answered is `u`, which
   // takes the level off; the way back to the word before this one is this.
   function queueFor(forward) {
+    if (beside()) return besideWalk.list(forward);
     return forward ? buildQueue() : buildAll();
+  }
+
+  // The walk through the words beside the text as well — Onkelos and Rashi under a verse,
+  // the daf's margins — which `reader-rest.js` hands in (`besideWalk`), and which says
+  // whether this page has any shown. Its entries carry the cell they stand in.
+  var besideWalk = null;
+  function beside() {
+    return !!(besideWalk && besideWalk.on());
   }
 
   // Rebuilt on every move rather than kept and patched. A chapter is a few thousand
@@ -9750,6 +9762,7 @@ var targumReader = function () {
   // Whether `a` comes after `b` in the reading: a later sentence, or the same one
   // further along.
   function later(a, b) {
+    if (beside()) return besideWalk.later(a, b);
     var x = segmentIndex(a.segment);
     var y = segmentIndex(b.segment);
     return x > y || (x === y && a.start > b.start);
@@ -9943,10 +9956,8 @@ var targumReader = function () {
     // and a saved phrase drawn across a word slices it into several spans — the first
     // piece is enough, because `bareSurface` reads the whole word back out of
     // `data-bare` whichever piece you hand it.
-    var span = wordIn(
-      pair,
-      '.w[data-lemma="' + entry.lemma + '"][data-bare^="' + entry.start + ',"]'
-    );
+    var which = '.w[data-lemma="' + entry.lemma + '"][data-bare^="' + entry.start + ',"]';
+    var span = entry.cell ? besideWalk.span(entry, which) : wordIn(pair, which);
     if (!span) return false;
     leaveQueue();
     // The same for the arrows as for a tap: the walk says where the reader is, and the
@@ -9956,13 +9967,13 @@ var targumReader = function () {
     // stepped on, and the point of the beat is that they see it happen.
     if (!open && !fading) hideCard();
     standing = span;
-    place = { segment: entry.segment, start: entry.start };
+    place = { segment: entry.segment, start: entry.start, cell: entry.cell };
     // The page's one tab stop, so Tab and Shift+Tab from the bar come back to the word
     // rather than to the far end of the chapter.
     span.classList.add("queued");
     span.setAttribute("tabindex", "0");
     if (span.focus) span.focus({ preventScroll: true });
-    bring(span, pair);
+    bring(span, entry.cell ? span.closest(".cmp") || pair : pair);
     // `bring` leaves a word already on the screen where it is, so the walk can move from
     // word to word without a scroll to write either of them down.
     note();
@@ -9995,7 +10006,9 @@ var targumReader = function () {
   function walk(forward) {
     if (!card) return false;
     var pageWas = current;
-    var entry = place ? onward(place, forward) : enterFrom(forward);
+    // A word tapped beside the text is where the walk goes on from.
+    var from = place || (beside() && besideWalk.tapped());
+    var entry = from ? onward(from, forward) : enterFrom(forward);
     var had = !!place;
     // Nothing that way. A card already open stays open: closing it out from under
     // somebody who pressed an arrow at the end of the chapter answers the wrong question.
@@ -10763,6 +10776,10 @@ var targumReader = function () {
     },
     get standing() {
       return standing;
+    },
+    goTo: goTo,
+    set besideWalk(value) {
+      besideWalk = value;
     },
     get targetLanguage() {
       return targetLanguage;

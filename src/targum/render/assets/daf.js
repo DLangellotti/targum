@@ -487,6 +487,22 @@
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && explaining) close();
   });
+  // `[` and `]` in the Keys card, on an amud built before they were (`talmud relay`
+  // carries this file into it, and not the template).
+  var keys = document.querySelector("#keys dl");
+  if (keys && !keys.querySelector("dt.daf-columns-key")) {
+    var named = document.createElement("dt");
+    named.className = "daf-columns-key";
+    named.textContent = "[ ]";
+    var said = document.createElement("dd");
+    said.textContent = t(
+      "reader.daf.keys-columns",
+      "the column before or after: the Gemara, Rashi, Tosafot; under a verse, its Onkelos and its Rashi"
+    );
+    var after = keys.querySelector("dd:nth-of-type(2)");
+    keys.insertBefore(said, after ? after.nextSibling : null);
+    keys.insertBefore(named, said);
+  }
 
   // -- when ---------------------------------------------------------------------------
 

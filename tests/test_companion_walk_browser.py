@@ -135,7 +135,7 @@ def _open(chromium, built: Path, query: str = ""):
     faults: list[str] = []
     tab.on("pageerror", lambda error: faults.append(str(error)))
     tab.goto(built.as_uri() + query)
-    tab.wait_for_selector(".pair.verse .w")
+    tab.wait_for_selector(ONKELOS_WORD)
     return context, tab, faults
 
 
@@ -185,3 +185,98 @@ def test_an_onkelos_word_goes_to_the_aramaic_list(page) -> None:
     _learning(tab, ONKELOS_WORD, "בקדמין")
     assert "בקדמין" in tab.evaluate(STAGES, "arc")
     assert "בקדמין" not in tab.evaluate(STAGES, "he")
+
+
+#: Where the arrows stand: which column, and the word.
+STANDING = """
+() => {
+  const word = document.querySelector('.w.queued');
+  if (!word) return null;
+  const cell = word.closest('.cmp');
+  return [cell ? cell.getAttribute('data-companion') : 'text', word.textContent];
+}
+"""
+
+
+def _walk(tab, key: str, times: int) -> list:
+    out = []
+    for _ in range(times):
+        tab.keyboard.press(key)
+        out.append(tab.evaluate(STANDING))
+    return out
+
+
+VERSE_ONE = [
+    ["text", "בראשית"],
+    ["text", "ברא"],
+    ["text", "אלהים"],
+    ["targum", "בקדמין"],
+    ["targum", "ברא"],
+    ["targum", "יי"],
+    ["rashi", "אמר"],
+    ["rashi", "רבי"],
+    ["rashi", "יצחק"],
+]
+
+
+def test_the_arrows_walk_each_verse_then_its_onkelos_then_its_rashi(page) -> None:
+    """A verse as it is read on the page: its Hebrew, Onkelos under it, Rashi under that,
+    then the next verse. Onward is the words not met yet, so Rashi's תהו, the verse's own
+    word, is not stood on twice; back is every word."""
+    tab, faults = page
+    onward = _walk(tab, "ArrowLeft", 16)
+    assert onward[:9] == VERSE_ONE
+    assert onward[9:] == [
+        ["text", "והארץ"],
+        ["text", "היתה"],
+        ["text", "תהו"],
+        ["targum", "וארעא"],
+        ["targum", "הות"],
+        ["targum", "צדיא"],
+        ["rashi", "ובהו"],
+    ]
+    back = _walk(tab, "ArrowRight", 2)
+    assert back == [["rashi", "תהו"], ["targum", "צדיא"]]
+    assert faults == []
+
+
+def test_a_tap_in_onkelos_is_where_the_arrows_go_on_from(page) -> None:
+    tab, _ = page
+    tab.locator(ONKELOS_WORD, has_text="ברא").first.click()
+    tab.keyboard.press("ArrowLeft")
+    assert tab.evaluate(STANDING) == ["targum", "יי"]
+    tab.keyboard.press("ArrowLeft")
+    assert tab.evaluate(STANDING) == ["rashi", "אמר"]
+
+
+def test_a_companion_turned_off_is_not_walked(page) -> None:
+    tab, _ = page
+    if not tab.evaluate("() => !!document.querySelector('#aa.open')"):
+        tab.click("#aa-open")
+    tab.click('#companions [data-companion="rashi"]')
+    tab.keyboard.press("Escape")
+    onward = _walk(tab, "ArrowLeft", 7)
+    assert [step[0] for step in onward] == ["text"] * 3 + ["targum"] * 3 + ["text"]
+
+
+def test_from_the_aramaic_side_the_arrows_walk_onkelos_alone(chromium, built: Path) -> None:
+    """`?lead=arc`: Onkelos is the text, and the Hebrew under it is there to compare
+    against, not to tap, so it is not stood on either."""
+    context, tab, faults = _open(chromium, built, "?lead=arc")
+    onward = _walk(tab, "ArrowLeft", 6)
+    assert onward == [
+        ["targum", "בקדמין"],
+        ["targum", "ברא"],
+        ["targum", "יי"],
+        ["targum", "וארעא"],
+        ["targum", "הות"],
+        ["targum", "צדיא"],
+    ]
+    assert _walk(tab, "ArrowRight", 1) == [["targum", "הות"]]
+    assert faults == []
+    context.close()
+
+
+def test_the_keys_card_names_the_brackets(page) -> None:
+    tab, _ = page
+    assert tab.locator("#keys dt.daf-columns-key").count() == 1

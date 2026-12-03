@@ -6,6 +6,13 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Added
+- The arrows walk Rashi, Tosafot and Onkelos. On the daf, ← and → go down the Gemara,
+  then Rashi's margin, then Tosafot's, then Steinsaltz where his panel is open; on a Torah
+  portion or a Tanakh chapter, each verse, then its Onkelos, then its Rashi. Only what is
+  shown is walked, and from the Aramaic side Onkelos alone. A tap in any column is where
+  the arrows go on from, the card rides along as it does in the text, and `[` and `]`
+  jump to the column before or after (design.md §12, "The arrows walk the words beside
+  the text", 2026-12-03).
 - Aramaic's chat explains and quotes. A conversation about an Aramaic text is told to
   explain in your language and to write Aramaic only as quotation, and a check holds it
   to that: every run in Hebrew letters in a reply is compared, points off, with the text
