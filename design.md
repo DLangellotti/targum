@@ -387,6 +387,35 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### A text with no picture is its title, set, and a shelf is books on the ground — 2026-12-02
+
+David, 2026-12-02, on #1411: "I would like the library to be designed in a more modern
+way." Three directions were built and photographed; David chose this one (Direction A)
+the same day.
+
+- **The title is the cover.** On the Library's shelves a text with no picture of its own
+  is its title set as a title page: the name in its own reading face, where it is from
+  under it ("עבודה זרה יז."), and its English under a short rule, on the card's paper. The
+  colour of its kind is a spine at the edge it is bound on (the right for Hebrew, Aramaic
+  and Yiddish). This amends "Every text has a picture" (2026-10-08), whose letter tile
+  stood on a field of its kind's colour: on the Aramaic shelf nearly every card was a grey
+  box with one letter. The spine keeps one hue a tile, flat, never on text. The cover is
+  asked for with `/thumb/<id>?bare=1`, which answers no content where there is no picture,
+  and nothing shows until it has answered, so a picture never flashes a title first.
+  Elsewhere (home, Your targums, See all's rows) the letter tile stays until this is
+  judged. "One tile path" holds: it is still `TargumCovers.picture()`.
+- **A playlist of fewer than four is its own name, set**, on the colour of a set, where it
+  was a quarter of a square on beige.
+- **A shelf is books on the ground.** The cover at four by five, raised by its shadow,
+  lifted under the pointer; the words under it with no card round them. The white card
+  round every text (P5, 2026-10-09) goes. Under a desk's width a shelf is one row that
+  scrolls sideways and shows the edge of the next, where it hid all but two or three.
+- **What a card says once is said once.** The title under a set cover, and "Not measured
+  yet" under every card, are a screen reader's alone; the line over the shelves already
+  says the shares wait for marks.
+- **The doors are one line high** at a desk, the name and count at the start and the
+  Hebrew name at the end, five to a line.
+
 ### A portion's aliyot are ticked where they are read — 2026-12-02
 
 David, 2026-12-02. Finishing an aliyah was recorded, against the portion's own text and
@@ -428,8 +457,9 @@ before and fill no tick; and nothing about a reader is baked into a file.
 
 targum-internal#777, steps 2–5, decided in outline by David on 2026-12-02 (the language
 switch means the language you are learning; a text sits on every shelf it teaches). The
-layout below is not in this file anywhere else and is proposed here, with screenshots,
-for David to accept or change before it goes live.
+layout below was judged on screenshots and accepted by David the same day; the Library's
+look was then redone as "books on the ground" (the entry above), which sets the doors one
+line high.
 
 - **The Library's doors are cards, not pills.** "Browse by kind:" and its row of pills
   become the Beit Midrash's door cards (§13: raised by their shadow, the Hebrew name in

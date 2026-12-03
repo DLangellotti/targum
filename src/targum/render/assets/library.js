@@ -979,10 +979,18 @@
      2026-10-08): `/thumb/<id>?drawn=1` answers with its own picture where it has one and
      the server's letter on the colour of its kind where it has none, so the library draws
      no letter of its own any more. */
-  function pictureOf(row, className) {
+  function pictureOf(row, className, typeset) {
     return window.TargumCovers.picture(
       { entry: row.id, title: row.title, language: row.language, kind: row.kind, register: row.register },
-      { keyed: keyed, className: className }
+      {
+        keyed: keyed,
+        className: className,
+        // On a shelf a text with no picture is its title set as a cover, with its
+        // English under it (proposed 2026-12-02); everywhere else it is its letter.
+        typeset: !!typeset,
+        english: typeset ? row.english : "",
+        englishLang: row.englishLang,
+      }
     );
   }
 
@@ -1790,7 +1798,7 @@
     }
     var cover = el("span", "band-cover");
     cover.setAttribute("aria-hidden", "true");
-    cover.appendChild(pictureOf(row, "thumb band-thumb"));
+    cover.appendChild(pictureOf(row, "thumb band-thumb", true));
     if (row.video || row.spoken) {
       var media = el("span", "card-media");
       media.appendChild(glyph(row.video ? "video" : "audio"));
@@ -1871,10 +1879,22 @@
     open.setAttribute("data-set", one.group.id);
     var mosaic = el("span", "band-cover band-mosaic");
     mosaic.setAttribute("aria-hidden", "true");
-    one.members.slice(0, 4).forEach(function (id) {
-      var entry = catalogued(id) || {};
-      mosaic.appendChild(pictureOf({ id: id, title: entry.title, language: entry.language }, "thumb"));
-    });
+    if (one.members.length < 4) {
+      // Fewer than four is not a mosaic: the playlist's own name, set as its cover, on
+      // the colour of a set (proposed 2026-12-02; it was a quarter of a square on beige).
+      mosaic.className = "band-cover";
+      mosaic.appendChild(
+        window.TargumCovers.picture(
+          { picture: false, title: titleIn(one.group) || one.group.title, language: namedIn(one.group) ? uiLanguage : "en", kind: "set" },
+          { className: "thumb band-thumb", typeset: true }
+        )
+      );
+    } else {
+      one.members.slice(0, 4).forEach(function (id) {
+        var entry = catalogued(id) || {};
+        mosaic.appendChild(pictureOf({ id: id, title: entry.title, language: entry.language }, "thumb"));
+      });
+    }
     open.appendChild(mosaic);
     var count = el("span", "band-kind", tn("library.group-texts", one.members.length, "{n} text", "{n} texts"));
     count.setAttribute("lang", saidIn);

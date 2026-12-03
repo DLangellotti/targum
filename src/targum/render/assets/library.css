@@ -1526,11 +1526,14 @@
    the Beit Midrash's doors are (§13: raised by their shadow, not by a line), each its
    Hebrew name in the reading face, its name and its count in the chrome's. A link, and
    no accent: the doors are equal places. Four to a row at a desk, two on a phone. */
-.lib-doors { margin: 0 0 2.5rem; min-inline-size: 0; }
+.lib-doors { margin: 0 0 2rem; min-inline-size: 0; }
+/* Direction A (2026-12-02): the doors are a compact strip, five to a line at a desk,
+   each one line high: its name and count at the inline start and its Hebrew name at the
+   end, so nine doors take two short lines rather than three tall ones. */
 .lib-doors-row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1539,67 +1542,84 @@
 .lib-door {
   flex: 1;
   display: grid;
-  gap: 0.15rem;
-  align-content: start;
-  min-block-size: 6.5rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name hebrew" "holds hebrew";
+  align-items: center;
+  column-gap: 0.75rem;
+  min-block-size: 4.25rem;
   min-inline-size: 0;
-  padding: 1.1rem 1.25rem;
+  padding: 0.75rem 1.125rem;
   border-radius: var(--radius-card);
   background: var(--card);
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-rest);
   color: var(--ink);
   font-family: var(--chrome);
   text-decoration: none;
-  transition: background var(--out) var(--ease);
+  transition: background var(--out) var(--ease), box-shadow var(--out) var(--ease);
 }
-.lib-door:hover { background: color-mix(in srgb, var(--teal) 6%, var(--card)); }
+.lib-door:hover { box-shadow: var(--shadow-raised); }
 .lib-door:active { transform: scale(0.98); }
 .lib-door:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .lib-door-hebrew {
+  grid-area: hebrew;
   font-family: var(--reading-hebrew);
   font-size: 1.5rem;
-  line-height: 1.3;
-  /* The Hebrew leads from its own edge whatever the page's direction. */
-  text-align: start;
+  line-height: 1.2;
+  white-space: nowrap;
 }
-.lib-door-name { font-size: 0.9375rem; font-weight: 600; }
-.lib-door-holds { font-size: 0.8125rem; color: var(--ink-soft); }
+.lib-door-name { grid-area: name; align-self: end; font-size: 0.9375rem; font-weight: 600; }
+.lib-door-holds { grid-area: holds; align-self: start; font-size: 0.8125rem; color: var(--ink-soft); }
 @media (prefers-reduced-motion: reduce) {
   .lib-door { transition: none; }
   .lib-door:active { transform: none; }
 }
 
-/* A shelf: its serif head and See all, the note under it, and five cards on the ground. */
-.shelves { gap: 2.5rem; margin-block: 0 1rem; }
+/* A shelf (Direction A, 2026-12-02): its serif head and See all, and five books on the
+   ground, no box round them. The cover is the press's surface: a picture, or the title
+   set as a cover, at a book's proportion, raised by its shadow and lifted under the
+   pointer. The words sit under it on the ground. */
+.shelves { gap: 3rem; margin-block: 0 1rem; }
 .band-head .band-all { font-size: 0.875rem; }
 .band-cards {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1.5rem;
   margin: 1rem 0 0;
   padding: 0;
   overflow: visible;
 }
 .band-item { inline-size: auto; min-inline-size: 0; }
-.band-card {
-  flex: 1 1 auto;
-  gap: 0.3rem;
-  padding: 0.75rem;
-  border-radius: var(--radius-card);
-  background: var(--card);
-  box-shadow: var(--shadow-rest);
-  transition: box-shadow 0.18s ease;
-}
-.band-card:hover { box-shadow: var(--shadow-raised); }
-@media (prefers-reduced-motion: reduce) { .band-card { transition: none; } }
+.band-card { position: relative; flex: 1 1 auto; gap: 0.2rem; }
 .band-cover .band-thumb,
-.band-mosaic { block-size: 11.25rem; box-shadow: none; border-radius: var(--radius-control); }
+.band-mosaic {
+  block-size: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-row);
+  box-shadow: var(--shadow-raised);
+  transition: box-shadow var(--out) var(--ease), transform var(--out) var(--ease);
+}
 .band-card:hover .band-thumb,
-.band-card:hover .band-mosaic { box-shadow: none; }
-.band-cover { margin-block-end: 0.4rem; }
-.band-title { font-size: 1.0625rem; margin-block: 0.15rem 0.35rem; }
-.band-known { margin-block-start: auto; font-weight: 600; }
-.band-known.unmeasured { font-weight: 400; }
+.band-card:hover .band-mosaic { box-shadow: var(--shadow-floating); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+  .band-cover .band-thumb, .band-mosaic { transition: none; }
+  .band-card:hover .band-thumb, .band-card:hover .band-mosaic { transform: none; }
+}
+.band-cover { margin-block-end: 0.6rem; }
+.band-title { font-size: 1.0625rem; margin-block: 0.1rem 0.15rem; }
+.band-known { font-weight: 600; }
+/* A cover that is its title already says it: the line under it is for a screen reader,
+   which the cover is hidden from, and is not drawn twice. And "Not measured yet" under
+   every card said one thing five times; the line over the shelves says it once, so on
+   the card it is a screen reader's alone. A share, when there is one, still stands. */
+.band-card:has(.is-set) .band-title,
+.band-known.unmeasured {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 /* A card pressed, asking before it spends (signed-in walk 2026-10-12, m1): the item
    takes the card's surface, so how long and the two presses read as one card. How much
    of it is known gives its line to how long, so the row grows by the presses alone. */
@@ -1868,9 +1888,25 @@ body.is-seeing .page-head { display: none; }
 .see-foot .tally { margin: 0; font-size: 0.8125rem; }
 .see-list > .empty { margin: 0; padding: 1.25rem; }
 
-@media (max-width: 64rem) {
-  .band-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .band-cards > li:nth-child(n + 4) { display: none; }
+/* Narrower than a desk, a shelf is one row that scrolls sideways and shows the edge of
+   the next book, so all five are a swipe away rather than hidden (Direction A). Below
+   1024px, not at it: at 1024 the desk's grid still fits beside the talk pill's room. */
+@media (max-width: 63.9375rem) {
+  .band-cards {
+    display: flex;
+    gap: 1rem;
+    /* To the window's edge, except where the talk pill keeps its room (chrome.css,
+       `--talk-clear`): bled into that, the books scrolled under the pill. */
+    margin-inline: -1rem min(-1rem + var(--talk-clear, 0px), 0px);
+    padding: 0.25rem 1rem 1.25rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+  }
+  .band-cards::-webkit-scrollbar { display: none; }
+  .band-item { flex: none; inline-size: 28%; scroll-snap-align: start; }
 }
 @media (max-width: 40rem) {
   .lib-find > .find { flex-basis: 100%; min-block-size: 3rem; }
@@ -1900,7 +1936,7 @@ body.is-seeing .page-head { display: none; }
      gutter. The padding keeps each door's shadow and focus ring inside the scroller,
      which clips both otherwise; every door is a link, so Tab walks the row and the
      browser scrolls the one focused into view. */
-  .lib-doors { margin-block-end: 1.25rem; }
+  .lib-doors { margin-block-end: 0.5rem; }
   .lib-doors-row {
     display: flex;
     gap: 0.75rem;
@@ -1913,12 +1949,18 @@ body.is-seeing .page-head { display: none; }
     scrollbar-width: none;
   }
   .lib-doors-row::-webkit-scrollbar { display: none; }
-  .lib-door-item { flex: none; inline-size: 8.75rem; scroll-snap-align: start; }
-  .lib-door { min-block-size: 0; padding: 0.875rem 1rem; }
+  .lib-door-item { flex: none; inline-size: 10.5rem; scroll-snap-align: start; }
+  .lib-door {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "hebrew" "name" "holds";
+    row-gap: 0.1rem;
+    min-block-size: 0;
+    padding: 0.875rem 1rem;
+  }
   .lib-door-hebrew { font-size: 1.25rem; }
-  .band-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-  .band-cards > li:nth-child(n + 3) { display: none; }
-  .band-cover .band-thumb, .band-mosaic { block-size: 9.375rem; }
+  .lib-door-name { align-self: auto; }
+  .band-item { inline-size: 42%; }
+  .shelves { gap: 2.25rem; }
   .see-title { font-size: 1.5rem; }
   .see-list > .rows-head { grid-template-columns: minmax(0, 1fr) auto; padding: 0.75rem 1rem; }
   .see-list.has-subs > .rows-head { grid-template-columns: minmax(0, 1fr) auto; }
