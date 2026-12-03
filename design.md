@@ -387,7 +387,7 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
-### Doors, Today and Your path, per language — 2026-12-02 (proposed, awaiting David)
+### Doors, Today and Next up, per language — 2026-12-02
 
 targum-internal#777, steps 2–5, decided in outline by David on 2026-12-02 (the language
 switch means the language you are learning; a text sits on every shelf it teaches). The
@@ -407,7 +407,7 @@ for David to accept or change before it goes live.
   so Continue stays the page's head (§12, "The boards are the desk"). Each card is the
   cycle's name, today's place in the reading face and the same in English, muted; the
   whole card is the press. The Daf Yomi's opens `/daf/yomi`.
-- **Your path stands in the one card's place**, at a desk beside the shelf and on a phone
+- **Next up stands in the one card's place**, at a desk beside the shelf and on a phone
   straight after Continue. One block a path, split by a hairline: its name, the set and
   "4 of 11 read" over a leaf meter (§4: green is progress), the next text with Read, and
   "After this". The first path's Read is the card's one filled press; the second's is
