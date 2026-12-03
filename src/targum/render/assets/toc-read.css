@@ -1,0 +1,28 @@
+/* A finished aliyah on a portion's or a day's contents (design.md §12, "A portion's
+   aliyot are ticked where they are read", 2026-12-02). Those contents pages are built
+   once and served as built, so the server puts this beside the page it marks rather
+   than the build putting it in reader.css: a portion cut before today has no rule for
+   it. The mark is the desk contents page's own, `.parts-state.read` in parts.css: a
+   check and Read, in leaf, at the chrome's size. */
+.toc .toc-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-inline-start: 0.6rem;
+  font-family: var(--ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--leaf);
+  direction: ltr;
+  unicode-bidi: isolate;
+  vertical-align: baseline;
+}
+.toc .toc-read svg {
+  inline-size: 14px;
+  block-size: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

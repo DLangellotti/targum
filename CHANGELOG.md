@@ -6,6 +6,15 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Added
+- A finished aliyah shows. Signed in, a portion's contents (and a day's) checks each aliyah
+  you have finished, Read in leaf as a library text's contents does; signed out, and in a
+  save for offline, the page is as built. On the Tanakh map a chapter with some verses
+  read and not all wears a dot, its card says how many verses, and the legend says Part
+  read; the check still means the whole chapter. The year of portions fills each tick by
+  the share of its aliyot finished, and says "3 of 7 aliyot read" when pointed at
+  (design.md §12, "A portion's aliyot are ticked where they are read"). The Russian lines
+  are drafts for ling-ru.
+
 - The Library opens on big doors, then its shelves, and each language has its own.
   Hebrew: the Tanakh map, the Mishnah, the Siddur and the weekly portion, then
   Conversations, News, Video and Books, and Jewish texts for the rest of the Beit

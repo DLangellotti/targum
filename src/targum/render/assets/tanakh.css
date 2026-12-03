@@ -80,6 +80,23 @@
 }
 .tanakh .cell.read[data-step="3"]::after,
 .tanakh .cell.read[data-step="4"]::after { border-color: var(--card); }
+/* Read in part (§12, "A portion's aliyot are ticked where they are read", 2026-12-02):
+   some of its verses and not all, as one aliyah usually is. A dot in the middle of the
+   square, in the check's own colours, so it reads as begun beside the check's done and
+   the step under it still shows. Flat, still, and never with the check. */
+.tanakh .cell.part::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: max(3px, calc(var(--cell) * 0.36));
+  block-size: max(3px, calc(var(--cell) * 0.36));
+  border-radius: 50%;
+  background: var(--ink);
+  pointer-events: none;
+}
+.tanakh .cell.part[data-step="3"]::after,
+.tanakh .cell.part[data-step="4"]::after { background: var(--card); }
 .tanakh .cell.aramaic { background: var(--off); box-shadow: none; }
 .tanakh .cell.away {
   background: transparent;
@@ -251,14 +268,34 @@
 }
 .tanakh .year-item { flex: 1 1 0; min-inline-size: 0; }
 .tanakh .year-tick {
+  position: relative;
   display: block;
   block-size: 0.75rem;
   border-radius: 4px;
   background: var(--rule);
+  overflow: hidden;
 }
 .tanakh .year-tick.week { background: var(--ink); }
-.tanakh .year-tick.lit { box-shadow: inset 0 0 0 2px var(--ink-soft); }
-.tanakh .year-tick.week.lit { box-shadow: inset 0 0 0 2px var(--card); }
+/* Filled from its start by the share of the portion's aliyot the reader has finished
+   (§12, 2026-12-02): leaf, §4's progress, flat. `--read` is the share, set by
+   `tanakh.js`; on this week's ink tick the fill is leaf's cut for ink. */
+.tanakh .year-tick.some::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--read, 0) * 100%);
+  background: var(--leaf);
+}
+.tanakh .year-tick.week.some::before { background: #a8c37e; }
+/* The lit ring stands over the fill, so a filled tick still says it is pointed at. */
+.tanakh .year-tick.lit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px var(--ink-soft);
+}
+.tanakh .year-tick.week.lit::after { box-shadow: inset 0 0 0 2px var(--card); }
 .tanakh .year-tick:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .tanakh .cell.lit { box-shadow: inset 0 0 0 2px var(--ink-soft); }
 .tanakh .year-said strong { color: var(--ink); font-weight: 600; }
