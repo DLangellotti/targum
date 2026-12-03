@@ -59,8 +59,9 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   draw (31px and 21px, against 39px and 23px), and where one margin is short or empty it
   sizes the other from the comment alone. The columns' lines are now held to what the
   renderer is told, and the page measures itself as drawn and holds a margin down
-  wherever the Gemara or the other margin still runs past it. An amud already built takes
-  it when it is rendered again.
+  wherever the Gemara or the other margin still runs past it. `targum talmud relay` puts
+  the new layout into the amudim already built, where they stand, in seconds rather than
+  the four days of cutting them again.
 - A Mishnah's or the Gemara's print head set `<strong><big>` rather than
   `<big><strong>`, or `מַתְנִי׳` in plain text, is read as a head. The Gemara after such
   a Mishnah had read as the Mishnah's Hebrew, and such a Mishnah as Aramaic.
