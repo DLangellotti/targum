@@ -652,8 +652,9 @@ def built(tractate: str, amud: str) -> Path | None:
 
 
 def fresh_layout(page: str) -> str:
-    """An amud's reader with today's `daf.js` and `daf.css` in it, in place of the ones it
-    was built with; the page as it was where it carries no daf layout, or carries today's.
+    """An amud's reader with today's `daf.js` and `daf.css` in it, and today's `reader.js`
+    and `reader-rest.js` (`READER_SCRIPTS`), in place of the ones it was built with; the
+    page as it was where it carries no daf layout, or carries today's.
 
     A reader carries its scripts and stylesheets inline, so a change to how the daf is
     laid out reaches an amud only when it is written again, and a whole cut is a minute
@@ -679,13 +680,39 @@ def fresh_layout(page: str) -> str:
     sheet_end = page.find("</style>", sheet_start)
     if sheet_end < 0 or sheet_end > start:
         return page
-    return (
+    laid = (
         page[:sheet_start]
         + str(_asset("daf.css"))
         + page[sheet_end:start]
         + str(_asset("daf.js"))
         + page[end:]
     )
+    for name, opens in READER_SCRIPTS:
+        laid = _script_swapped(laid, opens, str(_asset(name)))
+    return laid
+
+
+#: The reader's own scripts an amud carries inline, by how each opens. Marking a word
+#: in the margins and the Mishnah was fixed in `reader.js` (David, 2026-12-03, "marking
+#: is not working on the rashi or tosefot"), and the arrows' walk into the margins rides
+#: in `reader-rest.js`, so relay carries today's of both as well as the layout's.
+READER_SCRIPTS: tuple[tuple[str, str], ...] = (
+    ("reader.js", "var targumReader = function () {"),
+    ("reader-rest.js", "window.targumReaderRest = function (R) {"),
+)
+
+
+def _script_swapped(page: str, opens: str, script: str) -> str:
+    """The page with the inline script that opens `opens` replaced by `script`; the page
+    as it was where it has no such script."""
+    at = page.find("<script>" + opens)
+    if at < 0:
+        return page
+    start = at + len("<script>")
+    end = page.find("</script>", start)
+    if end < 0:
+        return page
+    return page[:start] + script + page[end:]
 
 
 @dataclass

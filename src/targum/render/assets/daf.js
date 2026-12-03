@@ -55,6 +55,25 @@
     var text = cell.querySelector(".cmp-text");
     return text ? text.textContent : "";
   }
+  /* The verse's commentaries that stand outside it now, in a margin or in Steinsaltz's
+   * panel, named on the verse for reader.js, which draws a verse's marks again after a
+   * word is marked and finds its commentaries inside it. A word marked in a margin kept
+   * its old shade until the page was opened again (David, 2026-12-03). */
+  var cmps = pairs.map(function (pair) {
+    return Array.prototype.slice.call(pair.querySelectorAll(".beside > .cmp"));
+  });
+  function name() {
+    pairs.forEach(function (pair, n) {
+      pair.__targumBeside = cmps[n]
+        .filter(function (cell) {
+          return !cell.hidden && !pair.contains(cell);
+        })
+        .map(function (cell) {
+          return cell.querySelector(".cmp-text");
+        })
+        .filter(Boolean);
+    });
+  }
   // The amudim, each its heading and its lines.
   function amudim() {
     var out = [];
@@ -104,6 +123,7 @@
     restore();
     if (!DESK.matches || typeof window.dafRenderer !== "function") {
       body.classList.remove("daf-laid");
+      name();
       return;
     }
     var width = Math.min(main.clientWidth || 720, 760);
@@ -164,6 +184,7 @@
       fit(host, drawn);
     });
     body.classList.add("daf-laid");
+    name();
   }
 
   /* The renderer keeps its numbers in its stylesheet's one rule, shared by every amud on
@@ -276,6 +297,7 @@
     lent = [];
     var holder = panel.querySelector(".daf-explain-body");
     holder.innerHTML = "";
+    name();
   }
   function lend(node, into) {
     lent.push({ node: node, parent: node.parentNode, next: node.nextSibling });
@@ -322,6 +344,7 @@
       });
     }
     panel.hidden = false;
+    name();
     var opening = !body.classList.contains("daf-explaining");
     body.classList.add("daf-explaining");
     pair.classList.add("daf-lit");

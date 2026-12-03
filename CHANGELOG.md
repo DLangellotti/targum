@@ -69,6 +69,15 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   calls Hebrew is, and it finds 16 of the table's 23.
 
 ### Fixed
+- A word marked on the daf stays marked. On 2a the Mishnah is Hebrew and Rashi quotes its
+  words, and the page held the Mishnah's word and Rashi's as two words that were one word
+  in your Hebrew list: Rashi's, unmarked, took the Mishnah's mark out of the list on every
+  save, so it was gone on the next visit and never reached your account. They are one word
+  now. A word marked in Rashi, Tosafot or Steinsaltz is shaded at once and on the next
+  visit too; their words came after the page had read your list, and the margins stand
+  outside the line the shading was redrawn in. `targum talmud relay` now puts today's
+  `reader.js` and `reader-rest.js` into the amudim already built, as well as `daf.js` and
+  `daf.css` (David, 2026-12-03).
 - The daf no longer draws words over words on a desk. The Gemara's last lines could run
   down over the Rashi or Tosafot that goes on across the page under it: 10 of 77 amudim
   sampled, Berakhot 2a among them. The renderer was told line heights the page did not

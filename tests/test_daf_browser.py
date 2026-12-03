@@ -65,10 +65,12 @@ def daf(
     *,
     gemara: list[tuple[str, str]] | None = None,
     comments: dict[str, dict[str, str]] | None = None,
+    mishnah: frozenset[str] = frozenset(),
 ) -> Path:
     """A daf built in memory: by default the two lines of 2a with Rashi on the first;
     `gemara` and `comments` (each commentator's lines by ref) for a page of another
-    shape."""
+    shape. The lines `mishnah` names are Hebrew, as the Mishnah on an amud is, with
+    Hebrew lemmas: the shape of the live 2a, where Rashi quotes the Mishnah's words."""
     gemara = gemara or GEMARA
     comments = comments or {"Rashi": RASHI}
     heading = Segment(
@@ -89,6 +91,7 @@ def daf(
             kind=BlockKind.verse,
             text=text,
             ref=ref,
+            language="he" if ref in mishnah else None,
         )
         for n, (text, ref) in enumerate(gemara)
     ]
@@ -127,7 +130,10 @@ def daf(
         annotator="test/1",
         method="frequency",
         method_note="a test",
-        tokens={segment.id: _tokens(segment.text, "targum:") for segment in lines},
+        tokens={
+            segment.id: _tokens(segment.text, "" if segment.ref in mishnah else "targum:")
+            for segment in lines
+        },
     )
 
     def words_of(translation: Translation) -> Annotation:
@@ -217,6 +223,80 @@ def test_a_rashi_word_in_the_margin_goes_to_the_hebrew_list(page) -> None:
     tab.locator("#gloss-card .level", has_text="Learning").first.click()
     tab.wait_for_timeout(200)
     assert "סומך" in tab.evaluate(STAGES, "he")
+
+
+#: A word's shade where it stands, by the selector it is found with and its text.
+SHADE = """
+([selector, text]) => {
+  const word = [...document.querySelectorAll(selector)].find((w) => w.textContent === text);
+  return word ? word.getAttribute('data-status') : 'missing';
+}
+"""
+
+RASHI_WORD = ".daf-page .daf-shell[data-who=rashi] .w"
+GEMARA_WORD = ".daf-page .pair.verse .src:not([hidden]) .w"
+
+
+def _learning(tab, selector: str, text: str) -> None:
+    tab.locator(selector, has_text=text).first.click()
+    tab.wait_for_selector("#gloss-card:not([hidden])")
+    tab.locator("#gloss-card .level", has_text="Learning").first.click()
+    tab.wait_for_timeout(300)
+
+
+def _reopened(tab) -> None:
+    tab.reload()
+    tab.wait_for_selector(".daf-page .daf-shell .w")
+    tab.wait_for_timeout(300)
+
+
+def test_a_rashi_word_marked_is_shaded_at_once_and_on_the_next_visit(page) -> None:
+    """David, 2026-12-03: "marking is not working on the rashi or tosefot". The mark was
+    kept, and never drawn: the margins stand outside their verse, where the redraw after a
+    mark did not look, and the commentaries' words arrive after the store was read, so a
+    reload drew them bare too."""
+    tab, faults = page
+    _learning(tab, RASHI_WORD, "סומך")
+    assert tab.evaluate(SHADE, [RASHI_WORD, "סומך"]) == "2", "not drawn when marked"
+    _reopened(tab)
+    assert tab.evaluate(SHADE, [RASHI_WORD, "סומך"]) == "2", "not drawn on the next visit"
+    assert faults == []
+
+
+def test_a_word_of_steinsaltz_goes_to_the_hebrew_list(page) -> None:
+    tab, _ = page
+    tab.locator(".daf-page .pair.verse .verse-number").first.click()
+    tab.wait_for_selector(".daf-explain:not([hidden]) .w")
+    _learning(tab, ".daf-explain .w", "משנתנו")
+    assert "משנתנו" in tab.evaluate(STAGES, "he")
+    assert "משנתנו" not in tab.evaluate(STAGES, "arc")
+    assert tab.evaluate(SHADE, [".daf-explain .w", "משנתנו"]) == "2"
+
+
+@pytest.fixture(scope="module")
+def with_mishnah(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return daf(tmp_path_factory.mktemp("mishnah") / "reader", mishnah=frozenset({"Berakhot 2a:1"}))
+
+
+def test_a_mishnah_word_marked_stays_marked(chromium, with_mishnah: Path) -> None:
+    """David, 2026-12-03: "the words I mark keep on refreshing in the gemara too". The
+    Mishnah on 2a is Hebrew, and Rashi quotes its words: the two were one word in the
+    Hebrew list and two on the page, and Rashi's, unmarked, took the Mishnah's mark out of
+    the list on every save. Gone on the next visit, and never sent to the account."""
+    context = chromium.browser().new_context(viewport=WINDOW, reduced_motion="reduce")
+    tab = context.new_page()
+    tab.goto(with_mishnah.as_uri())
+    tab.wait_for_selector(".daf-page .daf-shell .w")
+    _learning(tab, GEMARA_WORD, "היכא")
+    assert "היכא" in tab.evaluate(STAGES, "he"), "the save took it out of the list"
+    # Rashi's היכא is the same Hebrew word, and says so.
+    assert tab.evaluate(SHADE, [RASHI_WORD, "היכא"]) == "2"
+    _learning(tab, GEMARA_WORD, "דקתני")
+    _reopened(tab)
+    assert tab.evaluate(SHADE, [GEMARA_WORD, "היכא"]) == "2"
+    assert tab.evaluate(SHADE, [GEMARA_WORD, "דקתני"]) == "2"
+    assert tab.evaluate(SHADE, [RASHI_WORD, "היכא"]) == "2"
+    context.close()
 
 
 def test_a_comment_lights_the_words_its_catchword_quotes(page) -> None:

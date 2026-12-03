@@ -368,6 +368,22 @@ def test_an_amud_already_built_takes_today_s_daf_layout_where_it_stands(
     plain = "<style>body{}</style><script>var nav = 1;</script>"
     assert corpus.fresh_layout(plain) == plain
 
+    # And the reader's own two scripts, where marking in the margins was fixed
+    # (2026-12-03): found by how each opens, today's in place of the one built.
+    readers = built.replace(
+        "<p>the page</p>",
+        "<script>var targumReader = function () { stale_reader(); };</script><p>the page</p>"
+        "<script>window.targumReaderRest = function (R) { stale_reader(); };</script>",
+    )
+    fresh = corpus.fresh_layout(readers)
+    assert "stale_reader();" not in fresh
+    assert f"<script>{_asset('reader.js')}</script><p>the page</p>" in fresh
+    assert f"<script>{_asset('reader-rest.js')}</script>" in fresh
+    assert corpus.fresh_layout(fresh) == fresh
+    # A page with no daf layout keeps the scripts it was built with.
+    reading = "<script>var targumReader = function () { stale_reader(); };</script>"
+    assert corpus.fresh_layout(reading) == reading
+
     from types import SimpleNamespace
 
     berakhot = SimpleNamespace(name="Berakhot")

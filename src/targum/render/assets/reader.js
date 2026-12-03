@@ -438,10 +438,22 @@ var targumReader = function () {
         if ((meant[code] || []).length && !glossesBy[code]) glossesBy[code] = [];
       });
       var at = [];
+      var tongueIn = String(table.language || besideTongue || "arc")
+        .split("-")[0]
+        .toLowerCase();
       (table.lemmas || []).forEach(function (lemma, i) {
         var head = (table.heads || [])[i] || "";
         if (own && tableAt[lemma + "\u0001" + head] !== undefined) {
           at[i] = tableAt[lemma + "\u0001" + head];
+          return;
+        }
+        // A word the page already files in this rendering's list is that word, not a
+        // second one beside it: the daf's Mishnah is Hebrew, and Rashi's את under it was
+        // a twin whose empty record wiped the Mishnah's mark from the Hebrew list on
+        // every save (David, 2026-12-03, "marking is not working").
+        var twin = !own && tongueOfLemma && tongueOfLemma[lemma] === tongueIn ? lemmas.indexOf(lemma) : -1;
+        if (twin >= 0) {
+          at[i] = twin;
           return;
         }
         var index = lemmas.length;
@@ -452,12 +464,9 @@ var targumReader = function () {
         // in the Hebrew (targum-internal#775). Done here as well as once at the start,
         // because a commentary's table arrives after the start, in the late block.
         if (!own && tongueOfLemma) {
-          var tongue = String(table.language || besideTongue || "arc")
-            .split("-")[0]
-            .toLowerCase();
-          tongueOfLemma[BESIDE_KEY + lemma] = tongue;
-          if (otherTongues && tongue !== language && otherTongues.indexOf(tongue) < 0) {
-            otherTongues.push(tongue);
+          tongueOfLemma[BESIDE_KEY + lemma] = tongueIn;
+          if (otherTongues && tongueIn !== language && otherTongues.indexOf(tongueIn) < 0) {
+            otherTongues.push(tongueIn);
           }
         }
         heads[index] = head || (own ? "" : lemma);
@@ -1083,10 +1092,14 @@ var targumReader = function () {
     otherTongues.forEach(function (tongue) {
       var name = "targum:vocab:" + tongue;
       var theirs = read(name, "{}");
+      // Two of the page's lemmas can be one word there (the daf's Mishnah and Rashi
+      // both Hebrew): one with no record must not take away the other's.
+      var kept = {};
       Object.keys(tongueOfLemma).forEach(function (lemma) {
         if (tongueOfLemma[lemma] !== tongue) return;
-        if (lemma in vocab) theirs[wordOf(lemma)] = vocab[lemma];
-        else delete theirs[wordOf(lemma)];
+        var word = wordOf(lemma);
+        if (lemma in vocab) theirs[word] = kept[word] = vocab[lemma];
+        else if (!kept[word]) delete theirs[word];
       });
       targumKeep(name, JSON.stringify(theirs));
     });
@@ -3406,7 +3419,11 @@ var targumReader = function () {
     var walked = pair.querySelector(".practice-targum");
     if (walked && targumTable && besideTables[targumTable].rows[segmentId]) markSegment(walked);
     // And the companions beside the verse that are on and have words (#414).
-    var beside = pair.querySelectorAll ? pair.querySelectorAll(".cmp:not([hidden]) > .cmp-text") : [];
+    // Where the daf has moved them out of the verse, into its margins or Steinsaltz's
+    // panel, `daf.js` names them on the verse.
+    var beside = Array.prototype.slice
+      .call(pair.querySelectorAll ? pair.querySelectorAll(".cmp:not([hidden]) > .cmp-text") : [])
+      .concat(pair.__targumBeside || []);
     for (var b = 0; b < beside.length; b++) {
       var id = tableOf(beside[b]);
       if (id && besideTables[id].rows[segmentId]) markSegment(beside[b]);
@@ -9387,6 +9404,9 @@ var targumReader = function () {
     });
     var from = lemmas.length;
     takeTables(fresh);
+    // And their marks: the store was read before these words were the page's, so a
+    // Rashi word marked on the daf came back unmarked on every visit.
+    vocab = readVocab();
     // Their words' meanings into the working copy `glosses` was taken from, as it would
     // have been had they come with the page.
     var meant = glossesBy[targetLanguage] || [];
