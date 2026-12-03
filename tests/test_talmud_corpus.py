@@ -340,3 +340,51 @@ def test_preflight_says_how_much_of_the_bavli_is_there(
     assert not check_talmud(tmp_path).ok
     monkeypatch.setenv(build.ROOT_ENV, str(tmp_path / "nowhere"))
     assert check_talmud(tmp_path).detail.startswith("no Talmud corpus")
+
+
+def test_an_amud_already_built_takes_today_s_daf_layout_where_it_stands(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The daf's columns drawn over each other (2026-12-03) were fixed in `daf.js` and
+    `daf.css`, which every amud carries inline: `talmud relay` puts today's into the
+    amudim already built, found by their place after daf-renderer's own, and leaves one
+    already current, and a page with no daf layout, as they are."""
+    from targum.render.builder import _asset
+    from targum.talmud import build as corpus
+
+    renderer_css = str(_asset("vendor/daf-renderer/daf-renderer.css"))
+    renderer_js = str(_asset("vendor/daf-renderer/daf-renderer.min.js"))
+    built = (
+        f"<style>body{{}}</style><style>{renderer_css}.old-daf{{}}</style>"
+        f"<p>the page</p><script>{renderer_js}</script><script>var old = 1;</script>"
+        "<script>var after = 1;</script>"
+    )
+    laid = corpus.fresh_layout(built)
+    assert ".old-daf" not in laid and "var old = 1;" not in laid
+    assert f"{renderer_css}{_asset('daf.css')}</style>" in laid
+    assert f"<script>{renderer_js}</script><script>{_asset('daf.js')}</script>" in laid
+    assert "<script>var after = 1;</script>" in laid and "<p>the page</p>" in laid
+    assert corpus.fresh_layout(laid) == laid
+    plain = "<style>body{}</style><script>var nav = 1;</script>"
+    assert corpus.fresh_layout(plain) == plain
+
+    from types import SimpleNamespace
+
+    berakhot = SimpleNamespace(name="Berakhot")
+    places = [
+        SimpleNamespace(tractate=berakhot, amud=amud, ref=f"Berakhot {amud}")
+        for amud in ("2a", "2b", "3a")
+    ]
+    pages = {"2a": tmp_path / "2a.html", "2b": tmp_path / "2b.html"}
+    pages["2a"].write_text(built, encoding="utf-8")
+    pages["2b"].write_text(laid, encoding="utf-8")
+    monkeypatch.setattr(corpus, "tractates", lambda: [])
+    monkeypatch.setattr(corpus, "sequence", lambda found: places)
+    monkeypatch.setattr(corpus, "chosen", lambda found, **asked: [0, 1, 2])
+    # 3a is not built: no stamp, no reader.
+    monkeypatch.setattr(corpus, "stamps", lambda found: {0: None, 1: None})
+    monkeypatch.setattr(corpus, "reader_file", lambda tractate, amud: pages[amud])
+    report = corpus.relay(notify=lambda line: None)
+    assert (report.amudim, report.changed) == (2, 1)
+    assert pages["2a"].read_text(encoding="utf-8") == laid
+    assert corpus.relay(notify=lambda line: None).changed == 0

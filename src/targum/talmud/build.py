@@ -646,3 +646,79 @@ def built(tractate: str, amud: str) -> Path | None:
         return None
     target = reader_file(tractate, amud)
     return target if target.is_file() else None
+
+
+# -- today's daf script and stylesheet, into amudim already built -------------------------
+
+
+def fresh_layout(page: str) -> str:
+    """An amud's reader with today's `daf.js` and `daf.css` in it, in place of the ones it
+    was built with; the page as it was where it carries no daf layout, or carries today's.
+
+    A reader carries its scripts and stylesheets inline, so a change to how the daf is
+    laid out reaches an amud only when it is written again, and a whole cut is a minute
+    an amud, the Bavli over four days (2026-12-03, the columns drawn over each other).
+    Each stands straight after daf-renderer's own file, which does not change, so it is
+    found by place: the script the one after the renderer's, the stylesheet the rest of
+    the `<style>` the renderer's opens.
+    """
+    from ..render.builder import _asset
+
+    renderer_js = str(_asset("vendor/daf-renderer/daf-renderer.min.js"))
+    renderer_css = str(_asset("vendor/daf-renderer/daf-renderer.css"))
+    opening = f"<script>{renderer_js}</script><script>"
+    at = page.find(opening)
+    if at < 0:
+        return page
+    start = at + len(opening)
+    end = page.find("</script>", start)
+    sheet = page.find(renderer_css)
+    if end < 0 or sheet < 0:
+        return page
+    sheet_start = sheet + len(renderer_css)
+    sheet_end = page.find("</style>", sheet_start)
+    if sheet_end < 0 or sheet_end > start:
+        return page
+    return (
+        page[:sheet_start]
+        + str(_asset("daf.css"))
+        + page[sheet_end:start]
+        + str(_asset("daf.js"))
+        + page[end:]
+    )
+
+
+@dataclass
+class Relaid:
+    amudim: int = 0
+    changed: int = 0
+
+
+def relay(
+    *, tractate: str = "", first: str = "", last: str = "", notify: Callable[[str], None] = print
+) -> Relaid:
+    """Put today's daf layout into every amud already built (`fresh_layout`), where it
+    stands. Nothing is fetched, read or annotated; an amud already current is left as
+    it is, so the run is safe to stop and run again."""
+    report = Relaid()
+    corpus = tractates()
+    places = sequence(corpus)
+    held = stamps(places)
+    wanted = chosen(places, tractate=tractate, first=first, last=last)
+    for step, at in enumerate(wanted):
+        if at not in held:
+            continue
+        place = places[at]
+        reader = reader_file(place.tractate.name, place.amud)
+        try:
+            page = reader.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        report.amudim += 1
+        laid = fresh_layout(page)
+        if laid != page:
+            write_atomic(reader, laid)
+            report.changed += 1
+        if (step + 1) % 500 == 0:
+            notify(f"  {place.ref}  [{step + 1}/{len(wanted)}]")
+    return report

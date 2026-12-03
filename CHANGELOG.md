@@ -6,18 +6,22 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Added
-- Fifty-seven more Aramaic texts, filled up to the reader's Alpha floors at every level.
-  Twenty-three Torah stories in Onkelos (Abraham's visitors, the binding of Isaac, Jacob
-  and Esau, the golden calf, the spies, Balaam's donkey), each a whole scene beside
-  Metsudah's English; twelve stories from the Prophets in Targum Jonathan (Jericho,
-  Deborah, Gideon, Samson, Hannah, Elijah on Carmel, Elisha); the Megillah a chapter at a
-  time in the Targum to Esther; and thirteen Talmud passages in its own Aramaic beside
-  Steinsaltz's English: the fall of Jerusalem from where Kamtza and Bar Kamtza ends, and
-  tales of the sages (Rabbi Shimon bar Yochai in the cave, Abba Hilkiah, Rabbi Hanina ben
-  Dosa). Each line names words copied from its verse or segment, checked by a test. Filed
-  by `scripts/file_targum_stories.py` and `scripts/file_talmud_tales.py` into the private
-  catalogue, so they reach the box with the next deploy. The Russian lines are drafts
-  for ling-ru.
+- Aramaic's chat explains and quotes. A conversation about an Aramaic text is told to
+  explain in your language and to write Aramaic only as quotation, and a check holds it
+  to that: every run in Hebrew letters in a reply is compared, points off, with the text
+  you have open, what you and targum's tools put in the conversation, and the shelf's
+  published Aramaic and Torah portions. Two words or more must stand there in that order,
+  one word must stand there at all, and a run that does not is taken out and shown as
+  "[…]" before you see it, then logged. Hebrew is held to the same check, since nothing
+  tells a Hebrew run from an Aramaic one reliably. No model is asked. Its eval runs on 22
+  recorded replies, every invented run out and every quotation kept, with floors of 1.0
+  (`quotes/arc-quotes`, `scripts/eval_aramaic_quotes.py`; `--live` prices a run of the
+  model and waits for David). Aramaic is in `stages.QUOTES_ONLY` (design.md §12, 2026-12-02).
+- An Aramaic text says it has no recording. Where Listen stands, and under Listening in the
+  menu, an Aramaic text with no recording says "No recording of this text yet." No voice
+  reads Aramaic and none is offered. Aramaic is in `stages.UNVOICED`. The Russian line is
+  a draft for ling-ru.
+
 - A finished aliyah shows. Signed in, a portion's contents (and a day's) checks each aliyah
   you have finished, Read in leaf as a library text's contents does; signed out, and in a
   save for offline, the page is as built. On the Tanakh map a chapter with some verses
@@ -65,6 +69,21 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   calls Hebrew is, and it finds 16 of the table's 23.
 
 ### Fixed
+- The daf no longer draws words over words on a desk. The Gemara's last lines could run
+  down over the Rashi or Tosafot that goes on across the page under it: 10 of 77 amudim
+  sampled, Berakhot 2a among them. The renderer was told line heights the page did not
+  draw (31px and 21px, against 39px and 23px), and where one margin is short or empty it
+  sizes the other from the comment alone. The columns' lines are now held to what the
+  renderer is told, and the page measures itself as drawn and holds a margin down
+  wherever the Gemara or the other margin still runs past it. `targum talmud relay` puts
+  the new layout into the amudim already built, where they stand, in seconds rather than
+  the four days of cutting them again.
+- With Steinsaltz open on the daf, a word's card opens over his column and sheet rather
+  than under it, where only its edge, "ignore" and Ask showed past the panel. Desk and
+  phone; `targum talmud relay` carries it to the amudim already built.
+- On a phone, a daf line's first words answer a tap again. The line number's thumb reach
+  lay over its line's first row, so a tap on a word there opened Steinsaltz; it now
+  stands on the number's own row and the gutter beside it.
 - A Mishnah's or the Gemara's print head set `<strong><big>` rather than
   `<big><strong>`, or `מַתְנִי׳` in plain text, is read as a head. The Gemara after such
   a Mishnah had read as the Mishnah's Hebrew, and such a Mishnah as Aramaic.

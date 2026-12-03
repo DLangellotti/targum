@@ -80,6 +80,10 @@ STAGES = (
     # The Gemara's argument terms and the move each makes, against the William Davidson
     # English (Aramaic's seventh hard spot), from scripts/eval_aramaic_moves.py.
     "moves",
+    # The chat's quote check on Aramaic (design.md §12, 2026-12-02): unsourced runs in
+    # Hebrew letters taken out of a reply, sourced quotes kept, from
+    # scripts/eval_aramaic_quotes.py.
+    "quotes",
 )
 
 
@@ -148,6 +152,9 @@ SCRIPTS = {
     "lemma/pc-imparfait": "eval_pc_imparfait.py",
     # The Gemara's argument terms, against the William Davidson English's renderings.
     "moves": "eval_aramaic_moves.py",
+    # The chat's quote check on Aramaic, over recorded replies; `--live` prices a run of
+    # the model itself and `--spend` makes it.
+    "quotes": "eval_aramaic_quotes.py",
 }
 
 

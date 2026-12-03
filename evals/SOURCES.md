@@ -638,6 +638,24 @@ Bava Metzia, which was never read for it and is the held-out half.
 - **Use:** evaluation only. No key, no network.
 - **Scored by:** `scripts/eval_aramaic_moves.py`. **Ledger:** `moves/davidson-berakhot`.
 
+## Aramaic replies for the quote check
+
+- **What:** 22 replies in the shape the chat writes about an Aramaic text, English with
+  quotations, each with the reader's question it answers, for a live run. Each quotation is a
+  reference into the first week of Onkelos on Genesis with its Hebrew
+  (`tests/fixtures/sefaria/onkelos-starter.json`, already in the repository), labelled
+  sourced (the words as they stand, the Hebrew, the words without points) or invented
+  (reversed, two words changed round, two places joined, or Hebrew letters written into
+  the case: a Hebrew gloss, a word no verse has).
+- **Made by:** written by hand on 2026-12-03, the English and the references; no Aramaic
+  written by anybody, since an invented run is made from the verses mechanically
+  (`chat/quote_cases.py`). A case whose invented run turns out to be in the texts is
+  refused rather than scored.
+- **Licence:** the cases are ours; the verses are the fixture's.
+- **Where:** `evals/arc-quotes-cases.jsonl`, in the repository.
+- **Use:** evaluation only. No key, no network, except `--live --spend`.
+- **Scored by:** `scripts/eval_aramaic_quotes.py`. **Ledger:** `quotes/arc-quotes`.
+
 ## Sets with no reference
 
 These are measured without gold. The number is a property of the output.

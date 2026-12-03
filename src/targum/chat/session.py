@@ -41,6 +41,7 @@ from . import (
 )
 from . import exemplars as exemplars_module
 from . import hebrew as hebrew_module
+from . import quotes as quotes_module
 from . import sources as sources_module
 from . import tools as tools_module
 from .record import Recorder, changed_words, outside_share, rewritten
@@ -213,6 +214,7 @@ def run_turn(
     contract: str = "",
     ledger: str = "",
     deadline_s: float = TURN_DEADLINE_S,
+    quotes: quotes_module.Sources | None = None,
 ) -> Usage:
     """Answer the last user message in `history`, streaming into `feed`.
 
@@ -221,6 +223,11 @@ def run_turn(
     `contract` is a stable block added to the system prompt (the Hebrew mode's rules);
     `ledger` is the per-reader block, or the plain one where none is given. Returns
     what the turn cost. Raises `TurnTooLong` once `deadline_s` has passed.
+
+    `quotes`, for a conversation in a language the chat only quotes (`stages.QUOTES_ONLY`),
+    is what its replies may quote: every run of Hebrew letters the texts do not have is
+    taken out of the reply as it streams and as it is kept (`chat/quotes.py`), and what
+    targum's tools hand the model during the turn joins the texts it may quote.
     """
     usage = ctx.usage
     messages = list(history)
@@ -233,7 +240,16 @@ def run_turn(
             raise TurnTooLong()
         try:
             reply = _stream_step(
-                client, ctx, messages, feed, stable, ledger, web_search, ends, announced
+                client,
+                ctx,
+                messages,
+                feed,
+                stable,
+                ledger,
+                web_search,
+                ends,
+                announced,
+                quotes=quotes,
             )
         except TurnTooLong:
             raise
@@ -244,7 +260,7 @@ def run_turn(
                 raise TurnTooLong() from error
             raise
         _count(usage, reply)
-        blocks = _content(reply)
+        blocks = _checked(_content(reply), quotes, ctx.chat_id)
         # A search the API ran on the turn's behalf is billed per search, not per token,
         # so it is counted on its own axis and priced with the rest of the receipt.
         for block in blocks:
@@ -267,6 +283,10 @@ def run_turn(
             name = str(block.get("name") or "")
             _announce(feed, announced, block)
             text, failed = tools_module.run(name, dict(block.get("input") or {}), ctx)
+            if quotes is not None and not failed:
+                # A tool's answer is targum's own text, so a line it handed over may be
+                # quoted back in the same turn.
+                quotes.add_result(text)
             if name in ("quote_build", "quote_conversation") and not failed:
                 # The page draws the card from the quote itself, not from what the
                 # model says about it: the number of sentences, the hours, the button.
@@ -346,15 +366,36 @@ def run_turn(
                 ends,
                 announced,
                 tool_choice={"type": "none"},
+                quotes=quotes,
             )
             _count(usage, reply)
             # Words only. A call this late would have no step left to answer it, and a
             # call kept without its result is a 400 on every turn after it.
-            words = [block for block in _content(reply) if block.get("type") == "text"]
+            words = [
+                block
+                for block in _checked(_content(reply), quotes, ctx.chat_id)
+                if block.get("type") == "text"
+            ]
             if words:
                 messages.append({"role": "assistant", "content": words})
                 keep("assistant", words, _said(words))
     return usage
+
+
+def _checked(
+    blocks: list[dict[str, Any]], quotes: quotes_module.Sources | None, chat_id: str
+) -> list[dict[str, Any]]:
+    """A reply's text blocks as the reader was shown them: with every run of Hebrew
+    letters its texts do not have taken out, where the conversation only quotes
+    (`chat/quotes.py`). The same check the stream made, so the kept reply and the one the
+    page drew agree, and the next turn replays what the reader saw."""
+    if quotes is None:
+        return blocks
+    for block in blocks:
+        if block.get("type") == "text" and isinstance(block.get("text"), str):
+            block["text"], taken = quotes_module.guarded(block["text"], quotes)
+            quotes_module.note(chat_id, taken)
+    return blocks
 
 
 #: What the last round trip of a turn out of steps is told (targum-internal#279).
@@ -493,8 +534,21 @@ def _stream_step(
     ends: float,
     announced: set[str],
     tool_choice: dict[str, str] | None = None,
+    quotes: quotes_module.Sources | None = None,
 ) -> Any:
-    """One round trip to the model, streamed into `feed`; the reply, whole."""
+    """One round trip to the model, streamed into `feed`; the reply, whole.
+
+    With `quotes`, each text block's words pass through a `quotes.Guard` on the way to
+    the page: a run of Hebrew letters is held until it ends and taken out if its texts do
+    not have it, so the reader never sees unsourced words, even for a moment."""
+    guard = quotes_module.Guard(quotes) if quotes is not None else None
+
+    def flush() -> None:
+        if guard is not None:
+            held = guard.close()
+            if held:
+                feed.put("text", held)
+
     with client.messages.stream(
         model=CHAT_MODEL,
         max_tokens=MAX_TOKENS,
@@ -529,11 +583,19 @@ def _stream_step(
             if kind == "content_block_delta":
                 delta = getattr(event, "delta", None)
                 if getattr(delta, "type", "") == "text_delta":
-                    feed.put("text", written(str(getattr(delta, "text", ""))))
+                    said = written(str(getattr(delta, "text", "")))
+                    if guard is not None:
+                        said = guard.push(said)
+                    if said:
+                        feed.put("text", said)
             elif kind == "content_block_start":
+                flush()
                 block = getattr(event, "content_block", None)
                 if getattr(block, "type", "") in ("tool_use", "server_tool_use"):
                     _announce(feed, announced, block)
+            elif kind == "content_block_stop":
+                flush()
+        flush()
         return stream.get_final_message()
 
 
@@ -1249,6 +1311,17 @@ class Chats:
         shut = prompts.shut_hosts(store.closed())
         if shut:
             ledger = ledger + "\n\n" + shut
+        # A language the chat explains and only quotes (design.md §12, 2026-12-02): told so
+        # with the ledger, and held to it by the check on every reply (`chat/quotes.py`).
+        from ..stages import QUOTES_ONLY
+
+        # By the conversation's own language, which a visitor's level does not carry
+        # (`level.snapshot` is Hebrew's empty one for nobody).
+        held_in = (str(opened.get("language") or "") or language).split("-")[0].lower()
+        quotes: quotes_module.Sources | None = None
+        if held_in in QUOTES_ONLY and not contract:
+            ledger += "\n\n" + prompts.quotes_only(language_name(held_in), language_name(into))
+            quotes = quotes_module.for_turn(ctx, history, held_in)
         try:
             spent = run_turn(
                 self.client(),
@@ -1259,6 +1332,7 @@ class Chats:
                 web_search=self.web_search,
                 contract=contract,
                 ledger=ledger,
+                quotes=quotes,
             )
             if contract:
                 # The record forming: the reply's lines read as a text is read, before the

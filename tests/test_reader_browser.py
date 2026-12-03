@@ -1125,6 +1125,42 @@ def test_the_stage_a_word_has_pressed_again_stays(page) -> None:
     assert pressed == "Almost", f"the card shows {pressed!r} pressed after a second press of 3"
 
 
+def test_a_word_tapped_before_the_rest_of_the_reader_arrives_is_saved(
+    browser, built: Path, tmp_path: Path
+) -> None:
+    """A first tap waits for `reader.js` and nothing after it (targum-internal#503), so a
+    word tapped while `reader-rest.js` is still arriving opens its card and is saved, and
+    the page throws nothing. The word list's rows are drawn by the rest (2026-12-03): until
+    it arrives the list's count says the word and its rows wait, and they are drawn when
+    it comes."""
+    html = built.read_text(encoding="utf-8")
+    start = html.index("<script>window.targumReaderRest = function (R) {")
+    end = html.index("</script>", start) + len("</script>")
+    rest = html[start + len("<script>") : end - len("</script>")]
+    early = tmp_path / "index.html"
+    early.write_text(html[:start] + html[end:], encoding="utf-8")
+    context = opened(browser)
+    page = context.new_page()
+    faults: list[str] = []
+    page.on("pageerror", lambda error: faults.append(str(error)))
+    try:
+        page.goto(address(early))
+        page.wait_for_selector(".pair")
+        assert page.evaluate("() => typeof window.targumReaderRest") == "undefined"
+        assert page.evaluate(TAP_ANY), "no word to tap"
+        page.wait_for_selector("#gloss-card:not([hidden]) .level-1")
+        page.locator("#gloss-card .level-1").first.click()
+        assert list(page.evaluate(STAGES).values()) == [1]
+        assert page.evaluate("() => document.getElementById('list-tab-count').textContent") == "1"
+        assert page.evaluate("() => document.querySelectorAll('#list-items li').length") == 0
+
+        page.add_script_tag(content=rest)
+        page.wait_for_function("() => document.querySelectorAll('#list-items li').length === 1")
+        assert not faults, faults
+    finally:
+        context.close()
+
+
 #: A word looked up: what the card says it means, and whether it is still offering to
 #: find out. A reader who has already asked should meet the answer, not the button.
 CARD = """
@@ -8738,6 +8774,37 @@ def onkelos_1_1(
             tokens={segment.id: tokens},
         ),
     )[0]
+
+
+def test_an_aramaic_text_says_it_has_no_recording_where_listen_would_be(
+    browser, tmp_path: Path
+) -> None:
+    """design.md §12, "Aramaic's Alpha is a reader's, not a speaker's" (2026-12-02): no
+    voice reads Aramaic and no licensed recording of it is known, so the bar says so in a
+    line where Listen stands, with no play button and no offer of a voice, and the menu
+    says the same under Listening."""
+    context, page = open_reader(browser, onkelos_1_1(tmp_path / "onkelos"))
+    said = page.evaluate(
+        """() => {
+        const line = document.getElementById("unvoiced");
+        const box = line && line.getBoundingClientRect();
+        return {
+          text: line && line.textContent.trim(),
+          shown: !!box && box.width > 0 && box.height > 0,
+          inBar: !!line && !!line.closest(".bar .controls"),
+          play: !!document.querySelector("[data-play-scene], #voice-offer, .say"),
+          menu: [...document.querySelectorAll(".unvoiced-note")].map((n) => n.textContent.trim()),
+        };
+    }"""
+    )
+    assert said == {
+        "text": "No recording of this text yet.",
+        "shown": True,
+        "inBar": True,
+        "play": False,
+        "menu": ["No recording of this text yet."],
+    }
+    context.close()
 
 
 def _bare(words: list[str]) -> list[str]:
