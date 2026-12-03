@@ -5168,5 +5168,6 @@
   "reader.daf.yomi-elsewhere": "Today's daf is {name}, which has no Gemara. This opens {opens}.",
   "reader.daf.not-in": "{tractate} runs from {first} to {last}.",
   "reader.daf.keys-amud": "the amud before or after, across the tractates",
+  "reader.daf.keys-columns": "the column before or after: the Gemara, Rashi, Tosafot; under a verse, its Onkelos and its Rashi",
   "library.door.daf-yomi": "Today's Daf Yomi"
 }

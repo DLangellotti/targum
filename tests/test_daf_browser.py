@@ -65,10 +65,12 @@ def daf(
     *,
     gemara: list[tuple[str, str]] | None = None,
     comments: dict[str, dict[str, str]] | None = None,
+    mishnah: frozenset[str] = frozenset(),
 ) -> Path:
     """A daf built in memory: by default the two lines of 2a with Rashi on the first;
     `gemara` and `comments` (each commentator's lines by ref) for a page of another
-    shape."""
+    shape. The lines `mishnah` names are Hebrew, as the Mishnah on an amud is, with
+    Hebrew lemmas: the shape of the live 2a, where Rashi quotes the Mishnah's words."""
     gemara = gemara or GEMARA
     comments = comments or {"Rashi": RASHI}
     heading = Segment(
@@ -89,6 +91,7 @@ def daf(
             kind=BlockKind.verse,
             text=text,
             ref=ref,
+            language="he" if ref in mishnah else None,
         )
         for n, (text, ref) in enumerate(gemara)
     ]
@@ -127,7 +130,10 @@ def daf(
         annotator="test/1",
         method="frequency",
         method_note="a test",
-        tokens={segment.id: _tokens(segment.text, "targum:") for segment in lines},
+        tokens={
+            segment.id: _tokens(segment.text, "" if segment.ref in mishnah else "targum:")
+            for segment in lines
+        },
     )
 
     def words_of(translation: Translation) -> Annotation:
@@ -217,6 +223,80 @@ def test_a_rashi_word_in_the_margin_goes_to_the_hebrew_list(page) -> None:
     tab.locator("#gloss-card .level", has_text="Learning").first.click()
     tab.wait_for_timeout(200)
     assert "סומך" in tab.evaluate(STAGES, "he")
+
+
+#: A word's shade where it stands, by the selector it is found with and its text.
+SHADE = """
+([selector, text]) => {
+  const word = [...document.querySelectorAll(selector)].find((w) => w.textContent === text);
+  return word ? word.getAttribute('data-status') : 'missing';
+}
+"""
+
+RASHI_WORD = ".daf-page .daf-shell[data-who=rashi] .w"
+GEMARA_WORD = ".daf-page .pair.verse .src:not([hidden]) .w"
+
+
+def _learning(tab, selector: str, text: str) -> None:
+    tab.locator(selector, has_text=text).first.click()
+    tab.wait_for_selector("#gloss-card:not([hidden])")
+    tab.locator("#gloss-card .level", has_text="Learning").first.click()
+    tab.wait_for_timeout(300)
+
+
+def _reopened(tab) -> None:
+    tab.reload()
+    tab.wait_for_selector(".daf-page .daf-shell .w")
+    tab.wait_for_timeout(300)
+
+
+def test_a_rashi_word_marked_is_shaded_at_once_and_on_the_next_visit(page) -> None:
+    """David, 2026-12-03: "marking is not working on the rashi or tosefot". The mark was
+    kept, and never drawn: the margins stand outside their verse, where the redraw after a
+    mark did not look, and the commentaries' words arrive after the store was read, so a
+    reload drew them bare too."""
+    tab, faults = page
+    _learning(tab, RASHI_WORD, "סומך")
+    assert tab.evaluate(SHADE, [RASHI_WORD, "סומך"]) == "2", "not drawn when marked"
+    _reopened(tab)
+    assert tab.evaluate(SHADE, [RASHI_WORD, "סומך"]) == "2", "not drawn on the next visit"
+    assert faults == []
+
+
+def test_a_word_of_steinsaltz_goes_to_the_hebrew_list(page) -> None:
+    tab, _ = page
+    tab.locator(".daf-page .pair.verse .verse-number").first.click()
+    tab.wait_for_selector(".daf-explain:not([hidden]) .w")
+    _learning(tab, ".daf-explain .w", "משנתנו")
+    assert "משנתנו" in tab.evaluate(STAGES, "he")
+    assert "משנתנו" not in tab.evaluate(STAGES, "arc")
+    assert tab.evaluate(SHADE, [".daf-explain .w", "משנתנו"]) == "2"
+
+
+@pytest.fixture(scope="module")
+def with_mishnah(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return daf(tmp_path_factory.mktemp("mishnah") / "reader", mishnah=frozenset({"Berakhot 2a:1"}))
+
+
+def test_a_mishnah_word_marked_stays_marked(chromium, with_mishnah: Path) -> None:
+    """David, 2026-12-03: "the words I mark keep on refreshing in the gemara too". The
+    Mishnah on 2a is Hebrew, and Rashi quotes its words: the two were one word in the
+    Hebrew list and two on the page, and Rashi's, unmarked, took the Mishnah's mark out of
+    the list on every save. Gone on the next visit, and never sent to the account."""
+    context = chromium.browser().new_context(viewport=WINDOW, reduced_motion="reduce")
+    tab = context.new_page()
+    tab.goto(with_mishnah.as_uri())
+    tab.wait_for_selector(".daf-page .daf-shell .w")
+    _learning(tab, GEMARA_WORD, "היכא")
+    assert "היכא" in tab.evaluate(STAGES, "he"), "the save took it out of the list"
+    # Rashi's היכא is the same Hebrew word, and says so.
+    assert tab.evaluate(SHADE, [RASHI_WORD, "היכא"]) == "2"
+    _learning(tab, GEMARA_WORD, "דקתני")
+    _reopened(tab)
+    assert tab.evaluate(SHADE, [GEMARA_WORD, "היכא"]) == "2"
+    assert tab.evaluate(SHADE, [GEMARA_WORD, "דקתני"]) == "2"
+    assert tab.evaluate(SHADE, [RASHI_WORD, "היכא"]) == "2"
+    context.close()
 
 
 def test_a_comment_lights_the_words_its_catchword_quotes(page) -> None:
@@ -436,4 +516,140 @@ def test_a_word_s_card_stands_over_steinsaltz(
     tab.wait_for_selector("#gloss-card:not([hidden])")
     tab.wait_for_timeout(300)
     assert tab.evaluate(CARD_ON_TOP) == {"onTop": True, "cornersOnTop": True, "inside": True}
+    context.close()
+
+
+# -- the arrows walk the margins too (David, 2026-12-03) --------------------------------
+
+TOSAFOT = {"Berakhot 2a:2": "ותו – קשיא ליה"}
+
+#: Where the arrows stand: the word, and the column it is in.
+STANDING = """
+() => {
+  const word = document.querySelector('.w.queued');
+  if (!word) return null;
+  const shell = word.closest('.daf-shell');
+  const who = !shell ? 'gemara'
+    : shell.closest('.daf-explain') ? 'steinsaltz' : shell.getAttribute('data-who');
+  return [who, word.textContent, document.activeElement === word];
+}
+"""
+
+
+@pytest.fixture(scope="module")
+def with_tosafot(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return daf(
+        tmp_path_factory.mktemp("tosafot") / "reader",
+        comments={"Rashi": RASHI, "Tosafot": TOSAFOT},
+    )
+
+
+@pytest.fixture
+def margins(chromium, with_tosafot: Path):
+    context = chromium.browser().new_context(viewport=WINDOW, reduced_motion="reduce")
+    tab = context.new_page()
+    faults: list[str] = []
+    tab.on("pageerror", lambda error: faults.append(str(error)))
+    tab.goto(with_tosafot.as_uri())
+    tab.wait_for_selector(".daf-page .daf-shell[data-who=tosafot] .w")
+    yield tab, faults
+    context.close()
+
+
+def _walk(tab, key: str, times: int) -> list:
+    out = []
+    for _ in range(times):
+        tab.keyboard.press(key)
+        out.append(tab.evaluate(STANDING))
+    return out
+
+
+def test_the_arrows_walk_the_gemara_then_rashi_then_tosafot_and_back(margins) -> None:
+    """Hebrew reads to the left, so ← is onward: down the Gemara, then Rashi's inner
+    margin, then Tosafot's outer one, a column at a time as print is read; → walks back
+    the same way, out of the margins into the Gemara."""
+    tab, faults = margins
+    onward = _walk(tab, "ArrowLeft", 5 + 6 + 7 + 3)
+    columns = [step[0] for step in onward]
+    assert columns == ["gemara"] * 11 + ["rashi"] * 7 + ["tosafot"] * 3, onward
+    assert [step[1] for step in onward[11:13]] == ["תנא", "היכא"]
+    assert onward[-1][1] == "ליה" and all(step[2] for step in onward), "the word has the focus"
+    back = _walk(tab, "ArrowRight", 3 + 7 + 1)
+    assert [step[0] for step in back] == ["tosafot"] * 2 + ["rashi"] * 7 + ["gemara"] * 2
+    assert [step[1] for step in back[-2:]] == ["ברישא", "בערבית"]
+    assert faults == []
+
+
+def test_a_tap_in_rashi_is_where_the_arrows_go_on_from(margins) -> None:
+    tab, _ = margins
+    tab.locator(RASHI_WORD, has_text="הוא").first.click()
+    tab.wait_for_selector("#gloss-card:not([hidden])")
+    tab.keyboard.press("ArrowLeft")
+    assert tab.evaluate(STANDING) == ["rashi", "סומך", True]
+    tab.keyboard.press("ArrowLeft")
+    assert tab.evaluate(STANDING)[:2] == ["tosafot", "ותו"]
+
+
+def test_the_card_follows_the_arrows_into_the_margin_and_the_word_is_in_view(margins) -> None:
+    tab, _ = margins
+    tab.locator(GEMARA_WORD, has_text="בערבית").first.click()
+    tab.keyboard.press("ArrowLeft")
+    assert tab.evaluate(STANDING)[:2] == ["gemara", "ברישא"]
+    tab.keyboard.press("Enter")  # what it means: the card, which then rides the arrows
+    tab.wait_for_selector("#gloss-card:not([hidden])")
+    tab.keyboard.press("ArrowLeft")
+    standing = tab.evaluate(STANDING)
+    assert standing[:2] == ["rashi", "תנא"]
+    card = tab.evaluate(
+        "() => { const c = document.getElementById('gloss-card');"
+        " const w = document.querySelector('.w.queued');"
+        " const b = w.getBoundingClientRect();"
+        " return {up: !c.hidden, about: w.classList.contains('looked-up'),"
+        " seen: b.top >= 0 && b.bottom <= innerHeight}; }"
+    )
+    assert card == {"up": True, "about": True, "seen": True}
+
+
+def test_brackets_jump_from_column_to_column(margins) -> None:
+    tab, _ = margins
+    tab.keyboard.press("ArrowLeft")
+    assert tab.evaluate(STANDING)[0] == "gemara"
+    tab.keyboard.press("BracketRight")
+    assert tab.evaluate(STANDING)[:2] == ["rashi", "תנא"]
+    tab.keyboard.press("BracketRight")
+    assert tab.evaluate(STANDING)[:2] == ["tosafot", "ותו"]
+    tab.keyboard.press("BracketLeft")
+    assert tab.evaluate(STANDING)[:2] == ["rashi", "תנא"]
+    tab.keyboard.press("BracketLeft")
+    assert tab.evaluate(STANDING)[:2] == ["gemara", "תנא"]
+    # Named in the Keys card, once.
+    assert tab.locator("#keys dt.daf-columns-key").count() == 1
+
+
+def test_a_word_walked_to_in_a_long_margin_is_brought_into_view(chromium, full: Path) -> None:
+    """The margins are long and set small: every word the arrows stand on there is on the
+    screen, scrolled to where it is not. Walked back, which is every word: onward is the
+    words not met yet, and a made-up amud repeats its words."""
+    context = chromium.browser().new_context(viewport=WINDOW, reduced_motion="reduce")
+    tab = context.new_page()
+    tab.goto(full.as_uri())
+    tab.wait_for_function("document.body.classList.contains('daf-laid')")
+    tab.keyboard.press("ArrowLeft")
+    tab.keyboard.press("BracketRight")
+    tab.keyboard.press("BracketRight")
+    if tab.evaluate(STANDING)[0] != "tosafot":
+        pytest.skip("Rashi alone: no column after his to walk back from")
+    unseen, scrolled, columns = [], 0, set()
+    for _ in range(150):
+        tab.keyboard.press("ArrowRight")
+        box = tab.evaluate(
+            "() => { const b = document.querySelector('.w.queued').getBoundingClientRect();"
+            " return [b.top, b.bottom, innerHeight, scrollY]; }"
+        )
+        columns.add(tab.evaluate(STANDING)[0])
+        scrolled = max(scrolled, box[3])
+        if box[0] < 0 or box[1] > box[2]:
+            unseen.append(box)
+    assert unseen == []
+    assert "rashi" in columns and scrolled > 0, "the walk went down the margin"
     context.close()

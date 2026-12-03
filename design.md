@@ -514,6 +514,28 @@ line high.
   gives way to what it teaches there: "Gemara · its Hebrew: Mishnah and baraitot",
   "Hebrew text, with Aramaic". Onkelos beside the Torah on the Hebrew tree says nothing
   new: it has no Hebrew in it.
+### The arrows walk the words beside the text — 2026-12-03
+
+David, 2026-12-03: "I should be able to use the right and left arrows to scroll through the
+rashi and tosefot", and the same on a portion with Onkelos and Rashi. ← and → walked the
+text's own words only; a commentary's could be tapped and never walked.
+
+- **Every word on show is in the walk.** Onward is still the words not finished with, each
+  once; back is still every word. A companion turned off is not walked, nor a margin not
+  on the screen (a phone's sheet, shut). From the Aramaic side (`lead=arc`) Onkelos is
+  walked and the Hebrew under it, which takes no tap, is not.
+- **Under a verse, a verse at a time**: its Hebrew, then Onkelos, then Rashi, then the
+  next verse. They stand together, and shnayim mikra reads them so; all the Hebrew first
+  would walk away from a commentary on the screen and come back to it pages later.
+- **On the daf laid out as print, a column at a time**: the Gemara, then Rashi in the
+  inner margin, then Tosafot in the outer, then Steinsaltz where his panel is open. The
+  margins flow as printed, apart from the lines they gloss, and a column read down is how
+  the page is read. On a phone the margins are a sheet, walked while it is open.
+- **A tap is where the walk goes on from**, in any column.
+- **`[` and `]` jump to the stretch before or after**: the next column on the daf, the
+  next companion under a verse. Read by the key's place, which a Hebrew layout mirrors.
+  Not Alt with an arrow, which is the browser's Back and Forward. Said in the Keys card.
+
 ### The Bavli is an amud a page, with a strip under the bar to walk it — 2026-12-02
 
 David, 2026-12-02: the whole Bavli, prebuilt on the laptop and shipped as a corpus the

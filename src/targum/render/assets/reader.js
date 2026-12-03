@@ -187,7 +187,12 @@ var targumReader = function () {
     return head;
   }
 
-  var pairs = Array.prototype.slice.call(main.querySelectorAll(".pair"));
+  // Not the daf's shells (`daf.js`), which hold a verse's commentary in a margin and may
+  // already stand when this runs: as pairs they were drawn again over a word being
+  // walked, and they named a verse's segment as well as the verse.
+  var pairs = Array.prototype.slice.call(main.querySelectorAll(".pair")).filter(function (pair) {
+    return !pair.classList.contains("daf-shell");
+  });
   var dataNode = document.getElementById("targum-data");
   var data = {};
   try {
@@ -438,10 +443,22 @@ var targumReader = function () {
         if ((meant[code] || []).length && !glossesBy[code]) glossesBy[code] = [];
       });
       var at = [];
+      var tongueIn = String(table.language || besideTongue || "arc")
+        .split("-")[0]
+        .toLowerCase();
       (table.lemmas || []).forEach(function (lemma, i) {
         var head = (table.heads || [])[i] || "";
         if (own && tableAt[lemma + "\u0001" + head] !== undefined) {
           at[i] = tableAt[lemma + "\u0001" + head];
+          return;
+        }
+        // A word the page already files in this rendering's list is that word, not a
+        // second one beside it: the daf's Mishnah is Hebrew, and Rashi's את under it was
+        // a twin whose empty record wiped the Mishnah's mark from the Hebrew list on
+        // every save (David, 2026-12-03, "marking is not working").
+        var twin = !own && tongueOfLemma && tongueOfLemma[lemma] === tongueIn ? lemmas.indexOf(lemma) : -1;
+        if (twin >= 0) {
+          at[i] = twin;
           return;
         }
         var index = lemmas.length;
@@ -452,12 +469,9 @@ var targumReader = function () {
         // in the Hebrew (targum-internal#775). Done here as well as once at the start,
         // because a commentary's table arrives after the start, in the late block.
         if (!own && tongueOfLemma) {
-          var tongue = String(table.language || besideTongue || "arc")
-            .split("-")[0]
-            .toLowerCase();
-          tongueOfLemma[BESIDE_KEY + lemma] = tongue;
-          if (otherTongues && tongue !== language && otherTongues.indexOf(tongue) < 0) {
-            otherTongues.push(tongue);
+          tongueOfLemma[BESIDE_KEY + lemma] = tongueIn;
+          if (otherTongues && tongueIn !== language && otherTongues.indexOf(tongueIn) < 0) {
+            otherTongues.push(tongueIn);
           }
         }
         heads[index] = head || (own ? "" : lemma);
@@ -1083,10 +1097,14 @@ var targumReader = function () {
     otherTongues.forEach(function (tongue) {
       var name = "targum:vocab:" + tongue;
       var theirs = read(name, "{}");
+      // Two of the page's lemmas can be one word there (the daf's Mishnah and Rashi
+      // both Hebrew): one with no record must not take away the other's.
+      var kept = {};
       Object.keys(tongueOfLemma).forEach(function (lemma) {
         if (tongueOfLemma[lemma] !== tongue) return;
-        if (lemma in vocab) theirs[wordOf(lemma)] = vocab[lemma];
-        else delete theirs[wordOf(lemma)];
+        var word = wordOf(lemma);
+        if (lemma in vocab) theirs[word] = kept[word] = vocab[lemma];
+        else if (!kept[word]) delete theirs[word];
       });
       targumKeep(name, JSON.stringify(theirs));
     });
@@ -3406,7 +3424,11 @@ var targumReader = function () {
     var walked = pair.querySelector(".practice-targum");
     if (walked && targumTable && besideTables[targumTable].rows[segmentId]) markSegment(walked);
     // And the companions beside the verse that are on and have words (#414).
-    var beside = pair.querySelectorAll ? pair.querySelectorAll(".cmp:not([hidden]) > .cmp-text") : [];
+    // Where the daf has moved them out of the verse, into its margins or Steinsaltz's
+    // panel, `daf.js` names them on the verse.
+    var beside = Array.prototype.slice
+      .call(pair.querySelectorAll ? pair.querySelectorAll(".cmp:not([hidden]) > .cmp-text") : [])
+      .concat(pair.__targumBeside || []);
     for (var b = 0; b < beside.length; b++) {
       var id = tableOf(beside[b]);
       if (id && besideTables[id].rows[segmentId]) markSegment(beside[b]);
@@ -9387,6 +9409,9 @@ var targumReader = function () {
     });
     var from = lemmas.length;
     takeTables(fresh);
+    // And their marks: the store was read before these words were the page's, so a
+    // Rashi word marked on the daf came back unmarked on every visit.
+    vocab = readVocab();
     // Their words' meanings into the working copy `glosses` was taken from, as it would
     // have been had they come with the page.
     var meant = glossesBy[targetLanguage] || [];
@@ -9689,7 +9714,16 @@ var targumReader = function () {
   // work instead of retracing it. The way back to a word you just answered is `u`, which
   // takes the level off; the way back to the word before this one is this.
   function queueFor(forward) {
+    if (beside()) return besideWalk.list(forward);
     return forward ? buildQueue() : buildAll();
+  }
+
+  // The walk through the words beside the text as well — Onkelos and Rashi under a verse,
+  // the daf's margins — which `reader-rest.js` hands in (`besideWalk`), and which says
+  // whether this page has any shown. Its entries carry the cell they stand in.
+  var besideWalk = null;
+  function beside() {
+    return !!(besideWalk && besideWalk.on());
   }
 
   // Rebuilt on every move rather than kept and patched. A chapter is a few thousand
@@ -9730,6 +9764,7 @@ var targumReader = function () {
   // Whether `a` comes after `b` in the reading: a later sentence, or the same one
   // further along.
   function later(a, b) {
+    if (beside()) return besideWalk.later(a, b);
     var x = segmentIndex(a.segment);
     var y = segmentIndex(b.segment);
     return x > y || (x === y && a.start > b.start);
@@ -9923,10 +9958,8 @@ var targumReader = function () {
     // and a saved phrase drawn across a word slices it into several spans — the first
     // piece is enough, because `bareSurface` reads the whole word back out of
     // `data-bare` whichever piece you hand it.
-    var span = wordIn(
-      pair,
-      '.w[data-lemma="' + entry.lemma + '"][data-bare^="' + entry.start + ',"]'
-    );
+    var which = '.w[data-lemma="' + entry.lemma + '"][data-bare^="' + entry.start + ',"]';
+    var span = entry.cell ? besideWalk.span(entry, which) : wordIn(pair, which);
     if (!span) return false;
     leaveQueue();
     // The same for the arrows as for a tap: the walk says where the reader is, and the
@@ -9936,13 +9969,13 @@ var targumReader = function () {
     // stepped on, and the point of the beat is that they see it happen.
     if (!open && !fading) hideCard();
     standing = span;
-    place = { segment: entry.segment, start: entry.start };
+    place = { segment: entry.segment, start: entry.start, cell: entry.cell };
     // The page's one tab stop, so Tab and Shift+Tab from the bar come back to the word
     // rather than to the far end of the chapter.
     span.classList.add("queued");
     span.setAttribute("tabindex", "0");
     if (span.focus) span.focus({ preventScroll: true });
-    bring(span, pair);
+    bring(span, entry.cell ? span.closest(".cmp") || pair : pair);
     // `bring` leaves a word already on the screen where it is, so the walk can move from
     // word to word without a scroll to write either of them down.
     note();
@@ -9975,7 +10008,9 @@ var targumReader = function () {
   function walk(forward) {
     if (!card) return false;
     var pageWas = current;
-    var entry = place ? onward(place, forward) : enterFrom(forward);
+    // A word tapped beside the text is where the walk goes on from.
+    var from = place || (beside() && besideWalk.tapped());
+    var entry = from ? onward(from, forward) : enterFrom(forward);
     var had = !!place;
     // Nothing that way. A card already open stays open: closing it out from under
     // somebody who pressed an arrow at the end of the chapter answers the wrong question.
@@ -10743,6 +10778,10 @@ var targumReader = function () {
     },
     get standing() {
       return standing;
+    },
+    goTo: goTo,
+    set besideWalk(value) {
+      besideWalk = value;
     },
     get targetLanguage() {
       return targetLanguage;

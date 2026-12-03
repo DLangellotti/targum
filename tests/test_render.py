@@ -4545,7 +4545,10 @@ def test_the_arrows_stop_at_the_end_rather_than_coming_round() -> None:
     )
     assert script.count("location.href = ") == 1, "one door out of the chapter"
     # Both the arrows and a decision go through it.
-    assert "var entry = place ? onward(place, forward) : enterFrom(forward);" in script
+    # A word tapped beside the text is a place too (2026-12-03), only where there is a
+    # walk beside the text at all.
+    assert "var from = place || (beside() && besideWalk.tapped());" in script
+    assert "var entry = from ? onward(from, forward) : enterFrom(forward);" in script
     # `false`: a card is spent by the level it was answered with, so what the arrows
     # carry on to the next word is the queue and not the window.
     assert "if (!goTo(onward(from, true), true, false)) {" in script

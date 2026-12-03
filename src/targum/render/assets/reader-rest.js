@@ -1487,6 +1487,189 @@ window.targumReaderRest = function (R) {
   dismissible(keysCard, function () { showKeys(false); });
   dismissible(more, function () { showMore(false); });
 
+  /* --- the words beside the text, in the walk ----------------------------------
+   *
+   * David, 2026-12-03: "I should be able to use the right and left arrows to scroll
+   * through the rashi and tosefot". The arrows walked the text's own words and nothing
+   * else, so Onkelos and Rashi under a verse, and the daf's margins, could be tapped and
+   * never walked. The walk is still the one in `reader.js`, forward the words you have
+   * not finished with and back every word; this hands it the companions on show as
+   * columns beside the text's own, and `reader.js` asks it whenever there are any.
+   *
+   * The order (design.md §12, "The arrows walk the words beside the text"):
+   * - Under a verse, each verse as it is read: its Hebrew, then Onkelos, then Rashi,
+   *   then the next verse. They stand together on the page, and a learner of shnayim
+   *   mikra reads them so; all the Hebrew first would walk away from a commentary that
+   *   is on the screen and come back to it a chapter later.
+   * - On the daf laid out as print, a column at a time: the Gemara, then Rashi (the inner
+   *   margin), then Tosafot (the outer), then Steinsaltz where his panel is open. The
+   *   margins flow as printed, apart from the lines they gloss, so a column read down is
+   *   the way the page is read.
+   * - Only what is shown: a companion turned off is not walked, a margin not on the
+   *   screen (a phone's sheet, shut) is not, and from the Aramaic side (`lead-arc`) the
+   *   Hebrew under Onkelos takes no tap and so no step.
+   * A tap anywhere is where the next arrow goes on from, and `[` and `]` jump to the
+   * stretch before or after: the next column on the daf, the next companion under a
+   * verse. */
+  var ORDER = ["", "targum", "rashi", "tosafot", "steinsaltz"];
+  var segmentOrder = null;
+  function segmentAt(id) {
+    if (!segmentOrder) {
+      segmentOrder = {};
+      Object.keys(wordData).forEach(function (sid, n) {
+        segmentOrder[sid] = n;
+      });
+    }
+    return Object.prototype.hasOwnProperty.call(segmentOrder, id) ? segmentOrder[id] : -1;
+  }
+  // Each table's cells on show now, by segment, and its rank among the columns.
+  function shownColumns() {
+    var columns = {};
+    var cells = document.querySelectorAll(".cmp[data-t] > .cmp-text");
+    for (var n = 0; n < cells.length; n++) {
+      var cell = cells[n];
+      var id = cell.parentNode.getAttribute("data-t");
+      if (!besideTables[id] || !cell.getClientRects().length) continue;
+      var holder = cell.parentNode.closest(".pair");
+      if (!holder) continue;
+      var name = cell.parentNode.getAttribute("data-companion") || "";
+      var rank = ORDER.indexOf(name.split("-")[0]);
+      if (!columns[id]) columns[id] = { rank: rank < 0 ? ORDER.length : rank, cells: {} };
+      columns[id].cells[holder.getAttribute("data-id")] = cell;
+    }
+    return columns;
+  }
+  var shown = null;
+  // The text's own words are walked unless they are put aside to compare against.
+  function textWalked() {
+    var classes = body.classList;
+    return !classes.contains("lead-arc") || classes.contains("practice-verse") || classes.contains("practice-section");
+  }
+  function on() {
+    shown = shownColumns();
+    return Object.keys(shown).length > 0 || !textWalked();
+  }
+  function rankOf(entry) {
+    return entry.cell ? shown[entry.cell].rank : 0;
+  }
+  function key(entry) {
+    var segment = segmentAt(entry.segment);
+    var rank = rankOf(entry);
+    return body.classList.contains("daf-laid") ? [rank, segment, entry.start] : [segment, rank, entry.start];
+  }
+  function later(a, b) {
+    var x = key(a);
+    var y = key(b);
+    for (var n = 0; n < 3; n++) if (x[n] !== y[n]) return x[n] > y[n];
+    return false;
+  }
+  // Every word on show in the walk's order; forward, each word once and only the ones
+  // not finished with, as `buildQueue` has it.
+  function list(forward) {
+    var out = [];
+    var ids = Object.keys(shown);
+    Object.keys(wordData).forEach(function (sid) {
+      if (textWalked()) {
+        (wordData[sid] || []).forEach(function (row) {
+          if (lemmas[row[4]]) out.push({ segment: sid, lemma: row[4], start: row[0] });
+        });
+      }
+      ids.forEach(function (id) {
+        if (!shown[id].cells[sid]) return;
+        (besideTables[id].rows[sid] || []).forEach(function (row) {
+          if (lemmas[row[4]]) out.push({ segment: sid, lemma: row[4], start: row[0], cell: id });
+        });
+      });
+    });
+    out.sort(function (a, b) {
+      return later(a, b) ? 1 : later(b, a) ? -1 : 0;
+    });
+    if (!forward) return out;
+    var seen = {};
+    return out.filter(function (entry) {
+      var lemma = lemmas[entry.lemma];
+      if (Object.prototype.hasOwnProperty.call(seen, lemma)) return false;
+      seen[lemma] = true;
+      var status = statusOf(lemma);
+      return status !== KNOWN && status !== IGNORED;
+    });
+  }
+  // The word an entry names, drawn first if its cell has not been.
+  function span(entry, which) {
+    var column = shown && shown[entry.cell];
+    var cell = column && column.cells[entry.segment];
+    if (!cell) return null;
+    if (!cell.querySelector(".w")) markSegment(cell);
+    return cell.querySelector(which);
+  }
+  function entryOf(word) {
+    var holder = word && word.closest ? word.closest(".pair") : null;
+    if (!holder || !holder.getAttribute("data-id")) return null;
+    var text = word.closest(".cmp-text");
+    var id = text ? text.parentNode.getAttribute("data-t") || "" : "";
+    if (text && !besideTables[id]) return null;
+    return {
+      segment: holder.getAttribute("data-id"),
+      lemma: Number(word.getAttribute("data-lemma")),
+      start: Number((word.getAttribute("data-bare") || "0").split(",")[0]) || 0,
+      cell: id,
+    };
+  }
+  var tappedAt = null;
+  document.addEventListener("click", function (event) {
+    var word = event.target && event.target.closest ? event.target.closest(".w") : null;
+    if (word) tappedAt = entryOf(word);
+  });
+  R.besideWalk = {
+    on: on,
+    list: list,
+    later: later,
+    span: span,
+    // Once: the walk then keeps its own place.
+    tapped: function () {
+      var entry = tappedAt;
+      tappedAt = null;
+      return entry;
+    },
+  };
+
+  // `[` and `]`: the first word of the stretch before or after the one you are on.
+  // Read off the key's place rather than its character, which a Hebrew layout mirrors.
+  document.addEventListener("keydown", function (event) {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.code !== "BracketLeft" && event.code !== "BracketRight") return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName) || !on()) return;
+    var forward = event.code === "BracketRight";
+    var here = (R.standing && entryOf(R.standing)) || R.besideWalk.tapped();
+    var all = list(false);
+    if (!all.length) return;
+    event.preventDefault();
+    var at = -1;
+    for (var n = 0; n < all.length; n++) if (!here || !later(here, all[n])) { at = n; break; }
+    if (at < 0) at = all.length - 1;
+    function stretch(entry) {
+      var k = key(entry);
+      return body.classList.contains("daf-laid") ? k[0] : k[0] + ":" + k[1];
+    }
+    // The start of a stretch: walk back while the word before is in the same one.
+    function start(n) {
+      while (n > 0 && stretch(all[n - 1]) === stretch(all[n])) n--;
+      return n;
+    }
+    var to;
+    if (!here) to = forward ? 0 : start(all.length - 1);
+    else if (forward) {
+      to = at;
+      while (to < all.length && stretch(all[to]) === stretch(here)) to++;
+      if (to >= all.length) return;
+    } else {
+      var mine = start(at);
+      if (mine === 0) return;
+      to = start(mine - 1);
+    }
+    R.goTo(all[to], true, asking());
+  });
+
   /* --- keyboard ------------------------------------------------------------ */
 
   // The ring must not outlive the focus that drew it. The word is the page's one tab

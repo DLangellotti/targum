@@ -6,6 +6,13 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Added
+- The arrows walk Rashi, Tosafot and Onkelos. On the daf, ← and → go down the Gemara,
+  then Rashi's margin, then Tosafot's, then Steinsaltz where his panel is open; on a Torah
+  portion or a Tanakh chapter, each verse, then its Onkelos, then its Rashi. Only what is
+  shown is walked, and from the Aramaic side Onkelos alone. A tap in any column is where
+  the arrows go on from, the card rides along as it does in the text, and `[` and `]`
+  jump to the column before or after (design.md §12, "The arrows walk the words beside
+  the text", 2026-12-03).
 - Aramaic's chat explains and quotes. A conversation about an Aramaic text is told to
   explain in your language and to write Aramaic only as quotation, and a check holds it
   to that: every run in Hebrew letters in a reply is compared, points off, with the text
@@ -69,7 +76,6 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   calls Hebrew is, and it finds 16 of the table's 23.
 
 ### Fixed
-<<<<<<< HEAD
 - The daf's Hebrew words have meanings. The Mishnah, Rashi, Tosafot and Steinsaltz's
   Hebrew had about one word in a hundred with a meaning on its card ("we found nothing"
   on הָאַשְׁמוּרָה); they now take the Talmud's hand tables and the meanings targum
@@ -80,7 +86,7 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   spells. `targum talmud build --meanings-only` fills the built corpus where it stands,
   with nothing read or fetched again (design.md §12, "The daf's Hebrew words take the
   meanings targum holds").
-=======
+
 - The daf no longer draws words over words on a desk. The Gemara's last lines could run
   down over the Rashi or Tosafot that goes on across the page under it: 10 of 77 amudim
   sampled, Berakhot 2a among them. The renderer was told line heights the page did not
@@ -96,7 +102,6 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 - On a phone, a daf line's first words answer a tap again. The line number's thumb reach
   lay over its line's first row, so a tap on a word there opened Steinsaltz; it now
   stands on the number's own row and the gutter beside it.
->>>>>>> origin/master
 - A Mishnah's or the Gemara's print head set `<strong><big>` rather than
   `<big><strong>`, or `מַתְנִי׳` in plain text, is read as a head. The Gemara after such
   a Mishnah had read as the Mishnah's Hebrew, and such a Mishnah as Aramaic.

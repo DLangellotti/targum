@@ -1556,6 +1556,9 @@
   <dl>
     {% if words %}<dt>&larr; &rarr;</dt><dd>{{ t("reader.page.forward-through-the-words-you-have-not", "on to the next word you haven't finished with, then the foot of the page, the next page and, after the last, the next chapter; back through every word in order") }}</dd>
     {% if daf_nav %}<dt>Shift &larr; &rarr;</dt><dd>{{ t("reader.daf.keys-amud", "the amud before or after, across the tractates") }}</dd>{% endif %}
+    {#- The arrows walk the words beside the text too (2026-12-03), and these jump from
+        one column of them to the next. -#}
+    {% if daf or companions %}<dt class="daf-columns-key">[ ]</dt><dd>{{ t("reader.daf.keys-columns", "the column before or after: the Gemara, Rashi, Tosafot; under a verse, its Onkelos and its Rashi") }}</dd>{% endif %}
     <dt>k 4</dt><dd>{{ t("reader.page.known", "known") }}</dd>
     <dt>1 2 3</dt><dd>{{ t("reader.page.keys-steps", "new, learning, almost known") }}</dd>
     <dt>i</dt><dd>{{ t("reader.page.ignore-it-a-name-a-numeral-a", "ignore it — a name, a numeral, a word from another language") }}</dd>
