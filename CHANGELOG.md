@@ -53,6 +53,16 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   calls Hebrew is, and it finds 16 of the table's 23.
 
 ### Fixed
+- The daf's Hebrew words have meanings. The Mishnah, Rashi, Tosafot and Steinsaltz's
+  Hebrew had about one word in a hundred with a meaning on its card ("we found nothing"
+  on הָאַשְׁמוּרָה); they now take the Talmud's hand tables and the meanings targum
+  already holds, as a Hebrew card does on any other text, and nothing is bought. A word
+  of the Gemara still never takes the cache: it gains the argument terms, the
+  abbreviations and the meaning Steinsaltz gives the same word across the Bavli where
+  that is his habit. A word written short (מתני׳) is never looked up as the word it
+  spells. `targum talmud build --meanings-only` fills the built corpus where it stands,
+  with nothing read or fetched again (design.md §12, "The daf's Hebrew words take the
+  meanings targum holds").
 - A Mishnah's or the Gemara's print head set `<strong><big>` rather than
   `<big><strong>`, or `מַתְנִי׳` in plain text, is read as a head. The Gemara after such
   a Mishnah had read as the Mishnah's Hebrew, and such a Mishnah as Aramaic.

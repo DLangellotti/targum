@@ -340,3 +340,37 @@ def test_preflight_says_how_much_of_the_bavli_is_there(
     assert not check_talmud(tmp_path).ok
     monkeypatch.setenv(build.ROOT_ENV, str(tmp_path / "nowhere"))
     assert check_talmud(tmp_path).detail.startswith("no Talmud corpus")
+
+
+def test_meanings_are_filled_where_the_amudim_stand(corpus: Path) -> None:
+    """`targum talmud build --meanings-only` (2026-12-03): every built amud's reader takes
+    the meanings targum holds, and nothing is cut, read or fetched again."""
+    from targum.render.builder import embed_json
+    from targum.talmud import meanings
+
+    run()
+    made = len(Built.made)
+    folder = build.amud_dir("Berakhot", "2a")
+    data = {
+        "lemmas": ["מאי"],
+        "heads": [""],
+        "words": {"s1": [[0, 3, 0, 0, 0, 0, 0, 0, 0]]},
+    }
+    (folder / "reader" / "index.html").write_text(
+        f'<script type="application/json" id="targum-data">{embed_json(data)}</script>',
+        encoding="utf-8",
+    )
+    (folder / "segments.json").write_text(
+        json.dumps({"segments": [{"id": "s1", "text": "מאי"}]}), encoding="utf-8"
+    )
+    done = build.refill(notify=lambda _line: None)
+    assert len(Built.made) == made, "nothing is built again"
+    assert done.amudim == 6 and done.changed == 1
+    page = (folder / "reader" / "index.html").read_text(encoding="utf-8")
+    assert '"glosses": {"en": ["what?"]}' in page
+    stamp = build.stamp_of("Berakhot", "2a")
+    assert stamp is not None and stamp.meanings == meanings.VERSION
+    assert build.current("Berakhot", "2a"), "still current: a stamp with a fill is a stamp"
+    assert (corpus / meanings.POOL_FILE).is_file()
+    again = build.refill(notify=lambda _line: None)
+    assert again.changed == 0
