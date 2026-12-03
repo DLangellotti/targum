@@ -387,6 +387,36 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### The daf's Hebrew words take the meanings targum holds — 2026-12-03
+
+David, 2026-12-03, on Berakhot 2a: tapping הָאַשְׁמוּרָה in the Mishnah said "we found
+nothing — write your own". "We should be able to find these words." The corpus was cut
+with the Gemara's edition glossary alone ("The daf is laid out as Vilna printed it",
+2026-12-01), so about one Hebrew word in a hundred on the daf had a meaning. It amends
+that entry's "nothing is taken from the cache" for the daf's Hebrew, and keeps it for
+the Gemara (`talmud.meanings`):
+
+- **A Hebrew word on the daf** (a segment the page reads as Hebrew, and every word of
+  Rashi, Tosafot and Steinsaltz's Hebrew) takes the Talmud's hand tables first (the
+  argument terms and the abbreviations), then the meaning already held for it in the
+  shared cache, the one its card shows on any other Hebrew text, then the edition's own.
+  The cache is read, never added to: nothing is bought. Where the Mishnah's pointing
+  says a lemma kept its article (האשמורה), the word is looked up without it.
+- **A word of the Gemara still never takes the cache.** It takes the hand tables, then
+  Steinsaltz's bold span on its own amud, then the meaning Steinsaltz gives the same word
+  on other amudim, where that is his habit: four amudim or more, and at least 35% of what
+  he gives it. One span read out of step is how של came to say "ostracism is". A lemma
+  the page also meets in the Gemara is the Gemara's, as its list is.
+- **A word written short is never the word it spells.** מתני׳ is "our Mishnah" from the
+  abbreviations table, never the cache's "my loins"; with no entry it has the edition's
+  meaning or none.
+- **Klein is not asked by spelling.** Without the tagging's numbers a DICTA lemma
+  reaches Klein's roots, not his words (דבר "to speak", אדם "to be red"), and it would add
+  under one word in a hundred. Klein stays the Tanakh's, by number.
+- **Filled where the amudim stand.** `targum talmud build --meanings-only` fills every
+  built reader from the word tables it carries and the amud's own glossary, with nothing
+  read or fetched again, and a new cut fills itself the same way.
+
 ### A text with no picture is its title, set, and a shelf is books on the ground — 2026-12-02
 
 David, 2026-12-02, on #1411: "I would like the library to be designed in a more modern
