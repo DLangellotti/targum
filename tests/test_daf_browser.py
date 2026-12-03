@@ -58,7 +58,19 @@ def _tokens(text: str, language_word: str = "") -> list[Token]:
     return out
 
 
-def daf(out: Path, reads: list[str] | None = None, daf_nav: dict | None = None) -> Path:
+def daf(
+    out: Path,
+    reads: list[str] | None = None,
+    daf_nav: dict | None = None,
+    *,
+    gemara: list[tuple[str, str]] | None = None,
+    comments: dict[str, dict[str, str]] | None = None,
+) -> Path:
+    """A daf built in memory: by default the two lines of 2a with Rashi on the first;
+    `gemara` and `comments` (each commentator's lines by ref) for a page of another
+    shape."""
+    gemara = gemara or GEMARA
+    comments = comments or {"Rashi": RASHI}
     heading = Segment(
         id="0000.head-aaaaaa",
         block_id="h0",
@@ -78,14 +90,14 @@ def daf(out: Path, reads: list[str] | None = None, daf_nav: dict | None = None) 
             text=text,
             ref=ref,
         )
-        for n, (text, ref) in enumerate(GEMARA)
+        for n, (text, ref) in enumerate(gemara)
     ]
     segments = [heading, *lines]
     document = Document(
         source="sefaria:arc:Berakhot 2a-2b",
         title="Berakhot 2",
         language="arc",
-        blocks=[Block(id="b0", kind=BlockKind.verse, text=GEMARA[0][0])],
+        blocks=[Block(id="b0", kind=BlockKind.verse, text=gemara[0][0])],
         content_hash="h",
     )
     segmented = SegmentedDocument(
@@ -101,11 +113,13 @@ def daf(out: Path, reads: list[str] | None = None, daf_nav: dict | None = None) 
             target_language=language,
             provider="published",
             kind="published",
-            segments={by_ref[ref]: text for ref, text in said.items()},
+            segments={by_ref[ref]: text for ref, text in said.items() if ref in by_ref},
         )
 
     english = rendering("Berakhot 2", "en", ENGLISH)
-    rashi = rendering("Rashi on Berakhot 2a-2b", "he", RASHI)
+    commentaries = [
+        rendering(f"{who} on Berakhot 2a-2b", "he", said) for who, said in comments.items()
+    ]
     steinsaltz = rendering("Steinsaltz on Berakhot 2a-2b", "he", STEINSALTZ)
     annotation = Annotation(
         document_hash="h",
@@ -129,11 +143,11 @@ def daf(out: Path, reads: list[str] | None = None, daf_nav: dict | None = None) 
     pages = render(
         document,
         segmented,
-        [english, steinsaltz, rashi],
+        [english, steinsaltz, *commentaries],
         out,
         annotation=annotation,
         commentary_words={
-            words_key(rashi): words_of(rashi),
+            **{words_key(one): words_of(one) for one in commentaries},
             words_key(steinsaltz): words_of(steinsaltz),
         },
         reads=reads,
@@ -238,4 +252,117 @@ def test_on_a_phone_the_gemara_is_the_spine_and_a_mark_opens_the_comments(
     tab.locator(".pair.verse:not([hidden]) .daf-mark").first.tap()
     tab.wait_for_selector(".daf-explain:not([hidden])")
     assert "סומך" in tab.locator(".daf-explain").inner_text()
+    context.close()
+
+
+# -- the columns never overlap (David, 2026-12-03: "words on top of words") -------------
+
+#: Words to make a full amud of: a long Gemara, and Rashi and Tosafot long enough to run
+#: on across the page under it, as most amudim do. Pointed, as the edition's Gemara is.
+WORDS = (
+    "תַּנָּא הֵיכָא קָאֵי דְּקָתָנֵי מֵאֵימָתַי וְתוּ מַאי שְׁנָא דְּתָנֵי בְּעַרְבִית בְּרֵישָׁא "
+    "וּמִמַּאי דְּהַאי וּבָא הַשֶּׁמֶשׁ וְטָהַר לָא מְעַכְּבָא יוֹמָא אִיבָּעֵית אֵימָא קְרָא "
+    "דִּכְתִיב מְבַעֲתַתְּ אָמַר רַבִּי יוֹחָנָן"
+).split()
+
+
+def _run(seed: int, count: int) -> str:
+    import random
+
+    pick = random.Random(seed)
+    return " ".join(pick.choice(WORDS) for _ in range(count))
+
+
+#: Two amudim of the shapes that overlapped on the corpus (2026-12-03), each drawn one
+#: over the other before the fix: a Gemara with Rashi and Tosafot both running on across
+#: the page under it (Berakhot 2a's shape, the renderer's "stairs"), and one with Rashi
+#: alone (Ketubot 77b's, the renderer's edge case, which sizes the margin from the comment
+#: and not the Gemara). Lines, words a line, Rashi's words a line, Tosafot's.
+SHAPES = {"rashi-and-tosafot": (10, 24, 40, 90), "rashi-alone": (14, 34, 20, 0)}
+
+
+def _amud(shape: str) -> tuple[list[tuple[str, str]], dict[str, dict[str, str]]]:
+    lines, words, rashi, tosafot = SHAPES[shape]
+    gemara = [(_run(n, words), f"Berakhot 2a:{n + 1}") for n in range(lines)]
+    comments = {
+        "Rashi": {
+            ref: f"{_run(100 + n, 3)} – {_run(200 + n, rashi)}" for n, (_, ref) in enumerate(gemara)
+        }
+    }
+    if tosafot:
+        comments["Tosafot"] = {
+            ref: f"{_run(300 + n, 3)} – {_run(400 + n, tosafot)}"
+            for n, (_, ref) in enumerate(gemara)
+        }
+    return gemara, comments
+
+
+#: Every run of text in the three columns as the rectangles its lines are drawn in, and
+#: each pair from two different columns that cross by more than two pixels each way; and
+#: any line drawn below the page's own box, onto what follows it.
+OVERLAPS = """
+() => {
+  function rects(root) {
+    const out = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!/\\S/.test(node.nodeValue)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) if (r.width > 0.5 && r.height > 0.5) out.push(r);
+    }
+    return out;
+  }
+  const found = { crossed: 0, below: 0, columns: 0 };
+  for (const page of document.querySelectorAll('.daf-page')) {
+    const columns = ['main', 'inner', 'outer'].map(
+      (name) => rects(page.querySelector(`[class*="styles_${name}"] > [class*="styles_text"]`))
+    );
+    found.columns += columns.filter((one) => one.length).length;
+    const edge = page.getBoundingClientRect().bottom;
+    for (let i = 0; i < 3; i++) {
+      found.below += columns[i].filter((r) => r.bottom > edge + 2).length;
+      for (let j = i + 1; j < 3; j++)
+        for (const a of columns[i])
+          for (const b of columns[j]) {
+            const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (x > 2 && y > 2) found.crossed++;
+          }
+    }
+  }
+  return found;
+}
+"""
+
+
+@pytest.fixture(scope="module", params=sorted(SHAPES))
+def full(request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    gemara, comments = _amud(request.param)
+    return daf(tmp_path_factory.mktemp("full") / "reader", gemara=gemara, comments=comments)
+
+
+@pytest.mark.parametrize("width", [1280, 1440])
+def test_no_column_of_the_daf_is_drawn_over_another(chromium, full: Path, width: int) -> None:
+    """The Gemara's last lines ran down over the comments that go on across the page
+    under it (David, 2026-12-03, on Berakhot 2a: "words on top of words"). The renderer
+    works the columns' heights out from areas, and was told line heights the page did not
+    draw (31px and 21px against 39px and 23px); where one margin is short or empty it
+    sizes the other from the comment alone. The page now holds its lines to what the
+    renderer is told, and measures itself as drawn, holding a margin down beside the
+    Gemara wherever the Gemara still runs past it. Both shapes failed before."""
+    context = chromium.browser().new_context(
+        viewport={"width": width, "height": 900}, reduced_motion="reduce"
+    )
+    tab = context.new_page()
+    tab.goto(full.as_uri())
+    tab.wait_for_function("document.body.classList.contains('daf-laid')")
+    found = tab.evaluate(OVERLAPS)
+    assert found["columns"] >= 2, "the page has its Gemara and a margin with text in it"
+    assert (found["crossed"], found["below"]) == (0, 0)
+    # Laid out again in the width Steinsaltz leaves it, it still holds.
+    tab.locator(".daf-page .pair.verse .verse-number").first.click()
+    tab.wait_for_selector(".daf-explain:not([hidden])")
+    found = tab.evaluate(OVERLAPS)
+    assert (found["crossed"], found["below"]) == (0, 0)
     context.close()

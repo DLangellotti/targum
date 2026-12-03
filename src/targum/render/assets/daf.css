@@ -36,6 +36,14 @@ body.daf .w.daf-quoted { background: var(--paper-raised); outline: 1px solid var
     border: 0;
     grid-template-columns: none;
   }
+  /* Every line in a column is the size and the height the renderer is told (`daf.js`),
+     not the reader's own 1.25em under 1.85 and 0.9375em under 1.95 of a size it does not
+     know: a line taller than its sums is how the Gemara ran down over the comments under
+     it. A line number set small keeps out of the line's height. */
+  body.daf #reader .daf-page .pair.verse > .src,
+  body.daf #reader .daf-page .pair.daf-shell > .cmp,
+  body.daf #reader .daf-page .pair.daf-shell .cmp-text { font-size: inherit; line-height: inherit; }
+  body.daf #reader .daf-page .pair.verse > .verse-number { line-height: 1; }
   /* A form not on show stays out of the measure as out of sight. */
   body.daf .daf-page .pair.verse > .src.pointed { display: none; }
   body.daf.nikkud .daf-page .pair.points > .src.plain { display: none; }

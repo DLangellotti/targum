@@ -5,7 +5,8 @@
  * On a desk each amud is laid out by daf-renderer (vendored, MIT): the Gemara down the
  * centre, Rashi in the inner margin and Tosafot in the outer, flowing as printed. The
  * renderer measures HTML strings; once it has, the strings it drew are swapped for the
- * real nodes, which are the same text, so the measure holds. A comment taken out of its
+ * real nodes, which are the same text, and the page is measured again as it is drawn
+ * (`fit`), since the renderer's sums are an estimate. A comment taken out of its
  * verse is wrapped in a shell that carries the verse's id (`.pair.daf-shell`), because
  * every word finds its row by the `.pair` it stands in.
  *
@@ -130,15 +131,20 @@
           })
           .join(" ");
       }
+      // The sizes and line heights are the ones the page draws (`daf.css` holds the
+      // columns' lines to them): what the reader's own rules made of 17px and 12.5px,
+      // 1.25 of the one under 1.85 and 0.9375 of the other under 1.95. Told 31px and
+      // 21px while the lines stood 39px and 23px, its sums ran short by a line or more.
       var renderer = window.dafRenderer(host, {
         contentWidth: width + "px",
         mainWidth: "50%",
         padding: { vertical: "12px", horizontal: "20px" },
         fontFamily: { main: "var(--reading-hebrew)", inner: "var(--reading-hebrew)", outer: "var(--reading-hebrew)" },
-        fontSize: { main: "17px", side: "12.5px" },
-        lineHeight: { main: "31px", side: "21px" },
+        fontSize: { main: "21.25px", side: "11.75px" },
+        lineHeight: { main: "39px", side: "23px" },
       });
       renderer.render(html(amud.lines), html(inner), html(outer), sideOf(amud));
+      pin(host);
       // The strings it drew, swapped for the nodes they were made of.
       var drawn = renderer.containers;
       amud.lines.forEach(function (pair) {
@@ -155,8 +161,95 @@
           if (text && reader.drawBeside) reader.drawBeside(text);
         });
       });
+      fit(host, drawn);
     });
     body.classList.add("daf-laid");
+  }
+
+  /* The renderer keeps its numbers in its stylesheet's one rule, shared by every amud on
+   * the page, so the second amud laid out would move the first. Each page keeps its own,
+   * on itself. */
+  function pin(host) {
+    var rule = null;
+    Array.prototype.some.call(document.styleSheets, function (sheet) {
+      try {
+        var first = sheet.cssRules[0];
+        if (first && host.classList.contains(String(first.selectorText).slice(1))) rule = first;
+      } catch (error) {
+        return false;
+      }
+      return !!rule;
+    });
+    if (!rule) return;
+    for (var n = 0; n < rule.style.length; n++) {
+      var name = rule.style[n];
+      if (name.indexOf("--") === 0) host.style.setProperty(name, rule.style.getPropertyValue(name));
+    }
+  }
+
+  /* The renderer works the columns' heights out from areas, and text breaks into whole
+   * lines at whole words, so its sums can come out short: the Gemara's last lines run on
+   * past a margin's spacer, into the comment that goes on across the page under it, or
+   * one comment turns across the page while the other is still beside it. Measured here,
+   * on the page as drawn (the real nodes, the real faces), and held: a margin the Gemara
+   * still runs past is held down beside it to the Gemara's last line; where both comments
+   * share the foot of the page half and half, the foot is held until the shorter ends;
+   * and a comment that would turn across the page while the other still stands beside
+   * it waits for the other to end. Holding one spacer moves the rest, so the page is
+   * measured again, a few times at most. */
+  function fit(host, drawn) {
+    var main = drawn.main && drawn.main.text;
+    if (!main) return;
+    function bottom(node) {
+      return node.getBoundingClientRect().bottom;
+    }
+    function hold(name, by) {
+      var was = parseFloat(window.getComputedStyle(host).getPropertyValue(name)) || 0;
+      host.style.setProperty(name, Math.ceil(was + by) + "px");
+    }
+    var sides = ["inner", "outer"];
+    for (var round = 0; round < 12; round++) {
+      var last = bottom(main);
+      var held = false;
+      var ends = {};
+      var turns = {};
+      var text = {};
+      sides.forEach(function (side) {
+        text[side] = bottom(drawn[side].text);
+        turns[side] = bottom(drawn[side].spacers.mid);
+        var end = drawn[side].spacers.end;
+        ends[side] = end.offsetHeight > 0 ? bottom(end) : turns[side];
+      });
+      sides.forEach(function (side) {
+        if (held || text[side] <= turns[side] + 1 || last <= turns[side] + 1) return;
+        hold("--spacerHeights-" + side, last - turns[side]);
+        held = true;
+      });
+      if (held) continue;
+      var shared = ends.inner > turns.inner + 1 || ends.outer > turns.outer + 1;
+      if (shared) {
+        var edge = Math.max(ends.inner, ends.outer);
+        var shorter = Math.min(text.inner, text.outer);
+        if (shorter > edge + 1) {
+          hold("--spacerHeights-end", shorter - edge);
+          held = true;
+        }
+      } else {
+        sides.forEach(function (side, n) {
+          var other = sides[1 - n];
+          if (held || text[side] <= turns[side] + 1) return;
+          if (text[other] <= turns[side] + 1 || text[other] > turns[other] + 1) return;
+          hold("--spacerHeights-" + side, text[other] - turns[side]);
+          held = true;
+        });
+      }
+      if (!held) break;
+    }
+    var tallest = 0;
+    ["main", "inner", "outer"].forEach(function (column) {
+      tallest = Math.max(tallest, drawn[column].el.offsetHeight);
+    });
+    host.style.height = tallest + "px";
   }
 
   // -- Steinsaltz on a line ----------------------------------------------------------

@@ -53,6 +53,14 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   calls Hebrew is, and it finds 16 of the table's 23.
 
 ### Fixed
+- The daf no longer draws words over words on a desk. The Gemara's last lines could run
+  down over the Rashi or Tosafot that goes on across the page under it: 10 of 77 amudim
+  sampled, Berakhot 2a among them. The renderer was told line heights the page did not
+  draw (31px and 21px, against 39px and 23px), and where one margin is short or empty it
+  sizes the other from the comment alone. The columns' lines are now held to what the
+  renderer is told, and the page measures itself as drawn and holds a margin down
+  wherever the Gemara or the other margin still runs past it. An amud already built takes
+  it when it is rendered again.
 - A Mishnah's or the Gemara's print head set `<strong><big>` rather than
   `<big><strong>`, or `מַתְנִי׳` in plain text, is read as a head. The Gemara after such
   a Mishnah had read as the Mishnah's Hebrew, and such a Mishnah as Aramaic.
