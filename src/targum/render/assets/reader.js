@@ -1564,9 +1564,22 @@ var targumReader = function () {
     return read(LOOKED, "{}");
   }
 
+  // The languages a text's words were tapped in, for home's Continue (targum-internal#777).
+  function noteTapped(index) {
+    var tongue = besideIndex(index) ? besideTongue : tongueOf(lemmas[index]);
+    try {
+      var all = read("targum:tapped", "{}");
+      var mine = (all[documentId] = all[documentId] || {});
+      if (!tongue || !documentId || mine[tongue]) return;
+      mine[tongue] = Date.now();
+      targumKeep("targum:tapped", JSON.stringify(all));
+    } catch (e) {}
+  }
+
   function noteLookUp(index) {
     var lemma = lemmas[index];
     if (!lemma || isNameAt(index)) return;
+    noteTapped(index);
     try {
       // An Onkelos word counts in Aramaic's taps, and not in this section's foot.
       if (besideIndex(index)) {
@@ -3254,6 +3267,7 @@ var targumReader = function () {
     if (status === null || status === undefined) {
       forgetWord(lemma);
     } else {
+      noteTapped(index);
       var ear = earOf(lemma);
       vocab[lemma] = {
         status: status,

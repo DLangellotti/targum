@@ -668,6 +668,140 @@
     return said && doorNamed(said) ? said : "";
   }
 
+  /* --- the doors, per language (targum-internal#777, step 2) -------------------------
+   *
+   * The Library opens on big doors, then its shelves. Which doors, and in which order, is
+   * the language's: Hebrew's Jewish texts first (the Tanakh's map, the Mishnah, the
+   * Siddur, the weekly portion) and then its modern kinds; Aramaic's Talmud, Targumim,
+   * Prayers and Daniel; every other language its kinds. A door is drawn only where
+   * something in the language stands behind it, and says how many texts do.
+   *
+   * Hebrew's doors open the Beit Midrash's own (`#bm/<door>`) or the kind's list
+   * (`#see/kind/<kind>`). Aramaic has no tree, so its doors are lists of their own,
+   * `#see/door/<door>`, narrowed by what the door holds.
+   */
+  //: Aramaic's sets behind each of its doors, by collection id.
+  var TARGUMIM = [
+    "targum-onkelos",
+    "targum-jonathan-torah",
+    "targum-jonathan-prophets",
+    "targum-writings",
+    "onkelos-starter",
+    "aramaic-exodus-david",
+    "aramaic-genesis",
+    "aramaic-joseph",
+    "aramaic-ruth-jonah",
+  ];
+  function inGroups(ids) {
+    return function (row) {
+      var group = GROUP_OF[row.id];
+      return !!group && ids.indexOf(group.id) >= 0;
+    };
+  }
+  function behindDoor(name) {
+    return function (row) {
+      return doorOf(row) === name;
+    };
+  }
+  function ofKind(kind) {
+    var kinds = KIND_SETS[kind] || [kind];
+    return function (row) {
+      return kinds.indexOf(row.kind) >= 0;
+    };
+  }
+  // The Gemara, by what the catalogue says it teaches (`Entry.mix`): the daf and the
+  // Talmud's sets. The door opens the whole Bavli at its first amud (`/daf`, #1410), and
+  // `#see/door/talmud` is still the list of the Talmud's sets on the shelf.
+  function isGemara(row) {
+    return !!(row.entry && row.entry.mix && row.entry.mix.he === "gemara");
+  }
+  function kindDoors() {
+    return [
+      // The scenes and the conversations, in their order (design.md §12, 2026-10-27).
+      { id: "dialogue", name: t("library.door.dialogues", "Conversations"), holds: ofKind("dialogue") },
+      { id: "article", name: t("library.door.news", "News"), holds: ofKind("article") },
+      { id: "talk", name: t("library.door.video", "Video"), holds: ofKind("talk") },
+      { id: "books", name: t("library.door.books", "Books"), holds: ofKind("books") },
+    ].map(function (door) {
+      door.href = "#" + SEE + "/kind/" + door.id;
+      return door;
+    });
+  }
+  function languageDoors(code) {
+    if (code === BESIDE_HEBREW) {
+      return [
+        { id: "talmud", hebrew: "תלמוד", name: t("library.door.talmud", "Talmud"), holds: isGemara },
+        { id: "targumim", hebrew: "תרגומים", name: t("library.door.targumim", "Targumim"), holds: inGroups(TARGUMIM) },
+        { id: "prayers", hebrew: "תפילות", name: t("library.door.prayers", "Prayers"), holds: inGroups(["aramaic-prayers"]) },
+        { id: "daniel", hebrew: "דניאל", name: t("library.door.daniel", "Daniel"), holds: inGroups(["daniel-stories", "daniel-dreams"]) },
+      ].map(function (door) {
+        door.href = door.id === "talmud" ? keyed("/daf/Berakhot/2a") : "#" + SEE + "/door/" + door.id;
+        return door;
+      });
+    }
+    if (code === lang.HOME) {
+      return [
+        // The map is the whole Tanakh's, whatever the shelf holds of it, so it is always a door.
+        { id: "tanakh", href: keyed("/tanakh-map"), hebrew: "תנ״ך", name: t("library.door.tanakh-map-short", "Tanakh map"), holds: behindDoor("tanakh"), always: true },
+        { id: "mishnah", href: "#" + TREE_HASH + "/mishnah", hebrew: "משנה", name: t("library.door.mishnah", "Mishnah"), holds: behindDoor("mishnah") },
+        { id: "siddur", href: "#" + TREE_HASH + "/liturgy", hebrew: "סידור", name: t("library.door.siddur", "Siddur"), holds: behindDoor("liturgy") },
+        { id: "portions", href: "#" + TREE_HASH + "/portions", hebrew: "פרשת השבוע", name: t("library.door.portion", "Weekly portion"), holds: behindDoor("portions") },
+      ]
+        .concat(kindDoors())
+        .concat([
+          // Everything else in the tree (Halakhah, Thought, the targums), which no door
+          // above reaches.
+          { id: "midrash", href: "#" + TREE_HASH, hebrew: "בית המדרש", name: MIDRASH[1], holds: function (row) { return !!doorOf(row); } },
+        ]);
+    }
+    return kindDoors();
+  }
+  /* The doors drawn for a language, each with how many of its texts stand behind it. */
+  function doorsFor(code, rows) {
+    var here = rows.filter(function (row) {
+      return inLanguage(row, code) && row.entry;
+    });
+    return languageDoors(code)
+      .map(function (door) {
+        door.count = here.filter(door.holds).length;
+        return door;
+      })
+      .filter(function (door) {
+        return door.count > 0 || door.always;
+      });
+  }
+  // A door's list answers on any shelf its texts stand on: the Talmud's is Aramaic's door,
+  // and the Gemara is on the Hebrew shelf too, so `#see/door/talmud` lists it there.
+  function shelfDoorNamed(code, id) {
+    var all = languageDoors(code).concat(code === BESIDE_HEBREW ? [] : languageDoors(BESIDE_HEBREW));
+    for (var n = 0; n < all.length; n++) if (all[n].id === id) return all[n];
+    return null;
+  }
+
+  /* A row's kind, or on a shelf in another language what it teaches there in its place:
+     "Gemara · its Hebrew: Mishnah and baraitot" says more than "Prose". */
+  function kindSaid(row) {
+    return mixSaid(row, shownIn) || named(KIND_ONE, row.kind);
+  }
+
+  /* What a text teaches on a shelf in another language, said on its card and its row
+     (targum-internal#777, step 5): "Aramaic text, with Hebrew", and the Gemara on the
+     Hebrew shelf as what of it is Hebrew. "" on its own language's shelf. */
+  function mixSaid(row, code) {
+    if (!row || !code || base(row.language || "") === code) return "";
+    // Only a text with the shelf's language in it: Onkelos on the Hebrew tree is Aramaic
+    // alone, and stands there beside the Torah rather than teaching any Hebrew.
+    if (!inLanguage(row, code)) return "";
+    var what = row.entry && row.entry.mix ? row.entry.mix[code] : "";
+    if (what === "gemara") {
+      return t("library.mix.gemara", "Gemara · its Hebrew: Mishnah and baraitot");
+    }
+    var written = (window.TARGUM_LANGUAGES || {})[base(row.language || "")];
+    var shelfName = (window.TARGUM_LANGUAGES || {})[code];
+    if (!written || !shelfName) return "";
+    return t("library.mix.with", "{written} text, with {shelf}", { written: written, shelf: shelfName });
+  }
+
   /* The middle value, which is the honest single number for a set of texts: a mean is
      dragged by the one hard thing in it, and Berdichevsky's thirty-nine range from 13 to
      20. Zero where nothing in the collection has been measured — the row then says "—"
@@ -900,7 +1034,7 @@
      where the line under the title is not drawn (board SeeAllPhone). */
   function lengthCell(row) {
     var cell = el("span", "col see-length");
-    var kind = row.group ? "" : named(KIND_ONE, row.kind);
+    var kind = row.group ? mixSaid(row.rows[0], shownIn) : kindSaid(row);
     // And which older Hebrew, where the row's own line is not drawn (David, 2026-10-25).
     var before = [kind, eraSaid(row)].filter(Boolean).join(" · ");
     if (before) cell.appendChild(el("span", "see-length-kind", before + " · "));
@@ -1112,14 +1246,15 @@
     // What it is and whose: "Dialogue · targum", "Novel · אברהם מאפו, 1853".
     // Spans rather than bare text, so the row can be searched by its attributes.
     var meta = el("span", "row-meta");
-    meta.appendChild(el("span", null, named(KIND_ONE, row.kind)));
+    var kindHere = kindSaid(row);
+    meta.appendChild(el("span", null, kindHere));
     var era = eraSaid(row);
     if (era) {
-      meta.appendChild(el("span", null, named(KIND_ONE, row.kind) ? " · " : ""));
+      meta.appendChild(el("span", null, kindHere ? " · " : ""));
       meta.appendChild(el("span", "row-era", era));
     }
     if (row.author) {
-      meta.appendChild(el("span", null, named(KIND_ONE, row.kind) || era ? " · " : ""));
+      meta.appendChild(el("span", null, kindHere || era ? " · " : ""));
       var who = el("bdi", "row-by", row.author);
       who.setAttribute("dir", "auto");
       hebrewRun(who, row.author, row.language);
@@ -1209,7 +1344,7 @@
     var count = tn("library.group-texts", row.rows.length, "{n} text", "{n} texts");
     // A collection on a classical shelf is that shelf's own work — the Torah, the
     // Mishnah — and its name says so; "Mishnah · 63 texts" under משנה says it twice.
-    var kind = CLASSICAL[row.kind] ? "" : named(KIND_ONE, row.kind);
+    var kind = mixSaid(row.rows[0], shownIn) || (CLASSICAL[row.kind] ? "" : named(KIND_ONE, row.kind));
     var era = eraSaid(row);
     var meta = el("span", "row-meta", [kind, era, count].filter(Boolean).join(" · "));
     if (saidIn !== "en") meta.setAttribute("lang", saidIn);
@@ -1350,6 +1485,8 @@
     // "mine" was the Your uploads tab until 2026-09-25; a view stored on it is on All texts.
     if (!one.where || one.where === "mine") one.where = "library";
     if (!one.door) one.door = "";
+    // A door's own list is named by its address alone (`#see/door/<door>`).
+    one.shelfDoor = "";
     // The Library's box is the one search now (design.md §12, "One search, everywhere",
     // 2026-10-09): it opens over the page rather than narrowing it, so a search stored
     // from before must not go on narrowing the shelf with nothing on the page saying so.
@@ -1566,6 +1703,13 @@
     return level === wanted || (wanted === "B2+" && NATIVE_LEVELS.indexOf(level) >= 0);
   }
 
+  /* The door a `#see/door/<door>` address names, or "" (targum-internal#777). */
+  function shelfDoorAddressed() {
+    var now = decodeURIComponent((location.hash || "").slice(1));
+    var found = now.match(/^see\/door\/([a-z-]+)$/);
+    return found ? found[1] : "";
+  }
+
   function levelAddressed() {
     var now = decodeURIComponent((location.hash || "").slice(1));
     var found = now.match(/^see\/(?:([a-z]+)\/)?level\/(.+)$/);
@@ -1655,7 +1799,7 @@
     open.appendChild(cover);
     // The kind and the length, as every tile says them, a dialogue's too: never its
     // scene number (design.md §12, "A text is named in everyday words", 2026-10-09).
-    var kind = [named(KIND_ONE, row.kind), row.minutes ? said(row.minutes) : ""].filter(Boolean).join(" · ");
+    var kind = [kindSaid(row), row.minutes ? said(row.minutes) : ""].filter(Boolean).join(" · ");
     var what = el("span", "band-kind", kind);
     what.setAttribute("lang", saidIn);
     open.appendChild(what);
@@ -1926,6 +2070,10 @@
       if (kinds.indexOf(row.kind) < 0) return false;
     }
     if (state.cefr && !levelHolds(state.cefr, row.cefr)) return false;
+    if (state.shelfDoor) {
+      var shelfDoor = shelfDoorNamed(code, state.shelfDoor);
+      if (!shelfDoor || !shelfDoor.holds(row)) return false;
+    }
     /* The band is for choosing from the catalogue. It is not for the Beit Midrash: a tree that hid the Writings from a beginner because
        they are hard would be a tree with branches missing, and the reader came to see
        where things stand. Each row still says how much of it they know. */
@@ -3169,6 +3317,7 @@
     function seeBand(band) {
       view.fit = band || "";
       view.cefr = "";
+      view.shelfDoor = "";
       view.find = "";
       find.value = "";
       view.where = "library";
@@ -3183,6 +3332,7 @@
     function toShelves() {
       seeAll = false;
       view.cefr = "";
+      view.shelfDoor = "";
       view.find = "";
       find.value = "";
       view.where = "library";
@@ -3191,75 +3341,45 @@
       redraw();
     }
 
-    /* The kind doors (board Library, "Browse by kind"): the Tanakh's map, then News,
-       Video, Books, the Weekly portion, the Mishnah and the rest of the Jewish texts. Each
-       is an address the page already answers — `#see/kind/<kind>`, `#bm/<door>` — so a
-       door is a link, and only a door with something behind it in this language is
-       drawn. */
+    /* The doors, first on the Library (targum-internal#777, step 2; board Library,
+       "Browse by kind"): big cards, each its Hebrew name where it has one, its name, and
+       how many texts stand behind it. Which doors, and in which order, is the language's
+       (`LANGUAGE_DOORS`). Each is an address the page already answers — `#see/kind/<kind>`,
+       `#bm/<door>`, `#see/door/<door>` — or the Tanakh's map, so a door is a link, and only
+       a door with something behind it in this language is drawn. */
     function drawDoors(doorsHost, code) {
       if (!doorsHost) return;
       doorsHost.textContent = "";
-      var here = everything.filter(function (row) {
-        return inLanguage(row, code) && row.entry;
-      });
-      function holds(test) {
-        return here.some(test);
-      }
-      function behind(door) {
-        return everything.some(function (row) {
-          return doorOf(row) === door;
-        });
-      }
-      var hebrew = code === lang.HOME;
-      var offered = [];
-      if (hebrew) offered.push(["tanakh", keyed("/tanakh-map"), t("library.door.tanakh", "Tanakh"), "תנ״ך"]);
-      [
-        // The scenes and the conversations, in their order (design.md §12, 2026-10-27).
-        ["dialogue", t("library.door.dialogues", "Conversations")],
-        ["article", t("library.door.news", "News")],
-        ["talk", t("library.door.video", "Video")],
-        ["books", t("library.door.books", "Books")],
-      ].forEach(function (pair) {
-        var kinds = KIND_SETS[pair[0]] || [pair[0]];
-        var found = holds(function (row) {
-          return kinds.indexOf(row.kind) >= 0;
-        });
-        if (found) offered.push([pair[0], "#" + SEE + "/kind/" + pair[0], pair[1], ""]);
-      });
-      if (hebrew && behind("portions")) {
-        offered.push(["portions", "#" + TREE_HASH + "/portions", t("library.door.portion", "Weekly portion"), ""]);
-      }
-      if (hebrew && behind("mishnah")) {
-        offered.push(["mishnah", "#" + TREE_HASH + "/mishnah", t("library.door.mishnah", "Mishnah"), ""]);
-      }
-      if (hebrew && everything.some(function (row) { return !!doorOf(row); })) {
-        offered.push(["midrash", "#" + TREE_HASH, MIDRASH[1], ""]);
-      }
+      var offered = doorsFor(code, everything);
       doorsHost.hidden = !offered.length;
       if (!offered.length) return;
-      var label = el("span", "lib-doors-label", t("library.doors-label", "Browse by kind:"));
-      doorsHost.appendChild(label);
-      var list = el("div", "lib-doors-row");
+      var list = el("ul", "lib-doors-row");
       offered.forEach(function (one) {
+        var item = el("li", "lib-door-item");
         var door = el("a", "lib-door");
-        door.href = one[1];
-        door.setAttribute("data-door", one[0]);
-        if (one[3]) {
-          var name = el("bdi", "lib-door-hebrew", one[3]);
+        door.href = one.href;
+        door.setAttribute("data-door", one.id);
+        if (one.hebrew) {
+          var name = el("bdi", "lib-door-hebrew", one.hebrew);
           name.setAttribute("lang", "he");
+          name.setAttribute("dir", "rtl");
           door.appendChild(name);
         }
-        door.appendChild(el("span", "lib-door-name", one[2]));
+        door.appendChild(el("span", "lib-door-name", one.name));
+        if (one.count) {
+          door.appendChild(el("span", "lib-door-holds", tn("library.tally.all", one.count, "{n} text", "{n} texts")));
+        }
         // A door within the page goes there now, and the Back button comes back.
-        if (one[1].charAt(0) === "#") {
+        if (one.href.charAt(0) === "#") {
           door.addEventListener("click", function (event) {
             if (event && event.preventDefault) event.preventDefault();
-            mark(one[1].slice(1));
+            mark(one.href.slice(1));
             moved();
             if (window.scrollTo) window.scrollTo(0, 0);
           });
         }
-        list.appendChild(door);
+        item.appendChild(door);
+        list.appendChild(item);
       });
       doorsHost.appendChild(list);
     }
@@ -3286,7 +3406,10 @@
         "past-C2": t("library.see.level.past-C2", "Texts past C2 in {language}", { language: names[chosen] || chosen }),
         "B2+": t("library.see.level.B2+", "Texts at B2 and up in {language}", { language: names[chosen] || chosen }),
       };
-      var name = view.cefr && levelTitles[view.cefr]
+      var doorShown = view.shelfDoor ? shelfDoorNamed(shownIn, view.shelfDoor) : null;
+      var name = doorShown
+        ? doorShown.name
+        : view.cefr && levelTitles[view.cefr]
         ? levelTitles[view.cefr]
         : band
         ? band[1]
@@ -3814,8 +3937,15 @@
       var named = decodeURIComponent((location.hash || "").slice(1));
       var kindNamed = kindAddressed();
       view.cefr = levelAddressed();
+      view.shelfDoor = shelfDoorAddressed();
       if (see !== null) {
         seeAll = true;
+        if (view.shelfDoor) {
+          // A door's list is every band and every kind of what it holds.
+          view.fit = "";
+          view.kind = "";
+          view.find = "";
+        }
         // See all is the Library's list, never a door's of the Jewish texts.
         view.where = "library";
         if (see) view.fit = see;
@@ -3867,9 +3997,16 @@
       page = PAGE;
       var see = seeAddressed();
       view.cefr = levelAddressed();
+      view.shelfDoor = shelfDoorAddressed();
       if (see !== null) {
         seeAll = true;
         if (see) view.fit = see;
+        if (view.shelfDoor) {
+          view.fit = "";
+          view.kind = "";
+          view.find = "";
+          find.value = "";
+        }
         if (view.cefr) {
           view.fit = see || "";
           view.kind = "";

@@ -7576,6 +7576,9 @@ class Handler(BaseHTTPRequestHandler):
             "/suggest",
             "/series",
             "/portions",
+            # Home's Today strip and Your path (targum-internal#777).
+            "/today",
+            "/path",
             "/words/common",
             "/jobs",
             "/account/export",
@@ -11651,6 +11654,10 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 }
             )
+        if route == "/today":
+            return self._today(parse_qs(urlparse(self.path).query))
+        if route == "/path":
+            return self._path(parse_qs(urlparse(self.path).query))
         if route == "/words/common":
             return self._common_words(parse_qs(urlparse(self.path).query))
         if route == "/account/export":
@@ -18420,6 +18427,50 @@ class Handler(BaseHTTPRequestHandler):
         if level_module.ladder_for(language) is None or self.store is None:
             return None
         return level_module.snapshot(self.store, person.id, language)
+
+    def _today(self, query: dict[str, list[str]]) -> None:
+        """Home's Today strip (targum-internal#777, step 3): what a daily learner reads
+        today in the language the menu is on. Read off what is built and cached, never off
+        the network (`today.strip`). The portion and the cycles have pages only where the
+        shelves are public, so a box that keeps them shut offers the Daf Yomi alone."""
+        from . import today as today_module
+        from .daily.calendar import today as daily_today
+        from .strings import said_portion, said_reference
+
+        language = str((query.get("language") or [""])[0]).split("-")[0].strip().lower()
+        schedule = "israel" if (query.get("schedule") or [""])[0] == "israel" else "diaspora"
+        items = today_module.strip(language, daily_today(), schedule=schedule)
+        if not shelves_are_public():
+            items = [one for one in items if one["id"] == "daf-yomi"]
+        ui = self._ui_language()
+        for one in items:
+            if one.get("slug") and one["id"] in ("parasha", "onkelos"):
+                one["said"] = said_portion(str(one["slug"]), str(one["said"]), ui)
+            elif one.get("said") and one["id"] not in ("daf-yomi",):
+                one["said"] = said_reference(str(one["said"]), ui)
+        return self._json({"language": language, "items": items})
+
+    def _path(self, query: dict[str, list[str]]) -> None:
+        """Home's Your path (targum-internal#777, step 4): the language's ladder of sets,
+        with the reader's level where the language has a scale and their known words where
+        it has none (Aramaic). Which texts are finished is the page's to work out."""
+        from . import path as path_module
+
+        language = str((query.get("language") or [""])[0]).split("-")[0].strip().lower()
+        answer: dict[str, Any] = {
+            "language": language,
+            "paths": path_module.ladders(language, self._ui_language()),
+            "level": None,
+            "known": None,
+        }
+        person = self._person()
+        if person is not None and answer["paths"]:
+            try:
+                answer["level"] = self._foot_level(person, language)
+            except Exception as error:  # pragma: no cover - a level that will not measure
+                log.warning("path: no level for %s: %s", language, error)
+            answer["known"] = self.store.known_count(person, language)
+        return self._json(answer)
 
     def _foot_level(self, person: Any, language: str, found: Any = None) -> dict[str, Any] | None:
         """The rung `level.py` measures for this language, for the card's letter and the

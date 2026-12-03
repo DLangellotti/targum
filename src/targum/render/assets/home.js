@@ -346,8 +346,14 @@
     });
     var seen = {};
     var cards = [];
-    function inCode(language) {
-      return !code || !language || shelf.base(language) === code;
+    var tapped = stored("targum:tapped");
+    // Under the language the menu is on, and under any other whose words the reader has
+    // tapped in this text (targum-internal#777, step 5): the daf, Aramaic, comes home on
+    // the Hebrew side once its Mishnah's words are looked up there.
+    function inCode(language, hash) {
+      if (!code || !language || shelf.base(language) === code) return true;
+      var taps = hash && tapped[hash];
+      return !!(taps && typeof taps === "object" && taps[code]);
     }
     places.forEach(function (place) {
       // A text's hash changes when it is rebuilt, so a place left before a rebuild holds
@@ -362,7 +368,7 @@
       // nothing to say what it is.
       if (!reader && !place.title) return;
       var language = reader ? reader.language : place.language;
-      if (!inCode(language)) return;
+      if (!inCode(language, place.hash) && !(reader && inCode(language, reader.document))) return;
       // Places come newest first, so the first one for a text is where Pick up goes.
       seen[place.hash] = true;
       if (folder) seen["/" + folder] = true;
@@ -371,7 +377,7 @@
       cards.push({ at: place.at, reader: reader, place: place });
     });
     readers.forEach(function (reader) {
-      if (!reader.document || seen[reader.document] || !inCode(reader.language)) return;
+      if (!reader.document || seen[reader.document] || !inCode(reader.language, reader.document)) return;
       var when = opened[reader.document] || 0;
       var upload = !reader.entry && !reader.shared;
       // An upload counts from when it arrived, opened or not: what you brought is what
@@ -410,6 +416,16 @@
     return covers.picture(reader || { name: folderOf(path), title: title, language: language }, {
       keyed: keyed,
     });
+  }
+
+  //: The language home is drawn in, which a card in another language says it is not.
+  var shownCode = "";
+  function mixWord(language) {
+    var written = shelf.base(language || "");
+    if (!shownCode || !written || written === shownCode) return "";
+    var names = window.TARGUM_LANGUAGES || {};
+    if (!names[written] || !names[shownCode]) return "";
+    return t("library.mix.with", "{written} text, with {shelf}", { written: names[written], shelf: names[shownCode] });
   }
 
   function tag(text, kind) {
@@ -482,6 +498,10 @@
     // The tag is what it is and which part (board Main: "Video · part 4 of 4"), an
     // upload too; that it was yours is said in the line under the title (audit Q7).
     var upload = card.reader && !card.reader.entry && !card.reader.shared;
+    // A text in another language, here because its words were tapped in this one, says
+    // the mix where its kind would be: "Aramaic text, with Hebrew" (#777, step 5).
+    var mix = mixWord(reader.language);
+    if (mix) what = what === kindWord(reader) ? mix : what.replace(kindWord(reader), mix);
     item.appendChild(tag(what));
 
     var named = cardName(reader);
@@ -2483,6 +2503,276 @@
       });
   }
 
+  /* --- Today (targum-internal#777, step 3) ---------------------------------------------
+
+     Over Continue, what a daily learner reads today in the language the menu is on:
+     Hebrew's portion, Nach Yomi, Mishnah Yomit and Tehillim; Aramaic's Daf Yomi and the
+     week's Onkelos. `/today` says what each is today and where it opens (`today.py`); a
+     language with no cycle has no strip. Asked once a language and kept for the visit. */
+  var TODAY_IN = { he: true, arc: true };
+  var todayIn = {};
+  function todayName(id) {
+    return {
+      parasha: t("home.today.parasha", "Weekly portion"),
+      "nach-yomi": t("home.today.nach-yomi", "Nach Yomi"),
+      "mishna-yomi": t("home.today.mishna-yomi", "Mishnah Yomit"),
+      tehillim: t("home.today.tehillim", "Tehillim"),
+      "daf-yomi": t("home.today.daf-yomi", "Daf Yomi"),
+      onkelos: t("home.today.onkelos", "This week's Onkelos"),
+    }[id] || "";
+  }
+  function todayCard(one) {
+    var item = el("li", "today-item");
+    var link = el("a", "card today-card");
+    link.href = keyed(one.href || "/");
+    link.setAttribute("data-today", one.id);
+    link.appendChild(el("span", "today-name", todayName(one.id)));
+    if (one.saidHebrew) {
+      var hebrew = el("bdi", "today-hebrew", one.saidHebrew);
+      hebrew.setAttribute("lang", "he");
+      hebrew.setAttribute("dir", "rtl");
+      link.appendChild(hebrew);
+    } else {
+      var name = el("bdi", "today-hebrew", one.hebrew || "");
+      name.setAttribute("lang", "he");
+      name.setAttribute("dir", "rtl");
+      link.appendChild(name);
+    }
+    if (one.said) {
+      var said = el("bdi", "today-said", one.said);
+      said.setAttribute("dir", "auto");
+      link.appendChild(said);
+    }
+    item.appendChild(link);
+    return item;
+  }
+  function schedule() {
+    try {
+      return localStorage.getItem("targum:schedule") === "israel" ? "israel" : "diaspora";
+    } catch (e) {
+      return "diaspora";
+    }
+  }
+  function drawToday(code) {
+    var host = document.getElementById("today");
+    var list = document.getElementById("today-items");
+    if (!host || !list) return;
+    if (!TODAY_IN[code]) {
+      host.hidden = true;
+      list.textContent = "";
+      return;
+    }
+    if (!todayIn[code]) {
+      todayIn[code] = ask("/today?language=" + encodeURIComponent(code) + "&schedule=" + schedule()).catch(function () {
+        return null;
+      });
+    }
+    todayIn[code].then(function (got) {
+      if (shownCode !== code) return;
+      var items = (got && got.items) || [];
+      list.textContent = "";
+      items.forEach(function (one) {
+        if (todayName(one.id)) list.appendChild(todayCard(one));
+      });
+      host.hidden = !list.children.length;
+    });
+  }
+
+  /* --- Your path (targum-internal#777, step 4) -----------------------------------------
+
+     In place of One to try next, where the language has a ladder (`path.py`): the set the
+     reader is on, how much of it they have read, the next text in it, what comes after,
+     and their level. Hebrew has two paths, Biblical and Modern, and shows both. A
+     language with no ladder keeps its one card. */
+  var CEFR_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2"];
+  function cefrRank(cefr) {
+    return CEFR_ORDER.indexOf(String(cefr || "").replace("+", ""));
+  }
+  //: The scenes are behind a reader from gimel, B1, as home's card has them (`PAST_THE_SCENES`).
+  var SCENES_UNTIL = cefrRank("B1");
+
+  /* Where a reader stands on one path: the step they are on, the first text in it they
+     have not finished, how many of its texts they have, and the step after. `finished` is
+     the catalogue ids the reader has finished; `level` their measured level, or null.
+     A set they have finished is passed; a level below theirs is passed; the scenes are
+     passed from B1. `done` is true when nothing is left. */
+  function pathNext(path, finished, level) {
+    var have = {};
+    (finished || []).forEach(function (id) {
+      have[id] = true;
+    });
+    var rank = level && level.cefr ? cefrRank(level.cefr) : -1;
+    var steps = (path && path.steps) || [];
+    for (var n = 0; n < steps.length; n++) {
+      var step = steps[n];
+      if (step.kind === "level") {
+        if (rank >= 0 && cefrRank(step.level) < rank) continue;
+        return { step: step, next: null, read: 0, of: 0, after: steps[n + 1] || null, done: false };
+      }
+      if (step.id === "scenes" && rank >= SCENES_UNTIL) continue;
+      var members = step.members || [];
+      var read = members.filter(function (one) {
+        return have[one.id];
+      }).length;
+      var next = null;
+      for (var m = 0; m < members.length; m++) {
+        if (!have[members[m].id]) {
+          next = members[m];
+          break;
+        }
+      }
+      if (next) return { step: step, next: next, read: read, of: members.length, after: steps[n + 1] || null, done: false };
+    }
+    return { step: null, next: null, read: 0, of: 0, after: null, done: true };
+  }
+
+  function pathName(id) {
+    return {
+      biblical: t("home.path.biblical", "Biblical Hebrew"),
+      modern: t("home.path.modern", "Modern Hebrew"),
+      aramaic: t("home.path.aramaic", "From Onkelos to the daf"),
+    }[id] || "";
+  }
+  function stepName(step) {
+    if (!step) return "";
+    if (step.kind === "level") return t("home.path.level-step", "Texts at {level}", { level: step.level });
+    return step.name || step.title || "";
+  }
+  /* Where a step opens when it is not opened as a playlist: the Library's door that holds
+     it, or its list at a level. */
+  function stepHref(step) {
+    if (step.kind === "level") return "/library#see/level/" + step.level;
+    if (step.id === "scenes") return "/library#see/kind/dialogue";
+    if (/^(bible-|torah$|neviim$|ketuvim$)/.test(step.id)) return "/library#bm/tanakh";
+    if (step.id === "aramaic-prayers") return "/library#see/door/prayers";
+    if (/^daniel-/.test(step.id)) return "/library#see/door/daniel";
+    if (/^(talmud-|daf-)/.test(step.id)) return "/library#see/door/talmud";
+    return "/library#see/door/targumim";
+  }
+  /* A set of targum's opens as the reader's playlist, at the text that is next, as the
+     Library's set card opens it; anything else, or a set the box cannot open, goes to the
+     Library where it stands. Opening a set spends nothing. */
+  function openStep(press, step, next) {
+    var fallback = keyed(stepHref(step));
+    if (!step.swipe) {
+      window.location.href = fallback;
+      return;
+    }
+    press.disabled = true;
+    askWith("/playlists/targum/" + encodeURIComponent(step.id), {})
+      .then(function (answer) {
+        var items = ((answer && answer.items) || []).filter(function (one) {
+          return one.open;
+        });
+        var at = items.filter(function (one) {
+          return next && one.entry === next.id;
+        })[0] || items[0];
+        if (!answer || answer.error || !at) {
+          window.location.href = fallback;
+          return;
+        }
+        var path = at.open;
+        window.location.href = keyed(path + (path.indexOf("?") < 0 ? "?" : "&") + "list=" + answer.id + "&at=" + at.position);
+      })
+      .catch(function () {
+        window.location.href = fallback;
+      });
+  }
+  function pathBlock(path, where, first) {
+    var block = el("div", "path-row");
+    block.setAttribute("data-path", path.id);
+    block.appendChild(el("p", "path-name", pathName(path.id)));
+    if (where.done) {
+      block.appendChild(el("p", "path-said", t("home.path.done", "You've read every text in it.")));
+      return block;
+    }
+    var step = where.step;
+    var head = el("p", "path-step");
+    head.appendChild(el("span", "path-step-name", stepName(step)));
+    if (where.of) {
+      head.appendChild(el("span", "path-count", t("home.path.read-of", "{read} of {of} read", { read: where.read, of: where.of })));
+    }
+    block.appendChild(head);
+    if (where.of) {
+      var line = el("span", "meter path-bar");
+      line.setAttribute("aria-hidden", "true");
+      var fill = el("span", "home-fill");
+      fill.style.setProperty("--done", String(where.read / where.of));
+      line.appendChild(fill);
+      block.appendChild(line);
+    }
+    var go = el("div", "path-go");
+    if (where.next) {
+      var next = el("p", "path-next");
+      next.appendChild(el("span", "path-next-label", t("home.path.next", "Next")));
+      var title = el("bdi", "path-next-title", where.next.title);
+      title.setAttribute("dir", "auto");
+      if (/[\u0590-\u05FF]/.test(where.next.title || "")) {
+        title.setAttribute("lang", "he");
+        title.setAttribute("dir", "rtl");
+      }
+      next.appendChild(title);
+      go.appendChild(next);
+    }
+    var press = el("button", "btn " + (first ? "filled" : "tonal") + " path-open", where.next ? t("home.path.read", "Read") : t("home.path.open", "Open"));
+    press.type = "button";
+    press.addEventListener("click", function () {
+      openStep(press, step, where.next);
+    });
+    go.appendChild(press);
+    block.appendChild(go);
+    if (where.after) {
+      block.appendChild(el("p", "path-after", t("home.path.after", "After this: {name}", { name: stepName(where.after) })));
+    }
+    return block;
+  }
+  var pathIn = {};
+  function askPath(code) {
+    if (!pathIn[code]) {
+      pathIn[code] = ask("/path?language=" + encodeURIComponent(code)).catch(function () {
+        return null;
+      });
+    }
+    return pathIn[code];
+  }
+  /* Draws the path for `code` where it has one, and says whether it did: home's one card
+     stands where it did not. */
+  function drawPath(code, readers, got) {
+    var card = document.getElementById("path-card");
+    var paths = (got && got.paths) || [];
+    var on = !!card && paths.length > 0;
+    if (card) card.hidden = !on;
+    ["read-card", "more-fit", "try-next"].forEach(function (id) {
+      var other = document.getElementById(id);
+      if (other && on) other.hidden = true;
+    });
+    if (!on) return false;
+    var level = got.level || null;
+    var said = document.getElementById("path-level");
+    if (said) {
+      said.textContent = "";
+      if (level && level.letter) {
+        var name = el("bdi", "path-level-letter", String(level.letter).replace(/^([\u05D0-\u05EA])/, "$1׳"));
+        name.setAttribute("lang", "he");
+        name.setAttribute("dir", "rtl");
+        said.appendChild(document.createTextNode(t("home.path.level", "Your level") + " "));
+        said.appendChild(name);
+        if (level.cefr) said.appendChild(document.createTextNode(" · " + level.cefr));
+      } else if (typeof got.known === "number" && got.known > 0) {
+        said.textContent = tn("home.path.known", got.known, "You know {n} word", "You know {n} words");
+      }
+      said.hidden = !said.textContent;
+    }
+    var host = document.getElementById("path-rows");
+    if (!host) return true;
+    host.textContent = "";
+    var done = finished(readers);
+    paths.forEach(function (path, at) {
+      host.appendChild(pathBlock(path, pathNext(path, done, level), at === 0));
+    });
+    return true;
+  }
+
   /* --- the arrival ------------------------------------------------------------------------ */
 
   /* A reader who has opened nothing and answered nothing is asked the arrival's questions
@@ -2580,6 +2870,8 @@
         return false;
       }
       first = false;
+      shownCode = code;
+      drawToday(code);
       dressUpload(code);
       var fresh = follow && code === "he" ? follow.fresh(all[2]) : [];
       var mine = ((all[3] && all[3].items) || []).filter(function (item) {
@@ -2619,7 +2911,16 @@
       if (empty) empty.hidden = !nothing;
       if (suggestedIn[code] !== nothing) {
         suggestedIn[code] = nothing;
-        suggest(code, readers, nothing, cards);
+        // Your path stands in the one card's place where the language has a ladder; the
+        // card is asked for only where it has none (targum-internal#777, step 4).
+        askPath(code).then(function (got) {
+          if (shownCode !== code) return;
+          if (!drawPath(code, readers, got)) suggest(code, readers, nothing, cards);
+        });
+      } else {
+        askPath(code).then(function (got) {
+          if (shownCode === code) drawPath(code, readers, got);
+        });
       }
       if (mine.length && !rang["subs:" + code]) {
         rang["subs:" + code] = true;
@@ -2707,6 +3008,8 @@
       return placed;
     },
     welcomeBack: welcomeBack,
+    // Where a reader stands on one of Your path's paths (targum-internal#777).
+    pathNext: pathNext,
     language: function () {
       return lang && lang.current ? lang.current(lang.learning ? lang.learning() : ["he"]) : "he";
     },

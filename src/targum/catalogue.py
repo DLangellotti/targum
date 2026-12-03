@@ -699,7 +699,24 @@ class Entry:
             found.append("arc")
         if any(self.id in group.members for group in COLLECTIONS if group.door == "targum"):
             found.append("arc")
+        # And Hebrew for the Gemara (targum-internal#777, step 5): a text sits on the shelf
+        # of every language it teaches, and the Gemara's Hebrew is its Mishnah and its
+        # baraitot. Its words are still filed by the row they are met in.
+        if self.mix:
+            found.extend(self.mix)
         return list(dict.fromkeys(code for code in found if code))
+
+    @property
+    def mix(self) -> dict[str, str]:
+        """The other languages this text teaches, by code, with what of it is in each:
+        the label a shelf in that language draws over it (`library.mix.<what>`).
+
+        Only the Gemara so far. Everything else in two languages is labelled by its two
+        names alone ("Hebrew text, with Aramaic") and needs nothing here.
+        """
+        if any(self.id in group.members for group in COLLECTIONS if group.id in GEMARA_SETS):
+            return {"he": "gemara"}
+        return {}
 
     def name_in(self, code: str) -> str:
         """The text's name for somebody reading the interface in `code`, and the English
@@ -725,6 +742,8 @@ class Entry:
             "author": self.author,
             "language": self.language,
             "languages": self.languages,
+            # What it teaches beyond its own language, said on that shelf (#777).
+            "mix": self.mix,
             "source": self.source,
             "blurb": self.blurb,
             "english": self.english,
@@ -1035,6 +1054,10 @@ def load_collections() -> list[Collection]:
 BOUGHT_WITH = str(_read().get("bought_with") or BOUGHT_WITH)
 
 CATALOGUE: list[Entry] = load()
+
+#: The Talmud's sets: a Gemara is Aramaic with Hebrew in it, its Mishnah and its
+#: baraitot, so each stands on the Hebrew shelf too, labelled (targum-internal#777).
+GEMARA_SETS = frozenset({"daf-berakhot", "talmud-stories", "talmud-baraita"})
 
 COLLECTIONS: list[Collection] = load_collections()
 

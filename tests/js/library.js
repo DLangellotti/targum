@@ -157,7 +157,8 @@ setTimeout(() => {
     const kindDoor = step.kindDoor || (step.tab ? "midrash" : "");
     if (kindDoor) {
       const row = (byId["lib-doors"].children || []).find((c) => String(c.className) === "lib-doors-row");
-      const door = row && row.children.find((c) => c.getAttribute("data-door") === kindDoor);
+      // Each door is a link in an item of the list (targum-internal#777).
+      const door = row && row.children.map((c) => c.children[0] || c).find((c) => c.getAttribute("data-door") === kindDoor);
       if (door) door.fire("click", {});
     }
     /* A See all menu: `{menu: "kind", pick: "story"}`. */
@@ -322,9 +323,9 @@ setTimeout(() => {
       /* The kind doors on the shelves (board Library). */
       kindDoors: byId["lib-doors"].hidden
         ? []
-        : ((byId["lib-doors"].children || []).find((c) => String(c.className) === "lib-doors-row") || { children: [] }).children.map(
-            (door) => ({ id: door.getAttribute("data-door"), href: door.href || "", says: door.children.map((c) => c.textContent) })
-          ),
+        : ((byId["lib-doors"].children || []).find((c) => String(c.className) === "lib-doors-row") || { children: [] }).children
+            .map((item) => item.children[0] || item)
+            .map((door) => ({ id: door.getAttribute("data-door"), href: door.href || "", says: door.children.map((c) => c.textContent) })),
       backShown: !!byId["see-back"] && !byId["see-back"].hidden,
       shelves: (byId["shelves"].children || [])
         .filter((c) => c.getAttribute && c.getAttribute("data-band"))
