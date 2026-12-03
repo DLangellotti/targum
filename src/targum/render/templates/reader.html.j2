@@ -99,6 +99,11 @@
       </button>
       {% endif %}
     </div>
+    {% elif unvoiced %}
+    {#- No recording, said where Listen would be (design.md §12, "Aramaic's Alpha is a
+        reader's, not a speaker's", 2026-12-02): a language no voice reads, with no
+        licensed recording of this text. A line, not a disabled button. -#}
+    <p class="unvoiced" id="unvoiced" role="note">{{ t("reader.page.no-recording-yet", "No recording of this text yet.") }}</p>
     {% endif %}
     {#- How the picture stands (targum-internal#422): the transcript beside it, or the
         picture large with the line said under it. Kept per reader, like the speed. Only
@@ -536,9 +541,13 @@
       </button>
       {% endif %}
     </div>
-    {% if spoken_audio or spoken_video or voice_offer %}
+    {% if spoken_audio or spoken_video or voice_offer or unvoiced %}
     <div class="m-sect">
       <p class="m-head">{{ t("reader.page.listening", "Listening") }}</p>
+      {#- And in the menu, where a phone looks for Listen (the same line as the bar's). -#}
+      {% if unvoiced %}
+      <p class="m-note unvoiced-note">{{ t("reader.page.no-recording-yet", "No recording of this text yet.") }}</p>
+      {% endif %}
       {#- The listening view (design.md §12, "Listening is a view of its own", 2026-10-10). -#}
       {% if spoken_audio %}
       <button type="button" class="m-row more-listen" data-listen-view data-what="{{ t("reader.listen.open", "Listening view") }}" aria-expanded="false" aria-controls="listen-view"

@@ -349,16 +349,30 @@ BARS: dict[str, Bar] = {
     ),
 }
 
-#: Languages the chat answers in English, quoting only the words of the text the reader
-#: has open: every word of the language in a reply is checked against that text, and a
-#: reply that carries one the text does not have is not shown. A language enters when
-#: that check is built and tested. None has it yet (Aramaic's bar asks for it).
-QUOTES_ONLY: frozenset[str] = frozenset()
+#: Languages the chat answers in the reader's own language, quoting only the words of
+#: the texts: every run in Hebrew letters in a reply is checked against the text the
+#: reader has open, what they and targum's tools put in the conversation, and the shelf's
+#: published text in the language, and a run those do not have is taken out before the
+#: reader sees it (`chat/quotes.py`). This set is what turns the check on in the chat
+#: (`session.Chats.answer`), so a language here is held to it on the next deploy.
+#:
+#: Aramaic since 2026-12-03 (design.md §12, 2026-12-02). Being here is half the fact: the
+#: other half is the check's eval holding its floors on the committed ledger
+#: (`QUOTE_EVALS`), so `Facts.explains` is not earned by a name alone.
+QUOTES_ONLY: frozenset[str] = frozenset({"arc"})
+
+#: The eval that shows the quote check works, per language in `QUOTES_ONLY`: the
+#: (stage, corpus) its floors are named under (`scripts/eval_aramaic_quotes.py`).
+QUOTE_EVALS: dict[str, tuple[str, str]] = {"arc": ("quotes", "arc-quotes")}
 
 #: Languages with no licensed recording on the shelf, and the string that tells a reader
 #: so where a voice would be (`strings/en.json`). A language enters with its string; the
-#: string must exist for the fact to hold. None is written yet.
-UNVOICED: dict[str, str] = {}
+#: string must exist for the fact to hold. The reader draws it where Listen would be, on
+#: any text in the language with no recording and no film (`builder._unvoiced`).
+#:
+#: Aramaic since 2026-12-03 (design.md §12, 2026-12-02): no voice reads it
+#: (`speech.SPOKEN`), and no licensed recording of an Orthodox male reader is known.
+UNVOICED: dict[str, str] = {"arc": "reader.page.no-recording-yet"}
 
 
 def bar(language: str) -> Bar | None:
@@ -827,6 +841,26 @@ def _chat_evals_hold(language: str, floors: list[Any], rows: list[Any]) -> bool:
     return not evals.breaches(rows, mine)
 
 
+def _quote_evals_hold(language: str, floors: list[Any], rows: list[Any]) -> bool:
+    """Whether the quote check's eval for a language has floors, a row of its system for
+    each, and no breach, on the committed ledger. Unlike a chat eval it calls no model,
+    so no case file or model is pinned: the check is code, and the row is its output."""
+    from . import evals
+
+    named = QUOTE_EVALS.get(language)
+    if named is None:
+        return False
+    mine = [floor for floor in floors if (floor.stage, floor.corpus) == named]
+    if not mine:
+        return False
+    for floor in mine:
+        if not any(
+            row.key() == floor.key() and row.system.startswith(floor.system) for row in rows
+        ):
+            return False
+    return not evals.breaches(rows, mine)
+
+
 def _current(rows: list[Any], named: tuple[str, str], cases: Path | None) -> list[Any]:
     """The set's rows scored on its case file as it stands and at today's chat model."""
     from . import evals
@@ -1007,7 +1041,9 @@ def facts(
         second_medium=None if code not in filmed else filmed[code] > 0,
         growing=code in GROWING,
         no_blocker=clear,
-        explains=code in QUOTES_ONLY and code not in TALKED,
+        explains=code in QUOTES_ONLY
+        and code not in TALKED
+        and _quote_evals_hold(code, limits, ledger),
         unvoiced_said=code in UNVOICED and _string_exists(UNVOICED[code]),
         reader=held.reader if held is not None else "",
     )

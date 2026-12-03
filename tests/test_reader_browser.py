@@ -8740,6 +8740,37 @@ def onkelos_1_1(
     )[0]
 
 
+def test_an_aramaic_text_says_it_has_no_recording_where_listen_would_be(
+    browser, tmp_path: Path
+) -> None:
+    """design.md §12, "Aramaic's Alpha is a reader's, not a speaker's" (2026-12-02): no
+    voice reads Aramaic and no licensed recording of it is known, so the bar says so in a
+    line where Listen stands, with no play button and no offer of a voice, and the menu
+    says the same under Listening."""
+    context, page = open_reader(browser, onkelos_1_1(tmp_path / "onkelos"))
+    said = page.evaluate(
+        """() => {
+        const line = document.getElementById("unvoiced");
+        const box = line && line.getBoundingClientRect();
+        return {
+          text: line && line.textContent.trim(),
+          shown: !!box && box.width > 0 && box.height > 0,
+          inBar: !!line && !!line.closest(".bar .controls"),
+          play: !!document.querySelector("[data-play-scene], #voice-offer, .say"),
+          menu: [...document.querySelectorAll(".unvoiced-note")].map((n) => n.textContent.trim()),
+        };
+    }"""
+    )
+    assert said == {
+        "text": "No recording of this text yet.",
+        "shown": True,
+        "inBar": True,
+        "play": False,
+        "menu": ["No recording of this text yet."],
+    }
+    context.close()
+
+
 def _bare(words: list[str]) -> list[str]:
     from targum.annotate.aramaic import key
 
