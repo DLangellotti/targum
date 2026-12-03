@@ -190,7 +190,9 @@ var targumReader = function () {
   // Not the daf's shells (`daf.js`), which hold a verse's commentary in a margin and may
   // already stand when this runs: as pairs they were drawn again over a word being
   // walked, and they named a verse's segment as well as the verse.
-  var pairs = Array.prototype.slice.call(main.querySelectorAll(".pair:not(.daf-shell)"));
+  var pairs = Array.prototype.slice.call(main.querySelectorAll(".pair")).filter(function (pair) {
+    return !pair.classList.contains("daf-shell");
+  });
   var dataNode = document.getElementById("targum-data");
   var data = {};
   try {
