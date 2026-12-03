@@ -18,7 +18,7 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   the Daf Yomi, counted by `talmud/shas.py` and opening `/daf/yomi`, and this week's
   Onkelos, opened Aramaic first. Read off what is built and cached, never off the network (`/today`).
   Languages with no cycle have no strip (step 3).
-- Your path takes the place of One to try next in Hebrew and Aramaic: the set you are on
+- Next up takes the place of One to try next in Hebrew and Aramaic: the set you are on
   and how much of it you have read, the next text in it with Read, what comes after, and
   your level. Hebrew shows a Biblical path and a Modern one. The sets follow their
   measured easiest-first order (`path.py`, `/path`). Other languages keep their one

@@ -2683,7 +2683,7 @@
     block.setAttribute("data-path", path.id);
     block.appendChild(el("p", "path-name", pathName(path.id)));
     if (where.done) {
-      block.appendChild(el("p", "path-said", t("home.path.done", "You've read the whole path.")));
+      block.appendChild(el("p", "path-said", t("home.path.done", "You've read every text in it.")));
       return block;
     }
     var step = where.step;

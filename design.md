@@ -416,7 +416,7 @@ the same day.
 - **The doors are one line high** at a desk, the name and count at the start and the
   Hebrew name at the end, five to a line.
 
-### Doors, Today and Your path, per language — 2026-12-02
+### Doors, Today and Next up, per language — 2026-12-02
 
 targum-internal#777, steps 2–5, decided in outline by David on 2026-12-02 (the language
 switch means the language you are learning; a text sits on every shelf it teaches). The
@@ -437,7 +437,7 @@ line high.
   so Continue stays the page's head (§12, "The boards are the desk"). Each card is the
   cycle's name, today's place in the reading face and the same in English, muted; the
   whole card is the press. The Daf Yomi's opens `/daf/yomi`.
-- **Your path stands in the one card's place**, at a desk beside the shelf and on a phone
+- **Next up stands in the one card's place**, at a desk beside the shelf and on a phone
   straight after Continue. One block a path, split by a hairline: its name, the set and
   "4 of 11 read" over a leaf meter (§4: green is progress), the next text with Read, and
   "After this". The first path's Read is the card's one filled press; the second's is
