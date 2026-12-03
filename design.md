@@ -423,6 +423,37 @@ texts, the book's own reader among them; a contents row and a tick count the por
 own reader only, so verses read inside the book of Genesis mark the map's chapters as
 before and fill no tick; and nothing about a reader is baked into a file.
 
+
+### Doors, Today and Next up, per language — 2026-12-02
+
+targum-internal#777, steps 2–5, decided in outline by David on 2026-12-02 (the language
+switch means the language you are learning; a text sits on every shelf it teaches). The
+layout below is not in this file anywhere else and is proposed here, with screenshots,
+for David to accept or change before it goes live.
+
+- **The Library's doors are cards, not pills.** "Browse by kind:" and its row of pills
+  become the Beit Midrash's door cards (§13: raised by their shadow, the Hebrew name in
+  the reading face, the name and the count in the chrome's), four to a row at a desk, over
+  the shelves. On a phone they are one row that scrolls sideways, snapping a door to the
+  gutter, so the shelves stay near the top (David, 2026-12-02). No accent: the doors are equal places. Hebrew keeps a
+  last door, Jewish texts (`#bm`), because Halakhah, Thought and the targums have no
+  other door.
+- **Aramaic's doors are lists of their own** (`#see/door/<door>`), since the Beit Midrash
+  is Hebrew's tree, except the Talmud's, which opens the Bavli at `/daf/Berakhot/2a`.
+- **Today is a strip of small cards over Continue**, under a label rather than a title,
+  so Continue stays the page's head (§12, "The boards are the desk"). Each card is the
+  cycle's name, today's place in the reading face and the same in English, muted; the
+  whole card is the press. The Daf Yomi's opens `/daf/yomi`.
+- **Next up stands in the one card's place**, at a desk beside the shelf and on a phone
+  straight after Continue. One block a path, split by a hairline: its name, the set and
+  "4 of 11 read" over a leaf meter (§4: green is progress), the next text with Read, and
+  "After this". The first path's Read is the card's one filled press; the second's is
+  tonal. The level is said at the card's head, and for Aramaic, which has no scale, the
+  words known.
+- **A mix is said where the kind would be.** On a shelf in another language a text's kind
+  gives way to what it teaches there: "Gemara · its Hebrew: Mishnah and baraitot",
+  "Hebrew text, with Aramaic". Onkelos beside the Torah on the Hebrew tree says nothing
+  new: it has no Hebrew in it.
 ### The Bavli is an amud a page, with a strip under the bar to walk it — 2026-12-02
 
 David, 2026-12-02: the whole Bavli, prebuilt on the laptop and shipped as a corpus the

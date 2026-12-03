@@ -1522,34 +1522,52 @@
 }
 .see-menus[hidden], .lib-doors[hidden], .see-title[hidden], .see-more[hidden] { display: none; }
 
-/* The kind doors: "Browse by kind:", then a pill a door. */
-.lib-doors {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0 0 2rem;
-  min-inline-size: 0;
+/* The doors, first on the Library (targum-internal#777, step 2): cards on the ground, as
+   the Beit Midrash's doors are (§13: raised by their shadow, not by a line), each its
+   Hebrew name in the reading face, its name and its count in the chrome's. A link, and
+   no accent: the doors are equal places. Four to a row at a desk, two on a phone. */
+.lib-doors { margin: 0 0 2.5rem; min-inline-size: 0; }
+.lib-doors-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.lib-doors-label { flex: none; font-size: 0.8125rem; color: var(--ink-soft); }
-.lib-doors-row { display: flex; flex-wrap: wrap; gap: 0.5rem; min-inline-size: 0; }
+.lib-door-item { display: flex; min-inline-size: 0; }
 .lib-door {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-block-size: 2.5rem;
-  padding: 0 1rem;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
+  flex: 1;
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+  min-block-size: 6.5rem;
+  min-inline-size: 0;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-card);
   background: var(--card);
+  box-shadow: var(--shadow-raised);
   color: var(--ink);
   font-family: var(--chrome);
-  font-size: 0.875rem;
   text-decoration: none;
-  white-space: nowrap;
+  transition: background var(--out) var(--ease);
 }
-.lib-door:hover { border-color: var(--ink-soft); }
+.lib-door:hover { background: color-mix(in srgb, var(--teal) 6%, var(--card)); }
+.lib-door:active { transform: scale(0.98); }
 .lib-door:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.lib-door-hebrew { font-family: var(--reading-hebrew); font-size: 0.9375rem; }
+.lib-door-hebrew {
+  font-family: var(--reading-hebrew);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  /* The Hebrew leads from its own edge whatever the page's direction. */
+  text-align: start;
+}
+.lib-door-name { font-size: 0.9375rem; font-weight: 600; }
+.lib-door-holds { font-size: 0.8125rem; color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) {
+  .lib-door { transition: none; }
+  .lib-door:active { transform: none; }
+}
 
 /* A shelf: its serif head and See all, the note under it, and five cards on the ground. */
 .shelves { gap: 2.5rem; margin-block: 0 1rem; }
@@ -1877,15 +1895,27 @@ body.is-seeing .page-head { display: none; }
     box-shadow: var(--shadow-floating);
   }
   .see-menu-item { min-block-size: 44px; }
-  .lib-doors { margin-block-end: 1.5rem; }
-  .lib-doors-label { display: none; }
+  /* On a phone the doors are one row that scrolls sideways, so the shelves stay near the
+     top (David, 2026-12-02). It runs to the screen's edges and snaps a door to the
+     gutter. The padding keeps each door's shadow and focus ring inside the scroller,
+     which clips both otherwise; every door is a link, so Tab walks the row and the
+     browser scrolls the one focused into view. */
+  .lib-doors { margin-block-end: 1.25rem; }
   .lib-doors-row {
-    flex-wrap: nowrap;
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -1rem;
+    padding: 0.25rem 1rem 0.875rem;
     overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
     scrollbar-width: none;
-    padding-block: 2px;
   }
   .lib-doors-row::-webkit-scrollbar { display: none; }
+  .lib-door-item { flex: none; inline-size: 8.75rem; scroll-snap-align: start; }
+  .lib-door { min-block-size: 0; padding: 0.875rem 1rem; }
+  .lib-door-hebrew { font-size: 1.25rem; }
   .band-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
   .band-cards > li:nth-child(n + 3) { display: none; }
   .band-cover .band-thumb, .band-mosaic { block-size: 9.375rem; }

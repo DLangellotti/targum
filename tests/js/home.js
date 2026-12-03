@@ -38,6 +38,23 @@ if (payload.next) {
   process.exit(0);
 }
 
+/* `pathNext`: where a reader stands on one of Your path's paths (targum-internal#777). */
+if (payload.pathNext) {
+  const { path: ladder, finished, level } = payload.pathNext;
+  const where = global.window.TargumHome.pathNext(ladder, finished || [], level || null);
+  process.stdout.write(
+    JSON.stringify({
+      step: where.step ? where.step.id : null,
+      next: where.next ? where.next.id : null,
+      read: where.read,
+      of: where.of,
+      after: where.after ? where.after.id : null,
+      done: where.done,
+    })
+  );
+  process.exit(0);
+}
+
 /* `account` is what `/account/places` handed back. Given, the places are the page's own
    merge of it with this browser's, as home draws them; otherwise `places` as given. */
 const places = payload.account
