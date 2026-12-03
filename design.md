@@ -532,15 +532,25 @@ can be promised.
   Aramaic is never a language the chat converses in (#284 stands), and a reply about an
   Aramaic text is in English, with every Aramaic word in it quoted from the text the
   reader has open. A reply carrying an Aramaic word the text does not have is not shown.
-  That check is what earns the line (`stages.QUOTES_ONLY`), and it is not built yet: the
-  find mode answers in English today, and nothing stops a model writing Aramaic into it.
+  That check is what earns the line (`stages.QUOTES_ONLY`). Built 2026-12-03
+  (`chat/quotes.py`): the Aramaic conversation is told to explain and quote, and every
+  run in Hebrew letters in a reply is held as it streams and compared, points off, with
+  the open text, what the reader and targum's tools put in the conversation, and the
+  shelf's published text; a run of two words or more must stand there in that order, one
+  word must stand there at all, and a run that does not is taken out and replaced with
+  "[…]" before the reader sees it, and logged. The words that are not shown are the
+  unsourced run, not the whole reply. Hebrew is held to the same check, since no rule
+  tells a Hebrew run from an Aramaic one reliably: a gloss is in the reader's language.
+  The line holds while the check's eval holds its floors (`quotes/arc-quotes`, every
+  invented run taken out and every sourced one kept).
 - **A recording where a licensed one exists, otherwise none, said plainly.** In place of
   "a voice reads it": the voice targum synthesises lists no Aramaic, and a Hebrew voice
   reading Aramaic would say the letters in the wrong language. A recording counts where it
   is licensed for the shelf and is an Orthodox recording by a man ("Sources for Jewish
   texts are Orthodox Jewish, and the chanted Torah is withdrawn", 2026-12-01). Where none exists, the page says so where a
-  voice would be, in a line of its own (`stages.UNVOICED`), not by silence. That line is
-  not written yet.
+  voice would be, in a line of its own (`stages.UNVOICED`), not by silence. Written
+  2026-12-03: "No recording of this text yet.", where Listen stands in the bar and under
+  Listening in the menu, on every Aramaic text with no recording.
 - **The shelf asks no recordings until a source exists.** Its text floors stand (36 a
   level for Alpha), and its recording floors are 0 at every level (`Bar.recordings`), since
   no licensed Aramaic recording is known. The day one is found, this line comes back to

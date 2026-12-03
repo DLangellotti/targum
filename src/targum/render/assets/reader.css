@@ -4841,6 +4841,9 @@ body.film-theatre:not(.film-panel) .video-list-on { display: inline-flex; }
 }
 .m-menu .m-note:empty,
 .m-menu .m-note[hidden] { display: none; }
+/* No recording of this text (design.md §12, 2026-12-02): a line where Listen would be,
+   not a control. Isolated, as `.known` is, on a right-to-left page. */
+.unvoiced { margin: 0; color: var(--ink-soft); font-size: 0.8125rem; unicode-bidi: isolate; }
 
 /* The audio of a section on its way (2026-10-10): the desk's `.meter` in its building
    colour, filled to the share of lines said, and a short fill that comes and goes where

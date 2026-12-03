@@ -6178,6 +6178,13 @@ def test_a_silent_section_is_offered_a_voice_in_the_languages_the_voice_reads(
     assert 'id="voice-offer"' in page("fr", "Le chat dort.")
     assert 'id="voice-offer"' in page("ru", "Кошка спит.")
     assert 'id="voice-offer"' not in page("yi", "די קאַץ שלאָפֿט.")
+    # Aramaic gets neither a voice nor silence: the line that says there is no recording
+    # stands where Listen would be (design.md §12, 2026-12-02; `stages.UNVOICED`).
+    aramaic = page("arc", "בְּקַדְמִין בְּרָא יְיָ")
+    assert 'id="voice-offer"' not in aramaic and 'id="listen"' not in aramaic
+    assert 'id="unvoiced"' in aramaic and "No recording of this text yet." in aramaic
+    assert 'id="unvoiced"' not in page("fr", "Le chat dort.")
+    assert 'id="unvoiced"' not in page("yi", "די קאַץ שלאָפֿט.")
 
 
 def test_a_silent_hebrew_section_offers_its_audio_only_while_the_voice_is_priced(

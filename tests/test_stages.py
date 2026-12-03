@@ -250,14 +250,17 @@ def test_a_licensed_recording_is_aramaic_s_voice_without_a_line_saying_none() ->
     assert stages.earned(known) is Stage.alpha
 
 
-def test_aramaic_s_bar_is_not_built_yet_and_says_so() -> None:
-    """Today: the chat's quote check and the line saying there is no recording are not
-    built, so neither fact holds, and the shortfall says both. The draft known-issues list
-    is on record (targum-internal, languages/arc.md, unmerged)."""
-    assert stages.QUOTES_ONLY == frozenset() and stages.UNVOICED == {}
-    short = stages.shortfall(stages.facts("arc"), Stage.alpha)
-    assert "the chat does not yet keep to explaining it and quoting the text" in short
-    assert "no licensed recording, and the page does not say so" in short
+def test_aramaic_s_quote_check_and_no_recording_line_hold() -> None:
+    """Since 2026-12-03 (design.md §12, "Aramaic's Alpha is a reader's, not a
+    speaker's"): the chat's quote check is built and its eval holds its floors on the
+    committed ledger, and the line saying there is no recording is written. Neither
+    shortfall is said; what is left is the read-through."""
+    assert "arc" in stages.QUOTES_ONLY and "arc" in stages.UNVOICED
+    known = stages.facts("arc")
+    assert known.explains and known.unvoiced_said
+    short = stages.shortfall(known, Stage.alpha)
+    assert "the chat does not yet keep to explaining it and quoting the text" not in short
+    assert "no licensed recording, and the page does not say so" not in short
     assert "the chat does not talk it" not in short and "no voice reads it" not in short
     assert not any("recordings of" in line for line in short), short
     assert "no known-issues list" not in short
@@ -265,6 +268,29 @@ def test_aramaic_s_bar_is_not_built_yet_and_says_so() -> None:
     assert "no lemma floors named for it" not in short and "no ladder of levels" not in short
     assert not any(line.startswith("hard spot") for line in short), short
     assert DECLARED["arc"] is Stage.experimental
+
+
+def test_a_name_in_quotes_only_is_not_the_fact_without_its_eval() -> None:
+    """`QUOTES_ONLY` turns the check on; the line is earned only with the eval's floors
+    holding on the ledger, so naming a language there proves nothing by itself."""
+    assert not stages.facts("arc", rows=[]).explains
+    assert not stages.facts("arc", floors=[]).explains
+
+
+def test_every_language_that_only_quotes_has_a_quote_eval_with_floors() -> None:
+    floors = evals.floors(stages.FLOORS)
+    for code in stages.QUOTES_ONLY:
+        named = stages.QUOTE_EVALS[code]
+        assert [floor for floor in floors if (floor.stage, floor.corpus) == named], code
+
+
+def test_the_no_recording_line_is_a_reader_string_in_every_language() -> None:
+    root = Path(stages.__file__).resolve().parent / "strings"
+    for code, key in stages.UNVOICED.items():
+        assert key.startswith("reader."), code  # shipped in the reader's strings
+        for language in ("en", "ru"):
+            said = json.loads((root / f"{language}.json").read_text(encoding="utf-8"))
+            assert said.get(key), (code, language)
 
 
 def test_every_criterion_holding_earns_beta() -> None:

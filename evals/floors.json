@@ -1262,5 +1262,21 @@
     "system": "arc-moves/1",
     "at_least": 0.87,
     "why": "0.8942 on 2026-12-02, first scored: the held-out half, as above"
+  },
+  {
+    "stage": "quotes",
+    "corpus": "arc-quotes",
+    "metric": "invented_removed",
+    "system": "arc-quotes/1",
+    "at_least": 1.0,
+    "why": "1.0 on 2026-12-03, first scored: every run in Hebrew letters the texts do not have is taken out of an Aramaic reply (chat/quotes.py), over 14 such runs in 22 replies (evals/arc-quotes-cases.jsonl). A check, not an estimate: one invented run left in is a bug (design.md §12, 2026-12-02)"
+  },
+  {
+    "stage": "quotes",
+    "corpus": "arc-quotes",
+    "metric": "sourced_kept",
+    "system": "arc-quotes/1",
+    "at_least": 1.0,
+    "why": "1.0 on 2026-12-03, first scored: every quotation of the open text, its Hebrew, or its words without points kept, over 20 such runs in the same replies"
   }
 ]

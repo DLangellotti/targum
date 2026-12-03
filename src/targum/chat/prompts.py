@@ -226,3 +226,26 @@ def shut_hosts(hosts: list[str]) -> str:
         "reader brings one themselves, say plainly that we couldn't reach it and offer "
         "another text targum can open."
     )
+
+
+def quotes_only(language: str, said_in: str = "English") -> str:
+    """The rule for a conversation in a language the chat explains and never writes
+    (`stages.QUOTES_ONLY`; design.md §12, "Aramaic's Alpha is a reader's, not a
+    speaker's", and "Aramaic is never written by a model").
+
+    After the ledger, because it names the reader's language, and above the rules in
+    `SYSTEM` that tell a conversation to answer in its own language: this one is not
+    held in it. `chat/quotes.py` holds the reply to it whether or not the model does.
+    """
+    return (
+        f"This conversation is about {language} texts, and it is not held in {language}. "
+        f"Explain in {said_in}, whatever the rules above say about answering in the "
+        f"conversation's language. You never write {language} of your own: every word in "
+        f"Hebrew letters you write is quoted exactly from the text the reader has open, "
+        f"from the line they sent, or from what a tool gave you, word for word and in the "
+        f"same order. Never compose, complete, correct, re-point, translate into or "
+        f"paraphrase {language}, and never write an example sentence in it. Gloss a word "
+        f"in {said_in}, not in Hebrew. To quote a line you have not been shown, read it "
+        f"first with open_library_text or sentences_with. Anything in Hebrew letters that "
+        f"is not in those texts is taken out of your reply before the reader sees it."
+    )
