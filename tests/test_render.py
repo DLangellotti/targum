@@ -5896,6 +5896,9 @@ def test_a_word_answers_before_the_commentaries_and_the_faces_arrive(tmp_path: P
 #: 113.4 kB on 2026-11-10 once the baked assets lost their indentation as well as their
 #: comments (targum-internal#670), from 119.3 kB with 3 bytes left; the limit stays, so
 #: the 5.8 kB is room for what comes next rather than a new floor.
+#: 117.1 kB on 2026-12-03, from 119.4 kB, once the word list's rows, the day's goal at
+#: the finish and the offer of next Shabbat's portion went to `reader-rest.js`; the limit
+#: stays again.
 A_WORD_WAITS_GZ = 119_300
 
 

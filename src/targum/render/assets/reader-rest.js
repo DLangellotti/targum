@@ -5,7 +5,8 @@
  * is there: the words, the card and the lookups, the page cut into pages and the place
  * kept. What it does not is here, after the faces: the lenses and the case lens, export
  * and the Anki deck, shnayim mikra, the bar's panels and the keys card, full screen and
- * the pull that closes a sheet, the keyboard, and dragging over words to keep a phrase.
+ * the pull that closes a sheet, the keyboard, dragging over words to keep a phrase, the
+ * word list's rows, the day's goal at the finish and the offer of next Shabbat's portion.
  *
  * This file only defines `targumReaderRest`; `reader.js` runs it at its foot, and hands
  * it `R`, the names of its own that the code here reads. A name whose value changes
@@ -2514,10 +2515,400 @@ window.targumReaderRest = function (R) {
     window.TargumSync.settled().then(accountSaid, function () {});
   }
 
+  /* Moved here from `reader.js` to make room under a first tap's budget (2026-12-03): the
+   * foot's offer of next Shabbat's portion, the day's goal at the finish, and the rows of
+   * the word list, none of which a tap on a word waits for. */
+  var PREVIEW = R.PREVIEW;
+  var served = R.served, statusOf = R.statusOf, sectionCount = R.sectionCount,
+    happenings = R.happenings, stepLabel = R.stepLabel, forgetWord = R.forgetWord;
+
+  function keyed(path) {
+    return R.keyed(path);
+  }
+
+  function keyHeaders(extra) {
+    return R.keyHeaders(extra);
+  }
+
+  /* --- what a reading leads on to: next Shabbat's, and the next portion's words ---
+   *
+   * A haftarah belongs to a Shabbat, not to the book, so its end offers next Shabbat's
+   * portion: "Next Shabbat · נח · Noach" (targum-internal#416). A portion's last aliyah
+   * already links the next portion in the book (`next-up beyond`, #446); asked here only
+   * for that portion's words, to say how many of them the reader knows.
+   *
+   * Asked of the server, because the readers are built once for everybody and the
+   * calendar moves under them: which portion follows is the calendar's to say, on the
+   * schedule this browser keeps (`targum:schedule`, the Library shelf's own, diaspora
+   * until they say). The answer carries the next portion's words to a reader with a word
+   * list, and the count is made here, against this browser's store, by the header's rule
+   * (`coverage`): a word is known when it is marked known. Signed out, or nothing known
+   * yet, the offer stands without a count rather than saying nought.
+   */
+  var PORTION_READER = /^\/parasha\/read\/([a-z0-9-]+)\/reader\//.exec(location.pathname);
+  var shabbatAhead = null;
+
+  function knownAhead(words) {
+    var known = 0;
+    for (var n = 0; n < words.length; n++) if (statusOf(words[n]) === KNOWN) known += 1;
+    return known;
+  }
+
+  // Again on every redraw of the foot, so a word marked on this page counts at once.
+  function countShabbatAhead() {
+    if (!shabbatAhead || !shabbatAhead.words) return;
+    var known = knownAhead(shabbatAhead.words);
+    shabbatAhead.line.textContent = known
+      ? t("reader.next.shabbat-known", "You already know {n} of its words.", { n: known })
+      : "";
+    shabbatAhead.line.hidden = !known;
+  }
+
+  function knownLine(offer) {
+    var line = document.createElement("span");
+    line.className = "next-up-known";
+    line.hidden = true;
+    offer.appendChild(line);
+    return line;
+  }
+
+  function offerShabbatAhead(next) {
+    var foot = document.getElementById("foot");
+    if (!next || !next.href || !foot || !foot.parentNode) return;
+    var offer = document.createElement("aside");
+    offer.className = "next-up shabbat";
+    offer.id = "next-shabbat";
+    offer.dir = "ltr";
+    var lead = document.createElement("span");
+    lead.className = "next-up-lead";
+    lead.textContent = t("reader.next.shabbat", "Next Shabbat");
+    offer.appendChild(lead);
+    var link = document.createElement("a");
+    link.className = "next-up-link";
+    // Framed on the public page, the portion's own page rather than its reader: that is
+    // what the frame is a part of, and it opens in the window that holds the frame.
+    link.href = PREVIEW && next.page ? next.page : keyed(next.href);
+    var named = document.createElement("bdi");
+    named.lang = "he";
+    named.dir = "auto";
+    named.textContent = next.hebrew || next.name;
+    link.appendChild(named);
+    if (next.name && next.name !== next.hebrew) {
+      var english = document.createElement("span");
+      english.className = "next-up-english";
+      english.lang = document.documentElement.lang || "en";
+      english.textContent = "· " + next.name;
+      link.appendChild(document.createTextNode(" "));
+      link.appendChild(english);
+    }
+    offer.appendChild(link);
+    var line = knownLine(offer);
+    // After whatever already follows the foot, so it ends the page.
+    var after = foot;
+    while (after.nextElementSibling && after.nextElementSibling.classList.contains("next-up")) {
+      after = after.nextElementSibling;
+    }
+    after.parentNode.insertBefore(offer, after.nextSibling);
+    // A haftarah ends on next Shabbat's: the library's own pick of something else to
+    // read stands down for it, rather than two doors out of one page.
+    var elsewhere = document.getElementById("next-up");
+    if (elsewhere && !elsewhere.classList.contains("here")) elsewhere.hidden = true;
+    shabbatAhead = { line: line, words: Array.isArray(next.lemmas) ? next.lemmas : null };
+    countShabbatAhead();
+  }
+
+  // The next portion in the book is linked already; only its words are new.
+  function countBeyond(next) {
+    var offer = document.querySelector("#next-up.beyond");
+    if (!offer || !next || !Array.isArray(next.lemmas)) return;
+    shabbatAhead = { line: knownLine(offer), words: next.lemmas };
+    countShabbatAhead();
+  }
+
+  function askShabbatAhead() {
+    if (!PORTION_READER || !served || typeof fetch !== "function") return;
+    if (Number(sectionId) !== sectionCount) return;
+    var beyond = document.querySelector("#next-up.beyond");
+    var haftarah = /^haftarah-/.test(PORTION_READER[1]);
+    if (!beyond && !haftarah) return;
+    var asked = "?order=book";
+    if (!beyond) {
+      var schedule = "diaspora";
+      try {
+        if (localStorage.getItem("targum:schedule") === "israel") schedule = "israel";
+      } catch (e) {}
+      asked = "?schedule=" + schedule;
+    }
+    fetch(keyed("/parasha/next/" + PORTION_READER[1] + asked), {
+      headers: keyHeaders({}),
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : null;
+      })
+      .then(function (answer) {
+        var next = answer && answer.next;
+        if (beyond) countBeyond(next);
+        else offerShabbatAhead(next);
+      })
+      .catch(function () {
+        /* offline, or no calendar to ask: the page ends where it always did */
+      });
+  }
+  askShabbatAhead();
+
+  /* The day's goal, said once at the foot (targum-internal#537; design.md §12, "A daily
+   * goal counts days, never a run", 2026-11-14). Good news only: on the first finished
+   * section of a day whose record reaches the reader's goal in this language, one line in
+   * type in the finished block, and nothing on a day it is not reached — no count of
+   * what is left, no run of days, no motion. Read off the account's own record, after
+   * what this page holds has been handed over, against the goal as it is now. Which day
+   * it was last said on is kept in this browser, by language, so it is said once.
+   */
+  var GOAL_SAID = "targum:goal-said";
+  var GOAL_WATCHED = { arc: true, yi: true };
+
+  function goalToday() {
+    var now = new Date();
+    var two = function (n) {
+      return (n < 10 ? "0" : "") + n;
+    };
+    return now.getFullYear() + "-" + two(now.getMonth() + 1) + "-" + two(now.getDate());
+  }
+
+  // In the interface's language: 1 250 in Russian, 1,250 in English.
+  function goalGrouped(count) {
+    try {
+      return Number(count).toLocaleString(uiLanguage);
+    } catch (e) {
+      return String(count);
+    }
+  }
+
+  // `show` is handed the line once the goal is found met: `reader.js` keeps it for the
+  // finished block and draws the block again.
+  function goalFoot(show) {
+    if (!served || !window.fetch || !window.Promise) return;
+    if (!(window.TargumSync && window.TargumSync.who)) return;
+    var today = goalToday();
+    var said = read(GOAL_SAID, "{}");
+    if (said[language] === today) return;
+    function asked(only) {
+      return fetch(keyed("/account/totals?only=" + only), {
+        credentials: "same-origin",
+        headers: keyHeaders({}),
+      }).then(function (answer) {
+        return answer.json();
+      });
+    }
+    // The goals first, alone (qa on #1246): a reader with no goal in this language, or
+    // with the record stopped, stops here, before the finish's events are sent early
+    // and before the record is read at all.
+    var goal = null;
+    asked("goals")
+      .then(function (answer) {
+        if (!answer || !answer.signedIn || !answer.on) return null;
+        goal = (answer.goals || {})[language];
+        if (!goal || !finishedAt()) return null;
+        var handed = happenings && happenings.flush ? happenings.flush() : null;
+        return Promise.resolve(handed).then(function () {
+          return asked("goal");
+        });
+      })
+      .then(function (answer) {
+        if (!answer || !answer.signedIn || !answer.on) return;
+        goal = (answer.goals || {})[language] || null;
+        if (!goal || !finishedAt()) return;
+        var sum = 0;
+        (answer.totals || []).forEach(function (row) {
+          if (row.day !== today || (row.language && row.language !== language)) return;
+          if (goal.unit === "words") sum += row.words || 0;
+          else sum += GOAL_WATCHED[language] ? row.watched || 0 : (row.listened || 0) + (row.watched || 0);
+        });
+        if (sum < (goal.unit === "words" ? goal.amount : goal.amount * 60)) return;
+        said = read(GOAL_SAID, "{}");
+        if (said[language] === today) return;
+        said[language] = today;
+        try {
+          targumKeep(GOAL_SAID, JSON.stringify(said));
+        } catch (e) {}
+        var goalLine;
+        if (goal.unit === "words") {
+          goalLine = tn(
+            "reader.foot.goal-words",
+            sum,
+            "Today's goal is met: {n} word read.",
+            "Today's goal is met: {n} words read.",
+            { n: goalGrouped(sum) }
+          );
+        } else {
+          var minutes = Math.floor(sum / 60);
+          goalLine = GOAL_WATCHED[language]
+            ? tn("reader.foot.goal-watched", minutes, "Today's goal is met: {n} minute watching.", "Today's goal is met: {n} minutes watching.")
+            : tn("reader.foot.goal-minutes", minutes, "Today's goal is met: {n} minute listening.", "Today's goal is met: {n} minutes listening.");
+        }
+        show(goalLine);
+      })
+      .catch(function () {
+        /* no record to read is no line, which is how the foot already stood */
+      });
+  }
+
+  // The word list's rows; `reader.js` draws the list and its counts.
+  function setPhrase(entry, changes) {
+    var list = R.picks[entry.segmentId];
+    var pick = list && list[entry.index];
+    if (!pick) return;
+    Object.keys(changes).forEach(function (name) {
+      pick[name] = changes[name];
+    });
+    stamp(pick);
+    remember();
+    redraw();
+  }
+
+  function editorFor(entry) {
+    if (entry.kind === "word") {
+      var index = lemmas.indexOf(entry.lemma);
+      if (index < 0) return null;
+      return statusRow(index, entry.term, entry.level);
+    }
+    return TargumVocab.editor({
+      status: entry.status,
+      note: entry.note,
+      // The stage's name under the control, on every card (§12, 2026-10-09).
+      legend: true,
+      placeholder: t("reader.card.own-meaning", "Your own meaning"),
+      onStatus: function (value) {
+        setPhrase(entry, { status: value });
+      },
+      onNote: function (text) {
+        if (text === entry.note) return;
+        var list = R.picks[entry.segmentId];
+        var pick = list && list[entry.index];
+        if (!pick) return;
+        writeMeaning(phraseTerm(pick), { note: text });
+        stamp(pick);
+        remember();
+      },
+    });
+  }
+
+  // Which row is open for editing. One at a time: the panel is fifteen rems wide and
+  // two scales stacked in it is not a list any more.
+  var openRow = null;
+
+  function row(entry) {
+    var item = document.createElement("li");
+    item.className = openRow === entry.key ? "open" : "";
+    if (entry.done) item.classList.add("done");
+    // Tapping the row says "I want to say something about this", which is the same
+    // thing tapping the word in the text says. A keyboard can say it too: the row is
+    // a stop, and Enter or Space is the tap — a clickable thing with no key was the
+    // one pointer-only interaction left in the reader.
+    item.setAttribute("tabindex", "0");
+    item.setAttribute("role", "button");
+    item.setAttribute("aria-expanded", openRow === entry.key ? "true" : "false");
+    item.addEventListener("click", function (event) {
+      if (event.target.closest("button, input")) return;
+      openRow = openRow === entry.key ? null : entry.key;
+      R.renderList();
+    });
+    item.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      if (event.target !== item) return;
+      event.preventDefault();
+      openRow = openRow === entry.key ? null : entry.key;
+      R.renderList();
+    });
+
+    var term = document.createElement("span");
+    term.className = "term";
+    var word = document.createElement("bdi");
+    word.setAttribute("lang", language);
+    var shown = namedTerm(entry) || entry.term;
+    word.textContent = shown;
+    term.appendChild(word);
+    // The dictionary form after it would only repeat what the article already says.
+    if (entry.lemma && entry.lemma !== shown && entry.lemma !== entry.term) {
+      var separator = document.createElement("span");
+      separator.className = "sep";
+      separator.textContent = "·";
+      term.appendChild(separator);
+      var dictionary = document.createElement("bdi");
+      dictionary.setAttribute("lang", language);
+      dictionary.className = "dict";
+      dictionary.textContent = entry.lemma;
+      term.appendChild(dictionary);
+    }
+    // Inside the term's cell, so the row keeps its four columns.
+    term.appendChild(window.TargumVocab.copyButton(shown, { say: say }));
+    item.appendChild(term);
+
+    // A phrase is in its own list now, so it no longer has to announce that it is one.
+    if (entry.kind === "word") {
+      var kind = document.createElement("span");
+      kind.className = "kind";
+      kind.textContent = entry.level || "";
+      if (!entry.level) kind.title = t("reader.list.not-rated", "not rated in this language");
+      item.appendChild(kind);
+
+      // `!== undefined`, not truthy: ignored is 0, and it is a level like the others.
+      if (entry.status !== undefined && entry.status !== null) {
+        var mark = document.createElement("span");
+        mark.className = "row-status status-" + entry.status;
+        mark.textContent = String(stepLabel(entry.status));
+        mark.title = t("reader.list.how-well", "How well you know it");
+        item.appendChild(mark);
+      }
+    }
+
+    if (entry.meaning) {
+      var meaning = inTarget(document.createElement("span"));
+      meaning.className = "meaning";
+      meaning.textContent = entry.meaning;
+      item.appendChild(meaning);
+    }
+
+    var drop = document.createElement("button");
+    drop.type = "button";
+    drop.className = "drop";
+    drop.textContent = "×";
+    drop.title = t("reader.list.drop", "Take this off the list");
+    drop.setAttribute(
+      "aria-label",
+      t("reader.list.drop-named", "Take {term} off the list", { term: entry.term })
+    );
+    drop.onclick = function () {
+      if (entry.kind === "word") {
+        forgetWord(entry.key);
+      } else {
+        var going = R.picks[entry.segmentId][entry.index];
+        if (window.TargumSync && going) window.TargumSync.forgetPhrase(going.id);
+        R.picks[entry.segmentId].splice(entry.index, 1);
+        if (!R.picks[entry.segmentId].length) delete R.picks[entry.segmentId];
+      }
+      remember();
+      redraw();
+    };
+    item.appendChild(drop);
+
+    if (openRow === entry.key) {
+      var editor = editorFor(entry);
+      if (editor) {
+        editor.classList.add("row-editor");
+        item.appendChild(editor);
+      }
+    }
+    return item;
+  }
+
   // What `reader.js` passes on to (`passOn`).
   return {
     advancePractice: advancePractice,
     ankiText: ankiText,
+    countShabbatAhead: countShabbatAhead,
+    goalFoot: goalFoot,
+    listRow: row,
     choosePractice: choosePractice,
     currentSelection: currentSelection,
     exportAnki: exportAnki,
