@@ -112,6 +112,13 @@ body.daf .w.daf-quoted { background: var(--paper-raised); outline: 1px solid var
 }
 .daf-pager { display: flex; gap: 0.5rem; margin-block-start: 1rem; }
 
+/* A word's card stands over Steinsaltz, on a desk and on a phone, whether the word was
+   tapped in his column or in the Gemara beside it: the card floats at 20 and the panel
+   at 30, so it opened under the panel with only its edge showing (David, 2026-12-03).
+   The panel is fixed and makes no stacking context of its own for the card to be caught
+   in; the card is a sibling on the body, so the order of the two is the z-index alone. */
+body.daf-explaining #gloss-card { z-index: 32; }
+
 /* -- the phone: the Gemara is the spine, and a sheet holds the rest -------------------- */
 @media (max-width: 47.99rem) {
   body.daf .daf-mark {

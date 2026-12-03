@@ -366,3 +366,71 @@ def test_no_column_of_the_daf_is_drawn_over_another(chromium, full: Path, width:
     found = tab.evaluate(OVERLAPS)
     assert (found["crossed"], found["below"]) == (0, 0)
     context.close()
+
+
+# -- the word's card stands over Steinsaltz (David, 2026-12-03) ---------------------------
+
+#: The open card's box, whether it is drawn on top at its centre, and whether all of it is
+#: inside the window.
+CARD_ON_TOP = """
+() => {
+  const card = document.getElementById('gloss-card');
+  if (!card || card.hidden) return null;
+  const r = card.getBoundingClientRect();
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  const corners = [[r.left + 12, r.top + 12], [r.right - 12, r.top + 12],
+                   [r.left + 12, r.bottom - 12], [r.right - 12, r.bottom - 12]];
+  return {
+    onTop: !!hit && card.contains(hit),
+    cornersOnTop: corners.every(([x, y]) => card.contains(document.elementFromPoint(x, y))),
+    inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+  };
+}
+"""
+
+
+@pytest.mark.parametrize(
+    "window",
+    [
+        {"viewport": {"width": 1280, "height": 900}},
+        {"viewport": {"width": 1440, "height": 900}},
+        {"viewport": {"width": 390, "height": 844}, "has_touch": True, "is_mobile": True},
+    ],
+    ids=["1280", "1440", "phone"],
+)
+@pytest.mark.parametrize("where", ["steinsaltz", "gemara"])
+def test_a_word_s_card_stands_over_steinsaltz(
+    chromium, built: Path, window: dict, where: str
+) -> None:
+    """With Steinsaltz open, a word tapped in it, or in the Gemara beside it, opened its
+    card under the panel: the card at the floating 20, the panel at 30, so only its edge,
+    "ignore" and Ask showed past the panel (David, 2026-12-03, Berakhot 2a at a desk)."""
+    context = chromium.browser().new_context(reduced_motion="reduce", **window)
+    tab = context.new_page()
+    tab.goto(built.as_uri())
+    tab.wait_for_selector(".pair.verse .w")
+    phone = window["viewport"]["width"] < 768
+    if phone:
+        tab.locator(".pair.verse:not([hidden]) .daf-mark").first.tap()
+    else:
+        tab.wait_for_selector(".daf-page .pair.verse .w")
+        tab.locator(".daf-page .pair.verse .verse-number").first.click()
+    tab.wait_for_selector(".daf-explain:not([hidden])")
+    if where == "steinsaltz":
+        word = tab.locator(".daf-explain .cmp-text .w").first
+    elif phone:
+        word = tab.locator(".pair.verse:not([hidden]) .src:not([hidden]) .w").first
+    else:
+        word = tab.locator(".daf-page .pair.verse .w").first
+    if phone and where == "gemara":
+        # Pressed as a click, not a tap: what is asked here is where the card is drawn,
+        # and on a phone the line number's reach lies over its line's first row.
+        word.dispatch_event("click")
+    elif phone:
+        word.tap()
+    else:
+        word.click()
+    tab.wait_for_selector("#gloss-card:not([hidden])")
+    tab.wait_for_timeout(300)
+    assert tab.evaluate(CARD_ON_TOP) == {"onTop": True, "cornersOnTop": True, "inside": True}
+    context.close()
