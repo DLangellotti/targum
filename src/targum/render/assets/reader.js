@@ -520,6 +520,12 @@ var targumReader = function () {
     }
     return id && besideTables[id] ? id : "";
   }
+  // Where a phrase kept in a rendering's cell is filed: the verse, then the rendering by
+  // its companion's name, which a later build keeps where the table's place may move
+  // (David, 2026-12-04, phrases in the daf's margins and Steinsaltz).
+  function pickKey(segmentId, id) {
+    return segmentId + "~" + ((translationData[id] || {}).companion || id);
+  }
   // The rows a rendering has for a segment.
   function besideRows(id, segmentId) {
     var held = besideTables[id];
@@ -1093,7 +1099,10 @@ var targumReader = function () {
     });
     targumKeep(VOCAB, JSON.stringify(mine));
     // Another language's list holds words from other texts too, so only this page's
-    // words in it are written, or taken off.
+    // words in it are written, and only a word this page took off is taken off there.
+    // Taking off every word of the page's it did not hold took the whole of a daf's
+    // Rashi, Tosafot and Steinsaltz off the Hebrew list each time a word was marked
+    // there, before their words were read in (David, 2026-12-04, `sync.js`'s MENDED).
     otherTongues.forEach(function (tongue) {
       var name = "targum:vocab:" + tongue;
       var theirs = read(name, "{}");
@@ -1104,11 +1113,13 @@ var targumReader = function () {
         if (tongueOfLemma[lemma] !== tongue) return;
         var word = wordOf(lemma);
         if (lemma in vocab) theirs[word] = kept[word] = vocab[lemma];
-        else if (!kept[word]) delete theirs[word];
+        else if (!kept[word] && dropped[lemma]) delete theirs[word];
       });
       targumKeep(name, JSON.stringify(theirs));
     });
+    dropped = {};
   }
+  var dropped = {};
 
   var vocab = readVocab();
   var picks = read(PICKED, "{}");
@@ -2550,6 +2561,7 @@ var targumReader = function () {
       return;
     }
     delete vocab[lemma];
+    dropped[lemma] = true;
     var theirs = termTongue(lemma);
     Object.keys(meaningStores).forEach(function (pair) {
       // An Onkelos word's meanings are in the Aramaic stores, under its own spelling.
@@ -3278,7 +3290,7 @@ var targumReader = function () {
         bare: token[0] + "," + token[1],
       });
     });
-    (beside ? [] : picks[segmentId] || []).forEach(function (pick, index) {
+    (picks[beside ? pickKey(segmentId, table) : segmentId] || []).forEach(function (pick, index) {
       layers.push({ start: at(pick.start), end: at(pick.end), classes: ["picked"], pick: index });
     });
     if (!layers.length) return;
@@ -10711,6 +10723,7 @@ var targumReader = function () {
     phraseHeld: phraseHeld,
     phrasePending: phrasePending,
     phraseTerm: phraseTerm,
+    pickKey: pickKey,
     pops: pops,
     practiceKeys: practiceKeys,
     practising: practising,

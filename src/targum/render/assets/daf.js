@@ -356,6 +356,14 @@
       explain(pair, true);
     }
   }
+  /* Opened by the reader's press, Steinsaltz is where the arrows go on from: his first
+   * word next, then on through him (`reader-rest.js`, David, 2026-12-04). Not when the
+   * page lays itself out again on a resize, which keeps the reader's place. */
+  function open(pair) {
+    explain(pair);
+    var first = panel.hidden ? null : panel.querySelector(".cmp-text");
+    if (first && reader.walkInto) reader.walkInto(first);
+  }
   function close() {
     giveBack();
     panel.hidden = true;
@@ -375,7 +383,7 @@
       var at = lines.indexOf(explaining) + Number(button.getAttribute("data-step"));
       if (at >= 0 && at < lines.length) {
         explaining.classList.remove("daf-lit");
-        explain(lines[at]);
+        open(lines[at]);
       }
     });
   });
@@ -460,7 +468,7 @@
       event.stopPropagation();
       var pair = number.closest(".pair");
       if (explaining === pair) close();
-      else explain(pair);
+      else open(pair);
     },
     true
   );
@@ -480,7 +488,7 @@
         : t("reader.daf.tosafot", "Tosafot");
     }
     mark.addEventListener("click", function () {
-      explain(pair);
+      open(pair);
     });
     pair.appendChild(mark);
   });

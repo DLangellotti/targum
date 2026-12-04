@@ -38,7 +38,7 @@ window.targumReaderRest = function (R) {
     occupy = R.occupy, openCard = R.openCard, openedBefore = R.openedBefore, paged = R.paged,
     paintSize = R.paintSize, pairs = R.pairs, phraseEntries = R.phraseEntries,
     phraseHeld = R.phraseHeld, phrasePending = R.phrasePending, phraseTerm = R.phraseTerm,
-    pops = R.pops, practiceKeys = R.practiceKeys, practising = R.practising, prefs = R.prefs,
+    pickKey = R.pickKey, pops = R.pops, practiceKeys = R.practiceKeys, practising = R.practising, prefs = R.prefs,
     read = R.read, redraw = R.redraw, relayout = R.relayout, remember = R.remember,
     roomy = R.roomy, root = R.root, roots = R.roots, rtl = R.rtl, save = R.save, say = R.say,
     seatFoot = R.seatFoot, seatNear = R.seatNear, sectionId = R.sectionId,
@@ -1534,7 +1534,12 @@ window.targumReaderRest = function (R) {
       if (!holder) continue;
       var name = cell.parentNode.getAttribute("data-companion") || "";
       var rank = ORDER.indexOf(name.split("-")[0]);
-      if (!columns[id]) columns[id] = { rank: rank < 0 ? ORDER.length : rank, cells: {} };
+      if (rank < 0) rank = ORDER.length;
+      // A phone's sheet holds a line's Steinsaltz and then its Rashi and Tosafot, after
+      // the line: walked in the order it shows them.
+      var sheet = laid() ? null : cell.closest(".daf-explain");
+      if (sheet) rank = ORDER.length + 1 + Array.prototype.indexOf.call(sheet.querySelectorAll(".cmp-text"), cell);
+      if (!columns[id]) columns[id] = { rank: rank, cells: {} };
       columns[id].cells[holder.getAttribute("data-id")] = cell;
     }
     return columns;
@@ -1549,13 +1554,19 @@ window.targumReaderRest = function (R) {
     shown = shownColumns();
     return Object.keys(shown).length > 0 || !textWalked();
   }
+  // A column put away since (Steinsaltz's panel shut on the word the walk stood on) is
+  // read as its line in the text: the walk goes on from there rather than stopping dead.
   function rankOf(entry) {
-    return entry.cell ? shown[entry.cell].rank : 0;
+    var column = entry.cell && shown ? shown[entry.cell] : null;
+    return column ? column.rank : 0;
+  }
+  function laid() {
+    return body.classList.contains("daf-laid");
   }
   function key(entry) {
     var segment = segmentAt(entry.segment);
     var rank = rankOf(entry);
-    return body.classList.contains("daf-laid") ? [rank, segment, entry.start] : [segment, rank, entry.start];
+    return laid() ? [rank, segment, entry.start] : [segment, rank, entry.start];
   }
   function later(a, b) {
     var x = key(a);
@@ -1620,6 +1631,20 @@ window.targumReaderRest = function (R) {
     var word = event.target && event.target.closest ? event.target.closest(".w") : null;
     if (word) tappedAt = entryOf(word);
   });
+  /* Steinsaltz opened on a line is where the walk goes on from: the next ← is his first
+   * word (David, 2026-12-04, "the arrows are not working in it"). His column came last,
+   * after the whole Gemara and both margins, so the arrows walked on in the Gemara
+   * beside a panel the reader had just asked for. `daf.js` calls this with the panel's
+   * first cell when a line's number, its mark or the panel's pager opens him. */
+  if (window.targumReader) {
+    window.targumReader.walkInto = function (cell) {
+      var holder = cell && cell.closest ? cell.closest(".pair") : null;
+      var id = cell && cell.parentNode ? cell.parentNode.getAttribute("data-t") || "" : "";
+      if (!holder || !besideTables[id]) return;
+      leaveQueue();
+      tappedAt = { segment: holder.getAttribute("data-id"), lemma: -1, start: -1, cell: id };
+    };
+  }
   R.besideWalk = {
     on: on,
     list: list,
@@ -2003,7 +2028,12 @@ window.targumReaderRest = function (R) {
     var range = selection.getRangeAt(0);
     var cell = range.startContainer;
     if (cell.nodeType !== 1) cell = cell.parentNode;
-    while (cell && !(cell.classList && cell.classList.contains("src"))) cell = cell.parentNode;
+    // The text's own cell, or a commentary's beside it with words of its own: Rashi and
+    // Tosafot in the daf's margins, Steinsaltz in his panel, Rashi under a verse (David,
+    // 2026-12-04: "I should be able to save phrases here").
+    while (cell && !(cell.classList && (cell.classList.contains("src") || besideOf(cell)))) {
+      cell = cell.parentNode;
+    }
     if (!cell || !cell.contains(range.endContainer)) return null;
 
     var start = offsetWithin(cell, range.startContainer, range.startOffset);
@@ -2013,30 +2043,65 @@ window.targumReaderRest = function (R) {
     // A phrase picked off the pointed cell is measured in pointed characters. It is
     // stored in bare ones, so that what you kept stays put when the vowels go away
     // again — and so the same phrase saved twice, once each way, is one entry.
-    var segmentId = cell.parentNode.getAttribute("data-id");
-    if (cell !== cells.plain[segmentId]) {
+    var table = besideOf(cell);
+    var holder = table ? cell.closest(".pair") : cell.parentNode;
+    var segmentId = holder ? holder.getAttribute("data-id") : "";
+    if (!segmentId) return null;
+    if (table || cell !== cells.plain[segmentId]) {
       start = toBare(cell, start);
       end = toBare(cell, end);
       if (end <= start) return null;
     }
+    var picked = {
+      segmentId: table ? pickKey(segmentId, table) : segmentId,
+      start: start,
+      end: end,
+      rect: range.getBoundingClientRect(),
+    };
+    if (table) {
+      picked.table = table;
+      picked.segment = segmentId;
+      picked.cell = cell;
+    }
     // Read back out of the bare text rather than taken from the selection, so what the
     // card offers and what the list keeps are the same string, and so one phrase does
     // not become two entries depending on whether the vowels were on when you dragged.
-    var text = segmentText(segmentId).slice(start, end).trim();
-    return {
-      segmentId: segmentId,
-      start: start,
-      end: end,
-      text: text,
-      rect: range.getBoundingClientRect(),
-    };
+    picked.text = pickedText(picked).slice(start, end).trim();
+    return picked;
+  }
+
+  // The rendering a commentary's cell draws its words from, or "" for any other cell.
+  function besideOf(cell) {
+    if (!cell.classList.contains("cmp-text") || !cell.parentNode) return "";
+    var id = cell.parentNode.getAttribute("data-t") || "";
+    return besideTables[id] ? id : "";
+  }
+  // A selection's words and text: the sentence's own, or those of the commentary it
+  // stands in, whose offsets are on its text with any marks left out, as `markSegment`
+  // draws them.
+  function pickedRows(picked) {
+    if (!picked.table) return wordData[picked.segmentId] || [];
+    return besideTables[picked.table].rows[picked.segment] || [];
+  }
+  function pickedText(picked) {
+    if (!picked.table) return segmentText(picked.segmentId);
+    var text = cellText(picked.cell);
+    var map = markMap(picked.cell);
+    var out = "";
+    for (var n = 0; n < map.length - 1; n++) out += text.charAt(map[n]);
+    return out;
+  }
+
+  function pickedLanguage(picked) {
+    var entry = picked.table ? translationData[picked.table] : null;
+    return (entry && entry.language) || language;
   }
 
   // A selection that touches exactly one word is that word. Saving it as a phrase
   // would throw away the dictionary form and the meaning, and leave two entries for
   // the same thing depending on whether you tapped it or dragged over it.
   function touchedTokens(picked) {
-    return (wordData[picked.segmentId] || []).filter(function (token) {
+    return pickedRows(picked).filter(function (token) {
       return token[0] < picked.end && token[1] > picked.start;
     });
   }
@@ -2054,7 +2119,7 @@ window.targumReaderRest = function (R) {
   // Whether the selection is the whole sentence, give or take the whitespace at its
   // edges. When it is, the translation on the page is the translation of it, exactly.
   function coversSegment(picked) {
-    var text = segmentText(picked.segmentId);
+    var text = pickedText(picked);
     var first = text.search(/\S/);
     var last = text.replace(/\s+$/, "").length;
     return first > -1 && picked.start <= first && picked.end >= last;
@@ -2067,7 +2132,7 @@ window.targumReaderRest = function (R) {
   // a page opened off the disk has only this, and it is labelled as that.
   function wordByWord(picked) {
     var parts = [];
-    (wordData[picked.segmentId] || []).forEach(function (token) {
+    pickedRows(picked).forEach(function (token) {
       if (token[0] < picked.end && token[1] > picked.start) {
         var meaning = R.glosses[token[4]];
         if (meaning) parts.push(meaning.split(";")[0].trim());
@@ -2083,7 +2148,7 @@ window.targumReaderRest = function (R) {
     var phrase = document.createElement("span");
     phrase.className = "phrase";
     var text = document.createElement("bdi");
-    text.setAttribute("lang", language);
+    text.setAttribute("lang", parts.lang || language);
     text.textContent = parts.title;
     phrase.appendChild(text);
     // The phrase and its reading each copy on their own, as the card's lines do — and
@@ -2307,13 +2372,15 @@ window.targumReaderRest = function (R) {
       var lemma = lemmas[index];
       // Dragging across one word is not a phrase, whatever the gesture was. It gets the
       // word's own card, with the same scale and the same field as tapping it.
-      var surface = segmentText(picked.segmentId).slice(token[0], token[1]);
+      var surface = pickedText(picked).slice(token[0], token[1]);
       var band = bandOf(token);
       pickCard({
         title: surface,
+        lang: pickedLanguage(picked),
         reading: noteOf(lemma) || R.glosses[index] || "",
         note: lemma && lemma !== surface ? t("reader.card.from", "from ") + lemma : "",
-        hear: hearButton(picked.segmentId, token[0], token[1], t("reader.card.hear-word", "Hear this word")),
+        // The recording is of the text; a commentary has no clock in it.
+        hear: picked.table ? null : hearButton(picked.segmentId, token[0], token[1], t("reader.card.hear-word", "Hear this word")),
         editor: statusRow(index, surface, band),
       });
       placeChip(picked.rect);
@@ -2333,7 +2400,8 @@ window.targumReaderRest = function (R) {
     // The whole sentence has a translation already. A part of one is asked for, once,
     // where the page can ask; until the answer comes — or where it cannot — the words'
     // own glosses stand in, and the caption says which of the three this is.
-    var whole = coversSegment(picked);
+    // A commentary has no translation of its own to stand in for the whole of it.
+    var whole = !picked.table && coversSegment(picked);
     var held = whole ? null : phraseHeld(picked);
     var asking = !whole && !held && phrasePending(picked);
     var reading = whole
@@ -2347,6 +2415,7 @@ window.targumReaderRest = function (R) {
     // accidental drag plus one press was a phrase on the list nobody had asked for.
     pickCard({
       title: picked.text,
+      lang: pickedLanguage(picked),
       reading: reading,
       // Status only, never provenance. The captions that told the reader where an
       // answer came from said nothing anyone could act on; what remains says only
@@ -2360,10 +2429,12 @@ window.targumReaderRest = function (R) {
             ? reading
               ? t("reader.pick.looking-word-by-word", "word by word — looking…")
               : t("reader.card.looking", "looking…")
-            : reading
+            : reading && !picked.table
               ? t("reader.pick.in-parallel", "word by word — the line's translation has the whole sentence")
               : "",
-      hear: hearButton(picked.segmentId, picked.start, picked.end, t("reader.pick.hear-phrase", "Hear this phrase")),
+      hear: picked.table
+        ? null
+        : hearButton(picked.segmentId, picked.start, picked.end, t("reader.pick.hear-phrase", "Hear this phrase")),
       kind: held ? held.kind : "",
       cite: held ? held.citation : "",
       editor:

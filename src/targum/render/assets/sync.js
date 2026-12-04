@@ -31,7 +31,7 @@
 (function () {
   "use strict";
 
-  var STATE = "targum:sync"; // { email, revision, pushed }
+  var STATE = "targum:sync"; // { email, revision, pushed, mended }
   var GONE = "targum:gone"; // { "w:he:lemma": seen, "p:<id>": seen }
   var VOCAB = "targum:vocab:";
   var PICKED = "targum:picked:";
@@ -57,6 +57,16 @@
   // And the learned languages whose meanings it asked for in the language itself
   // (targum-internal#538), for the reader's card and Your Words on the first frame.
   var ITSELF = "targum:meanings-in-itself";
+
+  /* The account's whole record is asked for once more, whatever this browser last had,
+   * where `mended` is under this. The daf's pages of 2026-12-01 to 12-03 took Hebrew words
+   * off this browser's Hebrew list on every word marked on an amud, every word of its
+   * Rashi, Tosafot and Steinsaltz, and with no tombstone: the account kept them, and a
+   * pull asks only for what changed since, so they never came back (David, 2026-12-04,
+   * "lots of words I know highlighted" in Steinsaltz). A row is taken only where this
+   * browser holds nothing newer and buried nothing, as on every pull. Raise it to ask
+   * again for another such repair. */
+  var MENDED = 1;
 
   // A tombstone is a few bytes and a delete is rare, but a browser that has been in use
   // for years should not carry every word it ever unmarked. Anything this old has long
@@ -944,7 +954,7 @@
       // for anybody but whoever the cookie says, which is what keeps a page left open
       // from before a change of account from writing into the new one.
       who: was.email || "",
-      since: full ? 0 : Number(was.revision || 0),
+      since: full || Number(was.mended || 0) < MENDED ? 0 : Number(was.revision || 0),
       words: localWords(since).concat(dead.words),
       meanings: localMeanings(since).concat(dead.meanings),
       phrases: localPhrases(since).concat(dead.phrases),
@@ -980,7 +990,7 @@
         changed = applySections(answer.sections || []) || changed;
         changed = applyDays(answer.days || []) || changed;
         changed = applyPlaces(answer.places || []) || changed;
-        write(STATE, { email: was.email, revision: answer.revision, pushed: mark });
+        write(STATE, { email: was.email, revision: answer.revision, pushed: mark, mended: MENDED });
         if (wasUnpulled && !pull) announce(!!changed);
         if (again) {
           again = false;
@@ -1051,6 +1061,7 @@
       email: me.email,
       revision: fresh ? 0 : state().revision,
       pushed: fresh ? 0 : state().pushed,
+      mended: fresh ? 0 : state().mended,
     });
     // First sync on this browser sends everything: whatever was kept while
     // signed out is claimed by the account rather than stranded.
