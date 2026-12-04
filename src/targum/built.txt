@@ -5,6 +5,11 @@
 # say is in about.py (UNSAID), and tests/test_about.py holds every line here to it.
 # deploy/built.md is the brief these are written to.
 
+2026-12-03
+Home opens on Today: the weekly portion, Nach Yomi, Mishnah Yomit, Tehillim and, in Aramaic, the Daf Yomi.
+On a page of the Talmud, most Hebrew words of the Mishnah, Rashi and Tosafot now show a meaning on their card.
+57 more Aramaic passages are in the Library: stories from the Torah, the Prophets, Esther and the Talmud.
+
 2026-12-02
 The whole Talmud can be read a page at a time, laid out as printed, with Rashi and Tosafot around the Gemara.
 On a page of the Talmud, an argument's terms say the move they make, and a shortened word is written out.
