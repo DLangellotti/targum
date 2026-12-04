@@ -650,7 +650,10 @@ Bava Metzia, which was never read for it and is the held-out half.
 - **Made by:** written by hand on 2026-12-03, the English and the references; no Aramaic
   written by anybody, since an invented run is made from the verses mechanically
   (`chat/quote_cases.py`). A case whose invented run turns out to be in the texts is
-  refused rather than scored.
+  refused rather than scored. 17 more on 2026-12-04: ten explanations (`ex`, `frag`), six
+  of them the letters, prefixes and piece of a word the first live run had taken out of
+  real replies, copied from what it printed; and six invented runs at the edge of the
+  new rule, a few Hebrew letters written into the case (`lit`), none of them a verse's.
 - **Licence:** the cases are ours; the verses are the fixture's.
 - **Where:** `evals/arc-quotes-cases.jsonl`, in the repository.
 - **Use:** evaluation only. No key, no network, except `--live --spend`.
