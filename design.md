@@ -530,8 +530,12 @@ text's own words only; a commentary's could be tapped and never walked.
 - **On the daf laid out as print, a column at a time**: the Gemara, then Rashi in the
   inner margin, then Tosafot in the outer, then Steinsaltz where his panel is open. The
   margins flow as printed, apart from the lines they gloss, and a column read down is how
-  the page is read. On a phone the margins are a sheet, walked while it is open.
-- **A tap is where the walk goes on from**, in any column.
+  the page is read. On a phone the margins are a sheet, walked while it is open, in the
+  order it shows them: Steinsaltz, then Rashi, then Tosafot, after the line's Gemara.
+- **A tap is where the walk goes on from**, in any column. So is opening Steinsaltz on
+  a line (its number, or its mark on a phone): the next ← is his first word (David,
+  2026-12-04, "the arrows are not working in it"). Last in the order, he was otherwise
+  reached only after the whole Gemara and both margins.
 - **`[` and `]` jump to the stretch before or after**: the next column on the daf, the
   next companion under a verse. Read by the key's place, which a Hebrew layout mirrors.
   Not Alt with an arrow, which is the browser's Back and Forward. Said in the Keys card.

@@ -661,3 +661,27 @@ def test_settled_is_the_first_start_not_a_second() -> None:
     seen = run_switch(stored, me, then)
     assert len(seen["syncs"]) == 1
     assert seen["syncs"][0]["since"] == 0
+
+
+def test_a_browser_that_lost_words_without_a_tombstone_asks_for_the_whole_account_once() -> None:
+    """David, 2026-12-04: Steinsaltz's panel on the daf showed "lots of words I know" as
+    new. From 2026-12-01 to 12-03 a word marked on an amud took every word of its Rashi,
+    Tosafot and Steinsaltz off this browser's Hebrew list, with no tombstone, so the
+    account kept them and a pull, asking only for what changed since, never brought them
+    back. The next exchange asks for the whole record, once; the one after it is the
+    ordinary pull again."""
+    stored = {
+        "targum:sync": json.dumps({"email": MAIN, "revision": 40, "pushed": 3}),
+        "targum:vocab:he": json.dumps({}),
+    }
+    me = {"signedIn": True, "email": MAIN, "reads": [], "learning": []}
+    then = """
+      window.TargumSync.start().then(function () {
+        return window.TargumSync.flush().then(function () { REPORT });
+      });
+    """.replace("REPORT", REPORT)
+    seen = run_switch(stored, me, then)
+    assert [sync["since"] for sync in seen["syncs"]] == [0, 41]
+    after = seen["stored"]
+    assert "עיר" in json.loads(after["targum:vocab:he"]), "the lost word is back"
+    assert json.loads(after["targum:sync"])["mended"] == 1

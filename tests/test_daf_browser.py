@@ -653,3 +653,153 @@ def test_a_word_walked_to_in_a_long_margin_is_brought_into_view(chromium, full: 
     assert unseen == []
     assert "rashi" in columns and scrolled > 0, "the walk went down the margin"
     context.close()
+
+
+# -- a phrase kept in any column (David, 2026-12-04: "I should be able to save phrases
+# here", over a span selected in the margin) -------------------------------------------
+
+#: The cell a column's words stand in, by where the phrase is dragged.
+COLUMN = {
+    "gemara": ".daf-page .pair.verse .src:not([hidden])",
+    "rashi": ".daf-page .daf-shell[data-who=rashi] .cmp-text",
+    "tosafot": ".daf-page .daf-shell[data-who=tosafot] .cmp-text",
+    "steinsaltz": ".daf-explain .cmp-text",
+}
+
+
+def _steinsaltz(tab) -> None:
+    tab.locator(".daf-page .pair.verse .verse-number").first.click()
+    tab.wait_for_selector(".daf-explain:not([hidden]) .w")
+
+
+def _drag(tab, cell: str, count: int) -> None:
+    """From a column's first word to its `count`th, the way a reader drags."""
+    box = tab.evaluate(
+        """([cell, count]) => {
+          const ws = document.querySelector(cell).querySelectorAll('.w');
+          ws[0].scrollIntoView({block: 'center'});
+          const a = ws[0].getBoundingClientRect(), b = ws[count - 1].getBoundingClientRect();
+          return {x1: a.right - 1, y1: a.top + a.height / 2,
+                  x2: b.left + 1, y2: b.top + b.height / 2};
+        }""",
+        [cell, count],
+    )
+    tab.mouse.move(box["x1"], box["y1"])
+    tab.mouse.down()
+    tab.mouse.move(box["x2"], box["y2"], steps=10)
+    tab.mouse.up()
+    tab.wait_for_timeout(200)
+
+
+@pytest.mark.parametrize("where", sorted(COLUMN))
+def test_a_phrase_is_kept_in_every_column_and_is_picked_on_the_next_visit(
+    margins, where: str
+) -> None:
+    """A drag over words of Rashi, Tosafot or Steinsaltz drew no card: the phrase card
+    looked for the text's own cell, and a commentary's words stand in theirs."""
+    tab, faults = margins
+    if where == "steinsaltz":
+        _steinsaltz(tab)
+    _drag(tab, COLUMN[where], 2)
+    tab.wait_for_selector("#pick-chip:not([hidden])")
+    assert tab.locator("#pick-chip .drop-pick").inner_text() == "Keep"
+    tab.click("#pick-chip .drop-pick")
+    tab.wait_for_timeout(300)
+    picked = """(cell) => [...document.querySelectorAll(cell + ' .picked')]
+      .map((w) => w.textContent).join(' ')"""
+    said = tab.evaluate(picked, COLUMN[where])
+    assert len([word for word in said.split() if word != "–"]) == 2, said
+    _reopened(tab)
+    if where == "steinsaltz":
+        _steinsaltz(tab)
+    assert tab.evaluate(picked, COLUMN[where]) == said, "not picked on the next visit"
+    # Kept once, under its line and, beside the text, its commentary.
+    kept = tab.evaluate(
+        """() => Object.keys(localStorage).filter((k) => k.startsWith('targum:picked:'))
+          .flatMap((k) => Object.keys(JSON.parse(localStorage.getItem(k))))"""
+    )
+    assert len(kept) == 1, kept
+    assert ("~" in kept[0]) == (where != "gemara"), kept
+    assert faults == []
+
+
+# -- the Hebrew list the account keeps (David, 2026-12-04: Steinsaltz "not synced with
+# my Hebrew vocabulary") ----------------------------------------------------------------
+
+
+def test_a_word_marked_on_the_daf_takes_no_other_word_off_the_hebrew_list(page) -> None:
+    """Until 2026-12-03 every word marked on an amud took every Hebrew word of its Rashi
+    and Steinsaltz off this browser's Hebrew list, since the page had not read them in.
+    Now only a word the page itself takes off goes: one put on the list behind its back,
+    by the account or another tab, stays."""
+    tab, faults = page
+    tab.evaluate(
+        """() => { const he = JSON.parse(localStorage.getItem('targum:vocab:he') || '{}');
+          he['סומך'] = {status: 9, surface: 'סומך', band: '', learned: 0, at: 1, seen: 1};
+          localStorage.setItem('targum:vocab:he', JSON.stringify(he)); }"""
+    )
+    _learning(tab, GEMARA_WORD, "קאי")
+    assert "סומך" in tab.evaluate(STAGES, "he"), "a word of Rashi's was taken off"
+    # And a word taken off on the page still goes.
+    _learning(tab, RASHI_WORD, "הוא")
+    assert "הוא" in tab.evaluate(STAGES, "he")
+    tab.locator(RASHI_WORD, has_text="הוא").first.click()
+    tab.wait_for_selector("#gloss-card:not([hidden])")
+    tab.keyboard.press("u")
+    tab.wait_for_timeout(300)
+    assert "הוא" not in tab.evaluate(STAGES, "he")
+    assert faults == []
+
+
+# -- the arrows walk Steinsaltz's panel (David, 2026-12-04: "the arrows are not working
+# in it") --------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("width", [1280, 390])
+def test_opening_steinsaltz_puts_the_arrows_in_his_words(
+    chromium, with_tosafot: Path, width: int
+) -> None:
+    """Steinsaltz came last in the walk, after the whole Gemara and both margins, so the
+    arrows walked on in the Gemara beside a panel the reader had just opened. A line's
+    number (a mark, on a phone) is where the walk goes on from now: his first word next.
+    `[` from there is the column before him, and his panel shut under the walk does not
+    stop it."""
+    phone = width < 768
+    context = chromium.browser().new_context(
+        viewport={"width": width, "height": 844 if phone else 900},
+        reduced_motion="reduce",
+        has_touch=phone,
+    )
+    tab = context.new_page()
+    faults: list[str] = []
+    tab.on("pageerror", lambda error: faults.append(str(error)))
+    tab.goto(with_tosafot.as_uri())
+    tab.wait_for_selector(".pair.verse .w")
+    tab.wait_for_timeout(300)
+    walked = _walk(tab, "ArrowLeft", 2)
+    assert [step[0] for step in walked] == ["gemara", "gemara"]
+    if phone:
+        tab.locator(".pair.verse:not([hidden]) .daf-mark").first.click()
+    else:
+        tab.locator(".daf-page .pair.verse .verse-number").first.click()
+    tab.wait_for_selector(".daf-explain:not([hidden]) .w")
+    walked = _walk(tab, "ArrowLeft", 3)
+    assert [step[:2] for step in walked] == [
+        ["steinsaltz", "התנא"],
+        ["steinsaltz", "של"],
+        ["steinsaltz", "משנתנו"],
+    ]
+    assert all(step[2] for step in walked), "the word has the focus"
+    back = _walk(tab, "ArrowRight", 1)
+    assert back[0][:2] == ["steinsaltz", "של"]
+    if not phone:
+        tab.keyboard.press("BracketLeft")
+        assert tab.evaluate(STANDING)[0] == "tosafot"
+        tab.keyboard.press("BracketRight")
+        assert tab.evaluate(STANDING)[:2] == ["steinsaltz", "התנא"]
+    # Shut on the word the walk stood on, the arrows still go.
+    tab.locator(".daf-close").click()
+    tab.keyboard.press("ArrowLeft")
+    assert tab.evaluate(STANDING) is not None
+    assert faults == []
+    context.close()

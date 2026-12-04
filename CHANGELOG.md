@@ -87,6 +87,23 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   calls Hebrew is, and it finds 16 of the table's 23.
 
 ### Fixed
+- A phrase can be kept on the daf in Rashi, Tosafot and Steinsaltz, as in the Gemara. A
+  drag over a commentary's words drew no card, since the card looked only in the text's
+  own cell. The phrase is kept under its line and its commentary, picked on the next
+  visit and sent to the account, and its card stands over Steinsaltz's panel. Rashi under
+  a verse on a Torah portion takes a phrase the same way once the portion is cut again.
+- The Hebrew words you know show as known on the daf again. From 2026-12-01 to 12-03 a
+  word marked on an amud took every word of its Rashi, Tosafot and Steinsaltz off this
+  browser's Hebrew list, with nothing to say so, and since a sync asks only for what
+  changed, the account never sent them back. Each browser now asks the account for its
+  whole record once, which puts them back, and a page takes a word off another
+  language's list only when it was taken off there.
+- The arrows walk Steinsaltz. Opening his panel on a line (its number, or its mark on a
+  phone) is where the walk goes on from, so the next ← is his first word and `[` goes
+  back to Tosafot. Before, his column came after the whole Gemara and both margins, and
+  the arrows went on in the Gemara. On a phone the sheet is walked in the order it shows
+  Steinsaltz, Rashi and Tosafot, and shutting the panel under the walk no longer stops
+  the arrows.
 - The daf's Hebrew words have meanings. The Mishnah, Rashi, Tosafot and Steinsaltz's
   Hebrew had about one word in a hundred with a meaning on its card ("we found nothing"
   on הָאַשְׁמוּרָה); they now take the Talmud's hand tables and the meanings targum
