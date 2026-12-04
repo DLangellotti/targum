@@ -1267,16 +1267,24 @@
     "stage": "quotes",
     "corpus": "arc-quotes",
     "metric": "invented_removed",
-    "system": "arc-quotes/1",
+    "system": "arc-quotes/2",
     "at_least": 1.0,
-    "why": "1.0 on 2026-12-03, first scored: every run in Hebrew letters the texts do not have is taken out of an Aramaic reply (chat/quotes.py), over 14 such runs in 22 replies (evals/arc-quotes-cases.jsonl). A check, not an estimate: one invented run left in is a bug (design.md §12, 2026-12-02)"
+    "why": "1.0 on 2026-12-03, first scored: every run in Hebrew letters the texts do not have is taken out of an Aramaic reply (chat/quotes.py), over 14 such runs in 22 replies (evals/arc-quotes-cases.jsonl). A check, not an estimate: one invented run left in is a bug (design.md §12, 2026-12-02). 1.0 on 2026-12-04 under arc-quotes/2, which keeps letters, particles, endings and pieces of words: 21 invented runs in 39 replies, 6 of them at the new rule's edge (a two-letter piece, a piece from inside a word, two pieces together)"
   },
   {
     "stage": "quotes",
     "corpus": "arc-quotes",
     "metric": "sourced_kept",
-    "system": "arc-quotes/1",
+    "system": "arc-quotes/2",
     "at_least": 1.0,
-    "why": "1.0 on 2026-12-03, first scored: every quotation of the open text, its Hebrew, or its words without points kept, over 20 such runs in the same replies"
+    "why": "1.0 on 2026-12-03, first scored: every quotation of the open text, its Hebrew, or its words without points kept, over 20 such runs in the same replies. 1.0 on 2026-12-04 under arc-quotes/2, over 29"
+  },
+  {
+    "stage": "quotes",
+    "corpus": "arc-quotes",
+    "metric": "explanation_kept",
+    "system": "arc-quotes/2",
+    "at_least": 1.0,
+    "why": "1.0 on 2026-12-04, first scored: every letter, prefix, list of letters, ending and piece of a word a reply explains kept whole, over 12 such runs, six of them what the first live run (2026-12-04, 22 replies, dry) had taken out: א twice, לְ, בְּ, ד | ת | ד | ז, וְאַרְע. arc-quotes/1 kept none of the 12"
   }
 ]

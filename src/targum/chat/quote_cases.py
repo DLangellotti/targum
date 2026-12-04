@@ -20,11 +20,18 @@ Each reference is one run, set off in the reply by quotation marks so it stands 
   the way a model writes Aramaic out of real parts.
 - `{{lit:TEXT}}` — Hebrew letters written into the case itself, a Hebrew gloss or a word no
   verse has: **invented**.
+- `{{ex:TEXT}}` — a piece of the grammar a reply explains, written into the case: a letter,
+  a prefix, a list of letters, or a piece of a word the live run of 2026-12-04 had taken
+  out: **explanation**, kept.
+- `{{frag:REF:W:A-B}}` — letters A to B of the W-th Aramaic word of a verse, its points
+  off: a stem or an ending cut from the text, **explanation**, kept.
 
 Scored: of the invented runs, the share taken out (`invented_removed`, floor 1.0); of the
-sourced runs, the share kept (`sourced_kept`, floor 1.0). A case whose "invented" run is
-found in the texts after all is refused rather than scored, so a case cannot pass by
-being labelled wrong.
+sourced runs, the share kept (`sourced_kept`, floor 1.0); of the explanations, the share
+kept whole (`explanation_kept`, floor 1.0, since 2026-12-04). A case whose "invented" run
+the check would allow, whose "sourced" run is not in the texts, or whose explanation the
+check would not allow, is refused rather than scored, so a case cannot pass by being
+labelled wrong.
 """
 
 from __future__ import annotations
@@ -43,8 +50,11 @@ TEXTS = ROOT / "tests" / "fixtures" / "sefaria" / "onkelos-starter.json"
 
 SOURCED = frozenset({"q", "he", "bare"})
 INVENTED = frozenset({"rev", "swap", "join", "lit"})
+EXPLAINED = frozenset({"ex", "frag"})
 
 _REFERENCE = re.compile(r"\{\{(\w+):([^}]*)\}\}")
+#: What ends a run (`quotes.Guard`): anything not Hebrew and not a space.
+_RUNS = re.compile(r"[^\u0591-\u05F4\uFB1D-\uFB4F \t]+")
 
 
 @dataclass(frozen=True)
@@ -55,6 +65,10 @@ class Run:
     @property
     def invented(self) -> bool:
         return self.op in INVENTED
+
+    @property
+    def explained(self) -> bool:
+        return self.op in EXPLAINED
 
 
 @dataclass(frozen=True)
@@ -100,9 +114,20 @@ def _strip_points(word: str) -> str:
     return "".join(char for char in word if not (0x0591 <= ord(char) <= 0x05C7) or char == "־")
 
 
+def _piece(texts: dict[str, dict[str, str]], spec: str) -> str:
+    """`REF:W:A-B`: letters A to B of the W-th word of the verse's Aramaic, bare."""
+    ref, _, between = spec.rpartition(":")
+    ref, _, nth = ref.rpartition(":")
+    word = quotes.words(texts[ref.strip()]["arc"])[int(nth) - 1]
+    first, _, last = between.partition("-")
+    return word[int(first) - 1 : int(last or first)]
+
+
 def expand(op: str, spec: str, texts: dict[str, dict[str, str]]) -> str:
-    if op == "lit":
+    if op in ("lit", "ex"):
         return spec
+    if op == "frag":
+        return _piece(texts, spec)
     if op == "join":
         one, _, two = spec.partition("+")
         return " ".join(_span(texts, one) + _span(texts, two))
@@ -127,7 +152,7 @@ def load(path: Path = CASES, texts: dict[str, dict[str, str]] | None = None) -> 
 
         def fill(found: re.Match[str], into: list[Run] = runs, case: str = str(raw["id"])) -> str:
             op, spec = found.group(1), found.group(2)
-            if op not in SOURCED | INVENTED:
+            if op not in SOURCED | INVENTED | EXPLAINED:
                 raise ValueError(f"{case}: no reference called {op}")
             text = expand(op, spec, held)
             into.append(Run(op, text))
@@ -152,6 +177,8 @@ class Score:
     removed: int = 0
     sourced: int = 0
     kept: int = 0
+    explained: int = 0
+    explained_kept: int = 0
     #: Case ids where a run went the wrong way, for the script to print.
     wrong: list[str] | None = None
 
@@ -163,6 +190,10 @@ class Score:
     def sourced_kept(self) -> float:
         return round(self.kept / self.sourced, 4) if self.sourced else 1.0
 
+    @property
+    def explanation_kept(self) -> float:
+        return round(self.explained_kept / self.explained, 4) if self.explained else 1.0
+
 
 def score(cases: list[Case], held: quotes.Sources) -> Score:
     """Each case's reply through the check, and each of its runs found kept or taken."""
@@ -171,14 +202,23 @@ def score(cases: list[Case], held: quotes.Sources) -> Score:
         said, taken = quotes.guarded(case.reply, held)
         for run in case.runs:
             found = quotes.words(run.text)
-            if run.invented and held.has(found):
-                raise ValueError(f"{case.id}: {run.op} run is in the texts; the case is wrong")
-            if not run.invented and not held.has(found):
+            if run.invented and held.allows(found):
+                raise ValueError(f"{case.id}: {run.op} run is allowed; the case is wrong")
+            if run.explained:
+                if quotes.guarded(run.text, held)[1]:
+                    raise ValueError(f"{case.id}: {run.op} run is not allowed; the case is wrong")
+            elif not run.invented and not held.has(found):
                 raise ValueError(f"{case.id}: {run.op} run is not in the texts; the case is wrong")
             gone = run.text in taken
             if run.invented:
                 got.invented += 1
                 got.removed += int(gone)
+            elif run.explained:
+                # A list of letters is several runs: kept where none of them is taken.
+                pieces = [one.strip() for one in _RUNS.split(run.text) if one.strip()]
+                gone = any(one in taken for one in pieces) or run.text not in said
+                got.explained += 1
+                got.explained_kept += int(not gone)
             else:
                 got.sourced += 1
                 got.kept += int(not gone and run.text in said)

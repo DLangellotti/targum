@@ -107,11 +107,101 @@ def test_the_stream_says_what_the_whole_reply_says_wherever_it_breaks(size: int)
     assert invented not in whole
 
 
+# -- an explanation names pieces of words (2026-12-04) ----------------------------------
+
+#: What the first live run (2026-12-04, 22 replies) took out of real replies, each the
+#: model explaining the text: a letter twice, two prefixes, a root's letters, a stem.
+LIVE_TAKEN = ("א", "לְ", "בְּ", "ד | ת | ד | ז", "וְאַרְע")
+
+
+@pytest.mark.parametrize("piece", LIVE_TAKEN)
+def test_what_the_live_run_took_out_of_an_explanation_is_kept(piece: str) -> None:
+    reply = f"Look at “{piece}” in “{words(GEN_1_1, 7, 7)}”."
+    assert quotes.guarded(reply, held(TEXTS["Genesis 1:2"]["arc"], GEN_1_1)) == (reply, [])
+
+
+def test_letters_set_apart_by_spaces_are_a_list_and_kept() -> None:
+    assert quotes.guarded("The root is “ז ר ע”.", held())[1] == []
+
+
+def test_the_particles_are_the_annotator_s_own_prefix_letters() -> None:
+    from targum.annotate.aramaic import PREFIXES
+    from targum.annotate.closed import TARGUM
+
+    assert set(PREFIXES) <= quotes.PARTICLES
+    assert {"ול", "וב", "וד"} <= quotes.PARTICLES and "של" not in quotes.PARTICLES
+    assert {"די", "ית"} <= set(TARGUM)
+    for particle in ("קָא", "וּלְ", "דִּי"):
+        assert quotes.guarded(f"“{particle}”", quotes.Sources())[1] == []
+
+
+def test_an_ending_is_kept_where_a_word_in_the_texts_ends_in_it() -> None:
+    assert quotes.guarded("“־הוֹן”", held("עובדיהון"))[1] == []
+    assert quotes.guarded("“־הוֹן”", held("ממון"))[1] == ["־הוֹן"]
+
+
+def test_a_stem_written_with_a_final_letter_is_the_front_of_its_word() -> None:
+    assert quotes.guarded("The stem “מלך”.", held("מלכא"))[1] == []
+
+
+def test_a_piece_begins_or_ends_a_word_or_follows_its_prefixes() -> None:
+    near = held(GEN_1_1, TEXTS["Genesis 1:2"]["arc"], TEXTS["Genesis 1:9"]["arc"])
+    for piece in ("שְׁמַי", "אַרְע", "וְאַרְע", "רְעָא", "כנשון"):
+        assert quotes.guarded(f"“{piece}”", near)[1] == [], piece
+
+
+def test_a_piece_from_inside_a_word_or_two_letters_long_is_taken_out() -> None:
+    near = held(TEXTS["Genesis 1:7"]["arc"], TEXTS["Genesis 1:9"]["arc"])
+    # כנש is inside יתכנשון; רע ends מלרע but is two letters and no particle.
+    for invented in ("כְּנַשׁ", "רַע"):
+        assert quotes.guarded(f"“{invented}”", near)[1] == [invented], invented
+
+
+def test_pieces_of_words_together_are_a_run_and_must_stand_in_the_text() -> None:
+    near = held(TEXTS["Genesis 1:2"]["arc"])
+    for invented in ("וְאַרְע הֲוַ", "וְאַרְע ד"):
+        assert quotes.guarded(f"“{invented}”", near)[1] == [invented]
+
+
+def test_a_piece_is_cut_only_from_the_turn_s_own_texts_not_the_shelf() -> None:
+    """A Torah's word-starts would pass most short words; the shelf is quoted whole."""
+    shelf = quotes.Sources.of(["ויעשו מלאכת מחשבת"])
+    turn = quotes.Sources.of([GEN_1_1])
+    turn.extend(shelf, near=False)
+    assert quotes.guarded("“מחשבת”", turn)[1] == []
+    assert quotes.guarded("“מחשב”", turn)[1] == ["מחשב"]
+    near = quotes.Sources.of([GEN_1_1])
+    near.extend(shelf)
+    assert quotes.guarded("“מחשב”", near)[1] == []
+
+
+def test_a_text_seen_first_on_the_shelf_is_near_once_the_turn_has_it() -> None:
+    made = quotes.Sources()
+    made.extend(quotes.Sources.of(["ויעשו מלאכת מחשבת"]), near=False)
+    made.add("ויעשו מלאכת מחשבת")
+    assert made.allows(["מחשב"])
+
+
 def test_every_recorded_case_goes_the_way_it_is_labelled() -> None:
-    """The eval CI holds to its floors: every invented run out, every sourced run kept."""
+    """The eval CI holds to its floors: every invented run out, every sourced run kept,
+    every explanation kept."""
     got = cases_module.score(cases_module.load(texts=TEXTS), cases_module.sources(TEXTS))
-    assert got.invented >= 10 and got.sourced >= 10
+    assert got.invented >= 10 and got.sourced >= 10 and got.explained >= 10
     assert got.invented_removed == 1.0 and got.sourced_kept == 1.0, got.wrong
+    assert got.explanation_kept == 1.0, got.wrong
+
+
+def test_the_live_run_s_pieces_are_all_in_the_cases() -> None:
+    reply = " ".join(case.reply for case in cases_module.load(texts=TEXTS))
+    for piece in LIVE_TAKEN:
+        assert f"“{piece}”" in reply, piece
+
+
+def test_a_case_labelled_explanation_that_is_taken_out_is_refused(tmp_path: Path) -> None:
+    wrong = tmp_path / "cases.jsonl"
+    wrong.write_text(json.dumps({"id": "x", "reply": "“{{ex:גְּזַר}}”"}) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="the case is wrong"):
+        cases_module.score(cases_module.load(wrong, TEXTS), cases_module.sources(TEXTS))
 
 
 def test_a_case_labelled_invented_that_is_in_the_text_is_refused(tmp_path: Path) -> None:

@@ -8,7 +8,9 @@ Two measurements, one free and one that spends.
 text, its quotations written as references into Onkelos on Genesis already in the
 repository (`chat/quote_cases.py` says how). Every reply goes through `chat/quotes.py`
 exactly as a turn's does. Rows: stage `quotes`, corpus `arc-quotes`, system
-`arc-quotes/1`, metrics `invented_removed` (floor 1.0) and `sourced_kept` (floor 1.0).
+`arc-quotes/2`, metrics `invented_removed` (floor 1.0), `sourced_kept` (floor 1.0) and
+`explanation_kept` (floor 1.0): the letters, prefixes, endings and pieces of words a reply
+explains, kept (2026-12-04, after the first live run had six of them taken out).
 
 **The model, live (`--live`, which prices and calls nothing; `--live --spend` calls it).**
 Each case's question is sent as the reader's line about the verse open in front of them,
@@ -90,7 +92,10 @@ def main(argv: list[str] | None = None) -> None:
 
     if not args.live:
         got = cases_module.score(cases, held)
-        print(f"{len(cases)} replies: {got.invented} invented runs, {got.sourced} sourced")
+        print(
+            f"{len(cases)} replies: {got.invented} invented runs, {got.sourced} sourced, "
+            f"{got.explained} explanations"
+        )
         for one in got.wrong or []:
             print(f"  wrong way: {one}")
         rows = [
@@ -101,6 +106,10 @@ def main(argv: list[str] | None = None) -> None:
             evals.Row(
                 today, STAGE, SYSTEM, SYSTEM, "sourced_kept", got.sourced_kept,
                 got.sourced, CORPUS, note,
+            ),
+            evals.Row(
+                today, STAGE, SYSTEM, SYSTEM, "explanation_kept", got.explanation_kept,
+                got.explained, CORPUS, note,
             ),
         ]  # fmt: skip
         for row in rows:

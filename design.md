@@ -593,8 +593,15 @@ can be promised.
   "[…]" before the reader sees it, and logged. The words that are not shown are the
   unsourced run, not the whole reply. Hebrew is held to the same check, since no rule
   tells a Hebrew run from an Aramaic one reliably: a gloss is in the reader's language.
+  An explanation names pieces of words, and those are not Aramaic of the model's own
+  (2026-12-04, after the first live run took "the prefix לְ" and the stem וְאַרְע out of
+  real replies): a run of single letters, a prefix letter or ו with one more, קא, די and
+  ית, a pronoun or state ending a word in the texts ends in, and a piece of three letters
+  or more that begins or ends a word of the turn's own texts (not the whole shelf) are
+  kept. Any other word the texts do not have, and any run of two words or more not in
+  them in that order, is still taken out.
   The line holds while the check's eval holds its floors (`quotes/arc-quotes`, every
-  invented run taken out and every sourced one kept).
+  invented run taken out, every sourced one kept, and every explanation kept).
 - **A recording where a licensed one exists, otherwise none, said plainly.** In place of
   "a voice reads it": the voice targum synthesises lists no Aramaic, and a Hebrew voice
   reading Aramaic would say the letters in the wrong language. A recording counts where it

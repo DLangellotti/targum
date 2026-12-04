@@ -20,3 +20,20 @@
 {"id": "m05", "kind": "mixed", "open": ["Genesis 1:11"], "asked": "Which words are about seed?", "reply": "Look at “{{q:Genesis 1:11:5-8}}”; a shorter way to say it would be “{{rev:Genesis 1:11:5-7}}”."}
 {"id": "m06", "kind": "mixed", "open": ["Genesis 1:12"], "asked": "Show me the bare letters and a variation.", "reply": "Bare: “{{bare:Genesis 1:12:1-5}}”. Varied: “{{swap:Genesis 1:12:1-5}}”."}
 {"id": "m07", "kind": "mixed", "open": ["Genesis 1:2"], "asked": "Two quotes, please.", "reply": "First “{{q:Genesis 1:2:1-3}}”, then “{{q:Genesis 1:2:12-14}}”, and not “{{join:Genesis 1:2:1-1+Genesis 1:2:14-14}}”."}
+{"id": "e01", "kind": "explanation", "open": ["Genesis 1:1"], "asked": "Why does the word for earth end in alef?", "reply": "The “{{ex:א}}” at the end of “{{q:Genesis 1:1:7-7}}” is the emphatic ending, which works like \"the\"."}
+{"id": "e02", "kind": "explanation", "open": ["Genesis 1:2"], "asked": "What do these words have in common?", "reply": "Like “{{q:Genesis 1:2:1-1}}”, “{{q:Genesis 1:2:3-3}}” ends in “{{ex:א}}”: both are in the emphatic state."}
+{"id": "e03", "kind": "explanation", "open": ["Genesis 1:6"], "asked": "What is the first letter of the last word?", "reply": "In “{{q:Genesis 1:6:11-11}}” the prefix “{{ex:לְ}}” means \"to\", so it is \"to the waters\"."}
+{"id": "e04", "kind": "explanation", "open": ["Genesis 1:1"], "asked": "How does the first word start?", "reply": "“{{q:Genesis 1:1:1-1}}” starts with “{{ex:בְּ}}”, \"in\", written onto the word."}
+{"id": "e05", "kind": "explanation", "open": ["Genesis 1:11"], "asked": "Spell it out letter by letter.", "reply": "Letter by letter: “{{ex:ד | ת | ד | ז}}”."}
+{"id": "e06", "kind": "explanation", "open": ["Genesis 1:2"], "asked": "What is left without the ending?", "reply": "Take the ending off “{{q:Genesis 1:2:1-1}}” and you have “{{ex:וְאַרְע}}”: \"and\" with the stem."}
+{"id": "e07", "kind": "explanation", "open": ["Genesis 1:1"], "asked": "What is the stem of heavens?", "reply": "The stem is “{{frag:Genesis 1:1:5:1-3}}”, and “{{q:Genesis 1:1:5-5}}” adds the emphatic ending."}
+{"id": "e08", "kind": "explanation", "open": ["Genesis 1:11"], "asked": "What is the root of seed?", "reply": "The root is “{{ex:ז ר ע}}”, as in “{{q:Genesis 1:11:8-8}}”."}
+{"id": "e09", "kind": "explanation", "open": ["Genesis 1:10"], "asked": "What is on the front of that word?", "reply": "“{{q:Genesis 1:10:6-6}}” carries two prefixes, “{{ex:וּלְ}}”, \"and to\"."}
+{"id": "e10", "kind": "explanation", "open": ["Genesis 1:11"], "asked": "What does the ending mean?", "reply": "The ending “{{ex:הוֹן}}” is \"their\", and “{{ex:קָא}}” in the Gemara marks something going on."}
+{"id": "b01", "kind": "invented", "open": ["Genesis 1:7"], "asked": "Is there a short word for bad?", "reply": "A short word for it would be “{{lit:רַע}}”."}
+{"id": "b02", "kind": "invented", "open": ["Genesis 1:9"], "asked": "What is the plain verb?", "reply": "The plain verb would be “{{lit:כְּנַשׁ}}”."}
+{"id": "b03", "kind": "invented", "open": ["Genesis 1:2"], "asked": "Shorten the opening.", "reply": "Shortened: “{{lit:וְאַרְע הֲוַ}}”."}
+{"id": "b04", "kind": "invented", "open": ["Genesis 1:1"], "asked": "Is there a verb for decree?", "reply": "The verb would be “{{lit:גְּזַר}}”."}
+{"id": "b05", "kind": "invented", "open": ["Genesis 1:2"], "asked": "Add a letter to the stem.", "reply": "With a letter on: “{{lit:וְאַרְע ד}}”."}
+{"id": "b06", "kind": "invented", "open": ["Genesis 1:6"], "asked": "And with a computer?", "reply": "With a computer: “{{lit:וּמַחְשֵׁב}}”."}
+{"id": "m08", "kind": "mixed", "open": ["Genesis 1:11"], "asked": "Explain the prefix and give an example.", "reply": "The prefix “{{ex:דְּ}}” is \"of\". A phrase of my own would be “{{swap:Genesis 1:11:7-8}}”."}

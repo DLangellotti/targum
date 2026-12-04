@@ -15,7 +15,40 @@ compared with its points and accents taken off and its spaces made single, word 
 - **Two words or more** are kept only where they stand in that order, one after the other,
   in one of the texts. Words each found somewhere but not together are how a model writes
   Aramaic out of real parts, which is the pastiche the rule exists for.
-- **One word** is kept only where one of the texts has it.
+- **One word** is kept where one of the texts has it, or where it is a piece of the
+  grammar rather than a word of Aramaic (below).
+
+**A reply explains, and an explanation names pieces of words** (2026-12-04). The first
+live run of the model (`--live --spend --dry`, 22 replies) had the check take out א twice,
+לְ, בְּ, the letters ד | ת | ד | ז and וְאַרְע: a reply saying "the prefix לְ" or "the stem
+וְאַרְע", left with "[…]" where the thing it explains should be. None of them is Aramaic of
+the model's own, so these are kept as well:
+
+- **letters**: a run of single letters, pointed or not, one or a list of them (`ד ת ד ז`;
+  set apart by commas or bars, each is a run of its own and a letter anyway);
+- **the particles a word is built from**: the letters Aramaic writes onto a word
+  (`annotate.aramaic.PREFIXES`) singly or ו with one more, as the annotator takes them
+  off, and קא, די and ית;
+- **an ending** of `ENDINGS` (the pronouns of `annotate.closed.BY_FORM` and the states'
+  ־יא, ־תא, ־ין, ־ות) where a word in the texts ends in it;
+- **a piece of a word** (`FRAGMENT_MIN` letters or more) that begins a word of the turn's
+  own texts, behind its prefix letters or not, or ends one: a stem, or a word cut short
+  (a stem written with a final letter, מלך, is the front of מלכא).
+
+Still taken out: any whole word no text has that is none of those, and any run of two
+words or more that does not stand in a text in that order, pieces of words included.
+
+**Why three letters, and why only the turn's own texts, for a piece.** Every invented word
+is a piece of a word at two letters: in the first week of Onkelos alone, רע begins רעי and
+ends מלרע. Three is the shortest stem a Semitic root makes, so a stem a reply explains
+is that long, and a two-letter piece is kept only where it is a particle or an ending
+named above. And a piece is looked for only in what the reader has open, what they and
+targum's tools said in the conversation, not on the whole shelf: a Torah's worth of
+word-starts holds most short Hebrew words as the start of a longer one, and an
+explanation is about the text in front of the reader anyway. What this lets through is a
+word of three letters or more, invented, that happens to be the start or the end of a word
+in the open text. That is one word, spelled as a piece of the text, never a phrase, which
+is the pastiche the rule exists for.
 
 **Hebrew is held to the same check** (decided here, 2026-12-03). A Hebrew gloss would be
 allowed by the letter of the rule, which is about Aramaic, but nothing here can tell a run
@@ -31,7 +64,8 @@ prompt tells the model to gloss in the reader's language, and a Hebrew word the 
 - what targum's own tools handed the model, during the turn as well as before it;
 - the text the reader has open, found by the document the page named;
 - the shelf's published text in the language: every built text on the shared shelf in it,
-  and the Torah portions' own text with their Onkelos (`shelf`).
+  and the Torah portions' own text with their Onkelos (`shelf`). The shelf's words are
+  quoted whole; only the others are cut into pieces of words.
 
 The model's own earlier replies are never a source: a reply cannot vouch for itself.
 
@@ -52,6 +86,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from ..annotate.aramaic import PREFIXES
+from ..annotate.closed import BY_FORM
+
 if TYPE_CHECKING:
     from ..serve import Library
     from .tools import Ctx
@@ -62,10 +99,34 @@ log = logging.getLogger(__name__)
 #: which says the same in every language a reader reads.
 TAKEN_OUT = "[…]"
 
-#: The version the eval is recorded under (`scripts/eval_aramaic_quotes.py`).
-NAME = "arc-quotes/1"
+#: The version the eval is recorded under (`scripts/eval_aramaic_quotes.py`). 2 since
+#: 2026-12-04: letters, particles, endings and pieces of words are kept.
+NAME = "arc-quotes/2"
+
+#: The shortest piece of a word kept as a piece (see the module's docstring).
+FRAGMENT_MIN = 3
+
+#: The particles a word is built from, bare: each prefix letter the annotator takes off
+#: a word, ו with one more after it (the order `annotate.aramaic._stems` takes them off
+#: in), and three that stand as words or are written on: קא, the Gemara's "is doing",
+#: which no table here has, and די and ית, which `annotate.closed.TARGUM` has.
+PARTICLES: frozenset[str] = frozenset(
+    {
+        *PREFIXES,
+        *(f"ו{one}" for one in PREFIXES if one != "ו"),
+        "קא",
+        "די",
+        "ית",
+    }
+)
+
+#: The endings an explanation names, bare: the pronouns on a word (`annotate.closed.BY_FORM`,
+#: and ־והי and ־הין, ־כין of `annotate.aramaic_suffixes`) and the states' endings
+#: (`annotate.aramaic_state`). Kept where a word in the texts ends in one.
+ENDINGS: frozenset[str] = frozenset({*BY_FORM, "והי", "הין", "כין", "יא", "תא", "ין", "ות"})
 
 _MAQAF = "־"
+_MEDIAL = str.maketrans("ךםןףץ", "כמנפצ")
 
 
 def _hebrew(char: str) -> bool:
@@ -95,11 +156,14 @@ class Sources:
     """The texts a reply may quote, held as their bare words.
 
     Each text is kept as one line of its words with a space at either end, so a run is
-    found by looking for its words the same way, and never across two texts."""
+    found by looking for its words the same way, and never across two texts. A text is
+    `near` when it is the turn's own (what the reader has open, what they and the tools
+    said) rather than the shelf's: only a near text's words are cut into pieces."""
 
     _lines: list[str] = field(default_factory=list)
     _words: set[str] = field(default_factory=set)
     _seen: set[str] = field(default_factory=set)
+    _near: list[str] = field(default_factory=list)
 
     @classmethod
     def of(cls, texts: Iterable[str]) -> Sources:
@@ -108,16 +172,20 @@ class Sources:
             made.add(text)
         return made
 
-    def add(self, text: str) -> None:
+    def add(self, text: str, *, near: bool = True) -> None:
         bare = words(text)
         if not bare:
             return
         line = " " + " ".join(bare) + " "
         if line in self._seen:
+            if near and line not in self._near:
+                self._near.append(line)
             return
         self._seen.add(line)
         self._lines.append(line)
         self._words.update(bare)
+        if near:
+            self._near.append(line)
 
     def add_result(self, text: str) -> None:
         """A tool's answer: every string in it where it is JSON, whose escapes would
@@ -130,11 +198,15 @@ class Sources:
         for one in _strings_in(loaded):
             self.add(one)
 
-    def extend(self, other: Sources) -> None:
+    def extend(self, other: Sources, *, near: bool = True) -> None:
+        """Another's texts as well; with `near` false, none of them is near (the shelf)."""
         for line in other._lines:
             if line not in self._seen:
                 self._seen.add(line)
                 self._lines.append(line)
+        if near:
+            have = set(self._near)
+            self._near.extend(line for line in other._near if line not in have)
         self._words.update(other._words)
 
     def has(self, run: Sequence[str]) -> bool:
@@ -148,6 +220,30 @@ class Sources:
             return False
         wanted = " " + " ".join(run) + " "
         return any(wanted in line for line in self._lines)
+
+    def allows(self, run: Sequence[str]) -> bool:
+        """Whether a reply may show these bare words: where the texts have them (`has`),
+        or where they are a piece of the grammar an explanation names — letters, a
+        particle, an ending, a piece of a word (the module's docstring says which)."""
+        if self.has(run) or all(len(word) == 1 for word in run):
+            return True
+        if len(run) != 1:
+            return False
+        word = run[0]
+        if word in PARTICLES:
+            return True
+        if word in ENDINGS and any(word + " " in line for line in self._lines):
+            return True
+        return len(word) >= FRAGMENT_MIN and self.piece(word)
+
+    def piece(self, word: str) -> bool:
+        """Whether a word of the turn's own texts begins with these letters, behind up
+        to two prefix letters or none, or ends with them. A piece cut from the front ends
+        where the word goes on, so a final letter on it is read as the letter's own form:
+        the stem מלך is the front of מלכא."""
+        front = re.escape(word[:-1] + word[-1].translate(_MEDIAL))
+        found = re.compile(rf" [{PREFIXES}]{{0,2}}{front}[^ ]|[^ ]{re.escape(word)} ")
+        return any(found.search(line) for line in self._near)
 
     def __len__(self) -> int:
         return len(self._lines)
@@ -197,7 +293,7 @@ class Guard:
         body = held.rstrip(" \t ")
         tail = held[len(body) :]
         bare = words(body)
-        if not bare or self.sources.has(bare):
+        if not bare or self.sources.allows(bare):
             return held
         self.taken.append(body)
         return TAKEN_OUT + tail
@@ -376,5 +472,5 @@ def for_turn(ctx: Ctx, history: Sequence[Mapping[str, Any]], language: str) -> S
     made = Sources.of(texts)
     homes = [ctx.home, ctx.library.shared]
     made.extend(Sources.of(open_texts(ctx.library, homes, named, language)))
-    made.extend(shelf(ctx.library.shared, corpus_root(), language))
+    made.extend(shelf(ctx.library.shared, corpus_root(), language), near=False)
     return made

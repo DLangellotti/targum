@@ -5,6 +5,17 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ## [Unreleased]
 
+### Changed
+- Aramaic's chat keeps its explanations whole. The quote check took "the prefix לְ", a
+  root's letters and a stem cut from a word out of real replies, leaving "[…]" where the
+  thing explained should be (the first live run, 2026-12-04). Letters, the prefixes and
+  particles a word is built from, a pronoun or state ending a word in the text has, and a
+  piece of three letters or more that begins or ends a word in what you have open are now
+  kept. Any other word the text does not have, and any two words or more not in it in
+  that order, are still taken out. Its eval has 39 replies and a third floor,
+  `explanation_kept` at 1.0 (`quotes/arc-quotes`, system `arc-quotes/2`; design.md §12,
+  2026-12-02).
+
 ### Added
 - The arrows walk Rashi, Tosafot and Onkelos. On the daf, ← and → go down the Gemara,
   then Rashi's margin, then Tosafot's, then Steinsaltz where his panel is open; on a Torah

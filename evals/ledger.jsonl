@@ -612,3 +612,6 @@
 {"at": "2026-12-02", "corpus": "davidson-berakhot-31-64", "metric": "move_recall", "n": 822, "note": "segments=862 {'gold': 822, 'right': 735, 'said': 768}; gold=6e725bd6e959", "score": 0.8942, "stage": "moves", "system": "arc-moves/1", "version": "arc-moves/1"}
 {"at": "2026-12-03", "corpus": "arc-quotes", "metric": "invented_removed", "n": 14, "note": "cases=22 gold=8cfba2a4375c", "score": 1.0, "stage": "quotes", "system": "arc-quotes/1", "version": "arc-quotes/1"}
 {"at": "2026-12-03", "corpus": "arc-quotes", "metric": "sourced_kept", "n": 20, "note": "cases=22 gold=8cfba2a4375c", "score": 1.0, "stage": "quotes", "system": "arc-quotes/1", "version": "arc-quotes/1"}
+{"at": "2026-12-04", "corpus": "arc-quotes", "metric": "invented_removed", "n": 21, "note": "cases=39 gold=4c0c9433f45b", "score": 1.0, "stage": "quotes", "system": "arc-quotes/2", "version": "arc-quotes/2"}
+{"at": "2026-12-04", "corpus": "arc-quotes", "metric": "sourced_kept", "n": 29, "note": "cases=39 gold=4c0c9433f45b", "score": 1.0, "stage": "quotes", "system": "arc-quotes/2", "version": "arc-quotes/2"}
+{"at": "2026-12-04", "corpus": "arc-quotes", "metric": "explanation_kept", "n": 12, "note": "cases=39 gold=4c0c9433f45b", "score": 1.0, "stage": "quotes", "system": "arc-quotes/2", "version": "arc-quotes/2"}
