@@ -1306,6 +1306,7 @@
       drawing.setAttribute("data-draw", row.built.name);
       item.appendChild(drawing);
     }
+    stillAsking(row.id, item, open);
     return item;
   }
 
@@ -1847,6 +1848,7 @@
     );
     open.appendChild(stateCell(row.id));
     item.appendChild(open);
+    stillAsking(row.id, item, open);
     return item;
   }
 
@@ -2629,19 +2631,44 @@
       // card stopped filling its cell, and every other card on the row grew tall and empty.
       // The item takes the card's surface while it asks, and the presses sit side by side
       // in it, in the desk's one button. A See all row keeps its own layout.
-      var card = item && item.classList && item.classList.contains("band-item");
-      var go = el("button", card ? "row-go btn filled small" : "row-go", starting);
+      var id = item && item.getAttribute ? item.getAttribute("data-row") : "";
+      var go = el("button", "row-go", starting);
       go.type = "button";
-      var not = el("button", card ? "row-not btn ghost small" : "row-not", t("library.build.not-now", "Not now"));
+      var not = el("button", "row-not", t("library.build.not-now", "Not now"));
       not.type = "button";
-      var holder = card ? el("span", "band-ask") : item;
-      function done(answer) {
+      var holder = el("span", "band-ask");
+      var card = false;
+      // The press drawn in place of the first one, which waits until this is answered.
+      var redrawn = null;
+      function detach() {
         if (card) {
           item.classList.remove("asking");
           if (holder.parentNode) holder.parentNode.removeChild(holder);
         }
         if (go.parentNode) go.parentNode.removeChild(go);
         if (not.parentNode) not.parentNode.removeChild(not);
+      }
+      function attach(into, press) {
+        item = into;
+        card = !!(item.classList && item.classList.contains("band-item"));
+        go.className = card ? "row-go btn filled small" : "row-go";
+        not.className = card ? "row-not btn ghost small" : "row-not";
+        var host = card ? holder : item;
+        host.appendChild(go);
+        host.appendChild(not);
+        if (card) {
+          item.classList.add("asking");
+          item.appendChild(holder);
+        }
+        if (press) {
+          press.disabled = true;
+          redrawn = press;
+        }
+      }
+      function done(answer) {
+        if (id) delete askingOn[id];
+        detach();
+        if (redrawn && !answer) redrawn.disabled = false;
         resolve(answer);
       }
       go.onclick = function () {
@@ -2650,14 +2677,29 @@
       not.onclick = function () {
         done(false);
       };
-      holder.appendChild(go);
-      holder.appendChild(not);
-      if (card) {
-        item.classList.add("asking");
-        item.appendChild(holder);
+      attach(item);
+      // The shelves are drawn again while it asks: every three seconds while any build is
+      // under way, and when the account's sync lands. The words came back with the row
+      // (`saidOn`) and the presses did not, so a book could not be opened while another
+      // was building (2026-12-10). The row drawn next takes the same two presses.
+      if (id) {
+        askingOn[id] = function (into, press) {
+          var focused = document.activeElement === go;
+          detach();
+          attach(into, press);
+          if (focused && go.focus) go.focus();
+        };
       }
       if (go.focus) go.focus();
     });
+  }
+
+  //: The rows waiting on a Start reading press, by id: each moves its presses into a row.
+  var askingOn = {};
+
+  /* A row drawn while it was asking takes its presses back, and its own press waits. */
+  function stillAsking(id, item, open) {
+    if (id && askingOn[id]) askingOn[id](item, open);
   }
 
   function drawCovers(button, name) {

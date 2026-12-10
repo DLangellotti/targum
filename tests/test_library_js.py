@@ -2257,6 +2257,12 @@ def press_and_follow(
 ) -> list[dict[str, Any]]:
     """A row's build pressed and followed through `/job/<id>` answers given in order
     (targum-internal#696, P1-3): what the row says after each poll."""
+    return list(press_row(tmp_path, jobs, **press)["ticks"])
+
+
+def press_row(tmp_path: Path, jobs: list[dict[str, Any]], **press: Any) -> dict[str, Any]:
+    """The harness's whole answer: the ticks, every address asked and, where the shelves
+    were drawn again while the row asked, what the row drawn next carried."""
     from targum.catalogue import CATALOGUE, collections
 
     catalogue = [entry.state() for entry in CATALOGUE]
@@ -2278,7 +2284,26 @@ def press_and_follow(
         ["node", str(BUILD_HARNESS), str(where)], capture_output=True, text=True, timeout=60
     )
     assert done.returncode == 0, done.stderr
-    return list(json.loads(done.stdout)["ticks"])
+    answer: dict[str, Any] = json.loads(done.stdout)
+    return answer
+
+
+def test_the_ask_survives_the_shelves_being_drawn_again(tmp_path: Path) -> None:
+    """While another build was under way the page drew its shelves again every three
+    seconds, and the row came back with "It takes a moment." and no Start reading: no
+    book could be opened until the other build finished (2026-12-10)."""
+    answer = press_row(
+        tmp_path,
+        [{"id": "j1", "stage": "queued", "behind": 0}],
+        othersBuilding=True,
+        redrawBeforeGo=True,
+    )
+    redraw = answer["redraw"]
+    assert redraw["redrawn"], "the poll drew the row again"
+    assert redraw["asks"], "Start reading and Not now are on the row drawn next"
+    assert redraw["pressWaits"], "the row's own press waits while it asks"
+    assert "/build" in answer["asked"], "Start reading on the redrawn row starts the build"
+    assert not redraw["asksAfter"], "answered, the ask is gone"
 
 
 def test_a_pressed_build_in_line_says_how_many_are_ahead_and_offers_cancel(
