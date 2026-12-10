@@ -66,7 +66,10 @@ const answer = (address, body) => {
     polls += 1;
     return press.jobs[at];
   }
-  if (where.indexOf("/jobs") >= 0) return { jobs: [] };
+  // Another build under way keeps the page polling and drawing its shelves again.
+  if (where.indexOf("/jobs") >= 0) {
+    return { jobs: press.othersBuilding ? [{ id: "other", stage: "working" }] : [] };
+  }
   return { readers: [], shared: [], covers: false, catalogue: {}, signedIn: true };
 };
 global.fetch = (address, options) =>
@@ -108,6 +111,28 @@ function rowOf(id) {
   open.closest = (selector) => (selector === "[data-build]" ? open : null);
   host.fire("click", { target: open });
   await settle();
+  if (press.redrawBeforeGo) {
+    // The shelves drawn again while the row asks, as the page's poll does every three
+    // seconds while another build is under way: the ask must be on the row drawn next.
+    intervals.forEach((fn) => fn());
+    await settle();
+    const again = rowOf(press.id);
+    const goAgain = again && again.item.children.find((c) => wearing(c, "row-go"));
+    const pressAgain = again && again.item.children.find((c) => c.getAttribute && c.getAttribute("data-build") === press.id);
+    const redraw = {
+      redrawn: !!again && again.item !== item,
+      asks: !!goAgain,
+      pressWaits: !!pressAgain && !!pressAgain.disabled,
+    };
+    if (goAgain) {
+      goAgain.fire("click", {});
+      await settle();
+    }
+    const after = rowOf(press.id);
+    redraw.asksAfter = !!(after && after.item.children.find((c) => wearing(c, "row-go")));
+    process.stdout.write(JSON.stringify({ ticks: [], asked, redraw }));
+    process.exit(0);
+  }
   const go = item.children.find((c) => wearing(c, "row-go"));
   if (!go) throw new Error("no ask on the row");
   go.fire("click", {});
