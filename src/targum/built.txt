@@ -5,6 +5,9 @@
 # say is in about.py (UNSAID), and tests/test_about.py holds every line here to it.
 # deploy/built.md is the brief these are written to.
 
+2026-12-10
+In the Library, a book not yet ready can be started while another one is still being prepared.
+
 2026-12-04
 On a page of the Talmud, the arrow keys also walk Rashi, Tosafot and Steinsaltz, a column at a time.
 Under a verse, the arrows walk Onkelos and Rashi too, going on from wherever you last tapped.
