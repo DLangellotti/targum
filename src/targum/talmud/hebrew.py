@@ -285,3 +285,244 @@ def ends_in_mishnah(segments: Sequence[str], *, in_mishnah: bool = False) -> boo
 #: before, as `Berakhot 13a`. Filled by `talmud.build` before it builds such an amud on its
 #: own, because a document of one amud cannot see the page it continues; empty otherwise.
 OPENS_IN_MISHNAH: set[str] = set()
+
+
+# --- Within a segment: which clause is Hebrew and which Aramaic (David, 2026-12-14) ---
+#
+# A segment is the edition's unit, and the Gemara does not change language at its edges:
+# `כִּדְתַנְיָא:` and the baraita it opens sit in one segment, and so do the Gemara's question
+# and the verse it quotes. So a segment is cut into clauses, at the edition's own
+# punctuation and quotation marks, and each clause is Hebrew, Aramaic, or unsure. A word
+# goes to the list of its clause's language, and a word in an unsure clause to neither:
+# a word left uncounted is better than a word counted in the wrong language.
+
+#: A piece of a segment: a quotation between the edition's marks, or a run of text up to
+#: and including the punctuation that ends a clause. The dash and the comma end one too:
+#: `שֶׁבִּכְתָב אֲנִי מַאֲמִינְךָ, וְשֶׁבְּעַל פֶּה —` and `זוֹ הִיא כׇּל הַתּוֹרָה כּוּלָּהּ, וְאִידַּךְ
+#: פֵּירוּשַׁהּ הוּא` both change language at the mark.
+_CLAUSE = re.compile(r"[״“][^״”]*[״”]|[^״“.?!:;—–,]+[.?!:;—–,]*")
+
+#: The formulas that hand the floor to a Tanna, Aramaic themselves: what follows them is
+#: Hebrew until something says otherwise. `אָמַר מָר` quotes the Mishnah or a baraita
+#: already cited.
+FORMULAS: tuple[tuple[str, ...], ...] = (*OPENERS, ("אמר", "מר"))
+
+#: Aramaic by an ending only it has, read off the points: the suffix ־ֵיהּ, "his" or
+#: "him" (Hebrew says ־וֹ), and the first person plural ־ִינַן.
+_ARAMAIC_ENDING = re.compile("(?:ֵיהּ|ִינַן)$")
+#: Aramaic "yes" is אִין; the Hebrew negative is אֵין.
+_ARAMAIC_POINTED_MORE = frozenset({"אִין"})
+#: More function words than the segment rule needs: a clause is short, so a single word
+#: has to carry it. Hebrew's own pronouns and "so", where Aramaic says אֲנָא, אַתְּ, הָכִי.
+CLAUSE_HEBREW_WORDS = HEBREW_WORDS | frozenset(
+    {"אני", "אתה", "אתם", "אנו", "אנחנו", "כך", "נאמר", "לומר", "האמור", "האמורה", "האמורים"}
+)
+#: And the Gemara's own words the segment rule never needed: "it is written", "on the
+#: contrary", "again", "things", "they say", "go", "perhaps", "a baraita".
+CLAUSE_ARAMAIC_WORDS = ARAMAIC_WORDS | frozenset(
+    {
+        "כתיב", "אדרבה", "הדר", "מילי", "אמרי", "קאי", "זיל", "תיקו", "איבעית", "דלמא",
+        "דילמא", "מתניתא",
+    }
+)  # fmt: skip
+#: `אִי אַתָּה`, "you may not", is Hebrew: אִי before a pronoun or אֶפְשָׁר is not the
+#: Aramaic "if".
+_HEBREW_AFTER_I = frozenset({"אתה", "אפשר", "את", "אתם"})
+#: A clause that ends `וְכוּ׳` quotes the head of a Mishnah. Asked of the clause unpointed.
+_ETCETERA = re.compile(r"(?:^|\s)ו?כו[׳']\s*[.:]?\s*$")
+#: "As Rav So-and-so", `כִּדְרַב`: Aramaic's כְּדְ־ before a rabbi's title.
+_AS_RAV = re.compile(r"^כדר(?:ב|בי|׳)")
+
+
+@dataclass(frozen=True)
+class Clause:
+    """A stretch of a segment and its language: "he", "arc", or "" for unsure. `why` is
+    the rule that said so, for the measurement and the tests."""
+
+    start: int
+    end: int
+    language: str
+    why: str
+
+
+def _bare_forms(word: str) -> tuple[str, ...]:
+    """A word unpointed, and again without the ו, ד or וד on its front."""
+    bare = unpointed(word)
+    out = [bare]
+    for prefix in ("וד", "ו", "ד"):
+        if bare.startswith(prefix) and len(bare) > len(prefix) + 1:
+            out.append(bare[len(prefix) :])
+    return tuple(out)
+
+
+def clause_evidence(words: Sequence[str]) -> Evidence:
+    """How many words of a clause are Hebrew's own, and how many Aramaic's."""
+    hebrew = aramaic = 0
+    for at, word in enumerate(words):
+        forms = _bare_forms(word)
+        pointed = _pointed(word)
+        following = unpointed(words[at + 1]) if at + 1 < len(words) else ""
+        if forms[0] == "אי" and following in _HEBREW_AFTER_I:
+            hebrew += 1
+        elif (
+            any(form in CLAUSE_ARAMAIC_WORDS for form in forms)
+            or pointed in _ARAMAIC_POINTED
+            or pointed in _ARAMAIC_POINTED_MORE
+            or _AS_RAV.match(forms[0])
+            or _ARAMAIC_ENDING.search(_MARKS_BUT_VOWELS.sub("", word))
+        ):
+            aramaic += 1
+        elif (
+            forms[0] in CLAUSE_HEBREW_WORDS
+            or (len(forms) > 1 and forms[1] in CLAUSE_HEBREW_WORDS and forms[0][0] == "ו")
+            or pointed in _HEBREW_POINTED
+            or _relative_she(word)
+        ):
+            hebrew += 1
+    return Evidence(hebrew, aramaic)
+
+
+#: Cantillation, meteg, rafe and the shin and sin dots, which no ending above is spelled
+#: with; the vowels and the dagesh (and mappiq) stay.
+_MARKS_BUT_VOWELS = re.compile("[֑-ֽֿׁׂ֯]")
+
+
+def _clause_words(text: str) -> list[str]:
+    return [
+        one
+        for one in _WORD.findall(text.replace("־", " ").replace("״", " ").replace("“", " "))
+        if unpointed(one)
+    ]
+
+
+def _formula_length(words: Sequence[str]) -> int:
+    bare = [unpointed(word) for word in words[:3]]
+    for formula in FORMULAS:
+        if tuple(bare[: len(formula)]) == formula:
+            return len(formula)
+    return 0
+
+
+def _after_words(text: str, start: int, count: int) -> int:
+    """The offset just after the `count`th word of `text` from `start`."""
+    seen = 0
+    for found in _WORD.finditer(text, start):
+        if unpointed(found.group(0)):
+            seen += 1
+            if seen == count:
+                return found.end()
+    return len(text)
+
+
+@dataclass
+class _Piece:
+    start: int
+    end: int
+    quote: bool
+    language: str = ""
+    why: str = ""
+
+
+def _pieces(text: str) -> list[_Piece]:
+    out: list[_Piece] = []
+    for found in _CLAUSE.finditer(text):
+        piece = found.group(0)
+        words = _clause_words(piece)
+        if not words:
+            continue
+        start = found.start() + (len(piece) - len(piece.lstrip()))
+        end = found.start() + len(piece.rstrip())
+        if piece.lstrip()[:1] in "״“":
+            out.append(_Piece(start, end, True))
+            continue
+        length = _formula_length(words)
+        if length and length == len(words):
+            out.append(_Piece(start, end, False, "arc", "formula"))
+        elif length > 1:
+            # A formula of two words or more opens a clause that goes on, `אָמַר מָר
+            # מִשָּׁעָה…`: the formula is the Gemara's and the rest the Tanna's. One word
+            # alone, `תַּנָּא פָּתַח…`, is a subject, "the Tanna began", and opens nothing.
+            cut = _after_words(text, found.start(), length)
+            out.append(_Piece(start, cut, False, "arc", "formula"))
+            rest = cut + (len(text[cut:end]) - len(text[cut:end].lstrip()))
+            out.append(_Piece(rest, end, False))
+        else:
+            out.append(_Piece(start, end, False))
+    return out
+
+
+#: A segment the segment rule calls Aramaic, which is every segment not the Mishnah's.
+_ARAMAIC = Tagged()
+
+
+def clauses(
+    text: str, *, segment: Tagged = _ARAMAIC, opened: bool = False, before: str = ""
+) -> tuple[list[Clause], bool, str]:
+    """Each clause of one segment's text and its language, and what the next segment
+    inherits: whether a Tanna still has the floor, and the last language said for sure.
+
+    `segment` is the segment's own tag (`tag`): a Mishnah is Hebrew to its last word.
+    `text` is the text as the reader carries it, without markup; the offsets are into it.
+    """
+    pieces = _pieces(text)
+    if segment.why == "mishnah":
+        return [Clause(one.start, one.end, "he", "mishnah") for one in pieces], False, ""
+    for one in pieces:
+        if one.why == "formula":
+            opened = True
+            continue
+        words = _clause_words(text[one.start : one.end])
+        found = clause_evidence(words)
+        if one.quote:
+            # A verse, or the Mishnah's words, quoted: Hebrew, unless it says otherwise.
+            if found.aramaic > found.hebrew:
+                one.language, one.why = "arc", "quoted"
+            else:
+                one.language, one.why = "he", "quoted"
+        elif found.hebrew and found.aramaic:
+            one.language, one.why = "", "both"
+        elif found.aramaic:
+            one.language, one.why = "arc", "aramaic"
+            opened = False
+        elif found.hebrew:
+            one.language, one.why = "he", "hebrew"
+        elif _ETCETERA.search(unpointed(text[one.start : one.end])):
+            one.language, one.why = "he", "mishnah-head"
+        elif opened:
+            one.language, one.why = "he", "tanna"
+    # A clause with no word of either language's own takes its neighbours' language where
+    # they agree: the one said last before it, in this segment or the one before, and the
+    # first said after it in this segment. Where they differ it stays unsure. Quotations
+    # and formulas are no neighbours: a verse is Hebrew in the middle of any Aramaic.
+    sure = [
+        at for at, one in enumerate(pieces) if one.language and one.why not in ("quoted", "formula")
+    ]
+    last = before
+    out: list[Clause] = []
+    for at, one in enumerate(pieces):
+        if not one.language and one.why != "both":
+            earlier = [pieces[i].language for i in sure if i < at]
+            later = [pieces[i].language for i in sure if i > at]
+            near = {earlier[-1] if earlier else last} | ({later[0]} if later else set())
+            near.discard("")
+            if len(near) == 1:
+                one.language, one.why = near.pop(), "neighbours"
+            else:
+                one.why = "between" if near else "nothing"
+        out.append(Clause(one.start, one.end, one.language, one.why))
+    for at in sure:
+        last = pieces[at].language
+    return out, opened, last
+
+
+def tag_clauses(
+    texts: Sequence[str], segments: Sequence[Tagged], *, opened: bool = False
+) -> list[list[Clause]]:
+    """Each segment of an amud cut into clauses, in order, with what one segment says
+    carried to the next."""
+    out: list[list[Clause]] = []
+    before = ""
+    for text, segment in zip(texts, segments, strict=True):
+        found, opened, before = clauses(text, segment=segment, opened=opened, before=before)
+        out.append(found)
+    return out

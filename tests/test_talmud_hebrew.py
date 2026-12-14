@@ -186,3 +186,88 @@ def test_elsewhere_a_baraita_is_hebrew_in_the_document() -> None:
     assert any(one.why == "baraita" for one in tagged)
     for number, one in enumerate(tagged, start=1):
         assert (said[f"{amud}:{number}"] == "he") == one.hebrew
+
+
+# -- clauses inside a segment (2026-12-14) ---------------------------------------------
+#
+# A word goes to the list of its clause's language, so the measure is by word: right, in
+# the other language's list (wrong), or in neither (unsure). Measured against 349 clauses
+# labelled by hand (`scripts/measure_talmud_hebrew.py --clauses`). The floors are what the
+# rule scored when it was written; wrong may never rise and right may never fall.
+
+CLAUSES: dict[str, list[str]] = json.loads(
+    (Path(__file__).parent / "fixtures" / "sefaria" / "talmud-clauses.json").read_text(
+        encoding="utf-8"
+    )
+)
+
+
+def _clauses(amud: str, number: int) -> list[tuple[str, str]]:
+    """One segment's clauses as (language, unpointed text)."""
+    raw = CLAUSES[amud]
+    texts = [hebrew._TAGS.sub("", one) for one in raw]
+    found = hebrew.tag_clauses(texts, hebrew.tag(raw))[number - 1]
+    text = texts[number - 1]
+    return [(one.language, hebrew.unpointed(text[one.start : one.end])) for one in found]
+
+
+@pytest.mark.parametrize(
+    ("draw", "right", "wrong"), [("tuning", 0.917, 0.0069), ("held", 0.954, 0.0164)]
+)
+def test_by_word_a_clause_is_rarely_in_the_wrong_language(
+    draw: str, right: float, wrong: float
+) -> None:
+    found = _measure().score_clauses(draw)
+    words = found["right"] + found["wrong"] + found["unsure"]
+    assert found["right"] / words >= right
+    assert found["wrong"] / words <= wrong
+    # And the segment rule alone, which this replaces for the lists, is far worse: a
+    # third or more of the same words in the other language's list.
+    assert found["segment_wrong"] / words > 0.3
+
+
+def test_a_formula_is_the_gemaras_and_the_baraita_after_it_the_tannas() -> None:
+    """Berakhot 2a:13: `כִּדְתַנְיָא:` is Aramaic, the verse quoted Hebrew, and the
+    baraita's own words Hebrew, in a segment the segment rule calls Aramaic throughout."""
+    said = _clauses("Berakhot 2a", 13)
+    assert ("arc", "כדתניא:") in said
+    assert ("he", "״ובא השמש וטהר״") in said
+    assert any(lang == "he" and text.startswith("ביאת שמשו") for lang, text in said)
+    assert any(lang == "arc" and text.startswith("והא קמשמע לן") for lang, text in said)
+
+
+def test_two_words_of_formula_split_off_and_one_does_not() -> None:
+    """`אָמַר מָר` hands over to the Mishnah's words; `תַּנָּא פָּתַח` is "the Tanna began",
+    and the Gemara's own Aramaic."""
+    said = _clauses("Berakhot 2a", 12)
+    assert said[0] == ("arc", "אמר מר")
+    assert said[1][0] == "he"
+    assert all(lang != "he" for lang, _ in _clauses("Berakhot 2a", 11))
+
+
+def test_a_clause_with_both_languages_in_it_is_unsure() -> None:
+    """Neither list is better than the wrong one."""
+    found = hebrew.clauses("אָמַר לֵיהּ שֶׁהָיָה אוֹמֵר.")[0]
+    assert [one.language for one in found] == [""]
+
+
+def test_a_quoted_verse_is_hebrew_inside_the_aramaic() -> None:
+    said = _clauses("Berakhot 2a", 8)
+    assert ("he", "״בשכבך ובקומך״") in said
+    assert any(lang == "arc" and "דכתיב" in text for lang, text in said)
+
+
+def test_the_mishnah_is_hebrew_clause_by_clause() -> None:
+    assert {lang for lang, _ in _clauses("Berakhot 2a", 1)} == {"he"}
+
+
+def test_clause_offsets_cover_the_words_and_never_overlap() -> None:
+    for amud, raw in CLAUSES.items():
+        texts = [hebrew._TAGS.sub("", one) for one in raw]
+        for text, found in zip(texts, hebrew.tag_clauses(texts, hebrew.tag(raw)), strict=True):
+            ends = 0
+            for one in found:
+                assert ends <= one.start < one.end <= len(text), amud
+                ends = one.end
+            covered = " ".join(text[one.start : one.end] for one in found)
+            assert len(hebrew._clause_words(covered)) == len(hebrew._clause_words(text)), amud
