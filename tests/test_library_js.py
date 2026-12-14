@@ -2306,6 +2306,22 @@ def test_the_ask_survives_the_shelves_being_drawn_again(tmp_path: Path) -> None:
     assert not redraw["asksAfter"], "answered, the ask is gone"
 
 
+def test_the_ask_lands_on_the_row_drawn_while_it_was_being_priced(tmp_path: Path) -> None:
+    """Drawn again between the press and `/prepare`'s answer, the row on the page said
+    "We're getting it ready…" and had no Start reading until the next draw: the ask went
+    onto the row that had been pressed, which was no longer on the page (2026-12-14)."""
+    late = press_row(
+        tmp_path,
+        [{"id": "j1", "stage": "queued", "behind": 0}],
+        othersBuilding=True,
+        prepareLate=True,
+    )["late"]
+    assert late["redrawn"], "the poll drew the row again while it was being priced"
+    assert late["asks"], "Start reading is on the row the page shows"
+    assert late["pressWaits"], "and that row's own press waits"
+    assert late["says"] == "Ready in a couple of minutes.", "the row on the page says how long"
+
+
 def test_a_pressed_build_in_line_says_how_many_are_ahead_and_offers_cancel(
     tmp_path: Path,
 ) -> None:

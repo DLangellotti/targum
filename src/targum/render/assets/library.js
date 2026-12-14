@@ -2432,6 +2432,36 @@
     if (!id) return;
     if (text) saidOn[id] = text;
     else delete saidOn[id];
+    // And on the row the page shows now, where a redraw has drawn another in its place
+    // since the press: the words were kept for the next draw and not said on this one.
+    var live = rowNow(id);
+    if (live && live !== row) {
+      var shown = live.querySelector(".row-state");
+      if (shown && shown !== state) {
+        shown.textContent = text;
+        shown.classList.toggle("said", !!text);
+      }
+    }
+  }
+
+  /* A row's own press, the child that starts its build. */
+  function pressIn(row) {
+    var kids = (row && row.children) || [];
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].getAttribute && kids[i].getAttribute("data-build") !== null) return kids[i];
+    }
+    return null;
+  }
+
+  /* The row drawn for an id now, or null: a press holds the row it was pressed on, and
+     the shelves are drawn again under it while it waits on the server (2026-12-14). */
+  function rowNow(id) {
+    if (!id || !document.querySelectorAll) return null;
+    var rows = document.querySelectorAll("[data-row]");
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].getAttribute && rows[i].getAttribute("data-row") === id) return rows[i];
+    }
+    return null;
   }
 
   //: What a press last said on each row, by its id, while the page is open.
@@ -2677,7 +2707,15 @@
       not.onclick = function () {
         done(false);
       };
-      attach(item);
+      // Drawn again while `/prepare` was answering: the row pressed is off the page, so
+      // the presses go on the row in its place, which waits as well.
+      var shown = item && item.isConnected === false ? rowNow(id) : null;
+      if (shown) {
+        attach(shown, pressIn(shown));
+        var line = pressIn(shown) && pressIn(shown).querySelector(".row-state");
+        if (line) tell(line, waitFor(job));
+      }
+      else attach(item);
       // The shelves are drawn again while it asks: every three seconds while any build is
       // under way, and when the account's sync lands. The words came back with the row
       // (`saidOn`) and the presses did not, so a book could not be opened while another
