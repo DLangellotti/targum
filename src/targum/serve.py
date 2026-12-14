@@ -15787,8 +15787,8 @@ class Handler(BaseHTTPRequestHandler):
         self.store.set_checked(person, lists.language, lists.version, ticked)
         found = self._snapshot(person, lists.language)
         reached = self._check_rung(person, lists.language, found)
-        ladder = level_module.ladder_for(lists.language)
-        first = ladder.rungs[0] if ladder is not None else level_module.ULPAN[0]
+        ladder = level_module.reader_ladder_for(lists.language)
+        first = ladder.rungs[0] if ladder is not None else level_module.ULPAN_KNOWN[0]
         self._json({"signedIn": True, "rung": check_module.rung_id(reached or first)})
 
     def _check_rung(self, person: Any, language: str, found: Any = None) -> Any:
@@ -18594,7 +18594,7 @@ class Handler(BaseHTTPRequestHandler):
         next rung, exact (design.md §12, "Your level, v3", 2026-10-29)."""
         from . import level as level_module
 
-        ladder = level_module.ladder_for(language)
+        ladder = level_module.reader_ladder_for(language)
         if found is None:
             found = self._snapshot(person, language)
         if ladder is None or found is None or found.here is None:
@@ -18605,7 +18605,7 @@ class Handler(BaseHTTPRequestHandler):
             span = found.next.at - found.here.at
             toward = max(0.0, min(1.0, (measure - found.here.at) / span)) if span else 0.0
         return {
-            "scale": "ulpan" if ladder is level_module.ULPAN_LADDER else "cefr",
+            "scale": "ulpan" if level_module.is_ulpan(ladder) else "cefr",
             "letter": found.here.letter,
             "name": found.here.name,
             "cefr": found.here.cefr,
@@ -18633,13 +18633,13 @@ class Handler(BaseHTTPRequestHandler):
         if found is not None and found.here is not None:
             return None
         rung = self._check_rung(person, language, found)
-        ladder = level_module.ladder_for(language)
+        ladder = level_module.reader_ladder_for(language)
         if rung is None or ladder is None:
             return None
         rungs = list(ladder.rungs)
         after = rungs[rungs.index(rung) + 1] if rung in rungs[:-1] else None
         return {
-            "scale": "ulpan" if ladder is level_module.ULPAN_LADDER else "cefr",
+            "scale": "ulpan" if level_module.is_ulpan(ladder) else "cefr",
             "letter": rung.letter,
             "name": rung.name,
             "cefr": rung.cefr,
@@ -18658,12 +18658,12 @@ class Handler(BaseHTTPRequestHandler):
 
         if found is None or found.here is not None or found.next is None:
             return None
-        ladder = level_module.ladder_for(found.language)
+        ladder = level_module.reader_ladder_for(found.language)
         if ladder is None:
             return None
         measure = found.weighted if ladder.measure == "weighted" else float(found.common)
         return {
-            "scale": "ulpan" if ladder is level_module.ULPAN_LADDER else "cefr",
+            "scale": "ulpan" if level_module.is_ulpan(ladder) else "cefr",
             "letter": found.next.letter,
             "name": found.next.name,
             "toward": max(0.0, min(1.0, measure / found.next.at)) if found.next.at else 0.0,

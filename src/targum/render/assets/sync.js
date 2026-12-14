@@ -173,6 +173,8 @@
           status: word.status === undefined ? null : word.status,
           band: word.band || "",
           learned: word.learned ? 1 : 0,
+          // A say-so word met again and not looked up (design.md §12, 2026-12-14).
+          confirmed: word.confirmed ? 1 : 0,
           // How the word got here: "claimed" for one ticked off on "Words you may
           // already know", "" for one met in a text (targum-internal#245).
           source: word.source || "",
@@ -508,6 +510,7 @@
         // Rebuilt from a named list, so anything not named here is dropped on every sync.
         learned: row.learned ? 1 : 0,
         source: row.source || "",
+        confirmed: row.confirmed ? 1 : 0,
         at: row.at || 0,
         seen: row.seen || 0,
       };

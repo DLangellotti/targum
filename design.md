@@ -387,6 +387,40 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### Hebrew's level counts common words, and a word ticked off counts half until it is met again — 2026-12-14
+
+David, 2026-12-14, on his own Your Progress: "Ulpan level ו׳ · About C2" beside "84%" of
+everyday conversation understood. Of his 7,106 known words, 6,689 came from "Finish, and
+mark N words known", and the ulpan's weights (a rare word counting up to 2.8) turned the
+rarest of them, 1,541 "extremely hard" words ticked off at the foot of Tanakh and Talmud
+pages, into a third of his total. This amends the reader's half of "Your level, v3"
+(2026-10-29) for Hebrew and nothing else.
+
+- **A Hebrew reader's rung is the count of their known words among Hebrew's 5,000
+  commonest lemmas**, as French, Russian and Italian have counted since targum-internal#659,
+  and on the same thresholds: aleph 250, aleph plus 800, bet 1,350, bet plus 1,675, gimel
+  2,000, dalet 2,400, hey 2,750, vav 3,300. Each rung keeps its letter and its CEFR. The two
+  plus rungs sit halfway between their neighbours. Rarity no longer weighs anything: a word
+  outside the 5,000 is not on the measure at all.
+- **The 5,000 are our own count**, built offline as the other three were: wordfreq's 60,000
+  commonest Hebrew forms (93% of its running words), each put through the annotator a build
+  runs, so a lemma in the table is spelt as a lemma in a reader's list, and each lemma
+  ranked by the summed frequency of its forms. Names, numbers and forms that split into two
+  words are left out. Free and local; `common_lemmas.json` holds four bytes of a hash a
+  lemma, never a word.
+- **A word marked straight to known counts half until it is met again.** Ticked off at the
+  foot, or tapped once to known, is the reader's say-so; a word that went through the
+  learning steps counts whole, and so does one met again in a later finished section and not
+  looked up there. Words marked before today cannot be told apart by how they were marked,
+  so every one of them starts at half and is confirmed the same way. "Words known" in the
+  totals band is not changed: it counts what the reader marked, and the level is what we
+  measure.
+- **The text ruler does not move.** A Native text is still placed by frequency rank against
+  dalet 6,500, hey 9,000 and vav 12,000 ("Your level, v3"); those are a text's thresholds,
+  calibrated on texts, and are now named as such. Only the reader's rung changed scale.
+- **No notice.** The card shows the measured rung, as it always has. A reader whose rung
+  fell is not told that it fell, or why.
+
 ### The daf's Hebrew words take the meanings targum holds — 2026-12-03
 
 David, 2026-12-03, on Berakhot 2a: tapping הָאַשְׁמוּרָה in the Mishnah said "we found

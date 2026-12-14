@@ -168,18 +168,20 @@ def test_the_top_row_easy_has_no_next_step() -> None:
 # -- Texts by level agrees with Reading level (targum-internal#693, 2026-11-13) ----------
 
 
-def reader_at(weighted: float, language: str = "he") -> Any:
-    """A reader's `level.snapshot` with this many weighted known words, nothing else."""
-    from targum.level import Level, ladder_for, standing
+def reader_at(common: float, language: str = "he") -> Any:
+    """A reader's `level.snapshot` with this many known words among the commonest, nothing
+    else: Hebrew's reader ladder counts them since 2026-12-14 (design.md §12)."""
+    from targum.level import Level, reader_ladder_for, standing
 
-    ladder = ladder_for(language)
+    ladder = reader_ladder_for(language)
     assert ladder is not None
-    here, following = standing(weighted, ladder.rungs)
+    here, following = standing(common, ladder.rungs)
     return Level(
         language=language,
-        known=int(weighted),
+        known=int(common),
         learning=0,
-        weighted=weighted,
+        weighted=0.0,
+        common=common,
         here=here,
         next=following,
         days=0,
@@ -189,6 +191,18 @@ def reader_at(weighted: float, language: str = "he") -> Any:
         texts=0,
         per_word=1.3,
     )
+
+
+def commonest_hebrew(count: int) -> list[str]:
+    """Real lemmas among Hebrew's commonest 5,000, as `common_lemmas.json` holds them:
+    wordfreq's commonest forms that are themselves one of its lemmas."""
+    from wordfreq import top_n_list
+
+    from targum.level import is_common
+
+    found = [form for form in top_n_list("he", 5000) if is_common(form, "easy", "he")]
+    assert len(found) >= count
+    return found[:count]
 
 
 def davids_shelf() -> tuple[list[touchstones.Rung], dict[str, float]]:
@@ -217,17 +231,18 @@ def story(rungs: list[touchstones.Rung], shares: dict[str, float], found: Any) -
 
 
 def test_a_b2_reader_is_never_easy_at_c1_on_one_readable_text() -> None:
-    """David's case: the card says dalet, about B2, 410 words to hey, and the ladder ticked
+    """David's case: the card said dalet, about B2, 410 words to hey, and the ladder ticked
     every row to C2 because C2's one measured text was readable and the climb ticked
     everything under it. Now C1 and C2 say their words to go, and B2, where 9 of 69 texts
-    are readable, is the next step."""
+    are readable, is the next step. (On the common-word count since 2026-12-14: 2,400 of
+    the commonest is dalet, 350 short of hey.)"""
     from targum.level import words_to
 
-    found = reader_at(9000 - 410 * 1.3)
+    found = reader_at(2750 - 350)
     assert found.here is not None and found.here.cefr == "B2"
     assert found.next is not None
     card = words_to(found, found.next.at)
-    assert card == 410
+    assert card == 350
     got = story(*davids_shelf(), found)
     rows = {row["kind"]: row for row in got["ladder"]}
     assert [(row["kind"], row["state"]) for row in got["ladder"]] == [
@@ -250,7 +265,7 @@ def test_no_row_above_the_readers_words_is_easy_whatever_its_texts_say() -> None
     """Every text readable at every level: the ladder still stops where the words do."""
     rungs, shares = davids_shelf()
     every = dict.fromkeys(shares, 0.99)
-    got = story(rungs, every, reader_at(7000))
+    got = story(rungs, every, reader_at(2500))  # dalet
     assert [row["state"] for row in got["ladder"]] == ["easy"] * 4 + ["ahead"] * 3
     assert got["here"] == 3 and got["next"] is None
 
@@ -264,13 +279,13 @@ def test_a_level_with_too_few_measured_texts_is_decided_by_the_words() -> None:
     rungs = touchstones.ladder([*a1, *b1], "he", lambda entry: levels[entry.id])
     # A1's texts are all hard, B1's few all hard too; the reader stands at gimel, B1.
     shares = dict.fromkeys(levels, 0.5)
-    got = story(rungs, shares, reader_at(5000))
+    got = story(rungs, shares, reader_at(2100))  # gimel
     states = {row["kind"]: row["state"] for row in got["ladder"]}
     # A1 has a full sample against it: the next step. A2 and B1 sit above it.
     assert states["A1"] == "next" and states["A2"] == "ahead" and states["B1"] == "ahead"
     # With A1 readable, A2 (no texts) and B1 (too few to judge) are easy by the words.
     shares = {**shares, **dict.fromkeys((e.id for e in a1), 0.95)}
-    got = story(rungs, shares, reader_at(5000))
+    got = story(rungs, shares, reader_at(2100))
     states = {row["kind"]: row["state"] for row in got["ladder"]}
     assert [states[k] for k in ("A1", "A2", "B1", "B2")] == ["easy", "easy", "easy", "ahead"]
 
@@ -408,22 +423,23 @@ def test_the_story_places_a_reader_and_finds_what_they_keep_meeting(
         "state": "ahead",
         "texts": 1,
         "readable": 1,
-        # One word known, weighing 1.0 with no band, and nothing marked in the last 30
-        # days: the next word is reckoned at the commonest band's 0.8, so (250 - 1) / 0.8
-        # is 311.25, which is 312 words to aleph (design.md §12, "Your level, v3").
+        # One word known on the reader's say-so, and so counted at half if it is among
+        # the commonest at all: 250 less at most 0.5 is 250 words to aleph (design.md §12,
+        # "Hebrew's level counts common words…", 2026-12-14).
         "covered": False,
-        "toGo": 312,
+        "toGo": 250,
     }
     assert said["ladder"][1]["readable"] == 1 and said["ladder"][1]["state"] == "ahead"
     # The rows above say their words to go, exact and growing down the ladder, and Past C2
     # has none.
+    # ים is among the commonest and known on say-so, so it is half a word on each.
     assert [row["toGo"] for row in said["ladder"]] == [
-        312,
-        ceil((1800 - 1) / 0.8),
-        ceil((4500 - 1) / 0.8),
-        ceil((6500 - 1) / 0.8),
-        ceil((9000 - 1) / 0.8),
-        ceil((12000 - 1) / 0.8),
+        ceil(250 - 0.5),
+        ceil(1350 - 0.5),
+        ceil(2000 - 0.5),
+        ceil(2400 - 0.5),
+        ceil(2750 - 0.5),
+        ceil(3300 - 0.5),
         None,
     ]
     # Week one: no rung, and the card's bar and words toward aleph from the same function.
@@ -431,8 +447,8 @@ def test_the_story_places_a_reader_and_finds_what_they_keep_meeting(
         "scale": "ulpan",
         "letter": "א",
         "name": "aleph",
-        "toward": 1 / 250,
-        "toGo": 312,
+        "toward": 0.5 / 250,
+        "toGo": 250,
     }
     assert said["conversations"] is True
     assert said["here"] is None and said["next"] is None
@@ -727,20 +743,22 @@ def test_each_ladder_count_is_its_library_shelf_count(
 def test_the_foot_level_is_the_measured_rung_and_the_way_to_the_next(
     served: tuple[int, str, Path], postbox: Postbox
 ) -> None:
-    """level.py's rung, measured from weighted known words, with the share of the way to
-    the next rung for the bar; nothing for a language with no scale."""
+    """level.py's rung, measured from known words among the commonest, with the share of
+    the way to the next rung for the bar; nothing for a language with no scale."""
     port, token, _ = served
     cookie = sign_in(port, postbox)
     words = [
         {
             "language": "he",
-            "lemma": f"מלה{n}",
+            "lemma": lemma,
             "status": KNOWN,
             "at": 1,
             "seen": 1,
             "band": "fairly easy",
+            # Learned through the steps, so each counts whole.
+            "learned": 1,
         }
-        for n in range(300)
+        for lemma in commonest_hebrew(300)
     ]
     status, _, _ = call(port, "POST", f"/sync?k={token}", {"words": words}, cookie=cookie)
     assert status == 200
@@ -754,11 +772,9 @@ def test_the_foot_level_is_the_measured_rung_and_the_way_to_the_next(
         "cefr": "A1",
         "next": {"letter": "א+", "name": "aleph plus"},
     }
-    assert level["toward"] == pytest.approx(50 / 650)
-    # 600 weighted words to aleph plus. Nothing was marked in the last 30 days and most
-    # known words are fairly easy, so the next ones are reckoned moderate, 1.3 each:
-    # 461.5, which is 462 words, exact (design.md §12, "Your level, v3", 2026-10-29).
-    assert level["toGo"] == 462
+    # 300 of the commonest: 50 of the 550 between aleph and aleph plus, and 500 to go.
+    assert level["toward"] == pytest.approx(50 / 550)
+    assert level["toGo"] == 500
     assert said["first"] is None, "a rung is reached, so there is no week-one bar"
 
     status, said, _ = call(port, "GET", f"/account/story?language=yi&k={token}", cookie=cookie)

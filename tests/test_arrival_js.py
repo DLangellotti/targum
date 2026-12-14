@@ -507,8 +507,10 @@ def test_where_the_rung_decides_reach_comes_before_a_voice() -> None:
 def test_a_measured_rung_outvotes_the_one_they_said() -> None:
     """The rule that keeps a declared level small: the first measurement retires it.
     A reader whose own marked words reach aleph is routed by nothing they said."""
+    # Learned, so each counts whole (design.md §12, 2026-12-14): 400 easy words reach aleph.
     known = {
-        f"w{n}": {"surface": f"w{n}", "status": 9, "band": "easy", "at": 1} for n in range(400)
+        f"w{n}": {"surface": f"w{n}", "status": 9, "band": "easy", "at": 1, "learned": 1}
+        for n in range(400)
     }
     stamps = {
         "targum:arrived": "sport,history,art",

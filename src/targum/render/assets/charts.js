@@ -510,6 +510,8 @@
             // passes through — the store, the sync, and this — and each one silently
             // loses whatever it does not mention.
             learned: item.learned ? 1 : 0,
+            // A say-so word met again (design.md §12, 2026-12-14): `common` counts it whole.
+            confirmed: item.confirmed ? 1 : 0,
             at: item.at || 0,
             // Known by ear (targum-internal#536), the reader's press beside the stage.
             ear: item.ear ? 1 : 0,
@@ -702,6 +704,26 @@
     { at: 12000, letter: "ו", name: t("charts.ulpan.vav", "vav"), cefr: "C2" },
   ];
 
+  // The ulpan's rungs as a reader reaches them (design.md §12, "Hebrew's level counts
+  // common words, and a word ticked off counts half until it is met again", 2026-12-14):
+  // known words among Hebrew's commonest, on the CEFR's thresholds. `ULPAN` above is the
+  // text ruler and does not move. The server counts against its table of the 5,000
+  // commonest lemmas (`level.ULPAN_KNOWN`); a page has only the bands (`COMMON_BANDS`),
+  // and asks this only to know whether a reader has been measured at all (`seed`).
+  var ULPAN_KNOWN = [
+    { at: 250, letter: "א", name: t("charts.ulpan.aleph", "aleph"), cefr: "A1" },
+    { at: 800, letter: "א+", name: t("charts.ulpan.aleph-plus", "aleph plus"), cefr: "A1" },
+    { at: 1350, letter: "ב", name: t("charts.ulpan.bet", "bet"), cefr: "A2" },
+    { at: 1675, letter: "ב+", name: t("charts.ulpan.bet-plus", "bet plus"), cefr: "A2+" },
+    { at: 2000, letter: "ג", name: t("charts.ulpan.gimel", "gimel"), cefr: "B1" },
+    { at: 2400, letter: "ד", name: t("charts.ulpan.dalet", "dalet"), cefr: "B2" },
+    { at: 2750, letter: "ה", name: t("charts.ulpan.hey", "hey"), cefr: "C1" },
+    { at: 3300, letter: "ו", name: t("charts.ulpan.vav", "vav"), cefr: "C2" },
+  ];
+  // What a Hebrew word known on the reader's say-so counts until it is met again
+  // (`level.SAY_SO`): marked straight to known, never learned, not yet confirmed.
+  var SAY_SO = 0.5;
+
   // The CEFR levels, by known words among the language's commonest five thousand or so —
   // the measure the research ties the levels to. Measured for French and borrowed for
   // Russian and Italian; the reasoning and the sources are beside `CEFR` in `level.py`.
@@ -736,11 +758,13 @@
     return Object.prototype.hasOwnProperty.call(LADDERS, key) ? LADDERS[key] : null;
   }
 
-  /** Known words in the commonest bands: Hebrew's rule (see COMMON_BANDS). */
-  function common(words) {
+  /** Known words in the commonest bands (see COMMON_BANDS). `halved` counts a word known
+   *  on the reader's say-so at `SAY_SO`, as Hebrew's level does (2026-12-14). */
+  function common(words, halved) {
     var counted = 0;
     vocabulary(words).forEach(function (word) {
-      if (word.status === KNOWN && COMMON_BANDS[word.band] === true) counted += 1;
+      if (word.status !== KNOWN || COMMON_BANDS[word.band] !== true) return;
+      counted += halved && !word.learned && !word.confirmed ? SAY_SO : 1;
     });
     return counted;
   }
@@ -837,7 +861,7 @@
       .toLowerCase();
     if (!Object.prototype.hasOwnProperty.call(SEEDED, key)) return "";
     if (key === "he") {
-      if (standingIn(reach(words).weighted, ULPAN).here) return "";
+      if (standingIn(common(words, true), ULPAN_KNOWN).here) return "";
     } else if (standingIn(common(words), CEFR).here) {
       return "";
     }
@@ -900,6 +924,7 @@
     EARLIEST: EARLIEST,
     STATUS: STATUS,
     ULPAN: ULPAN,
+    ULPAN_KNOWN: ULPAN_KNOWN,
     CEFR: CEFR,
     LADDERS: LADDERS,
     ladderFor: ladderFor,

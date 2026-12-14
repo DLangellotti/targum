@@ -135,6 +135,30 @@ class Ladder:
 ULPAN_LADDER = Ladder("Ulpan level", ULPAN, "weighted")
 CEFR_LADDER = Ladder("CEFR level", CEFR, "common")
 
+#: The ulpan's rungs as a *reader* reaches them (design.md §12, "Hebrew's level counts
+#: common words, and a word ticked off counts half until it is met again", 2026-12-14):
+#: known words among Hebrew's `COMMON_TOP` commonest lemmas, on the CEFR's thresholds, the
+#: two plus rungs halfway between their neighbours. `ULPAN` above is the *text* ruler,
+#: frequency ranks calibrated on texts ("Your level, v3"), and does not move with it.
+ULPAN_KNOWN: tuple[Rung, ...] = (
+    Rung(250, "א", "aleph", "A1"),
+    Rung(800, "א+", "aleph plus", "A1"),
+    Rung(1350, "ב", "bet", "A2"),
+    Rung(1675, "ב+", "bet plus", "A2+"),
+    Rung(2000, "ג", "gimel", "B1"),
+    Rung(2400, "ד", "dalet", "B2"),
+    Rung(2750, "ה", "hey", "C1"),
+    Rung(3300, "ו", "vav", "C2"),
+)
+ULPAN_READER = Ladder("Ulpan level", ULPAN_KNOWN, "common")
+
+#: What a known word counts on a reader's ladder while it is only their say-so: marked
+#: straight to known, never through the learning steps, and not yet met again in a later
+#: finished section without a look-up (same entry). Hebrew only.
+SAY_SO = 0.5
+#: The languages whose say-so words count `SAY_SO` (same entry).
+HALVED = frozenset({"he"})
+
 #: Which languages have a ladder. Yiddish and Aramaic have none: there is no frequency
 #: table to measure a vocabulary in either against.
 LADDERS: dict[str, Ladder] = {
@@ -146,26 +170,49 @@ LADDERS: dict[str, Ladder] = {
 
 
 def ladder_for(language: str) -> Ladder | None:
+    """The ladder a *text* is placed on: the ulpan's frequency ranks for Hebrew."""
     return LADDERS.get((language or "").split("-")[0].lower())
 
 
-def common(words: Iterable[tuple[str, int | None, str]], language: str) -> int:
-    """How many known words sit among the language's commonest: the CEFR's measure.
+#: The ladders a *reader* climbs, where they differ from a text's (2026-12-14).
+READERS: dict[str, Ladder] = {**LADDERS, "he": ULPAN_READER}
 
-    `words` is (lemma, status, band). For French, Russian and Italian a word counts when
-    its lemma is among the language's `COMMON_TOP` commonest lemmas (`is_common`), read
-    here and now, so the band the annotation stored is not consulted and nothing is
-    re-annotated (targum-internal#659). A name or a number never counts."""
+
+def reader_ladder_for(language: str) -> Ladder | None:
+    """The ladder a *reader* climbs: Hebrew's counts its commonest words since 2026-12-14
+    (`ULPAN_KNOWN`); every other language's is the ladder its texts are placed on."""
+    return READERS.get((language or "").split("-")[0].lower())
+
+
+def is_ulpan(ladder: Ladder | None) -> bool:
+    """Whether a ladder is the ulpan's, either half of it."""
+    return ladder is not None and ladder.title == ULPAN_LADDER.title
+
+
+def common(
+    words: Iterable[tuple[str, int | None, str]], language: str, say_so: Set[str] = frozenset()
+) -> float:
+    """How many known words sit among the language's commonest: the measure the CEFR and,
+    since 2026-12-14, a Hebrew reader's ulpan rung are reached by.
+
+    `words` is (lemma, status, band). A word counts when its lemma is among the language's
+    `COMMON_TOP` commonest lemmas (`is_common`), read here and now, so the band the
+    annotation stored is not consulted and nothing is re-annotated (targum-internal#659). A
+    name or a number never counts. A lemma in `say_so` — known on the reader's word alone,
+    `Store.say_so` — counts `SAY_SO` in a language in `HALVED`, and whole elsewhere."""
+    halved = _code(language) in HALVED
     return sum(
-        1 for lemma, status, band in words if status == KNOWN and is_common(lemma, band, language)
+        SAY_SO if halved and lemma in say_so else 1
+        for lemma, status, band in words
+        if status == KNOWN and is_common(lemma, band, language)
     )
 
 
 def is_common(lemma: str, band: str, language: str) -> bool:
     """Whether a word is among its language's commonest, as `common` counts them.
 
-    A language `common_lemmas.json` covers asks it of the lemma; any other (Hebrew) asks
-    it of the band, as before. A name or a number is never vocabulary."""
+    A language `common_lemmas.json` covers (Hebrew too, since 2026-12-14) asks it of the
+    lemma; any other asks it of the band. A name or a number is never vocabulary."""
     if band in NOT_VOCABULARY:
         return False
     table = _common_lemmas().get(_code(language))
@@ -298,8 +345,9 @@ class Level:
     #: What the language's ladder is called — "Ulpan level", "CEFR level" — or "" where
     #: it has none.
     ladder: str = "Ulpan level"
-    #: Known words among the commonest, for a ladder that counts those.
-    common: int = 0
+    #: Known words among the commonest, for a ladder that counts those: a float, since a
+    #: Hebrew word known on the reader's say-so counts half (`SAY_SO`).
+    common: float = 0.0
     #: How the reader wants to be addressed in Hebrew: 'm', 'f', or '' for not said.
     address: str = ""
     #: The rung they named on arrival, by its arrival id ("bet-plus"), or "". A seed: see
@@ -381,11 +429,13 @@ def words_to(level: Level, at: int) -> int:
     words to ה׳" and the ladder's C1 row are this one function. 0 where it is reached, and
     for a language with no ladder.
     """
-    ladder = ladder_for(level.language)
+    ladder = reader_ladder_for(level.language)
     if ladder is None:
         return 0
     if ladder.measure != "weighted":
-        return max(0, int(at) - level.common)
+        # A whole word at a time: half a word known on the reader's say-so still leaves
+        # one to go (`SAY_SO`).
+        return max(0, ceil(round(at - level.common, 6)))
     gap = at - level.weighted
     if gap <= 0:
         return 0
@@ -418,7 +468,7 @@ def seed(level: Level) -> Rung | None:
     code = (level.language or "he").split("-")[0].lower()
     if code not in LISTS:
         return None
-    ladder = ladder_for(code)
+    ladder = reader_ladder_for(code)
     if ladder is None:
         return None
     name = level.declared.replace("-", " ").lower()
@@ -439,8 +489,9 @@ def snapshot(
     learning = sum(
         1 for _, status, band, _ in words if status in (1, 2, 3) and band not in NOT_VOCABULARY
     )
-    among = common(((lemma, status, band) for lemma, status, band, _ in words), language)
-    ladder = ladder_for(language)
+    say_so = store.say_so(person_id, language) if hasattr(store, "say_so") else frozenset()
+    among = common(((lemma, status, band) for lemma, status, band, _ in words), language, say_so)
+    ladder = reader_ladder_for(language)
     if ladder is None:
         here, following = None, None
     else:
@@ -481,7 +532,7 @@ def describe(level: Level) -> str:
     from .translate.prompts import language_name
 
     code = (level.language or "he").split("-")[0].lower()
-    ladder = _ladder_sentence(level, ladder_for(code))
+    ladder = _ladder_sentence(level, reader_ladder_for(code))
     # The longest run and never the current one (design.md §12, "The streak is the
     # longest one, and the current one is refused"): a model handed a current streak says
     # it back, and a connector's host says it to a reader on a page we do not draw.
@@ -523,14 +574,14 @@ def _address_sentence(address: str) -> str:
 def _ladder_sentence(level: Level, ladder: Ladder | None) -> str:
     if ladder is None:
         return "There is no level ladder for this language. "
-    if ladder.measure == "weighted":
+    if is_ulpan(ladder):
+        # Counted among Hebrew's commonest words since 2026-12-14 (`ULPAN_KNOWN`).
+        counted = f"{level.common:,.0f} of their known words are among Hebrew's commonest"
         said = (
-            f"Weighted by how common each word is, their known words reach about the "
-            f"'{level.here.name}' rung of the ulpan ladder (about {level.here.cefr} on the "
-            "CEFR)"
+            f"{counted}, which reaches about the '{level.here.name}' rung of the ulpan "
+            f"ladder (about {level.here.cefr} on the CEFR)"
             if level.here
-            else "Weighted by how common each word is, their known words have not yet "
-            "reached the first rung of the ulpan ladder"
+            else f"{counted}, short of the first rung of the ulpan ladder"
         )
         said_rung = seed(level)
         if said_rung is not None:
@@ -543,13 +594,13 @@ def _ladder_sentence(level: Level, ladder: Ladder | None) -> str:
                 "own marked words say otherwise, and never quote it back to them. "
             )
         if level.next:
-            said += f"; the next rung, '{level.next.name}', wants about {level.next.at:,} words"
+            said += f"; the next rung, '{level.next.name}', wants about {level.next.at:,} of them"
         return f"{said}. Use the rung to grade anything you write for them in Hebrew. "
     said = (
-        f"{level.common:,} of their known words are among the language's commonest, which "
+        f"{level.common:,.0f} of their known words are among the language's commonest, which "
         f"is about {level.here.name} on the CEFR"
         if level.here
-        else f"{level.common:,} of their known words are among the language's commonest, "
+        else f"{level.common:,.0f} of their known words are among the language's commonest, "
         "short of A1 on the CEFR"
     )
     if level.next:

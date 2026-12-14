@@ -189,10 +189,10 @@ def words_to_go(rows: list[dict[str, Any]], found: Any) -> list[dict[str, Any]]:
     card's. Past C2 has no threshold: no number, and covered only at the ladder's top rung.
     A language with no word ladder is left as it is.
     """
-    from .level import ladder_for, words_to
+    from .level import reader_ladder_for, words_to
     from .levelmap import rung_at
 
-    ladder = ladder_for(getattr(found, "language", "") or "")
+    ladder = reader_ladder_for(getattr(found, "language", "") or "")
     if ladder is None:
         return rows
     top = ladder.rungs[-1]
@@ -345,10 +345,10 @@ def reached_by(found: Any, check: str | None = None) -> Callable[[str], bool]:
     (`_checked_level`'s `cefr`), which the card shows until the marks reach a rung: every
     row up to it is reached too.
     """
-    from .level import ladder_for, words_to
+    from .level import reader_ladder_for, words_to
     from .levelmap import rung_at
 
-    ladder = ladder_for(getattr(found, "language", "") or "") if found is not None else None
+    ladder = reader_ladder_for(getattr(found, "language", "") or "") if found is not None else None
     ceiling = -1
     if check:
         plain = check.rstrip("+")

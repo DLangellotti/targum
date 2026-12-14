@@ -513,10 +513,17 @@ REGISTRATIONS_PER_HOUR = 60
 #    webhooks already handled. No card, no address and no amount of money is kept:
 #    Paddle is the merchant of record and keeps those.
 #
+# 74→75: word.confirmed — a word known on the reader's say-so (marked straight to known,
+#    `learned` 0) that they have since met in a later finished section without looking it
+#    up (design.md §12, "Hebrew's level counts common words, and a word ticked off counts
+#    half until it is met again", 2026-12-14). Set by the reader's page and synced like
+#    `learned`; 0 on every row before it, which is why every such word starts at half.
+#    One ALTER, which does not depend on the number.
+#
 # Not to be confused with `models.SCHEMA_VERSION`, which is a cache key: bumping that one
 # invalidates every stage and forces paid re-translation of every text. This one versions
 # the sqlite file behind an account and costs a column.
-SCHEMA_VERSION = 74
+SCHEMA_VERSION = 75
 
 #: What a `link` row may be spent on. A sign-in link signs somebody in and a Telegram
 #: link binds a chat to an account, and neither can do the other's job: the lookups name
@@ -1136,6 +1143,9 @@ MIGRATIONS: tuple[str, ...] = (
     # Which calendar the weekly portion is followed on (schema 73, targum-internal#409):
     # '' is the diaspora's, as every row before it was mailed.
     "ALTER TABLE subscription ADD COLUMN schedule TEXT NOT NULL DEFAULT ''",
+    # A say-so word met again and not looked up (schema 75, design.md §12 2026-12-14): 0
+    # on every word before it, so each starts at half on the level.
+    "ALTER TABLE word ADD COLUMN confirmed INTEGER NOT NULL DEFAULT 0",
 )
 
 #: The calendars the weekly portion is read on (targum-internal#409): Israel's and the
@@ -1310,6 +1320,9 @@ CREATE TABLE IF NOT EXISTS word (
   note     TEXT    NOT NULL DEFAULT '',
   band     TEXT    NOT NULL DEFAULT '',
   learned  INTEGER NOT NULL DEFAULT 0,
+  -- A word known on the reader's say-so, met again in a later finished section and not
+  -- looked up there (schema 75): it counts whole on the level from then.
+  confirmed INTEGER NOT NULL DEFAULT 0,
   -- How the word got here: '' for one met in a text, 'claimed' for one ticked off on
   -- "Words you may already know" (targum-internal#245).
   source   TEXT    NOT NULL DEFAULT '',
@@ -2399,6 +2412,7 @@ KINDS: dict[str, Kind] = {
             "note",
             "band",
             "learned",
+            "confirmed",
             "source",
             "at",
             "known_at",
@@ -6295,6 +6309,22 @@ class Store:
             (str(row["lemma"]), row["status"], str(row["band"] or ""), int(row["at"] or 0))
             for row in rows
         ]
+
+    def say_so(self, person_id: int | None, language: str) -> frozenset[str]:
+        """The known words in one language that are known on the reader's say-so alone:
+        marked straight to known, never through the learning steps (`learned` 0), and not
+        met again since (`confirmed` 0). `level.common` counts each at `level.SAY_SO`
+        (design.md §12, 2026-12-14)."""
+        if person_id is None:
+            return frozenset()
+        rows = self.db.execute(
+            "SELECT lemma FROM word WHERE person = ? AND language = ? AND gone = 0"
+            # Truthiness, not `= 0`: a field a push left out is stored as '', and a page
+            # from before `confirmed` sends none.
+            " AND status = ? AND NOT learned AND NOT confirmed",
+            (person_id, language.split("-")[0].lower(), KNOWN_STATUS),
+        )
+        return frozenset(str(row["lemma"]) for row in rows)
 
     def known_dated(self, person_id: int | None, language: str) -> list[tuple[str, int | None]]:
         """Every word the reader knows in one language, with when it became known

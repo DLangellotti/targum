@@ -21,6 +21,14 @@ usage (offline, free; the lexicons are lookups and never shipped):
     PYTHONPATH=$PWD/src .venv/bin/python scripts/build_rank_counts.py \
         --morph-it /path/to/morph-it_048.txt
 
+Hebrew is added on its own, into the files as they stand, from the forms
+`scripts/lemmatize_hebrew_forms.py` put through targum's annotator (design.md §12,
+2026-12-14): Hebrew has no lexicon like the other three's, and its texts stay on the
+ulpan's rank ruler, so it needs only `common_lemmas.json`:
+
+    PYTHONPATH=$PWD/src .venv/bin/python scripts/build_rank_counts.py \
+        --hebrew-forms /path/to/hebrew_forms.json
+
 French reads Morphalou 3.1 and Russian OpenRussian from the model directory
 (`targum models fetch morphalou` / `openrussian`). Italian reads Morph-it! 0.48, downloaded
 by hand from https://docs.sslmit.unibo.it/doku.php?id=resources:morph-it and deleted after.
@@ -174,6 +182,38 @@ def italian(path: Path) -> dict[str, float]:
     return shared(forms_of.items(), get_frequency_dict("it"))
 
 
+def hebrew(forms: Mapping[str, list[str | int]]) -> dict[str, float]:
+    """Each lemma's summed frequency over the forms the annotator gave it. A form is one
+    lemma's, as the annotator read it on its own; a form it left without one (a name, a
+    number, two words) counts for nothing."""
+    used = get_frequency_dict("he")
+    sums: dict[str, float] = {}
+    for form, (lemma, _band) in forms.items():
+        if not lemma:
+            continue
+        key = level.lemma_key(str(lemma), "he")
+        sums[key] = sums.get(key, 0.0) + used.get(form, 0.0)
+    return sums
+
+
+HEBREW_LEXICON = (
+    "wordfreq's 60,000 commonest Hebrew forms, each lemmatized by targum's own annotator "
+    "(DICTA, CC BY 4.0 weights), 2026-12-14"
+)
+
+
+def add_hebrew(path: Path) -> None:
+    forms = json.loads(path.read_text(encoding="utf-8"))
+    sums = hebrew(forms)
+    top = commonest(sums)
+    lemmas = json.loads(LEMMAS.read_text(encoding="utf-8"))
+    lemmas["lemmas"]["he"] = packed(top)
+    lemmas["lexicons"]["he"] = HEBREW_LEXICON
+    LEMMAS.write_text(json.dumps(lemmas, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    covered = sum(sums[key] for key in top) / sum(sums.values())
+    print("he lemmas", len(sums), "top", len(top), f"carrying {covered:.1%} of the lemmatized use")
+
+
 def commonest(sums: Mapping[str, float]) -> list[str]:
     """The `COMMON_TOP` lemmas with the highest sums, commonest first."""
     ranked = sorted((key for key, total in sums.items() if total > 0), key=lambda k: (-sums[k], k))
@@ -213,8 +253,14 @@ def one_line(text: str, rows: Iterable[list[int]]) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--morph-it", type=Path, required=True)
+    parser.add_argument("--morph-it", type=Path)
+    parser.add_argument("--hebrew-forms", type=Path)
     args = parser.parse_args()
+    if args.hebrew_forms:
+        add_hebrew(args.hebrew_forms)
+        return
+    if args.morph_it is None:
+        raise SystemExit("--morph-it is needed to build French, Russian and Italian")
     if not morphalou.available():
         raise SystemExit("Morphalou is not in the model directory")
     sums = {"fr": french(), "ru": russian(), "it": italian(args.morph_it)}

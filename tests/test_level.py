@@ -79,21 +79,25 @@ def test_the_browser_s_ladder_gives_the_same_answer() -> None:
         code: [ladder.title, ladder.measure] for code, ladder in level.LADDERS.items()
     }
     words = [("", int(w["status"]), str(w["band"])) for w in given["words"]]  # type: ignore[index]
-    # The browser counts by band, which is Hebrew's rule; French, Russian and Italian are
-    # counted by lemma on the server (`common_lemmas.json`), which no page carries.
-    assert theirs["common"] == level.common(words, "he"), "the same count of common words"
+    # The browser counts by band; every language with a ladder, Hebrew too since
+    # 2026-12-14, is counted by lemma on the server (`common_lemmas.json`), which no page
+    # carries. So the page's count is held to the band rule it keeps.
+    banded = sum(
+        1 for _, status, band in words if status == level.KNOWN and band in level.COMMON_BANDS
+    )
+    assert theirs["common"] == banded, "the same count of common words"
 
 
 def test_the_cefr_is_climbed_by_known_words_among_the_commonest() -> None:
     """Measured for French (Milton and Alexiou 2009), borrowed for Russian and Italian. A
     hard word is not among the commonest five thousand, so it does not count here, and a
     name or a number never counts anywhere. By band where a language has no lemma
-    table, as Hebrew has none."""
+    table, as Yiddish has none (Hebrew has had its own since 2026-12-14)."""
     words = [("", level.KNOWN, "easy")] * 1500 + [("", level.KNOWN, "moderate")] * 499
     words += [("", level.KNOWN, "hard")] * 800 + [("", level.KNOWN, "name")] * 50
     words += [("", 2, "easy")] * 40
-    assert level.common(words, "he") == 1999
-    here, following = level.standing(level.common(words, "he"), level.CEFR)
+    assert level.common(words, "yi") == 1999
+    here, following = level.standing(level.common(words, "yi"), level.CEFR)
     assert here is not None and here.name == "A2" and following is not None
     assert following.name == "B1" and following.at == 2000
     here, _ = level.standing(2000, level.CEFR)
@@ -492,9 +496,13 @@ def test_the_tables_say_they_are_a_conversion() -> None:
     for table in (_rank_counts(), _common_table()):
         assert table["about"].startswith("A conversion, not evidence.")
         assert table["wordfreq"] and table["built"]
-        assert set(table["lexicons"]) == {"fr", "ru", "it"}
+    # Hebrew's common lemmas since 2026-12-14, from its own annotator; its texts stay on
+    # the ulpan's rank ruler, so it has no rank-to-count table.
+    assert set(_common_table()["lexicons"]) == {"fr", "ru", "it", "he"}
+    assert set(_rank_counts()["lexicons"]) == {"fr", "ru", "it"}
     assert _common_table()["built"] == _rank_counts()["built"], "built together, agreeing"
-    assert set(_rank_counts()["counts"]) == set(_common_lemmas()) == {"fr", "ru", "it"}
+    assert set(_rank_counts()["counts"]) == {"fr", "ru", "it"}
+    assert set(_common_lemmas()) == {"fr", "ru", "it", "he"}
     assert _common_table()["top"] == COMMON_TOP
     for language, digests in _common_lemmas().items():
         assert len(digests) >= COMMON_TOP - 2, language  # four bytes: a collision or two
@@ -563,10 +571,12 @@ def test_the_lemma_is_looked_up_as_the_table_was_built() -> None:
     assert level.is_common("Хотеть", "hard", "ru") and level.is_common("ещё", "hard", "ru")
 
 
-def test_hebrew_is_still_counted_by_band() -> None:
-    words = [("שלום", level.KNOWN, "easy"), ("מילה", level.KNOWN, "hard")]
+def test_hebrew_is_counted_by_its_own_table() -> None:
+    """Since 2026-12-14 (design.md §12): the lemma decides, not the band the word was
+    stored with. A language with no table is still counted by band."""
+    words = [("שלום", level.KNOWN, "hard"), ("אשמורה", level.KNOWN, "easy")]
     assert level.common(words, "he") == 1
-    assert level.is_common("anything", "moderate", "he")
+    assert level.is_common("anything", "moderate", "yi")
 
 
 def test_a_reader_s_count_is_read_off_the_lemma(tmp_path: Path) -> None:
@@ -681,17 +691,74 @@ def test_with_nothing_lately_the_next_word_is_the_band_above_most_known() -> Non
     assert per_word([], 100 * day) == 0.8, "a reader with none starts at the commonest"
 
 
-def test_words_to_go_are_exact_and_rounded_up_to_a_whole_word() -> None:
-    """The card's "637 words to ה׳" and the C1 row are the one function: the weighted gap
-    over what the next word weighs, never rounded to a figure that looks round."""
-    from targum.level import ULPAN, Level, words_to
+def test_a_hebrew_word_known_on_say_so_counts_half_until_it_is_met_again(tmp_path: Path) -> None:
+    """design.md §12, "Hebrew's level counts common words, and a word ticked off counts half
+    until it is met again" (2026-12-14): a word learned through the steps counts whole, so
+    does one met again (`confirmed`), and one ticked straight to known counts half. A rare
+    word is not on the measure at all, and a French say-so word counts whole."""
+    store = Store(tmp_path / "words.db")
+    token = store.start_sign_in("reader@example.com")
+    signed = store.finish_sign_in(token)
+    assert signed is not None
+    person = signed[0]
 
-    dalet, hey = ULPAN[5], ULPAN[6]
-    reader = Level("he", 0, 0, 8490.4, dalet, hey, 0, 0, 0, 0, 0, per_word=0.8)
-    assert words_to(reader, hey.at) == 637, "509.6 / 0.8 is 637, not 637.0000001 → 638"
-    assert words_to(Level("he", 0, 0, 8490.0, dalet, hey, 0, 0, 0, 0, 0, per_word=1.7), 9000) == 300
-    assert words_to(reader, dalet.at) == 0, "reached"
-    assert words_to(Level("he", 0, 0, 8999.9, dalet, hey, 0, 0, 0, 0, 0, per_word=2.8), 9000) == 1
+    def word(language: str, lemma: str, band: str, **more: int) -> dict[str, object]:
+        return {
+            "language": language,
+            "lemma": lemma,
+            "status": 9,
+            "band": band,
+            "at": 5,
+            "seen": 5,
+            **more,
+        }
+
+    store.push(
+        person,
+        {
+            "words": [
+                word("he", "שלום", "easy", learned=1),
+                word("he", "בית", "easy", confirmed=1),
+                word("he", "ספר", "easy"),
+                word("he", "אשמורה", "extremely hard"),
+                word("fr", "maison", "easy"),
+            ]
+        },
+    )
+    assert store.say_so(person.id, "he") == frozenset({"ספר", "אשמורה"})
+    hebrew = level.snapshot(store, person.id, "he")
+    assert hebrew.common == 2.5, "two whole, one half, and the rare word not counted"
+    assert hebrew.known == 4, "the totals still count every word marked known"
+    assert level.snapshot(store, person.id, "fr").common == 1, "say-so halves Hebrew only"
+
+
+def test_the_reader_climbs_the_common_words_and_the_text_ruler_stays() -> None:
+    """A reader's ulpan rung counts common words; a text's is still a frequency rank on the
+    calibrated ruler ("Your level, v3"), which did not move (2026-12-14)."""
+    assert level.reader_ladder_for("he") is level.ULPAN_READER
+    assert level.ladder_for("he") is level.ULPAN_LADDER
+    assert [r.at for r in level.ULPAN_KNOWN] == [250, 800, 1350, 1675, 2000, 2400, 2750, 3300]
+    assert [r.name for r in level.ULPAN_KNOWN] == [r.name for r in level.ULPAN]
+    assert [r.cefr for r in level.ULPAN_KNOWN] == [r.cefr for r in level.ULPAN]
+    assert [r.at for r in level.ULPAN][-3:] == [6500, 9000, 12000], "the text ruler"
+    assert level.reader_ladder_for("fr") is level.ladder_for("fr")
+
+
+def test_words_to_go_are_exact_and_rounded_up_to_a_whole_word() -> None:
+    """The card's "350 words to ה׳" and the C1 row are the one function. Hebrew counts its
+    commonest words since 2026-12-14, a say-so word at half, so the gap can end in a half
+    and still wants a whole word to close it; never rounded to a figure that looks round."""
+    from targum.level import ULPAN_KNOWN, Level, words_to
+
+    dalet, hey = ULPAN_KNOWN[5], ULPAN_KNOWN[6]
+
+    def reader(common: float) -> Level:
+        return Level("he", 0, 0, 0.0, dalet, hey, 0, 0, 0, 0, 0, common=common)
+
+    assert words_to(reader(2400.5), hey.at) == 350, "349.5 left is 350 words"
+    assert words_to(reader(2400.0), hey.at) == 350
+    assert words_to(reader(2749.5), hey.at) == 1, "half a word short is one word"
+    assert words_to(reader(2600.0), dalet.at) == 0, "reached"
 
 
 def test_the_european_scale_counts_its_commonest_words_one_by_one() -> None:

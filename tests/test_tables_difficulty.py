@@ -349,16 +349,23 @@ def test_the_rung_is_the_one_the_reader_had_at_the_time(
     book: Path, library: Path, accounts: AccountStore
 ) -> None:
     text = _built(library, "shared", "alpha")
+    from wordfreq import top_n_list
+
+    from targum.level import is_common
+
+    common = [form for form in top_n_list("he", 5000) if is_common(form, "easy", "he")][:320]
+    assert len(common) == 320
     readers = _readers(accounts, 10)
     later = AT + 86_400_000
     for one in readers:
         _finish(accounts, one, text)
-        # 320 easy words known a day after the section was finished: aleph, from then.
+        # 320 of the commonest words known a day after the section was finished: aleph,
+        # from then (design.md §12, 2026-12-14: Hebrew counts its commonest words).
         with accounts.write() as db:
             db.executemany(
                 "INSERT INTO word (person, language, lemma, status, band, at, known_at)"
                 " VALUES (?, 'he', ?, 9, 'easy', ?, ?)",
-                [(one.id, f"k{n}", later, later) for n in range(320)],
+                [(one.id, lemma, later, later) for lemma in common],
             )
         accounts.add_events(
             one,
