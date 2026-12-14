@@ -6954,6 +6954,39 @@ def talmud_relay(
     console.print(f"[green]{report.amudim} amudim[/green], {report.changed} laid out anew.")
 
 
+@talmud_app.command("refile")
+def talmud_refile(
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Say what would move, and change nothing.")
+    ] = False,
+    undo: Annotated[str, typer.Option("--undo", help="Put back one run, by its id.")] = "",
+    store: Annotated[
+        Path | None, typer.Option("--store", help="The accounts database. Default: the box's.")
+    ] = None,
+) -> None:
+    """File the daf's past marks again by the clause they were read in
+    (targum-internal#779). Run once on the box after the rebuilt corpus is shipped,
+    `--dry-run` first. A mark moves only where every lookup of it says the other list."""
+    from .accounts import Store
+    from .serve import default_store
+    from .talmud import build as corpus
+    from .talmud import refile
+
+    keeping = Store(store or default_store())
+    if undo:
+        console.print(f"[green]{refile.undo(keeping, undo)} rows put back[/green] from {undo}.")
+        return
+    console.print(f"[dim]Readers in {corpus.root()}[/dim]")
+    report = refile.refile(keeping, corpus.root(), dry_run=dry_run)
+    verb = "would move" if dry_run else "moved"
+    console.print(
+        f"{verb}: [green]{report.moved['he']} to Hebrew[/green], "
+        f"[green]{report.moved['arc']} to Aramaic[/green]; {report.stayed} stayed."
+    )
+    if report.run:
+        console.print(f"[dim]Run {report.run}: undo with --undo {report.run}[/dim]")
+
+
 @daily_app.command("build")
 def daily_build(
     ahead: Annotated[int, typer.Option("--ahead", help="How many days forward to build.")] = 14,

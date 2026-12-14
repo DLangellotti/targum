@@ -65,8 +65,12 @@
    * pull asks only for what changed since, so they never came back (David, 2026-12-04,
    * "lots of words I know highlighted" in Steinsaltz). A row is taken only where this
    * browser holds nothing newer and buried nothing, as on every pull. Raise it to ask
-   * again for another such repair. */
-  var MENDED = 1;
+   * again for another such repair.
+   *
+   * 2: the daf's marks filed again by the clause they were read in, on the box, by
+   * `targum talmud refile` (targum-internal#779). Its tombstones and new rows carry a
+   * new revision anyway; asked again so a browser that missed a pull takes them whole. */
+  var MENDED = 2;
 
   // A tombstone is a few bytes and a delete is rare, but a browser that has been in use
   // for years should not carry every word it ever unmarked. Anything this old has long

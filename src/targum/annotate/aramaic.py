@@ -201,11 +201,22 @@ class AramaicLemmatizer:
         return reads(self.fallback, segment)
 
     def lemmas(self, segments: list[Segment], language: str) -> dict[str, list[Token]]:
-        mine = [segment for segment in segments if is_aramaic(segment, language)]
-        hebrew = [segment for segment in segments if _marked_hebrew(segment)]
+        # A Gemara segment that changes language inside itself is read a clause at a time
+        # (targum-internal#779): its Hebrew runs by the Hebrew lemmatizer, its Aramaic and
+        # its unsure runs by the table, and the words put back together in order.
+        runs: dict[str, list[Segment]] = {}
+        whole: list[Segment] = []
+        for segment in segments:
+            if segment.tongues and (is_aramaic(segment, language) or _marked_hebrew(segment)):
+                runs[segment.id] = _runs(segment)
+            else:
+                whole.append(segment)
+        pieces = [run for found in runs.values() for run in found]
+        mine = [one for one in whole + pieces if is_aramaic(one, language) or _unsure(one)]
+        hebrew = [one for one in whole + pieces if _marked_hebrew(one)]
         rest = [
             segment
-            for segment in segments
+            for segment in whole
             if not is_aramaic(segment, language) and not _marked_hebrew(segment)
         ]
         out = self.fallback.lemmas(rest, language) if rest else {}
@@ -215,11 +226,60 @@ class AramaicLemmatizer:
             out.update(self.fallback.lemmas(hebrew, "he"))
         for segment in mine:
             out[segment.id] = tokens(segment)
+        for segment_id, found in runs.items():
+            joined: list[Token] = []
+            for run in found:
+                shift = int(run.id.rsplit(_RUN, 1)[1].split(".")[1])
+                joined.extend(_moved(out.pop(run.id, []), shift, len(joined)))
+            out[segment_id] = joined
         return out
 
 
 def _marked_hebrew(segment: Segment) -> bool:
     return (segment.language or "").split("-")[0].lower() == "he"
+
+
+def _unsure(segment: Segment) -> bool:
+    """A run no one can be sure the language of: read by the table, like the Aramaic
+    around it, and filed nowhere by the reader."""
+    return segment.language == ""
+
+
+#: Between a segment's id and a run's number and start, in a run's id. Never in an id.
+_RUN = "~run"
+
+
+def _runs(segment: Segment) -> list[Segment]:
+    """A segment's tongues as segments of their own, each in its own language, with its
+    start in the segment kept in its id so its words can be moved back."""
+    out: list[Segment] = []
+    for number, tongue in enumerate(segment.tongues or ()):
+        text = segment.text[tongue.start : tongue.end]
+        if not text.strip():
+            continue
+        out.append(
+            segment.model_copy(
+                update={
+                    "id": f"{segment.id}{_RUN}{number}.{tongue.start}",
+                    "text": text,
+                    "language": tongue.language,
+                    "tongues": None,
+                }
+            )
+        )
+    return out
+
+
+def _moved(found: list[Token], shift: int, before: int) -> list[Token]:
+    """A run's words at their place in the whole segment: offsets moved by where the run
+    starts, and a syntax head by how many words came before it."""
+    out: list[Token] = []
+    for token in found:
+        update: dict[str, Any] = {"start": token.start + shift, "end": token.end + shift}
+        if token.syntax is not None and token.syntax.head >= 0:
+            update["syntax"] = token.syntax.model_copy(update={"head": token.syntax.head + before})
+        out.append(token.model_copy(update=update))
+    return out
 
 
 def tokens(segment: Segment) -> list[Token]:

@@ -3759,6 +3759,14 @@ def _is_gemara(ref: str) -> bool:
     return tractate_of(ref) is not None
 
 
+def _tongue_of(segment: Segment | None, token: Token, language: str) -> str | None:
+    """The language of the clause a word stands in, where its segment has clauses
+    (targum-internal#779); None for a segment without them."""
+    if segment is None:
+        return None
+    return segment.language_at(token.start, language).split("-")[0].lower()
+
+
 def _move_lines(text: str, tokens: list[Token]) -> dict[int, str]:
     """`Move=source|Term=תא שמע` for each word of an argument term in a line of the Gemara,
     the term as the hand table files it, unpointed, which the card names and
@@ -7774,8 +7782,15 @@ def render(
         # marked as one (`Token.head`): משנה the verb and משנה the noun are two rows.
         # Empty on every row of every word that has the spelling to itself, and the
         # table is left out where no row on the page needs it.
-        lemma_at: dict[tuple[str, str], int] = {}
+        lemma_at: dict[tuple[str, str, str], int] = {}
         heads: list[str] = []
+        # Which language each row is in, where the page changes language inside its
+        # segments (the Gemara's clauses, targum-internal#779). A row is one word in one
+        # language there: a Hebrew שמע in the Mishnah and an Aramaic one in the Gemara
+        # are two rows, each filed in its own list, and "" is a word whose clause nobody
+        # can be sure of, filed in none. Everywhere else the key's last part is "" on
+        # every row and the table is not shipped, so no other page changes.
+        row_languages: list[str] = []
         # How each word is used on the page, its part of speech and the word after it,
         # for the false friends said only of some uses (`false_friends.gates`).
         uses: dict[int, list[tuple[str, str]]] = {}
@@ -7843,6 +7858,11 @@ def render(
             segment.id: aramaic_at[segment.id] and _is_gemara(segment.ref or "")
             for segment in segmented.segments
         }
+        # And where a segment changes language inside itself, each word's own: the
+        # clause it stands in decides, not the segment (`Segment.language_at`).
+        clauses_at = {segment.id: segment for segment in segmented.segments if segment.tongues}
+        has_clauses = bool(clauses_at)
+
         # Whether a subject after its verb is looked for: Russian alone, where the case
         # says who did it and the order is free (`annotate.word_order`).
         ordered = segmented.language.split("-")[0].lower() == "ru"
@@ -7937,7 +7957,7 @@ def render(
                         said_with[key] = "|".join(p for p in (said_with.get(key), line) if p)
                 # And the Gemara's argument terms, each word with the move its term makes:
                 # Aramaic's seventh hard spot (`annotate.aramaic_moves`).
-                if gemara_at.get(sid, False):
+                if gemara_at.get(sid, False) or sid in clauses_at:
                     for key, line in _move_lines(as_written.get(sid, ""), tokens).items():
                         said_with[key] = "|".join(p for p in (said_with.get(key), line) if p)
                 heard: dict[int, str] = {}
@@ -7960,15 +7980,27 @@ def render(
                     id(one): next_one for one, next_one in zip(on_row, on_row[1:], strict=False)
                 }
                 for token in on_row:
-                    word = (token.lemma, token.head)
+                    tongue = _tongue_of(clauses_at.get(sid), token, segmented.language)
+                    hebrew_here = hebrew_at.get(sid, False) if tongue is None else tongue == "he"
+                    if has_clauses:
+                        said_in = (
+                            tongue
+                            if tongue is not None
+                            else ("he" if hebrew_at.get(sid) else segmented.language)
+                        )
+                        filed = said_in.split("-")[0].lower()
+                    else:
+                        filed = ""
+                    word = (token.lemma, token.head, filed)
                     verb = (token.lemma, token.head, token.binyan or "")
                     if word not in lemma_at:
                         lemma_at[word] = len(lemmas)
                         lemmas.append(token.lemma)
                         heads.append(token.head)
+                        row_languages.append(filed)
                         # Less the roots known to be wrong, and filled from the CC0
                         # table where the annotator gave none (`annotate.verb_roots`).
-                        word_language = "he" if hebrew_at.get(sid) else segmented.language
+                        word_language = "he" if hebrew_here else segmented.language
                         roots.append(
                             root_for(
                                 token.lemma,
@@ -8037,14 +8069,14 @@ def render(
                     if token.built and token.built not in built_at:
                         built_at[token.built] = len(builts)
                         builts.append(token.built)
-                    aramaic = aramaic_at.get(sid, False)
+                    aramaic = aramaic_at.get(sid, False) if tongue is None else tongue != "he"
                     line = "|".join(
                         part
                         for part in (
                             token.feats or "",
                             said_with.get(id(token), ""),
                             _vav_line(biblical, token, as_written.get(sid, "")),
-                            _suffix_line(hebrew_at.get(sid, False), token, as_written.get(sid, "")),
+                            _suffix_line(hebrew_here, token, as_written.get(sid, "")),
                             _state_line(
                                 aramaic, token, as_written.get(sid, ""), next_of.get(id(token))
                             ),
@@ -8688,6 +8720,11 @@ def render(
                     # decide — but a row that says what it is beats one a script would
                     # have to infer from a missing table.
                     **({"languages": tongues} if tongues else {}),
+                    # Which list each row's word is filed in, parallel to the lemmas, where
+                    # the page changes language inside its segments: "he", "arc", or ""
+                    # for none (targum-internal#779). Left out on every other page, whose
+                    # rows are all in their segment's language.
+                    **({"tongues": row_languages} if has_clauses else {}),
                     # Each word's ruling accent, [bareStart, bareEnd, key, disjunctive],
                     # on scripture that carries them; left out everywhere else.
                     **({"accents": chanted} if chanted else {}),

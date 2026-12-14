@@ -57,17 +57,20 @@ import json
 import re
 import threading
 from collections import OrderedDict
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 from ...errors import TargumError
 from ...ids import block_id
-from ...models import BlockKind, Document, Mark, Note
+from ...models import Block, BlockKind, Document, Mark, Note, Tongue
 from ..base import Paragraph, blocks_from_paragraphs, build_document, normalize
 from ..url import get
+
+if TYPE_CHECKING:
+    from ...talmud.hebrew import Clause, Tagged
 
 API = "https://www.sefaria.org/api/v3/texts/{ref}?version={version}"
 
@@ -1241,8 +1244,8 @@ def first_verse(payload: dict[str, Any]) -> int:
 
 def _hebrew_segments(
     amudim: list[list[Any]], tractate: str, first_amud: str, opening: int
-) -> dict[str, bool]:
-    """Whether each segment of the Gemara asked for is Hebrew, by its address.
+) -> dict[str, Tagged]:
+    """Whether each segment of the Gemara asked for is Hebrew, and why, by its address.
 
     An amud the hand table has (`HEBREW_IN_TALMUD`) is read as it always was: the table's
     segments, and the Mishnah from its print head to the Gemara's. Every other amud is
@@ -1252,7 +1255,7 @@ def _hebrew_segments(
     """
     from ...talmud import hebrew
 
-    found: dict[str, bool] = {}
+    found: dict[str, Tagged] = {}
     amud = first_amud
     carried = f"{tractate} {amud}" in hebrew.OPENS_IN_MISHNAH
     for offset, verses in enumerate(amudim):
@@ -1262,7 +1265,8 @@ def _hebrew_segments(
         rules = () if hand is not None else hebrew.RULES
         tagged = hebrew.tag(said, in_mishnah=carried, rules=rules)
         for count, one in enumerate(tagged, start=opening if offset == 0 else 1):
-            found[f"{page}:{count}"] = one.hebrew or (hand is not None and count in hand)
+            by_hand = hand is not None and count in hand and not one.hebrew
+            found[f"{page}:{count}"] = hebrew.Tagged("hand") if by_hand else one
         carried = hebrew.ends_in_mishnah(said, in_mishnah=carried)
         amud = amud_after(amud)
     return found
@@ -1333,9 +1337,10 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
     # Which segments of the Gemara are Hebrew, by address (`talmud.hebrew`): the hand
     # table where it has the amud, with the Mishnah's print heads beside it as before; the
     # rule everywhere else, the Mishnah and a baraita where its Hebrew is sure.
-    hebrew_at: dict[str, bool] = {}
+    tagged_at: dict[str, Tagged] = {}
     if language == ARAMAIC and tractate is not None and beside_the_daf is None:
-        hebrew_at = _hebrew_segments(chapters(payload), tractate, amud, opening)
+        tagged_at = _hebrew_segments(chapters(payload), tractate, amud, opening)
+    hebrew_at = {where: one.hebrew for where, one in tagged_at.items()}
     for offset, verses in enumerate(chapters(payload)):
         number = start + offset
         label = hebrew_numeral(number) if language in _HEBREW_SCRIPT else str(number)
@@ -1454,7 +1459,47 @@ def document_from_payload(payload: dict[str, Any], ref: str, language: str) -> D
         marks, notes = place(block.text, set_apart)
         block.marks = marks or None
         block.notes = notes or None
+    if tagged_at:
+        _set_tongues(document, tagged_at)
     return document
+
+
+def _set_tongues(document: Document, tagged_at: Mapping[str, Tagged]) -> None:
+    """Each Gemara block's clauses and their languages (targum-internal#779), read off the
+    text the block finally carries, so a tongue's offsets land on the reader's words.
+
+    A block whose every clause is in its own language carries none: that is every plain
+    Aramaic segment and every Mishnah, and nothing about them changes."""
+    from ...talmud import hebrew
+
+    pages: dict[str, list[Block]] = {}
+    for block in document.blocks:
+        if block.ref in tagged_at:
+            pages.setdefault(block.ref.rsplit(":", 1)[0], []).append(block)
+    for blocks in pages.values():
+        found = hebrew.tag_clauses(
+            [block.text for block in blocks], [tagged_at[block.ref] for block in blocks]
+        )
+        for block, clauses in zip(blocks, found, strict=True):
+            own = "he" if block.language == DEFAULT_LANGUAGE else "arc"
+            block.tongues = tongues_of(block.text, clauses, own)
+
+
+def tongues_of(text: str, clauses: Sequence[Clause], own: str) -> list[Tongue] | None:
+    """Clauses as runs of one language each, covering the whole text: the space between
+    two clauses belongs to the first. None where every clause is in the block's own."""
+    if not clauses or all(one.language == own for one in clauses):
+        return None
+    runs: list[Tongue] = []
+    for one in clauses:
+        if runs and runs[-1].language == one.language:
+            runs[-1].end = one.end
+            continue
+        if runs:
+            runs[-1].end = one.start
+        runs.append(Tongue(start=one.start if runs else 0, end=one.end, language=one.language))
+    runs[-1].end = len(text)
+    return runs
 
 
 class SefariaFetcher:

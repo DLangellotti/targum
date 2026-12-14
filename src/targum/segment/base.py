@@ -6,7 +6,7 @@ import re
 from typing import Protocol
 
 from ..ids import segment_id
-from ..models import Block, BlockKind, Document, Segment, SegmentedDocument
+from ..models import Block, BlockKind, Document, Segment, SegmentedDocument, Tongue
 
 # A title or a byline is one unit however it punctuates. So is a verse: scripture is
 # numbered by verse and the published translations are numbered the same way, so a verse
@@ -54,9 +54,17 @@ def segment_document(document: Document, segmenter: Segmenter) -> SegmentedDocum
 
     segments: list[Segment] = []
     for index, block in enumerate(document.blocks):
-        pieces = [block.text] if _unsplit(block, document) else by_block.get(index, [])
+        whole = _unsplit(block, document)
+        if block.tongues and not whole:
+            # A tongue's offsets are into the block's text, and a block cut into sentences
+            # would need them cut too. Only a verse carries them, and a verse is whole.
+            raise ValueError(f"block {block.id} has tongues but is split into sentences")
+        pieces = [block.text] if whole else by_block.get(index, [])
         for order, text in enumerate(piece for piece in pieces if piece.strip()):
-            segments.append(_segment(_index_of(index, block), order, block, text.strip()))
+            segment = _segment(_index_of(index, block), order, block, text.strip())
+            if block.tongues:
+                segment.tongues = _shifted(block.tongues, block.text, segment.text)
+            segments.append(segment)
 
     return SegmentedDocument(
         document_hash=document.content_hash,
@@ -77,6 +85,20 @@ _NUMBERED = re.compile(r"b(\d+)$")
 def _index_of(position: int, block: Block) -> int:
     found = _NUMBERED.fullmatch(block.id)
     return int(found.group(1)) if found else position
+
+
+def _shifted(tongues: list[Tongue], block: str, text: str) -> list[Tongue]:
+    """A whole block's tongues onto its segment, which is the block's text stripped."""
+    lead = len(block) - len(block.lstrip())
+    return [
+        Tongue(
+            start=max(0, one.start - lead),
+            end=min(len(text), one.end - lead),
+            language=one.language,
+        )
+        for one in tongues
+        if min(len(text), one.end - lead) > max(0, one.start - lead)
+    ]
 
 
 def _segment(block_index: int, order: int, block: Block, text: str) -> Segment:

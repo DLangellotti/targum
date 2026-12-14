@@ -19,6 +19,7 @@ from targum.models import (
     Segment,
     SegmentedDocument,
     Token,
+    Tongue,
     Translation,
 )
 from targum.render import render
@@ -66,6 +67,7 @@ def daf(
     gemara: list[tuple[str, str]] | None = None,
     comments: dict[str, dict[str, str]] | None = None,
     mishnah: frozenset[str] = frozenset(),
+    tongues: dict[str, list[Tongue]] | None = None,
 ) -> Path:
     """A daf built in memory: by default the two lines of 2a with Rashi on the first;
     `gemara` and `comments` (each commentator's lines by ref) for a page of another
@@ -92,6 +94,7 @@ def daf(
             text=text,
             ref=ref,
             language="he" if ref in mishnah else None,
+            tongues=(tongues or {}).get(ref),
         )
         for n, (text, ref) in enumerate(gemara)
     ]
@@ -803,3 +806,87 @@ def test_opening_steinsaltz_puts_the_arrows_in_his_words(
     assert tab.evaluate(STANDING) is not None
     assert faults == []
     context.close()
+
+
+#: One line of three clauses: Aramaic, a quoted verse, and one nobody can be sure of.
+#: שמע is in the first two, as the Gemara's "hear" and the verse's.
+CLAUSED = "קאי שמע שמע ישראל מאי היכא"
+
+
+@pytest.fixture(scope="module")
+def with_clauses(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The Gemara's line in three languages (targum-internal#779)."""
+    verse, unsure = CLAUSED.index("שמע ישראל"), CLAUSED.index("מאי")
+    return daf(
+        tmp_path_factory.mktemp("clauses") / "reader",
+        gemara=[(CLAUSED, "Berakhot 2a:1"), GEMARA[1]],
+        tongues={
+            "Berakhot 2a:1": [
+                Tongue(start=0, end=verse, language="arc"),
+                Tongue(start=verse, end=unsure, language="he"),
+                Tongue(start=unsure, end=len(CLAUSED), language=""),
+            ]
+        },
+    )
+
+
+@pytest.fixture
+def clauses(chromium, with_clauses: Path):
+    context = chromium.browser().new_context(viewport=WINDOW, reduced_motion="reduce")
+    tab = context.new_page()
+    faults: list[str] = []
+    tab.on("pageerror", lambda error: faults.append(str(error)))
+    tab.goto(with_clauses.as_uri())
+    tab.wait_for_selector(".daf-page .daf-shell .w")
+    yield tab, faults
+    context.close()
+
+
+#: The nth word of a text, among the Gemara's.
+NTH = """
+([text, n]) => {
+  const words = [...document.querySelectorAll('.daf-page .pair.verse .src:not([hidden]) .w')]
+    .filter((w) => w.textContent === text);
+  return words[n] ? words[n].getAttribute('data-status') : 'missing';
+}
+"""
+
+
+def _learning_nth(tab, text: str, n: int) -> None:
+    words = tab.locator(GEMARA_WORD).filter(has_text=text)
+    words.nth(n).click()
+    tab.wait_for_selector("#gloss-card:not([hidden])")
+    tab.locator("#gloss-card .level", has_text="Learning").first.click()
+    tab.wait_for_timeout(300)
+
+
+def test_a_word_goes_to_the_list_of_the_clause_it_is_read_in(clauses) -> None:
+    """The verse's שמע to the Hebrew list and the Gemara's to the Aramaic, spelled alike
+    and marked apart (targum-internal#779, #778)."""
+    tab, faults = clauses
+    _learning_nth(tab, "שמע", 1)
+    assert "targum:שמע" in tab.evaluate(STAGES, "he")
+    assert "targum:שמע" not in tab.evaluate(STAGES, "arc")
+    assert tab.evaluate(NTH, ["שמע", 1]) == "2"
+    assert tab.evaluate(NTH, ["שמע", 0]) != "2", "the Aramaic שמע took the Hebrew's mark"
+    _learning_nth(tab, "קאי", 0)
+    assert "targum:קאי" in tab.evaluate(STAGES, "arc")
+    assert "targum:קאי" not in tab.evaluate(STAGES, "he")
+    _reopened(tab)
+    assert tab.evaluate(NTH, ["שמע", 1]) == "2"
+    assert tab.evaluate(NTH, ["שמע", 0]) != "2"
+    assert faults == []
+
+
+def test_a_word_of_an_unsure_clause_is_marked_on_the_page_and_saved_nowhere(clauses) -> None:
+    """David, 2026-12-14: its card opens and its buttons answer, and neither count moves."""
+    tab, faults = clauses
+    before = {code: tab.evaluate(STAGES, code) for code in ("he", "arc")}
+    _learning_nth(tab, "היכא", 0)
+    assert tab.evaluate(NTH, ["היכא", 0]) == "2", "the button did not answer"
+    assert {code: tab.evaluate(STAGES, code) for code in ("he", "arc")} == before
+    assert tab.evaluate("() => localStorage.getItem('targum:vocab:none')") is None
+    # The other היכא, in Rashi, is a Hebrew word of its own and stays unmarked.
+    _reopened(tab)
+    assert tab.evaluate(NTH, ["היכא", 0]) != "2", "kept past the page"
+    assert faults == []

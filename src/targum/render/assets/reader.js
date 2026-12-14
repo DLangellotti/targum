@@ -279,6 +279,42 @@ var targumReader = function () {
     return heads[index] || lemmas[index];
   }
 
+  /* Which list each of the page's own words is filed in, where the page changes language
+   * inside its lines (targum-internal#779). The daf is Aramaic, and its Mishnah, its
+   * baraitot and the verses it quotes are Hebrew, clause by clause: a word marked in a
+   * Hebrew clause goes to the Hebrew list and one in an Aramaic clause to the Aramaic,
+   * whatever its spelling. The build ships each row's language (`data.tongues`), and a
+   * row in another than the page's is keyed here with that language in front, the way
+   * Onkelos's words are (`BESIDE_KEY`), so a Hebrew שמע and an Aramaic one are two
+   * words with two statuses. A row nobody could be sure of ("") is keyed `UNSURE_KEY`:
+   * its card opens and its buttons answer, and its mark is kept on this page only, in
+   * no list (David, 2026-12-14). Absent on every other page.
+   */
+  var rowTongues = data.tongues || null;
+  var UNSURE_KEY = "unsure:";
+  // The tongue no list is kept for, in `tongueOfLemma`.
+  var NO_LIST = "none";
+  function rowKey(tongue) {
+    return tongue ? tongue + ":" : UNSURE_KEY;
+  }
+  // The page's language, read here as `language` reads it further down, which is later
+  // than the rows are keyed.
+  var rowsPage = (root.getAttribute("data-language") || root.getAttribute("lang") || "und")
+    .split("-")[0]
+    .toLowerCase();
+  if (rowTongues) {
+    for (var rt = 0; rt < lemmas.length; rt++) {
+      var rowTongue = rowTongues[rt];
+      if (rowTongue !== undefined && rowTongue !== rowsPage && lemmas[rt]) {
+        lemmas[rt] = rowKey(rowTongue) + lemmas[rt];
+      }
+    }
+  }
+  // The page's own row's language, or null for a row that is not the page's own.
+  function ownTongue(index) {
+    return rowTongues && index < rowTongues.length ? rowTongues[index] : null;
+  }
+
   /* The word a "Met in" link on Your Words opened this page at (targum-internal#497):
      `?met=<dictionary form>#<sentence>`, or `#c:v` for a verse. Its first time round in that sentence wears
      the practice card's mark, so the reader finds it in its line at a glance. Drawn with
@@ -457,6 +493,10 @@ var targumReader = function () {
         // a twin whose empty record wiped the Mishnah's mark from the Hebrew list on
         // every save (David, 2026-12-03, "marking is not working").
         var twin = !own && tongueOfLemma && tongueOfLemma[lemma] === tongueIn ? lemmas.indexOf(lemma) : -1;
+        // And on the daf, the Gemara's own Hebrew row of it, keyed by its clause.
+        if (twin < 0 && !own && rowTongues && tongueIn !== rowsPage) {
+          twin = lemmas.indexOf(rowKey(tongueIn) + lemma);
+        }
         if (twin >= 0) {
           at[i] = twin;
           return;
@@ -537,8 +577,11 @@ var targumReader = function () {
     var lemma = lemmas[index];
     return typeof lemma === "string" && lemma.indexOf(BESIDE_KEY) === 0;
   }
+  var TONGUE_KEYED = /^(?:arc|he|unsure):/;
   function wordOf(term) {
-    return term && String(term).indexOf(BESIDE_KEY) === 0 ? String(term).slice(BESIDE_KEY.length) : term;
+    if (!term) return term;
+    var found = TONGUE_KEYED.exec(String(term));
+    return found ? String(term).slice(found[0].length) : term;
   }
   // The rendering's cell a tapped word stands in — Onkelos, Rashi — or null for a word
   // of the text itself.
@@ -548,6 +591,8 @@ var targumReader = function () {
   }
   // Which language a word is in: the page's, or Onkelos's.
   function wordLanguage(index) {
+    var own = ownTongue(index);
+    if (own !== null) return own || language;
     return besideIndex(index) ? besideTongue : language;
   }
 
@@ -1038,6 +1083,15 @@ var targumReader = function () {
   var homeHad = read(VOCAB, "{}");
   var tongueOfLemma = {};
   (function () {
+    if (rowTongues) {
+      // Each row says its own, so nothing is voted on by spelling.
+      lemmas.forEach(function (lemma, index) {
+        var tongue = ownTongue(index);
+        if (tongue === null || tongue === language || !lemma) return;
+        tongueOfLemma[lemma] = tongue || NO_LIST;
+      });
+      return;
+    }
     var rows = data.languages || {};
     var met = {};
     Object.keys(wordData).forEach(function (sid) {
@@ -1069,8 +1123,15 @@ var targumReader = function () {
       return tongueOfLemma[lemma];
     })
     .filter(function (tongue, at, all) {
-      return all.indexOf(tongue) === at;
+      return all.indexOf(tongue) === at && tongue !== NO_LIST;
     });
+  // Whether a word's mark is kept in no list: a word of an unsure clause.
+  function unlisted(lemma) {
+    return tongueOfLemma[lemma] === NO_LIST;
+  }
+  // Those marks, held here for as long as the page is open, so the account answering
+  // and the store being read again does not take them off the page.
+  var unsureMarks = {};
 
   function tongueOf(lemma) {
     return tongueOfLemma[lemma] || language;
@@ -1085,7 +1146,14 @@ var targumReader = function () {
         // Kept under its own spelling there, and under the page's prefix here.
         var keyed = BESIDE_KEY + lemma;
         if (tongueOfLemma[keyed] === tongue && !(keyed in merged)) merged[keyed] = theirs[lemma];
+        var clause = rowKey(tongue) + lemma;
+        if (clause !== keyed && tongueOfLemma[clause] === tongue && !(clause in merged)) {
+          merged[clause] = theirs[lemma];
+        }
       });
+    });
+    Object.keys(unsureMarks || {}).forEach(function (lemma) {
+      merged[lemma] = unsureMarks[lemma];
     });
     return merged;
   }
@@ -1095,7 +1163,11 @@ var targumReader = function () {
     // the words filed under another language.
     var mine = {};
     Object.keys(vocab).forEach(function (lemma) {
-      if (tongueOf(lemma) === language) mine[lemma] = vocab[lemma];
+      if (unlisted(lemma)) unsureMarks[lemma] = vocab[lemma];
+      else if (tongueOf(lemma) === language) mine[lemma] = vocab[lemma];
+    });
+    Object.keys(unsureMarks).forEach(function (lemma) {
+      if (!(lemma in vocab)) delete unsureMarks[lemma];
     });
     targumKeep(VOCAB, JSON.stringify(mine));
     // Another language's list holds words from other texts too, so only this page's
@@ -1168,7 +1240,15 @@ var targumReader = function () {
   }
 
   function termTongue(term) {
-    return term && String(term).indexOf(BESIDE_KEY) === 0 ? besideTongue : "";
+    if (!term) return "";
+    var text = String(term);
+    if (text.indexOf(BESIDE_KEY) === 0) return besideTongue;
+    // A word the daf keys by its clause: a Hebrew one's meanings are Hebrew's, and an
+    // unsure one's are the page's, as the table that read it was.
+    if (rowTongues && tongueOfLemma[text] && tongueOfLemma[text] !== NO_LIST) {
+      return tongueOfLemma[text] === language ? "" : tongueOfLemma[text];
+    }
+    return "";
   }
 
   function meaningOf(term, target) {
@@ -1203,6 +1283,8 @@ var targumReader = function () {
   }
 
   function keepMeaning(term, meaning, target) {
+    // An unsure word's mark is kept nowhere, and nor is what it means.
+    if (unlisted(term)) return;
     if (meaning && meaning !== meaningOf(term, target)) {
       writeMeaning(term, { meaning: meaning }, target);
     }
@@ -1229,7 +1311,7 @@ var targumReader = function () {
     var store = meaningsFor();
     if (!store) return;
     lemmas.forEach(function (lemma, index) {
-      var record = termTongue(lemma) ? meaningRecord(lemma) : store.records[lemma];
+      var record = termTongue(lemma) ? meaningRecord(lemma) : store.records[wordOf(lemma)];
       if (!glosses[index] && record) {
         glosses[index] = record.meaning || "";
       }
@@ -1603,6 +1685,7 @@ var targumReader = function () {
   // The languages a text's words were tapped in, for home's Continue (targum-internal#777).
   function noteTapped(index) {
     var tongue = besideIndex(index) ? besideTongue : tongueOf(lemmas[index]);
+    if (tongue === NO_LIST) return;
     try {
       var all = read("targum:tapped", "{}");
       var mine = (all[documentId] = all[documentId] || {});
@@ -2570,7 +2653,7 @@ var targumReader = function () {
       var records = meaningStores[pair].records;
       if (records && records[wordOf(lemma)]) delete records[wordOf(lemma)];
     });
-    if (window.TargumSync) {
+    if (window.TargumSync && !unlisted(lemma)) {
       window.TargumSync.forgetWord(tongueOf(lemma), wordOf(lemma));
       window.TargumSync.forgetMeanings(tongueOf(lemma), wordOf(lemma));
     }
@@ -2883,9 +2966,13 @@ var targumReader = function () {
         title: String(title || documentTitle || ""),
         counted: pressed.counted,
         tally: footFigures(),
-        words: pressed.lemmas.map(function (lemma) {
-          return [tongueOf(lemma), wordOf(lemma)];
-        }),
+        words: pressed.lemmas
+          .filter(function (lemma) {
+            return !unlisted(lemma);
+          })
+          .map(function (lemma) {
+            return [tongueOf(lemma), wordOf(lemma)];
+          }),
         at: Date.now(),
       });
     }
