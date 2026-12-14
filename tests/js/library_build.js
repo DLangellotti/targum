@@ -54,11 +54,16 @@ global.setInterval = global.window.setInterval = (fn) => {
 global.clearInterval = global.window.clearInterval = (id) => intervals.delete(id);
 
 const asked = [];
+let letPrepare = null;
 let polls = 0;
 const answer = (address, body) => {
   const where = String(address);
   asked.push(where.split("?")[0]);
-  if (where.indexOf("/prepare") >= 0) return press.prepare;
+  if (where.indexOf("/prepare") >= 0) {
+    // Held until the harness lets it go, so the shelves can be drawn again under it.
+    if (press.prepareLate) return new Promise((resolve) => (letPrepare = () => resolve(press.prepare)));
+    return press.prepare;
+  }
   if (where.indexOf("/jobs/cancel") >= 0) return press.cancel || {};
   if (where.indexOf("/build") >= 0) return { stage: "queued" };
   if (where.indexOf("/job/") >= 0) {
@@ -74,6 +79,11 @@ const answer = (address, body) => {
 };
 global.fetch = (address, options) =>
   Promise.resolve({ ok: true, json: () => Promise.resolve(answer(address, options && options.body)) });
+/* The rows the page shows now, for `rowNow`: a stub document has no tree to search. */
+global.document.querySelectorAll = (selector) => {
+  if (selector !== "[data-row]") return [];
+  return [byId["catalogue"], byId["cards"]].filter(Boolean).flatMap((host) => host.children || []);
+};
 
 require(path.join(assets, "strings.js"));
 require(path.join(assets, "charts.js"));
@@ -111,6 +121,31 @@ function rowOf(id) {
   open.closest = (selector) => (selector === "[data-build]" ? open : null);
   host.fire("click", { target: open });
   await settle();
+  if (press.prepareLate) {
+    // Drawn again while `/prepare` was answering, the case the poll alone does not reach.
+    intervals.forEach((fn) => fn());
+    await settle();
+    item.isConnected = false;
+    letPrepare();
+    await settle();
+    const now = rowOf(press.id);
+    const goNow = now && now.item.children.find((c) => wearing(c, "row-go"));
+    const pressNow = now && now.item.children.find((c) => c.getAttribute && c.getAttribute("data-build") === press.id);
+    const stateNow = pressNow && pressNow.querySelector(".row-state");
+    process.stdout.write(
+      JSON.stringify({
+        ticks: [],
+        asked,
+        late: {
+          redrawn: !!now && now.item !== item,
+          asks: !!goNow,
+          pressWaits: !!pressNow && !!pressNow.disabled,
+          says: stateNow ? stateNow.textContent : null,
+        },
+      })
+    );
+    process.exit(0);
+  }
   if (press.redrawBeforeGo) {
     // The shelves drawn again while the row asks, as the page's poll does every three
     // seconds while another build is under way: the ask must be on the row drawn next.
