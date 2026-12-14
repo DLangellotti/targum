@@ -489,6 +489,26 @@ def test_one_undo_takes_back_the_finish_and_the_words() -> None:
     assert done["foot"]["mark"] == "Done, and mark 4 words known"
 
 
+def test_a_finish_confirms_the_say_so_words_met_and_not_looked_up() -> None:
+    """design.md §12, "Hebrew's level counts common words, and a word ticked off counts half
+    until it is met again" (2026-12-14). A word known on the reader's say-so when the page
+    opened, met in the section and not looked up, is confirmed at the finish. One looked
+    up is not; one learned needs nothing; one marked known by this very press never
+    confirms itself."""
+    words, lemmas = chapter(["a", "b", "c", "d"])
+    vocab = {
+        "a": {"surface": "a", "status": 9, "band": "easy", "learned": 0, "at": 1},
+        "b": {"surface": "b", "status": 9, "band": "easy", "learned": 1, "at": 2},
+        "c": {"surface": "c", "status": 9, "band": "easy", "learned": 0, "at": 3},
+    }
+    done = run([], chapter=words, lemmas=lemmas, vocab=vocab, looked=[2], presses=[True])
+    kept = done["stores"]["he"]
+    assert kept["a"].get("confirmed") == 1, "met again and not looked up"
+    assert not kept["b"].get("confirmed"), "learned through the steps already counts whole"
+    assert not kept["c"].get("confirmed"), "looked up this time"
+    assert kept["d"]["status"] == 9 and not kept["d"].get("confirmed"), "marked by this press"
+
+
 def test_the_batch_still_has_its_own_undo() -> None:
     words, lemmas = chapter(["a", "b", "c", "d"])
     done = run([], chapter=words, lemmas=lemmas, vocab={}, markRest=True, undoAfter=True)

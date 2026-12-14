@@ -446,15 +446,17 @@ def test_no_russian_made_up_word_is_in_pymorphy3_s_dictionary() -> None:
 
 
 def test_the_check_s_rung_is_on_the_language_s_own_ladder() -> None:
-    """Hebrew's on the ulpan ladder by vocabulary, French's and Russian's on the CEFR's
-    by known words among the commonest five thousand; under the first rung, none."""
+    """Hebrew's on the ulpan ladder, French's and Russian's on the CEFR's, every one by
+    known words among the commonest five thousand since 2026-12-14 (design.md §12,
+    "Hebrew's level counts common words…"); under the first rung, none."""
     from targum import level as level_module
 
     def at(code: str, words: int) -> estimate_module.Estimate:
         theta = math.log(words) + estimate_module.FORMS_PER_LEMMA
         return estimate_module.Estimate(code, theta, {})
 
-    assert check.rung_after(at("he", 2000)) == level_module.ULPAN[2]  # bet
+    assert check.rung_after(at("he", 2000)) == level_module.ULPAN_KNOWN[4]  # gimel
+    assert check.rung_after(at("he", 1400)) == level_module.ULPAN_KNOWN[2]  # bet
     assert check.rung_after(at("he", 100)) is None
     assert check.rung_after(at("ru", 10)) is None
     beginner = check.rung_after(at("fr", 300))

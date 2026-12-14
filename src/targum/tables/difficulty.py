@@ -237,7 +237,10 @@ class _Ladder:
     def __init__(self, language: str, words: Iterable[tuple[str, str, int]], declared: str) -> None:
         from .. import level
 
-        self.ladder = level.ladder_for(language)
+        # The reader's ladder: Hebrew's counts its commonest words since 2026-12-14. A
+        # word's say-so is not replayed — the record of when it was met again starts that
+        # day — so each counts whole here.
+        self.ladder = level.reader_ladder_for(language)
         self.times: list[int] = []
         self.totals: list[float] = []
         self.seed = ""

@@ -355,13 +355,14 @@ def common_reach(estimate: Estimate) -> float:
 
 
 def rung_after(estimate: Estimate) -> Rung | None:
-    """The rung the estimate stands at after a check, on the language's own ladder: the
-    highest it reaches. The ulpan ladder is climbed by vocabulary (`Estimate.words`), the
-    CEFR's by known words among the commonest five thousand (`common_reach`). None under
-    the first rung, and for a language with no ladder."""
-    from .level import ladder_for
+    """The rung the estimate stands at after a check, on the ladder a reader climbs in
+    the language: the highest it reaches. Every reader's ladder, the ulpan's included since
+    2026-12-14 (`level.ULPAN_KNOWN`), is climbed by known words among the commonest five
+    thousand (`common_reach`). None under the first rung, and for a language with no
+    ladder."""
+    from .level import reader_ladder_for
 
-    ladder = ladder_for(estimate.language)
+    ladder = reader_ladder_for(estimate.language)
     if ladder is None:
         return None
     reach = estimate.words() if ladder.measure == "weighted" else common_reach(estimate)

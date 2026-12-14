@@ -1196,6 +1196,32 @@ var targumReader = function () {
   var vocab = readVocab();
   var picks = read(PICKED, "{}");
 
+  /* Met again (design.md §12, "Hebrew's level counts common words, and a word ticked off
+     counts half until it is met again", 2026-12-14). A word known on the reader's say-so —
+     marked straight to known, never through the learning steps — counts half on the level
+     until it is met in a later finished section and not looked up there. These are the
+     words known that way when this page opened, so a word marked on this page never
+     confirms itself; `lookedNow` is what was looked up since. */
+  var sayAtOpen = {};
+  Object.keys(vocab).forEach(function (lemma) {
+    var item = vocab[lemma];
+    if (item && item.status === KNOWN && !item.learned && !item.confirmed) sayAtOpen[lemma] = true;
+  });
+  var lookedNow = {};
+
+  function confirmMet() {
+    var changed = false;
+    lemmasHere(false).forEach(function (lemma) {
+      if (!sayAtOpen[lemma] || lookedNow[lemma]) return;
+      var item = vocab[lemma];
+      if (!item || item.status !== KNOWN || item.learned || item.confirmed) return;
+      item.confirmed = 1;
+      stamp(item);
+      changed = true;
+    });
+    if (changed) remember();
+  }
+
   /* --- what words mean, in the language you read them in ---------------------
    *
    * A word belongs to a language; a meaning belongs to a language pair. Hebrew ספר is
@@ -1492,6 +1518,7 @@ var targumReader = function () {
 
   function setFinished(on) {
     if (on) sectionRead();
+    if (on) confirmMet();
     // Finishing a part is the end of a first read: the lenses are offered from here.
     if (on && typeof offerLenses === "function") offerLenses();
     // What moved while this section was read, worked out before the finish is written
@@ -1698,6 +1725,7 @@ var targumReader = function () {
   function noteLookUp(index) {
     var lemma = lemmas[index];
     if (!lemma || isNameAt(index)) return;
+    lookedNow[lemma] = true;
     noteTapped(index);
     try {
       // An Onkelos word counts in Aramaic's taps, and not in this section's foot.
@@ -3174,6 +3202,8 @@ var targumReader = function () {
     } else {
       noteTapped(index);
       var ear = earOf(lemma);
+      // Met again stays met again while the word stays known (2026-12-14).
+      var stillConfirmed = status === KNOWN && !!(vocab[lemma] && vocab[lemma].confirmed);
       vocab[lemma] = {
         status: status,
         surface: vocab[lemma] ? vocab[lemma].surface || surface : surface,
@@ -3187,6 +3217,7 @@ var targumReader = function () {
       };
       // A stage press never touches the ear mark (targum-internal#536).
       if (ear) vocab[lemma].ear = 1;
+      if (stillConfirmed) vocab[lemma].confirmed = 1;
       // What the page says it means, kept beside the word under the language it was
       // said in. The word record used to hold it, which made one slot for a fact that
       // has one answer per language: keeping a word while reading in Russian overwrote
@@ -10392,7 +10423,16 @@ var targumReader = function () {
     window.TargumSync.onChange(function (changed) {
       took("the account answered" + (changed ? "" : ", with nothing new"));
       if (!changed) return;
+      var had = vocab;
       vocab = readVocab();
+      // Known on another machine before this page opened: met again here if finished
+      // here (2026-12-14). Only words the page did not have, so one marked here never
+      // confirms itself on its way back from the account.
+      Object.keys(vocab).forEach(function (lemma) {
+        var item = vocab[lemma];
+        if (had[lemma] || !item || item.status !== KNOWN || item.learned || item.confirmed) return;
+        sayAtOpen[lemma] = true;
+      });
       picks = read(PICKED, "{}");
       redraw();
       took("marks redrawn from the account");

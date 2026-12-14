@@ -63,7 +63,7 @@ def rung_for(level: Level, language: str) -> int | None:
     from . import score
 
     code = (language or "").split("-")[0].lower()
-    ladder = level_module.ladder_for(code)
+    ladder = level_module.reader_ladder_for(code)
     if ladder is None or code not in score.POOLED:
         return None
     here = level.here

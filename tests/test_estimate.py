@@ -158,9 +158,10 @@ def test_a_tick_on_the_claim_grid_counts_for_less_than_a_mark() -> None:
 
 def test_the_prior_is_the_rung_named_until_one_is_measured() -> None:
     named = replace(level_module.EMPTY, language="he", here=None, declared="gimel")
-    assert est.prior(named) == pytest.approx(math.log(4500) + est.FORMS_PER_LEMMA)
-    measured = replace(named, here=level_module.ULPAN[1])
-    assert est.prior(measured) == pytest.approx(math.log(900) + est.FORMS_PER_LEMMA)
+    # The reader's rungs since 2026-12-14: gimel wants 2,000 of the commonest words.
+    assert est.prior(named) == pytest.approx(math.log(2000) + est.FORMS_PER_LEMMA)
+    measured = replace(named, here=level_module.ULPAN_KNOWN[1])
+    assert est.prior(measured) == pytest.approx(math.log(800) + est.FORMS_PER_LEMMA)
     assert est.prior(None) == pytest.approx(math.log(est.PRIOR_WORDS) + est.FORMS_PER_LEMMA)
 
 
@@ -172,7 +173,7 @@ def test_a_named_rung_with_nothing_else_stands_on_that_rung() -> None:
     from targum import check
 
     for code in ("he", "fr", "ru"):
-        ladder = level_module.ladder_for(code)
+        ladder = level_module.reader_ladder_for(code)
         assert ladder is not None
         for rung in ladder.rungs:
             said = replace(level_module.EMPTY, language=code, declared=check.rung_id(rung))
