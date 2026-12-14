@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from bisect import bisect_left
 from collections.abc import Mapping
 
 from ..errors import TargumError
@@ -209,8 +210,23 @@ class Annotator:
                 continue
             text, _ = strip_nikkud(segment.text)
             if text != segment.text:
-                to_source[segment.id] = pointed_positions(segment.text)
-                segment = segment.model_copy(update={"text": text})
+                pointed = pointed_positions(segment.text)
+                to_source[segment.id] = pointed
+                bare: dict[str, object] = {"text": text}
+                if segment.tongues:
+                    # The clauses moved onto the bare text with it. A pointed index maps
+                    # to the first bare letter at or after it, so a clause still starts
+                    # on its word's first letter.
+                    bare["tongues"] = [
+                        tongue.model_copy(
+                            update={
+                                "start": bisect_left(pointed, tongue.start),
+                                "end": bisect_left(pointed, tongue.end),
+                            }
+                        )
+                        for tongue in segment.tongues
+                    ]
+                segment = segment.model_copy(update=bare)
             plain.append(segment)
 
         by_segment = self.lemmatizer.lemmas(plain, segmented.language)

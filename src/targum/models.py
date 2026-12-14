@@ -339,6 +339,17 @@ class Picture(BaseModel):
     alt: str = ""
 
 
+class Tongue(BaseModel):
+    """Which language a stretch of a block is in, where the block changes language inside
+    itself: a Gemara segment that opens a baraita, or quotes a verse in the middle of its
+    Aramaic (targum-internal#779). Offsets are `str` indices into the block's text, half
+    open. "" is a stretch nobody can be sure of, whose words go to no list."""
+
+    start: int
+    end: int
+    language: str
+
+
 class Block(Artifact):
     """One structural unit of the source: a paragraph, a heading, a line of verse."""
 
@@ -364,6 +375,12 @@ class Block(Artifact):
     #: `body()` like `ref`, so giving a text its languages costs a re-ingest and not a
     #: re-translation.
     language: str | None = None
+    #: The language of each stretch of the block, where it changes inside it. Sorted,
+    #: never overlapping, and covering the whole text, so every word falls in exactly one.
+    #: None means the block's own language throughout, which is every block of every text
+    #: but the Gemara's (`talmud.hebrew.tag_clauses`). Left out of `body()` like
+    #: `language`, so giving a text its clauses costs a re-ingest and not a re-translation.
+    tongues: list[Tongue] | None = None
     #: What the edition sets apart inside the text, and the translator's notes on it.
     #: Left out of `body()` like `ref`, so an edition read again for its marks costs a
     #: fetch and nothing else. None where the source marks nothing, which is every
@@ -422,10 +439,21 @@ class Segment(Artifact):
     #: wants to know is which language the words are in, and the answer is usually the
     #: document's.
     language: str | None = None
+    #: The block's tongues, carried through the same way. Only an unsplit block carries
+    #: them, so the offsets are into this segment's text too.
+    tongues: list[Tongue] | None = None
 
     def language_in(self, document: str) -> str:
         """Which language this segment's words are in, given the document's."""
         return self.language or document
+
+    def language_at(self, at: int, document: str) -> str:
+        """Which language the word starting at `at` is in: its tongue's where the segment
+        has tongues, "" where that tongue is unsure, and the segment's otherwise."""
+        for tongue in self.tongues or ():
+            if tongue.start <= at < tongue.end:
+                return tongue.language
+        return self.language_in(document)
 
 
 class SegmentedDocument(Artifact):

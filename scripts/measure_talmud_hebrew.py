@@ -14,6 +14,15 @@ Two yardsticks, both read off Sefaria and neither written here:
 
     PYTHONPATH=src python scripts/measure_talmud_hebrew.py
     PYTHONPATH=src python scripts/measure_talmud_hebrew.py "Berakhot 2a" "Shabbat 31a"
+    PYTHONPATH=src python scripts/measure_talmud_hebrew.py --clauses
+
+And a third, for the clauses inside a segment (`hebrew.tag_clauses`, 2026-12-14): 349
+clauses drawn at random from sixteen amudim and labelled by hand, word ranges into the
+edition's own segments, in `tests/fixtures/talmud-clause-labels.json` beside the saved
+segments in `tests/fixtures/sefaria/talmud-clauses.json`. Two draws: "tuning", which the
+word lists were fitted to, and "held", drawn after from seven amudim the tuning never saw,
+which is the one to quote. Scored by word, since a word is what goes to a list: right,
+wrong (the other language's list), or unsure (neither list).
 
 The responses are kept in `--cache` (default a folder in /tmp), so a second run asks
 Sefaria for nothing.
@@ -96,6 +105,55 @@ def segments(ref: str, language: str, cache: Path) -> list[str]:
     return flat(payload["edition"]["text"])
 
 
+FIXTURES = ROOT / "tests" / "fixtures"
+
+
+def clause_words(text: str) -> list[re.Match[str]]:
+    """A segment's words as the labels count them: the edition's text without markup."""
+    from targum.talmud import hebrew
+
+    return [
+        found
+        for found in hebrew._WORD.finditer(text)
+        if hebrew.unpointed(found.group(0)).strip("׳״\"'")
+    ]
+
+
+def score_clauses(draw: str) -> dict[str, int]:
+    """Words right, wrong and unsure in one draw of the labelled clauses; and, for the
+    yardstick, how many the segment rule alone files in the wrong language."""
+    from targum.talmud import hebrew
+
+    saved: dict[str, list[str]] = json.loads(
+        (FIXTURES / "sefaria" / "talmud-clauses.json").read_text(encoding="utf-8")
+    )
+    labels = json.loads((FIXTURES / "talmud-clause-labels.json").read_text(encoding="utf-8"))
+    read: dict[str, tuple[list[str], list[list[Any]], list[Any]]] = {}
+    for amud, raw in saved.items():
+        texts = [_TAGS.sub("", one) for one in raw]
+        tagged = hebrew.tag(raw)
+        read[amud] = (texts, hebrew.tag_clauses(texts, tagged), tagged)
+    out = {"right": 0, "wrong": 0, "unsure": 0, "segment_wrong": 0}
+    for amud, number, first, count, label in labels[draw]:
+        if label not in ("he", "arc"):
+            continue
+        texts, clauses, tagged = read[amud]
+        words = clause_words(texts[number - 1])[first : first + count]
+        whole = "he" if tagged[number - 1].hebrew else "arc"
+        for word in words:
+            said = next(
+                (
+                    one.language
+                    for one in clauses[number - 1]
+                    if one.start <= word.start() < one.end
+                ),
+                "",
+            )
+            out["right" if said == label else "unsure" if not said else "wrong"] += 1
+            out["segment_wrong"] += whole != label
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("amudim", nargs="*", help="amudim to read Steinsaltz's English on")
@@ -103,7 +161,18 @@ def main() -> None:
     parser.add_argument(
         "--rules", default="", help="comma-separated, e.g. baraita,continued,clear; default RULES"
     )
+    parser.add_argument("--clauses", action="store_true", help="score the clauses, and stop")
     args = parser.parse_args()
+    if args.clauses:
+        for draw in ("tuning", "held"):
+            found = score_clauses(draw)
+            words = found["right"] + found["wrong"] + found["unsure"]
+            print(
+                f"{draw}: {words} words; right {found['right'] / words:.1%}, "
+                f"wrong {found['wrong'] / words:.1%}, unsure {found['unsure'] / words:.1%}; "
+                f"by segment alone, wrong {found['segment_wrong'] / words:.1%}"
+            )
+        return
     args.cache.mkdir(parents=True, exist_ok=True)
 
     from targum.ingest.fetch.sefaria import HEBREW_IN_TALMUD

@@ -684,4 +684,23 @@ def test_a_browser_that_lost_words_without_a_tombstone_asks_for_the_whole_accoun
     assert [sync["since"] for sync in seen["syncs"]] == [0, 41]
     after = seen["stored"]
     assert "עיר" in json.loads(after["targum:vocab:he"]), "the lost word is back"
-    assert json.loads(after["targum:sync"])["mended"] == 1
+    assert json.loads(after["targum:sync"])["mended"] == 2
+
+
+def test_a_browser_mended_before_the_daf_refile_asks_for_the_whole_account_once_more() -> None:
+    """David, 2026-12-14: past marks on the daf are re-filed on the box into the list of
+    the clause they were read in. A browser mended once already (mended 1) still holds
+    them in the old list, so its next exchange asks for the whole record again."""
+    stored = {
+        "targum:sync": json.dumps({"email": MAIN, "revision": 40, "pushed": 3, "mended": 1}),
+        "targum:vocab:he": json.dumps({}),
+    }
+    me = {"signedIn": True, "email": MAIN, "reads": [], "learning": []}
+    then = """
+      window.TargumSync.start().then(function () {
+        return window.TargumSync.flush().then(function () { REPORT });
+      });
+    """.replace("REPORT", REPORT)
+    seen = run_switch(stored, me, then)
+    assert [sync["since"] for sync in seen["syncs"]] == [0, 41]
+    assert json.loads(seen["stored"]["targum:sync"])["mended"] == 2
