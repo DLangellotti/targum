@@ -457,6 +457,11 @@ def test_the_check_s_rung_is_on_the_language_s_own_ladder() -> None:
 
     assert check.rung_after(at("he", 2000)) == level_module.ULPAN_KNOWN[4]  # gimel
     assert check.rung_after(at("he", 1400)) == level_module.ULPAN_KNOWN[2]  # bet
+    # Past the commonest 5,000, hey and vav want the next ones too (2026-12-15): a
+    # vocabulary that stops at 5,000 is dalet, 8,000 is hey, 9,250 vav.
+    assert check.rung_after(at("he", 5000)) == level_module.ULPAN_KNOWN[5]
+    assert check.rung_after(at("he", 8000)) == level_module.ULPAN_KNOWN[6]
+    assert check.rung_after(at("he", 9250)) == level_module.ULPAN_KNOWN[7]
     assert check.rung_after(at("he", 100)) is None
     assert check.rung_after(at("ru", 10)) is None
     beginner = check.rung_after(at("fr", 300))

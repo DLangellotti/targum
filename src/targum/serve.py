@@ -18599,11 +18599,7 @@ class Handler(BaseHTTPRequestHandler):
             found = self._snapshot(person, language)
         if ladder is None or found is None or found.here is None:
             return None
-        measure = found.weighted if ladder.measure == "weighted" else float(found.common)
-        toward: float | None = None
-        if found.next is not None:
-            span = found.next.at - found.here.at
-            toward = max(0.0, min(1.0, (measure - found.here.at) / span)) if span else 0.0
+        toward = level_module.toward(found)
         return {
             "scale": "ulpan" if level_module.is_ulpan(ladder) else "cefr",
             "letter": found.here.letter,
@@ -18661,12 +18657,11 @@ class Handler(BaseHTTPRequestHandler):
         ladder = level_module.reader_ladder_for(found.language)
         if ladder is None:
             return None
-        measure = found.weighted if ladder.measure == "weighted" else float(found.common)
         return {
             "scale": "ulpan" if level_module.is_ulpan(ladder) else "cefr",
             "letter": found.next.letter,
             "name": found.next.name,
-            "toward": max(0.0, min(1.0, measure / found.next.at)) if found.next.at else 0.0,
+            "toward": level_module.toward(found) or 0.0,
             "toGo": level_module.words_to(found, found.next.at),
         }
 

@@ -720,9 +720,6 @@
     { at: 2750, letter: "ה", name: t("charts.ulpan.hey", "hey"), cefr: "C1" },
     { at: 3300, letter: "ו", name: t("charts.ulpan.vav", "vav"), cefr: "C2" },
   ];
-  // What a Hebrew word known on the reader's say-so counts until it is met again
-  // (`level.SAY_SO`): marked straight to known, never learned, not yet confirmed.
-  var SAY_SO = 0.5;
 
   // The CEFR levels, by known words among the language's commonest five thousand or so —
   // the measure the research ties the levels to. Measured for French and borrowed for
@@ -758,13 +755,11 @@
     return Object.prototype.hasOwnProperty.call(LADDERS, key) ? LADDERS[key] : null;
   }
 
-  /** Known words in the commonest bands (see COMMON_BANDS). `halved` counts a word known
-   *  on the reader's say-so at `SAY_SO`, as Hebrew's level does (2026-12-14). */
-  function common(words, halved) {
+  /** Known words in the commonest bands (see COMMON_BANDS). */
+  function common(words) {
     var counted = 0;
     vocabulary(words).forEach(function (word) {
-      if (word.status !== KNOWN || COMMON_BANDS[word.band] !== true) return;
-      counted += halved && !word.learned && !word.confirmed ? SAY_SO : 1;
+      if (word.status === KNOWN && COMMON_BANDS[word.band] === true) counted += 1;
     });
     return counted;
   }
@@ -861,7 +856,7 @@
       .toLowerCase();
     if (!Object.prototype.hasOwnProperty.call(SEEDED, key)) return "";
     if (key === "he") {
-      if (standingIn(common(words, true), ULPAN_KNOWN).here) return "";
+      if (standingIn(common(words), ULPAN_KNOWN).here) return "";
     } else if (standingIn(common(words), CEFR).here) {
       return "";
     }

@@ -691,20 +691,23 @@ def test_with_nothing_lately_the_next_word_is_the_band_above_most_known() -> Non
     assert per_word([], 100 * day) == 0.8, "a reader with none starts at the commonest"
 
 
-def test_a_hebrew_word_known_on_say_so_counts_half_until_it_is_met_again(tmp_path: Path) -> None:
-    """design.md §12, "Hebrew's level counts common words, and a word ticked off counts half
-    until it is met again" (2026-12-14): a word learned through the steps counts whole, so
-    does one met again (`confirmed`), and one ticked straight to known counts half. A rare
-    word is not on the measure at all, and a French say-so word counts whole."""
+def test_a_hebrew_word_known_on_say_so_counts_whole(tmp_path: Path) -> None:
+    """design.md §12, "Hebrew's top rungs count deeper" (2026-12-15): a word the reader says
+    they know counts whole again, as it did before 2026-12-14. The store still names the
+    say-so words, so the evidence is kept. A rare word is not on the commonest count, and a
+    word ranked past the commonest 5,000 is on the deeper one."""
+    from wordfreq import top_n_list
+
     store = Store(tmp_path / "words.db")
     token = store.start_sign_in("reader@example.com")
     signed = store.finish_sign_in(token)
     assert signed is not None
     person = signed[0]
+    past = next(form for form in top_n_list("he", 30000) if level.is_deeper(form, "easy", "he"))
 
-    def word(language: str, lemma: str, band: str, **more: int) -> dict[str, object]:
+    def word(lemma: str, band: str, **more: int) -> dict[str, object]:
         return {
-            "language": language,
+            "language": "he",
             "lemma": lemma,
             "status": 9,
             "band": band,
@@ -717,19 +720,37 @@ def test_a_hebrew_word_known_on_say_so_counts_half_until_it_is_met_again(tmp_pat
         person,
         {
             "words": [
-                word("he", "שלום", "easy", learned=1),
-                word("he", "בית", "easy", confirmed=1),
-                word("he", "ספר", "easy"),
-                word("he", "אשמורה", "extremely hard"),
-                word("fr", "maison", "easy"),
+                word("שלום", "easy", learned=1),
+                word("בית", "easy", confirmed=1),
+                word("ספר", "easy"),
+                word("אשמורה", "extremely hard"),
+                word(past, "hard"),
             ]
         },
     )
-    assert store.say_so(person.id, "he") == frozenset({"ספר", "אשמורה"})
+    assert store.say_so(person.id, "he") == frozenset({"ספר", "אשמורה", past})
     hebrew = level.snapshot(store, person.id, "he")
-    assert hebrew.common == 2.5, "two whole, one half, and the rare word not counted"
-    assert hebrew.known == 4, "the totals still count every word marked known"
-    assert level.snapshot(store, person.id, "fr").common == 1, "say-so halves Hebrew only"
+    assert hebrew.common == 3, "every common word whole, the rare ones not counted"
+    assert hebrew.deeper == 1, "one word past the commonest"
+    assert hebrew.known == 5
+
+
+def test_hey_and_vav_want_words_past_the_commonest() -> None:
+    """The commonest 5,000 alone run out above dalet (2026-12-15): hey also wants 3,000 of
+    the next 5,000, vav 4,250."""
+    assert [(r.name, r.deeper) for r in level.ULPAN_KNOWN if r.deeper] == [
+        ("hey", 3000),
+        ("vav", 4250),
+    ]
+    rungs = level.ULPAN_KNOWN
+    assert level.standing(3300, rungs)[0].name == "dalet", "every common word and none past"
+    assert level.standing(3300, rungs, 2999)[0].name == "dalet"
+    assert level.standing(3300, rungs, 3000)[0].name == "hey"
+    assert level.standing(3299, rungs, 5000)[0].name == "hey"
+    assert level.standing(3300, rungs, 4250)[0].name == "vav"
+    assert level.DEEPER_TOP == 10000
+    assert len(level._deeper_lemmas()["he"]) >= 5000 - 2
+    assert not level._deeper_lemmas()["he"] & level._common_lemmas()["he"], "no word on both"
 
 
 def test_the_reader_climbs_the_common_words_and_the_text_ruler_stays() -> None:
@@ -745,20 +766,20 @@ def test_the_reader_climbs_the_common_words_and_the_text_ruler_stays() -> None:
 
 
 def test_words_to_go_are_exact_and_rounded_up_to_a_whole_word() -> None:
-    """The card's "350 words to ה׳" and the C1 row are the one function. Hebrew counts its
-    commonest words since 2026-12-14, a say-so word at half, so the gap can end in a half
-    and still wants a whole word to close it; never rounded to a figure that looks round."""
+    """The card's words to ה׳ and the C1 row are the one function. Since 2026-12-15 hey
+    wants words past the commonest too, and the two lists share no word, so the gaps add."""
     from targum.level import ULPAN_KNOWN, Level, words_to
 
     dalet, hey = ULPAN_KNOWN[5], ULPAN_KNOWN[6]
 
-    def reader(common: float) -> Level:
-        return Level("he", 0, 0, 0.0, dalet, hey, 0, 0, 0, 0, 0, common=common)
+    def reader(common: float, deeper: float = 0.0) -> Level:
+        return Level("he", 0, 0, 0.0, dalet, hey, 0, 0, 0, 0, 0, common=common, deeper=deeper)
 
-    assert words_to(reader(2400.5), hey.at) == 350, "349.5 left is 350 words"
-    assert words_to(reader(2400.0), hey.at) == 350
-    assert words_to(reader(2749.5), hey.at) == 1, "half a word short is one word"
-    assert words_to(reader(2600.0), dalet.at) == 0, "reached"
+    assert words_to(reader(2400), hey.at) == 350 + 3000
+    assert words_to(reader(2750, 2999), hey.at) == 1
+    assert words_to(reader(2700, 3500), hey.at) == 50, "more past the commonest is no credit"
+    assert words_to(reader(2750, 3000), hey.at) == 0, "reached"
+    assert words_to(reader(2600), dalet.at) == 0
 
 
 def test_the_european_scale_counts_its_commonest_words_one_by_one() -> None:
