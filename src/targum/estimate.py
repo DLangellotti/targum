@@ -323,11 +323,11 @@ def prior(level: Level | None) -> float:
 
     words = PRIOR_WORDS
     if level is not None:
-        named = level_module.seed(level)
-        if named is not None:
-            words = named.at
-        elif level.here is not None:
-            words = level.here.at
+        rung = level_module.seed(level) or level.here
+        if rung is not None:
+            # A rung that also wants words past the commonest (`Rung.deeper`) stands for a
+            # vocabulary that runs through all of the commonest and that far past them.
+            words = rung.at if not rung.deeper else level_module.COMMON_TOP + rung.deeper
     return math.log(max(words, 1)) + FORMS_PER_LEMMA
 
 

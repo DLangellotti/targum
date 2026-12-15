@@ -60,6 +60,10 @@ class Rung:
     name: str
     #: The CEFR level this rung is reckoned to correspond to, where it has one.
     cefr: str = ""
+    #: Known words it also wants among the language's next commonest, ranked past
+    #: `COMMON_TOP` to `DEEPER_TOP` (`deeper`): Hebrew's hey and vav since 2026-12-15, where
+    #: the commonest 5,000 alone run out. 0 for a rung the commonest decide alone.
+    deeper: int = 0
 
 
 #: The ladder, with the vocabulary each rung is usually reckoned to want. Estimates, and
@@ -120,6 +124,9 @@ COMMON_BANDS = frozenset({"easy", "fairly easy", "moderate"})
 #: How many lemmas are a language's commonest, as XLex counts them (Milton 2009): the
 #: top of `common_lemmas.json`, ranked by the summed frequency of each lemma's forms.
 COMMON_TOP = 5000
+#: How deep the second count goes (design.md §12, "Hebrew's top rungs count deeper",
+#: 2026-12-15): lemmas ranked `COMMON_TOP` + 1 to this, in `common_lemmas.json` "deeper".
+DEEPER_TOP = 10000
 
 
 @dataclass(frozen=True)
@@ -147,17 +154,24 @@ ULPAN_KNOWN: tuple[Rung, ...] = (
     Rung(1675, "ב+", "bet plus", "A2+"),
     Rung(2000, "ג", "gimel", "B1"),
     Rung(2400, "ד", "dalet", "B2"),
-    Rung(2750, "ה", "hey", "C1"),
-    Rung(3300, "ו", "vav", "C2"),
+    # Since 2026-12-15 the top two also want words past the commonest 5,000: 60% and 85%
+    # of the next 5,000 (design.md §12, "Hebrew's top rungs count deeper").
+    Rung(2750, "ה", "hey", "C1", deeper=3000),
+    Rung(3300, "ו", "vav", "C2", deeper=4250),
 )
 ULPAN_READER = Ladder("Ulpan level", ULPAN_KNOWN, "common")
 
 #: What a known word counts on a reader's ladder while it is only their say-so: marked
 #: straight to known, never through the learning steps, and not yet met again in a later
-#: finished section without a look-up (same entry). Hebrew only.
+#: finished section without a look-up.
 SAY_SO = 0.5
-#: The languages whose say-so words count `SAY_SO` (same entry).
-HALVED = frozenset({"he"})
+#: The languages whose say-so words count `SAY_SO`: none. Hebrew's did from 2026-12-14 to
+#: 2026-12-15, when David took it back ("I don't like the 'count as half' thing"): a word
+#: the reader says they know counts whole, and the top rungs' deeper count
+#: (`Rung.deeper`) is what keeps ticked-off common words from reaching C1 and C2
+#: (design.md §12, "Hebrew's top rungs count deeper"). The reader still records a say-so
+#: word met again (`confirmed`), so the evidence is kept if this is ever wanted.
+HALVED: frozenset[str] = frozenset()
 
 #: Which languages have a ladder. Yiddish and Aramaic have none: there is no frequency
 #: table to measure a vocabulary in either against.
@@ -208,6 +222,28 @@ def common(
     )
 
 
+def deeper(
+    words: Iterable[tuple[str, int | None, str]], language: str, say_so: Set[str] = frozenset()
+) -> float:
+    """How many known words sit among the language's next commonest, past `COMMON_TOP` to
+    `DEEPER_TOP` (`is_deeper`), counted as `common` counts: a say-so word at `SAY_SO` in a
+    language in `HALVED`. 0 for a language with no such table."""
+    halved = _code(language) in HALVED
+    return sum(
+        SAY_SO if halved and lemma in say_so else 1
+        for lemma, status, band in words
+        if status == KNOWN and is_deeper(lemma, band, language)
+    )
+
+
+def is_deeper(lemma: str, band: str, language: str) -> bool:
+    """Whether a word is among the language's next commonest (`DEEPER_TOP`)."""
+    if band in NOT_VOCABULARY:
+        return False
+    table = _deeper_lemmas().get(_code(language))
+    return table is not None and _digest(lemma_key(lemma, language)) in table
+
+
 def is_common(lemma: str, band: str, language: str) -> bool:
     """Whether a word is among its language's commonest, as `common` counts them.
 
@@ -251,16 +287,21 @@ def _digest(key: str) -> int:
     return int.from_bytes(hashlib.blake2b(key.encode("utf-8"), digest_size=4).digest(), "big")
 
 
+def _unpack(packed: str) -> frozenset[int]:
+    raw = base64.b64decode(packed)
+    return frozenset(int.from_bytes(raw[at : at + 4], "big") for at in range(0, len(raw), 4))
+
+
 @lru_cache(maxsize=1)
 def _common_lemmas() -> dict[str, frozenset[int]]:
     """`common_lemmas.json`, decoded: each language's commonest lemmas as digests."""
-    out: dict[str, frozenset[int]] = {}
-    for code, packed in _common_table()["lemmas"].items():
-        raw = base64.b64decode(packed)
-        out[code] = frozenset(
-            int.from_bytes(raw[at : at + 4], "big") for at in range(0, len(raw), 4)
-        )
-    return out
+    return {code: _unpack(packed) for code, packed in _common_table()["lemmas"].items()}
+
+
+@lru_cache(maxsize=1)
+def _deeper_lemmas() -> dict[str, frozenset[int]]:
+    """The lemmas ranked past `COMMON_TOP` to `DEEPER_TOP`, where a language has them."""
+    return {code: _unpack(packed) for code, packed in (_common_table().get("deeper") or {}).items()}
 
 
 @lru_cache(maxsize=1)
@@ -285,12 +326,15 @@ def reach(words: Iterable[tuple[int | None, str]]) -> tuple[float, int]:
     return total, counted
 
 
-def standing(weighted: float, rungs: tuple[Rung, ...] = ULPAN) -> tuple[Rung | None, Rung | None]:
-    """Which rung that reaches, and the one after it."""
+def standing(
+    weighted: float, rungs: tuple[Rung, ...] = ULPAN, deeper: float = 0.0
+) -> tuple[Rung | None, Rung | None]:
+    """Which rung that reaches, and the one after it. A rung that also wants words past
+    the commonest (`Rung.deeper`) is reached only when `deeper` meets that too."""
     here: Rung | None = None
     following: Rung | None = None
     for rung in rungs:
-        if weighted >= rung.at:
+        if weighted >= rung.at and deeper >= rung.deeper:
             here = rung
         elif following is None:
             following = rung
@@ -348,6 +392,8 @@ class Level:
     #: Known words among the commonest, for a ladder that counts those: a float, since a
     #: Hebrew word known on the reader's say-so counts half (`SAY_SO`).
     common: float = 0.0
+    #: Known words among the next commonest (`deeper`), for a rung that wants them.
+    deeper: float = 0.0
     #: How the reader wants to be addressed in Hebrew: 'm', 'f', or '' for not said.
     address: str = ""
     #: The rung they named on arrival, by its arrival id ("bet-plus"), or "". A seed: see
@@ -434,14 +480,38 @@ def words_to(level: Level, at: int) -> int:
         return 0
     if ladder.measure != "weighted":
         # A whole word at a time: half a word known on the reader's say-so still leaves
-        # one to go (`SAY_SO`).
-        return max(0, ceil(round(at - level.common, 6)))
+        # one to go (`SAY_SO`). A rung that also wants words past the commonest wants
+        # both counts, and the two lists share no word, so the gaps add (2026-12-15).
+        rung = next((one for one in ladder.rungs if one.at == at), None)
+        wanted = rung.deeper if rung is not None else 0
+        return max(0, ceil(round(at - level.common, 6))) + max(
+            0, ceil(round(wanted - level.deeper, 6))
+        )
     gap = at - level.weighted
     if gap <= 0:
         return 0
     # Rounded to a millionth first: 509.6 / 0.8 is 637.0000000001 in floating point,
     # which is 637 words and not 638.
     return max(1, ceil(round(gap / max(level.per_word, 0.01), 6)))
+
+
+def toward(level: Level) -> float | None:
+    """How far the reader is from their rung to the next, 0 to 1, for the card's bar: the
+    words counted toward the next rung over all it wants beyond this one, both counts
+    together where it wants words past the commonest. None at the top, and where the
+    ladder is weighted it is the weighted share, as before."""
+    ladder = reader_ladder_for(level.language)
+    if ladder is None or level.next is None:
+        return None
+    base, base_deep = (level.here.at, level.here.deeper) if level.here else (0, 0)
+    if ladder.measure == "weighted":
+        span = level.next.at - base
+        return max(0.0, min(1.0, (level.weighted - base) / span)) if span else 0.0
+    span = (level.next.at - base) + max(0, level.next.deeper - base_deep)
+    done = max(0.0, min(level.common, level.next.at) - base) + max(
+        0.0, min(level.deeper, level.next.deeper) - base_deep
+    )
+    return max(0.0, min(1.0, done / span)) if span else 0.0
 
 
 def seed(level: Level) -> Rung | None:
@@ -491,12 +561,13 @@ def snapshot(
     )
     say_so = store.say_so(person_id, language) if hasattr(store, "say_so") else frozenset()
     among = common(((lemma, status, band) for lemma, status, band, _ in words), language, say_so)
+    past = deeper(((lemma, status, band) for lemma, status, band, _ in words), language, say_so)
     ladder = reader_ladder_for(language)
     if ladder is None:
         here, following = None, None
     else:
         here, following = standing(
-            weighted if ladder.measure == "weighted" else among, ladder.rungs
+            weighted if ladder.measure == "weighted" else among, ladder.rungs, past
         )
     activity = store.activity(person_id)
     days = [str(day) for day in activity.get("days") or []]
@@ -515,6 +586,7 @@ def snapshot(
         texts=int(activity.get("texts") or 0),
         ladder=ladder.title if ladder else "",
         common=among,
+        deeper=past,
         address=store.address(person_id) if hasattr(store, "address") else "",
         declared=store.declared(person_id, language) if hasattr(store, "declared") else "",
         per_word=per_word(
@@ -595,6 +667,11 @@ def _ladder_sentence(level: Level, ladder: Ladder | None) -> str:
             )
         if level.next:
             said += f"; the next rung, '{level.next.name}', wants about {level.next.at:,} of them"
+            if level.next.deeper:
+                said += (
+                    f" and {level.next.deeper:,} of the next {DEEPER_TOP - COMMON_TOP:,} "
+                    f"commonest, where they have {level.deeper:,.0f}"
+                )
         return f"{said}. Use the rung to grade anything you write for them in Hebrew. "
     said = (
         f"{level.common:,.0f} of their known words are among the language's commonest, which "

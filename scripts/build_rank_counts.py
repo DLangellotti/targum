@@ -208,6 +208,9 @@ def add_hebrew(path: Path) -> None:
     top = commonest(sums)
     lemmas = json.loads(LEMMAS.read_text(encoding="utf-8"))
     lemmas["lemmas"]["he"] = packed(top)
+    # The next commonest, for the ulpan's top rungs (design.md §12, 2026-12-15).
+    ranked = sorted((k for k, total in sums.items() if total > 0), key=lambda k: (-sums[k], k))
+    lemmas.setdefault("deeper", {})["he"] = packed(ranked[level.COMMON_TOP : level.DEEPER_TOP])
     lemmas["lexicons"]["he"] = HEBREW_LEXICON
     LEMMAS.write_text(json.dumps(lemmas, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     covered = sum(sums[key] for key in top) / sum(sums.values())

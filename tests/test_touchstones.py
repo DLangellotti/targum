@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from math import ceil
 from pathlib import Path
 from typing import Any
 
@@ -235,14 +234,15 @@ def test_a_b2_reader_is_never_easy_at_c1_on_one_readable_text() -> None:
     every row to C2 because C2's one measured text was readable and the climb ticked
     everything under it. Now C1 and C2 say their words to go, and B2, where 9 of 69 texts
     are readable, is the next step. (On the common-word count since 2026-12-14: 2,400 of
-    the commonest is dalet, 350 short of hey.)"""
+    the commonest is dalet, 350 short of hey's 2,750 and, since 2026-12-15, all 3,000 of
+    the words hey wants past the commonest.)"""
     from targum.level import words_to
 
     found = reader_at(2750 - 350)
     assert found.here is not None and found.here.cefr == "B2"
     assert found.next is not None
     card = words_to(found, found.next.at)
-    assert card == 350
+    assert card == 350 + 3000
     got = story(*davids_shelf(), found)
     rows = {row["kind"]: row for row in got["ladder"]}
     assert [(row["kind"], row["state"]) for row in got["ladder"]] == [
@@ -423,23 +423,22 @@ def test_the_story_places_a_reader_and_finds_what_they_keep_meeting(
         "state": "ahead",
         "texts": 1,
         "readable": 1,
-        # One word known on the reader's say-so, and so counted at half if it is among
-        # the commonest at all: 250 less at most 0.5 is 250 words to aleph (design.md §12,
-        # "Hebrew's level counts common words…", 2026-12-14).
+        # One word known, among the commonest: 249 words to aleph (design.md §12,
+        # "Hebrew's level counts common words…", 2026-12-14; whole since 2026-12-15).
         "covered": False,
-        "toGo": 250,
+        "toGo": 249,
     }
     assert said["ladder"][1]["readable"] == 1 and said["ladder"][1]["state"] == "ahead"
     # The rows above say their words to go, exact and growing down the ladder, and Past C2
     # has none.
-    # ים is among the commonest and known on say-so, so it is half a word on each.
+    # ים is among the commonest; C1 and C2 also want words past them (2026-12-15).
     assert [row["toGo"] for row in said["ladder"]] == [
-        ceil(250 - 0.5),
-        ceil(1350 - 0.5),
-        ceil(2000 - 0.5),
-        ceil(2400 - 0.5),
-        ceil(2750 - 0.5),
-        ceil(3300 - 0.5),
+        250 - 1,
+        1350 - 1,
+        2000 - 1,
+        2400 - 1,
+        2750 - 1 + 3000,
+        3300 - 1 + 4250,
         None,
     ]
     # Week one: no rung, and the card's bar and words toward aleph from the same function.
@@ -447,8 +446,8 @@ def test_the_story_places_a_reader_and_finds_what_they_keep_meeting(
         "scale": "ulpan",
         "letter": "א",
         "name": "aleph",
-        "toward": 0.5 / 250,
-        "toGo": 250,
+        "toward": 1 / 250,
+        "toGo": 249,
     }
     assert said["conversations"] is True
     assert said["here"] is None and said["next"] is None

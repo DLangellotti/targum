@@ -387,6 +387,28 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### Hebrew's top rungs count deeper, and a word ticked off counts whole again — 2026-12-15
+
+David, the day after the entry below: "so you can have 5000 words and be c2?", and then "I
+don't like the 'count as half' thing". Both are right. A count of the commonest 5,000 runs
+out where the top rungs begin, so knowing 3,300 of them was vav, about C2, and nothing past
+them was asked. And halving what a reader says they know made the number hard to explain.
+
+- **Hey and vav also want words past the commonest 5,000.** Hey wants 3,000 of the next
+  5,000 (Hebrew's 5,001st to 10,000th commonest lemmas, 60%) as well as its 2,750 among
+  the commonest; vav wants 4,250 of them (85%) as well as its 3,300. Aleph to dalet are
+  unchanged. No study gives these figures for Hebrew: they are ours, chosen strict on
+  purpose, so a reader at vav knows close to all of the 10,000 commonest words.
+- **The next 5,000 come from the same count** as the commonest: wordfreq's 60,000
+  commonest forms through the build's annotator, lemmas ranked by summed frequency. The
+  10,000 together cover 99.6% of the lemmatized running words; past about 12,000 the list
+  thins, which is why the second count stops at 10,000.
+- **Words to go add the two gaps**, since the lists share no word: a reader with every
+  common word and none past them is 3,000 words from hey. The card's bar counts both.
+- **A word the reader marks known counts whole again**, as it did before 2026-12-14. The
+  reader still records a say-so word met again in a later finished section (`confirmed`),
+  and nothing counts it, so the evidence is there if it is ever wanted.
+
 ### Hebrew's level counts common words, and a word ticked off counts half until it is met again — 2026-12-14
 
 David, 2026-12-14, on his own Your Progress: "Ulpan level ו׳ · About C2" beside "84%" of
@@ -408,7 +430,7 @@ pages, into a third of his total. This amends the reader's half of "Your level, 
   ranked by the summed frequency of its forms. Names, numbers and forms that split into two
   words are left out. Free and local; `common_lemmas.json` holds four bytes of a hash a
   lemma, never a word.
-- **A word marked straight to known counts half until it is met again.** Ticked off at the
+- **(Retired 2026-12-15, see above.) A word marked straight to known counts half until it is met again.** Ticked off at the
   foot, or tapped once to known, is the reader's say-so; a word that went through the
   learning steps counts whole, and so does one met again in a later finished section and not
   looked up there. Words marked before today cannot be told apart by how they were marked,

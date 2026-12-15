@@ -366,8 +366,23 @@ def rung_after(estimate: Estimate) -> Rung | None:
     if ladder is None:
         return None
     reach = estimate.words() if ladder.measure == "weighted" else common_reach(estimate)
-    reached = [rung for rung in ladder.rungs if rung.at <= reach]
+    # The next commonest, read the same way (2026-12-15): every lemma below the place the
+    # vocabulary stands for is known, so past the commonest 5,000 the rest of it.
+    past = deeper_reach(estimate)
+    reached = [rung for rung in ladder.rungs if rung.at <= reach and rung.deeper <= past]
     return reached[-1] if reached else None
+
+
+def deeper_reach(estimate: Estimate) -> float:
+    """Where the estimate stands past the commonest `COMMON_DEPTH`, up to `level.DEEPER_TOP`,
+    read as `common_reach` reads the commonest: the vocabulary itself."""
+    import math
+
+    from .estimate import FORMS_PER_LEMMA
+    from .level import DEEPER_TOP
+
+    vocabulary = round(math.exp(estimate.theta - FORMS_PER_LEMMA), 6)
+    return max(0.0, min(vocabulary, float(DEEPER_TOP)) - COMMON_DEPTH)
 
 
 def rung_id(rung: Rung) -> str:
