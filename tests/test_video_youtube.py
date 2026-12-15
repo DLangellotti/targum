@@ -74,6 +74,14 @@ def test_fetch_pins_the_arguments_that_guard_it(monkeypatch, tmp_path: Path) -> 
     assert "--embed-metadata" in argv, "without the tags a video is titled after its id"
 
 
+def test_the_audio_asked_for_first_is_the_one_the_film_was_made_in() -> None:
+    """A machine-dubbed English track may be marked "(default)" on a Hebrew talk, so the
+    original-language track is asked for by name before any best audio (2026-12-15)."""
+    first, *rest = youtube.FORMAT.split("/")
+    assert first.endswith("+ba[format_note*=original]")
+    assert rest[0].endswith("+ba"), "a video with no dubs still gets its best audio"
+
+
 def test_a_stranger_address_never_reaches_the_binary(monkeypatch, tmp_path: Path) -> None:
     def explode(args, **kwargs):
         raise AssertionError("yt-dlp was handed an address outside the allowlist")
@@ -419,6 +427,31 @@ def test_a_refused_exit_is_tried_again_and_then_the_embedded_player(monkeypatch)
         assert argv[argv.index("--proxy") + 1] == "socks5://127.0.0.1:1080"
 
 
+def test_a_media_403_is_asked_again_without_the_minter(monkeypatch, tmp_path: Path) -> None:
+    """A bad integrity token makes every media request a 403 for about twelve hours
+    (bgutil #285), and every route that carries the minter carries the token: so after
+    the same route twice, the same egress is asked without the minter (2026-12-15)."""
+    seen: list[list[str]] = []
+    gone = b"ERROR: unable to download video data: HTTP Error 403: Forbidden\n"
+
+    def run(args, **kwargs):
+        seen.append(list(args))
+        if any(arg.startswith("youtubepot-bgutilhttp:") for arg in args):
+            raise subprocess.CalledProcessError(1, args, stderr=gone)
+        (tmp_path / "source.mp4").write_bytes(b"film")
+        return subprocess.CompletedProcess(args, 0, b"", b"")
+
+    monkeypatch.setattr(youtube.subprocess, "run", run)
+    monkeypatch.setattr(youtube, "ytdlp_available", lambda: (True, "yt-dlp"))
+    monkeypatch.setenv(youtube.YTDLP_PROXY_ENV, "http://first:1")
+    monkeypatch.setenv(youtube.POT_PROVIDER_ENV, "http://127.0.0.1:4416")
+    assert youtube.fetch("https://youtu.be/abc123", tmp_path) == tmp_path / "source.mp4"
+    assert len(seen) == 3
+    last = seen[-1]
+    assert last[last.index("--proxy") + 1] == "http://first:1", "the same way out"
+    assert last[-1] == "https://youtu.be/abc123"
+
+
 def test_a_fact_about_the_video_is_not_asked_again(monkeypatch) -> None:
     seen: list[list[str]] = []
 
@@ -449,13 +482,13 @@ def test_every_route_refused_ends_on_the_backup_egress(monkeypatch, tmp_path: Pa
     monkeypatch.delenv(youtube.YTDLP_PROXY_BACKUP_ENV, raising=False)
     with pytest.raises(TargumError):
         youtube.fetch("https://youtu.be/abc123", tmp_path)
-    assert len(seen) == 4
+    assert len(seen) == 5
 
     seen.clear()
     monkeypatch.setenv(youtube.YTDLP_PROXY_BACKUP_ENV, "http://second:2")
     with pytest.raises(TargumError) as raised:
         youtube.fetch("https://youtu.be/abc123", tmp_path)
-    assert len(seen) == 5
+    assert len(seen) == 6
     last = seen[-1]
     assert last[last.index("--proxy") + 1] == "http://second:2"
     assert last.count("--proxy") == 1 and "http://first:1" not in last
@@ -483,7 +516,7 @@ def test_a_lookup_skips_the_manifests_on_every_route(monkeypatch) -> None:
     monkeypatch.setenv(youtube.YTDLP_PROXY_BACKUP_ENV, "http://second:2")
     with pytest.raises(TargumError):
         youtube.describe("https://youtu.be/abc123")
-    assert len(seen) == 5
+    assert len(seen) == 6
     for argv in seen:
         youtube_args = [
             argv[at + 1]
@@ -492,9 +525,11 @@ def test_a_lookup_skips_the_manifests_on_every_route(monkeypatch) -> None:
         ]
         assert len(youtube_args) == 1, argv
         assert youtube_args[0].endswith("skip=dash,hls")
-        assert "youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416" in argv
+        # Every route but the one asked without the minter (2026-12-15, bgutil #285).
+        minted = "youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416" in argv
+        assert minted == (argv is not seen[2])
         assert argv[-1] == "https://youtu.be/abc123"
-    assert "youtube:player_client=android_vr;skip=dash,hls" in seen[3]
+    assert "youtube:player_client=android_vr;skip=dash,hls" in seen[4]
 
 
 def test_the_download_does_not_skip_the_manifests(monkeypatch, tmp_path: Path) -> None:
