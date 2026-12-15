@@ -74,6 +74,14 @@ def test_fetch_pins_the_arguments_that_guard_it(monkeypatch, tmp_path: Path) -> 
     assert "--embed-metadata" in argv, "without the tags a video is titled after its id"
 
 
+def test_the_audio_asked_for_first_is_the_one_the_film_was_made_in() -> None:
+    """A machine-dubbed English track may be marked "(default)" on a Hebrew talk, so the
+    original-language track is asked for by name before any best audio (2026-12-15)."""
+    first, *rest = youtube.FORMAT.split("/")
+    assert first.endswith("+ba[format_note*=original]")
+    assert rest[0].endswith("+ba"), "a video with no dubs still gets its best audio"
+
+
 def test_a_stranger_address_never_reaches_the_binary(monkeypatch, tmp_path: Path) -> None:
     def explode(args, **kwargs):
         raise AssertionError("yt-dlp was handed an address outside the allowlist")

@@ -59,7 +59,16 @@ WATCH = "https://www.youtube.com/watch?v="
 #: both edges at the same number admits 854×480 and 480×854 and refuses 1280×720 and
 #: 1080×1920, which is the rule that was meant all along.
 _FITS = f"[width<={VIDEO_EDGE}][height<={VIDEO_EDGE}]"
-FORMAT = f"bv*{_FITS}+ba/b{_FITS}/b"
+#:
+#: And the audio the film was made in. YouTube now dubs videos into English by machine and
+#: marks one of the tracks "(default)", and which one it marks changes from one request to
+#: the next: on 2026-12-15 the same Hebrew talk (JtYyti6zfTM) came down once with its
+#: Hebrew and once with an English dub, so a reader learning Hebrew could have been handed
+#: English to read along with. yt-dlp names the original track in its note ("Hebrew
+#: original (default), medium"), so it is asked for first, and a video with no dubs, whose
+#: notes say nothing of the kind, falls through to the best audio as before.
+_ORIGINAL = "[format_note*=original]"
+FORMAT = f"bv*{_FITS}+ba{_ORIGINAL}/bv*{_FITS}+ba/b{_FITS}/b"
 
 #: Where YouTube is fetched *from*, and on a datacenter box the only thing that works.
 #:
