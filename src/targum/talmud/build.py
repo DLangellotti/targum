@@ -42,8 +42,9 @@ from .shas import DAF_YOMI, Tractate, amud_index, slug, tractate_from_index
 
 #: The corpus's own version: a stamp of another is not current, and its amud is cut again.
 #: 1: the first corpus (2026-12-02). 2: the Gemara's Hebrew read by all three rules,
-#: "clear" among them (`talmud.hebrew.RULES`, David, 2026-12-02).
-VERSION = "2"
+#: "clear" among them (`talmud.hebrew.RULES`, David, 2026-12-02). 3: each clause of a
+#: Gemara line tagged Hebrew, Aramaic or unsure, and its words filed by it (targum#1427).
+VERSION = "3"
 
 #: The environment variable that names the corpus's root, on the laptop and on the box.
 ROOT_ENV = "TARGUM_TALMUD_DIR"
