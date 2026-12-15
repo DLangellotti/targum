@@ -387,6 +387,27 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### Hearing a shared text voices the shelf's copy — 2026-12-15
+
+A text off the shared shelf opens at the same address as a reader's own, and "Hear this
+section" was offered on it, but the press looked for the text in the reader's own home
+only. Every shared Hebrew text with no recording answered "not found", and that was most
+of the Library. David chose this over copying the text into the reader's home first.
+
+- **The press writes the audio beside the shelf's copy**, so every reader of that text
+  hears it from then on. It is the one request that writes to the shared shelf, and it
+  writes only the section's audio, its manifest and the page drawn again around them,
+  never the text, its translations or its words.
+- **The reader who presses pays**, at the same estimate and through the same claim as a
+  press on their own text. Nobody else is charged for hearing it afterwards.
+- **One press at a time per section.** A second reader who presses while the first is
+  being made is told it is on its way and is not charged. Only the first reader's page
+  follows the job, since a job is shown to its owner alone.
+- **A reader's own copy still wins** where they have one, the same precedence the page
+  is served by, and its audio stays theirs.
+- **The shelf's page is drawn for everybody**, with no one reader's languages, as the
+  rebuild draws the shared shelf.
+
 ### Hebrew's top rungs count deeper, and a word ticked off counts whole again — 2026-12-15
 
 David, the day after the entry below: "so you can have 5000 words and be c2?", and then "I

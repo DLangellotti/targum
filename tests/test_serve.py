@@ -3878,6 +3878,122 @@ def test_run_voice_writes_the_manifest_and_charges_the_clip_s_seconds(
     assert job.spent == pytest.approx(4.0 / 60 * 0.02)
 
 
+def test_hear_this_section_on_a_shared_text_voices_the_shelf_s_copy(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """A text off the shared shelf is opened at the same address as a reader's own, and
+    the press looked for it in their own home only: every shared Hebrew text answered
+    "not found" (2026-12-15). The press now finds the shelf's copy, as the page was
+    served, and the job says so; a reader's own copy still wins where they have one."""
+    import threading
+    from http.server import ThreadingHTTPServer
+
+    from targum.accounts import Store
+
+    _priced(monkeypatch, rate=0.03)
+    store = Store(tmp_path / "words.db")
+    out = tmp_path / "out"
+    out.mkdir()
+    library = Library(out, store=store)
+    monkeypatch.setattr(library, "enqueue", lambda job: None)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    handler = type("VoiceHandler", (Handler,), {"library": library, "token": "k", "store": store})
+    server.RequestHandlerClass = handler
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        _book(library.shared / "shelf-he", chapters=2, translated=2)
+        status, job, _ = call(port, "POST", "/voice?k=k", {"name": "shelf-he", "section": 1})
+        assert status == 200, job
+        made = library.jobs[job["id"]]
+        assert made.options.get("shelf") == "shared" and made.options["folder"] == "shelf-he"
+        status, asked = get(port, "/voice?k=k&name=shelf-he&section=1")
+        assert status == 200 and asked["job"]["id"] == job["id"], "the page finds it on load"
+
+        # Another reader pressed first: theirs is the one paid for, and nothing is
+        # claimed twice for the one copy everybody reads.
+        made.owner = 999
+        status, again, _ = call(port, "POST", "/voice?k=k", {"name": "shelf-he", "section": 1})
+        assert status == 409 and "already being made" in again["error"]
+        assert len([one for one in library.jobs.values() if one.kind == "voice"]) == 1
+        status, asked = get(port, "/voice?k=k&name=shelf-he&section=1")
+        assert asked == {"job": None}, "someone else's job is not this page's to follow"
+
+        # The reader's own copy of the same name is theirs, and voiced at home.
+        _book(library.home(None) / "shelf-he", chapters=2, translated=2)
+        status, own, _ = call(port, "POST", "/voice?k=k", {"name": "shelf-he", "section": 2})
+        assert status == 200, own
+        assert "shelf" not in library.jobs[own["id"]].options
+    finally:
+        server.shutdown()
+
+
+def test_run_voice_on_the_shelf_writes_beside_the_shared_copy(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """The shelf's audio lands in the shelf's folder, and its page is drawn for
+    everybody: with no one reader's languages, as `rebuild` draws the shared shelf."""
+    from targum import render as render_module
+    from targum import speech
+    from targum.accounts import Store
+    from targum.audio import manifest as manifest_module
+    from targum.models import Document
+    from targum.serve import Job, Library
+
+    _priced(monkeypatch)
+    store = Store(tmp_path / "words.db")
+    out = tmp_path / "out"
+    out.mkdir()
+    library = Library(out, store=store)
+    person = store.finish_sign_in(store.start_sign_in("r@example.com"))[0]  # type: ignore[index]
+    folder = library.shared / "shelf-he"
+    _book(folder, chapters=2, translated=2)
+    Document(source="memory", title="A Book", language="he", blocks=[], content_hash="book").write(
+        folder / "document.json"
+    )
+
+    def render_lines(lines: list[str], into: Path, voice: str = "", **kw: Any) -> Any:
+        into.parent.mkdir(parents=True, exist_ok=True)
+        clip = into.with_suffix(".mp3")
+        clip.write_bytes(b"mp3")
+        return speech.Clip(clip, "audio/mpeg", float(len(lines))), [
+            (float(n), float(n + 1)) for n in range(len(lines))
+        ]
+
+    monkeypatch.setattr(speech, "render_lines", render_lines)
+    rendered: dict[str, Any] = {}
+
+    def render(
+        document: Any, segmented: Any, translations: Any, out_dir: Path, **kw: Any
+    ) -> list[Path]:
+        rendered.update(kw)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "index.html").write_text("<p>with audio</p>", encoding="utf-8")
+        return [out_dir / "index.html"]
+
+    monkeypatch.setattr(render_module, "render", render)
+    monkeypatch.setattr(library, "_reads_of", lambda owner: {"en", "ru"})
+    job = Job(
+        id="v3",
+        source=str(folder),
+        options={"voice": True, "folder": "shelf-he", "section": 1, "shelf": "shared"},
+        owner=person.id,
+        home=library.home(person),
+        kind="voice",
+        seconds=30.0,
+        estimate=0.01,
+    )
+    assert library.claim_turn(job, kind="voice") == ""
+    library.jobs[job.id] = job
+    library.run(job)
+    assert job.stage == "done", job.error
+    kept = manifest_module.load(folder)
+    assert kept is not None and [p.number for p in kept.parts] == [1], "beside the shelf's copy"
+    assert not (library.home(person) / "shelf-he").exists(), "nothing written at home"
+    assert rendered["folder"] == folder and rendered["reads"] is None
+    assert store.hours_used(person.id, 0) == pytest.approx(4.0), "paid by who pressed"
+
+
 def test_the_series_are_answered_with_where_each_is_this_week(
     served: tuple[int, str, Path],
 ) -> None:

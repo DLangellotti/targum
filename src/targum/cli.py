@@ -2920,7 +2920,8 @@ def seed(
 ) -> None:
     """Build the shared texts every new reader starts with.
 
-    Into `<out>/shared`, which no request can write to: a reader is handed these,
+    Into `<out>/shared`, which no request writes to but a press to hear a section, which
+    adds only that section's audio (design.md §12, 2026-12-15): a reader is handed these,
     cannot buy, trash or rebuild them, and gets their own copy the moment they build
     anything. Safe to run again.
 

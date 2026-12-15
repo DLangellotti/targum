@@ -6322,7 +6322,10 @@ class Library:
         from .render import render as render_reader
         from .render import split_sections
 
-        folder = self.within(job.home or self.out, str(job.options.get("folder") or ""))
+        # The shelf's copy where the press was on it (`Handler._voiced_folder`).
+        shelf = job.options.get("shelf") == "shared"
+        root = self.shared if shelf else (job.home or self.out)
+        folder = self.within(root, str(job.options.get("folder") or ""))
         if folder is None:
             return self._blame(job, said_in(job.ui, "job.gone", "We can't find that one any more."))
         document = read(Document, folder / "document.json")
@@ -6403,7 +6406,9 @@ class Library:
                 vocalization=read(Vocalization, folder / "vocalization.json"),
                 clean=False,
                 covers=self.out / "thumbs",
-                reads=sorted(self._reads_of(job.owner) or ()) or None,
+                # The shelf's page is everybody's: drawn with no one reader's languages,
+                # the way `rebuild` draws the shared shelf.
+                reads=None if shelf else (sorted(self._reads_of(job.owner) or ()) or None),
                 folder=folder,
             )
         except TargumError as error:
@@ -13488,7 +13493,7 @@ class Handler(BaseHTTPRequestHandler):
         from .render import split_sections
 
         home = self._home()
-        folder = self.library.within(home, str(payload.get("name") or ""))
+        folder, shelf = self._voiced_folder(home, str(payload.get("name") or ""))
         if folder is None:
             return self._json({"error": "not found"}, 404)
         if not speech.priced():
@@ -13545,7 +13550,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ready": True})
         # A second press while the first is still being made joins it. Two presses
         # would otherwise make the same section twice and pay for both.
-        underway = self._voice_underway(home, folder.name, number)
+        underway = self._voice_underway(home, folder.name, number, shelf=shelf)
+        presser = self._person()
+        if underway is not None and underway.owner != (presser.id if presser else None):
+            # Somebody else pressed first on the shelf's copy: theirs is the one paid
+            # for, and this page hears it once it is made.
+            return self._json(
+                {
+                    "error": self._say(
+                        "serve.voice-already-coming",
+                        "This section's audio is already being made. "
+                        "Open the page again in a few minutes to hear it.",
+                    )
+                },
+                409,
+            )
         if underway is not None:
             return self._json(underway.state())
         wanted = set(section.segment_ids)
@@ -13558,7 +13577,8 @@ class Handler(BaseHTTPRequestHandler):
             ui=self._page_language(),
             id=secrets.token_hex(8),
             source=str(folder),
-            options={"voice": True, "folder": folder.name, "section": number},
+            options={"voice": True, "folder": folder.name, "section": number}
+            | ({"shelf": "shared"} if shelf else {}),
             owner=person.id if person else None,
             home=home,
             admin=bool(person and self.store.is_admin(person.email)),
@@ -13581,14 +13601,39 @@ class Handler(BaseHTTPRequestHandler):
         self.library.enqueue(job)
         self._json(job.state())
 
-    def _voice_underway(self, home: Path, folder: str, number: int) -> Job | None:
-        """The audio being made for this section of this reader's folder, if any."""
+    def _voiced_folder(self, home: Path, name: str) -> tuple[Path | None, bool]:
+        """The folder a press to hear `name` gives a voice to, and whether it is the
+        shared shelf's (design.md §12, "Hearing a shared text voices the shelf's copy",
+        2026-12-15).
+
+        The precedence the page itself was served by (`_serve_reader`): the reader's
+        own copy where they have one, else the shelf's. This press is the one request
+        that writes to the shelf, and it writes audio beside a text, never the text.
+        """
+        own = self.library.within(home, name)
+        shared = self.library.within(self.library.shared, name)
+        if own is not None and not (
+            shared is not None
+            and _shelf_supersedes(home.resolve(), self.library.shared.resolve(), name)
+        ):
+            return own, False
+        return shared, shared is not None
+
+    def _voice_underway(
+        self, home: Path, folder: str, number: int, *, shelf: bool = False
+    ) -> Job | None:
+        """The audio being made for this section of this reader's folder, if any; on
+        the shared shelf, anybody's, since there is one copy for everybody."""
         return next(
             (
                 other
                 for other in list(self.library.jobs.values())
                 if other.kind == "voice"
-                and other.home == home
+                and (
+                    other.options.get("shelf") == "shared"
+                    if shelf
+                    else other.home == home and other.options.get("shelf") != "shared"
+                )
                 and other.options.get("folder") == folder
                 and other.options.get("section") == number
                 and other.stage not in Library.SETTLED
@@ -13602,12 +13647,17 @@ class Handler(BaseHTTPRequestHandler):
         far it is, rather than the press again. It only reads: nothing is claimed."""
         query = parse_qs(urlparse(self.path).query)
         home = self._home()
-        folder = self.library.within(home, query.get("name", [""])[0])
+        folder, shelf = self._voiced_folder(home, query.get("name", [""])[0])
         try:
             number = int(query.get("section", ["0"])[0] or 0)
         except ValueError:
             number = 0
-        underway = self._voice_underway(home, folder.name, number) if folder else None
+        underway = self._voice_underway(home, folder.name, number, shelf=shelf) if folder else None
+        # Another reader's job on the shelf's copy is followed by its owner only
+        # (`_own_job`), so this page is told of nothing it could not follow.
+        person = self._person()
+        if underway is not None and underway.owner != (person.id if person else None):
+            underway = None
         return self._json({"job": underway.state() if underway else None})
 
     #: The most finished ids one ask may carry. Far past any reader's record, and a bound
