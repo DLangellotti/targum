@@ -224,11 +224,20 @@ def _routes() -> list[list[str]]:
 
     The same route twice first, because the proxy hands out a fresh exit per connection
     and a flagged exit is the commonest refusal of all.
+
+    Then the same egress without the minter, where there is one. The minter keeps the
+    integrity token it draws for about twelve hours, and about half the tokens it draws
+    make googlevideo answer every media request with a 403 (bgutil-ytdlp-pot-provider
+    #285, 2026-11-22). On 2026-12-15 a Hebrew talk came back "unable to download video
+    data: HTTP Error 403" on every route from the box, which all carry the minter, and
+    downloaded three times out of three through the same proxy from a laptop with no
+    minter at all. So one bad token no longer closes YouTube for half a day.
     """
     base = _extra_args()
-    routes = [
-        base,
-        base,
+    routes = [base, base]
+    if (bare := _extra_args(minter=False)) != base:
+        routes.append(bare)
+    routes += [
         [*base, "--extractor-args", "youtube:player_client=tv_embedded"],
         [*base, "--extractor-args", "youtube:player_client=android_vr"],
     ]

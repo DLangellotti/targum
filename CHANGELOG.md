@@ -9,6 +9,9 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 - A YouTube video comes with the audio it was made in. YouTube dubs some videos into
   English by machine and sometimes marks the dub as the default track, so a Hebrew talk
   could arrive with English audio. The original-language track is now asked for first.
+- A YouTube video that the box couldn't download with "HTTP Error 403" is asked for once
+  more without the YouTube token helper. About half the tokens it makes are refused by
+  YouTube's video servers, and it keeps one for about twelve hours.
 - Aramaic's chat keeps its explanations whole. The quote check took "the prefix לְ", a
   root's letters and a stem cut from a word out of real replies, leaving "[…]" where the
   thing explained should be (the first live run, 2026-12-04). Letters, the prefixes and
