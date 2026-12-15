@@ -5,6 +5,10 @@
 # say is in about.py (UNSAID), and tests/test_about.py holds every line here to it.
 # deploy/built.md is the brief these are written to.
 
+2026-12-14
+On a page of the Talmud, a marked word goes to the Hebrew or Aramaic list by the clause it is read in.
+In the Library, Start reading shows on a book's row as soon as it is ready, even if the list has moved.
+
 2026-12-10
 In the Library, a book not yet ready can be started while another one is still being prepared.
 
