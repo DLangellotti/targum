@@ -1367,6 +1367,7 @@
   "serve.that-s-too-long-for-one-2": "That's too long for one message. Send a shorter one.",
   "serve.we-can-t-give-this-text": "We can't give this text a voice yet.",
   "serve.we-can-t-read-this-language": "We can't read this language aloud yet.",
+  "serve.voice-already-coming": "This section's audio is already being made. Open the page again in a few minutes to hear it.",
   "serve.we-couldn-t-read-that-as": "We couldn't read that as an email address. Check it and try again.",
   "serve.we-ve-sent-a-few-links": "We've sent a few links to that address already. Check your spam folder.",
   "serve.we-couldn-t-send-the-link": "We couldn't send the link. Try again in a minute.",
