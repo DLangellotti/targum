@@ -90,6 +90,9 @@
         <a class="btn filled level-go" id="where-go" href="/library" hidden></a>
         <p class="note level-note" id="where-note" hidden></p>
         <p class="note level-basis" id="level-basis" hidden></p>
+        {#- How the card counts, on /how (David, 2026-12-16): Hebrew's ladder only, which is
+            the one the page explains. -#}
+        <p class="note level-how" id="level-how" hidden><a href="/how#counting" id="level-how-link">{{ t("progress.basis.how", "How we count your words") }}</a></p>
       </div>
       {#- French, Russian and Italian in the ladder's place (design.md §12, "Progress leads
           with what you can read", 2026-11-08): the reader's level said with "about", how
@@ -187,6 +190,7 @@
         <h2 id="how-title" class="section-title story-head"></h2>
       </div>
       <div class="seg how-by" id="how-by" role="group" aria-label="{{ t("progress.reading.by", "Show by") }}" hidden>
+        <button type="button" data-period="1" aria-pressed="false">{{ t("progress.spent.today", "Today") }}</button>
         <button type="button" data-period="7" aria-pressed="false">{{ t("progress.reading.by-week", "Week") }}</button>
         <button type="button" data-period="30" aria-pressed="true">{{ t("progress.reading.by-month", "Month") }}</button>
         <button type="button" data-period="" aria-pressed="false">{{ t("progress.spent.ever", "All time") }}</button>

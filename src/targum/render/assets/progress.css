@@ -118,6 +118,12 @@ body.progress main { padding-block-start: 1.5rem; gap: 1.5rem; }
 @media (pointer: fine) {
   .progress .how-by > button { min-block-size: 2.5rem; }
 }
+/* Four periods since Today came (2026-12-16) are wider than a phone in Russian: there
+   the control takes its own row, the card's width, and the four share it. */
+@media (max-width: 30rem) {
+  .progress .how-by { display: flex; flex: 1 1 100%; flex-wrap: nowrap; }
+  .progress .how-by > button { flex: 1 1 auto; min-inline-size: 0; padding-inline: 0.5rem; white-space: normal; text-align: center; line-height: 1.2; }
+}
 /* Two figures, at the title's size, held to the board's 760px of the row. */
 .spent-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; max-inline-size: 47.5rem; }
 .spent-figure { display: grid; gap: 0.125rem; align-content: start; }

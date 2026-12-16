@@ -737,6 +737,8 @@ def test_the_card_is_the_level_and_nothing_else() -> None:
         "scale": "Ulpan level",
     }
     assert drawn["basis"] == ("Ulpan classes in Israel go from aleph, for beginners, to vav.")
+    # How it counts, on /how (2026-12-16; design.md §12, "How you got here has a Today").
+    assert drawn["how"] == "/how#counting"
     assert drawn["head"] == "" and drawn["step"] == "" and drawn["known"] == ""
     assert drawn["go"] == "Show texts you can read now"
     assert drawn["goHref"] == "/library?k=k#see/now"
@@ -907,6 +909,7 @@ def test_the_european_scale_leads_with_itself() -> None:
     }
     # The scale it is on, under the card (2026-11-03).
     assert drawn["basis"] == "The European scale goes from A1, for beginners, to C2."
+    assert drawn["how"] == "", "/how explains Hebrew's ladder, not the European one"
     assert drawn["toward"]["line"] == "237 more dictionary words to B2"
     assert drawn["toward"]["letter"] is None
 
@@ -1214,14 +1217,14 @@ def _rule(selector: str, css: str = CSS) -> str:
 def test_the_period_is_the_reading_cards_seg_at_the_heads_end() -> None:
     """design.md §12, 2026-10-30: Week | Month | All time, the same `.seg` as the reading
     card's Day | Week | Month, at the head's end, 40px at a desk with a mouse. The pills
-    are gone."""
+    are gone. Today before Week since 2026-12-16 (§12, "How you got here has a Today")."""
     html = TEMPLATE
     by = re.search(r'<div class="seg how-by" id="how-by" role="group"[^>]*>(.*?)</div>', html, re.S)
     assert by, "the period is a .seg group"
     presses = re.findall(
         r'<button type="button" data-period="(\d*)" aria-pressed="(\w+)"', by.group(1)
     )
-    assert presses == [("7", "false"), ("30", "true"), ("", "false")], "Month opens"
+    assert presses == [("1", "false"), ("7", "false"), ("30", "true"), ("", "false")], "Month opens"
     assert ".progress .spent .chip" not in CSS
     head = _rule(".progress .how-head")
     assert "justify-content: space-between" in head
@@ -1412,7 +1415,9 @@ def test_two_figures_with_the_watched_part_under_time_listening() -> None:
             _row(_ago(40), words=1000, listened=1800),
         ]
     )
-    assert drawn["shown"] and drawn["by"] and drawn["pressed"] == ["false", "true", "false"]
+    assert (
+        drawn["shown"] and drawn["by"] and drawn["pressed"] == ["false", "false", "true", "false"]
+    )
     words, heard = drawn["figures"]
     assert (words["amount"], words["label"]) == ("1,120", "Words read")
     assert words["vs"] == "▲Up 12% vs. last 30 days" and words["way"] == "up"
@@ -1439,7 +1444,7 @@ def test_no_comparison_on_all_time_or_with_nothing_before() -> None:
     assert [one["vs"] for one in drawn["figures"]] == ["", ""]
     drawn = effort([_row(_ago(1), words=100), _row(_ago(40), words=50)], period="")
     assert [one["vs"] for one in drawn["figures"]] == ["", ""]
-    assert drawn["pressed"] == ["false", "false", "true"]
+    assert drawn["pressed"] == ["false", "false", "false", "true"]
     assert drawn["figures"][0]["amount"] == "150"
 
 
@@ -1449,6 +1454,26 @@ def test_week_compares_with_the_seven_days_before() -> None:
     )
     assert drawn["figures"][0]["amount"] == "110"
     assert drawn["figures"][0]["vs"] == "▲Up 10% vs. last 7 days"
+
+
+def test_today_compares_with_yesterday_and_draws_no_squares() -> None:
+    """Today | Week | Month | All time (2026-12-16; design.md §12, "How you got here has
+    a Today"): today's figures against yesterday's, the words titled for today, and no
+    days active, as on All time."""
+    drawn = effort(
+        [_row(_ago(0), words=120), _row(_ago(1), words=100), _row(_ago(2), words=999)],
+        period="1",
+        words=_words_days(),
+    )
+    assert drawn["figures"][0]["amount"] == "120"
+    assert drawn["figures"][0]["vs"] == "▲Up 20% vs. yesterday"
+    assert drawn["days"] is None, "no squares on Today"
+    assert drawn["words"]["title"] == "Words today"
+    assert [bar["count"] for bar in drawn["words"]["bars"]] == ["0", "0", "0"], (
+        "yesterday's are not today's"
+    )
+    same = effort([_row(_ago(0), words=100), _row(_ago(1), words=100)], period="1")
+    assert same["figures"][0]["vs"] == "Same as yesterday"
 
 
 def test_a_language_with_no_recordings_keeps_one_watched_figure() -> None:

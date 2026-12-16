@@ -333,3 +333,23 @@
 @media (prefers-reduced-motion: reduce) {
   .how-switch::after { transition: none; }
 }
+
+/* How we count: the reader's ladder as a plain table, figures aligned to the end so the
+   counts read down (2026-12-16). Ink and ink-soft only; the rules are hairlines. */
+.ladder {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.ladder th, .ladder td {
+  padding: 0.4rem 0.5rem;
+  border-block-end: 1px solid var(--hairline);
+  text-align: end;
+}
+.ladder th:first-child { text-align: start; }
+.ladder thead th { color: var(--ink-soft); font-size: 0.8125rem; font-weight: 600; }
+.ladder tbody tr:last-child > * { border-block-end: 0; }
+.ladder .letter { font-family: var(--reading-hebrew); font-size: 1.0625rem; }
+.ladder .cefr { color: var(--ink-soft); font-weight: 400; }
+.part .example + p { margin-block-start: 1rem; }

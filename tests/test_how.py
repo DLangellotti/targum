@@ -136,3 +136,30 @@ def test_the_vowels_open_as_a_pointed_by_us_text_opens(language: str) -> None:
         assert "turn them on" in line and "take the points off" not in line
     else:
         assert "включаете" in line and "убрать" not in line
+
+
+def test_the_count_is_explained_with_the_ladder_the_level_climbs(page: str) -> None:
+    """The Reading level card links here (2026-12-16; design.md §12, "How you got here has
+    a Today"): the section shows the reader's own ladder, read off `level.ULPAN_KNOWN`,
+    so the page and the card cannot disagree."""
+    from targum.level import ULPAN_KNOWN
+
+    section = re.search(r'<section class="part" id="counting">(.*?)</section>', page, re.S)
+    assert section, "no section on how words are counted"
+    rows = re.findall(
+        r"<tr>\s*<th scope=\"row\">(.*?)</th>\s*<td>(.*?)</td>\s*<td>(.*?)</td>",
+        section.group(1),
+        re.S,
+    )
+    assert len(rows) == len(ULPAN_KNOWN)
+    for (head, at, deeper), rung in zip(rows, ULPAN_KNOWN, strict=True):
+        assert rung.letter in head and rung.cefr in head
+        assert at == f"{rung.at:,}"
+        assert deeper == (f"{rung.deeper:,}" if rung.deeper else "")
+    assert "5,000" in section.group(1)
+
+
+def test_the_count_groups_its_thousands_in_russian() -> None:
+    russian = how_page(language="ru", address="https://targum.page")
+    section = re.search(r'<section class="part" id="counting">(.*?)</section>', russian, re.S)
+    assert section and "2 400" in section.group(1) and "2,400" not in section.group(1)

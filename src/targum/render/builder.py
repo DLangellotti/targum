@@ -2884,6 +2884,19 @@ def how_page(language: str = "en", address: str = "") -> str:
     said = page_words(language)
     here, alternates = _addressed_in(f"{address.rstrip('/')}/how" if address else "", language)
     examples = how_examples()
+    # The rungs a Hebrew reader climbs, read off the ladder the level is counted on, so
+    # the page and the Reading level card can never disagree (2026-12-16).
+    from ..level import COMMON_TOP, DEEPER_TOP, ULPAN_KNOWN
+
+    ladder = [
+        {
+            "letter": rung.letter,
+            "cefr": rung.cefr,
+            "at": _grouped(rung.at, language),
+            "deeper": _grouped(rung.deeper, language) if rung.deeper else "",
+        }
+        for rung in ULPAN_KNOWN
+    ]
 
     def clock(seconds: float) -> str:
         """A word's time in the recording, as a player writes it: 0:12.0."""
@@ -2903,6 +2916,9 @@ def how_page(language: str = "en", address: str = "") -> str:
             canonical=here,
             alternates=alternates,
             how=examples,
+            ladder=ladder,
+            common=_grouped(COMMON_TOP, language),
+            deeper=_grouped(DEEPER_TOP - COMMON_TOP, language),
             clock=clock,
             asked=_asked_for(language),
         )

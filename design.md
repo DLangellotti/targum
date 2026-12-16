@@ -387,6 +387,28 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### How you got here has a Today, and the level card says how it counts — 2026-12-16
+
+David asked for two things, both on Your progress.
+
+**Today** comes before Week in the period's `.seg`: Today | Week | Month | All time, and
+Month still opens. Today reads the same per-day rows the other periods read, so it adds
+up across devices like they do. Its figures are set against yesterday ("12% vs.
+yesterday", "Same as yesterday"), and the words panel is titled "Words today". The days
+active are not drawn on Today, as they are not on All time. One square says nothing the
+figures above it don't, and a daily goal read against today alone would be saying how
+far today has to go, which the goal never does ("A daily goal counts days, never a run").
+
+**How we count your words** is a link under the Reading level card's line about the
+ulpan scale. It goes to a new section on /how, `#counting`. The link is on Hebrew's
+ladder only, the one /how explains, and in the page's language through `?lang=`. The
+section says that a word is a dictionary word, counted once whatever its prefixes and
+endings. It says the level is the known words among the commonest 5,000, and that hey
+and vav also want words from the next 5,000. It shows the ladder as a table, read off
+`level.ULPAN_KNOWN`, so the page and the card can't disagree. It says why common words:
+they are most of any page. Like the rest of /how it names no model, and it has the one
+example a count can have, the ladder itself.
+
 ### Hearing a shared text voices the shelf's copy — 2026-12-15
 
 A text off the shared shelf opens at the same address as a reader's own, and "Hear this

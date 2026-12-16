@@ -139,12 +139,12 @@ if (payload.learnedBy) {
   );
   process.exit(0);
 }
-/* The period's three presses come from the template, which a stub document has none of:
+/* The period's four presses come from the template, which a stub document has none of:
    made here, class "button" so the stub's selector finds them, before the page wires them. */
 // Hidden in the template until the account says recording is stopped.
 global.document.getElementById("spent-off").hidden = true;
 const howBy = global.document.getElementById("how-by");
-["7", "30", ""].forEach((period) => {
+["1", "7", "30", ""].forEach((period) => {
   const press = element("button");
   press.className = "button";
   press.setAttribute("data-period", period);
@@ -406,6 +406,7 @@ function report() {
           }
         : null,
       basis: at("level-basis").hidden === false ? at("level-basis").textContent : "",
+      how: at("level-how").hidden === false ? at("level-how-link").href || "" : "",
       toward: at("level-toward").hidden === false
         ? {
             line: at("level-togo").textContent,

@@ -193,6 +193,37 @@
     </div>
   </section>
 
+  {#- 8. How the words a reader knows are counted, and what the Reading level card on
+      Your progress climbs: the reader's own ladder, read off `level.ULPAN_KNOWN`
+      (2026-12-16). Linked from that card. -#}
+  <section class="part" id="counting">
+    <h2>{{ t("how.counting.title", "How we count the words you know") }}</h2>
+    <p>{{ t("how.counting.word", "We count dictionary words, not spellings. With its prefixes off and its endings undone, “to see” and “when we saw” are one Hebrew word, and it counts once. A word counts as known when you mark it known.") }}</p>
+    <p>{{ t("how.counting.level", "Your Hebrew level is how many of the language's {n} commonest words you know. Studies of learners tie each European level to that count, and the ulpan letters stand on the same steps. The top two also want words past the commonest {n}.", n=common) }}</p>
+    <div class="example counting">
+      <table class="ladder">
+        <thead>
+          <tr>
+            <th scope="col">{{ t("how.counting.rung", "Ulpan level") }}</th>
+            <th scope="col">{{ t("how.counting.common", "Of the commonest {n}", n=common) }}</th>
+            <th scope="col">{{ t("how.counting.deeper", "Of the next {n}", n=deeper) }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rung in ladder %}
+          <tr>
+            <th scope="row"><span class="letter" lang="he" dir="ltr">{{ rung.letter }}</span> <span class="cefr">{{ rung.cefr }}</span></th>
+            <td>{{ rung.at }}</td>
+            <td>{{ rung.deeper }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="from">{{ t("how.counting.from", "Known words each level wants. The European levels' counts are from Milton (2010), measured on learners of French.") }}</p>
+    </div>
+    <p>{{ t("how.counting.why", "Why the common words? They are most of any page. Every Hebrew text is mostly the same few thousand words, so knowing those decides how much of a page you understand. A long list of rare words says less.") }}</p>
+  </section>
+
   {#- Whoever's work these stand on, where their licence asks to be named. -#}
   <section class="part credits" id="credits">
     <h2>{{ t("reader.page.credits", "Credits") }}</h2>
