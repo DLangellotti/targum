@@ -6,6 +6,8 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Changed
+- A video's transcript beside the picture ends with its end-of-part card straight under the
+  last line. Half a window of empty space used to stand between them.
 - How you got here on Your progress has a Today view beside Week, Month and All time. It
   compares today with yesterday.
 - The reading level card links to "How we count your words", a new part of /how. It says

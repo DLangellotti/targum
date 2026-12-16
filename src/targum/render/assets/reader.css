@@ -3423,6 +3423,12 @@ body.film-panel .film-panel-head:not([hidden]) {
     margin: 0 auto;
     padding: 1.25rem 2rem 50vh;
   }
+  /* Beside, the room for the last lines to be followed up the window stays, but under the
+     end of the part, the way on and the credits, not between the last line and them
+     (David, 2026-12-16: half a window of nothing stood between the transcript and its end
+     card). In Theatre the picture stands over the top half, so the room stays in main. */
+  body.film-beside main { padding-block-end: 1.25rem; }
+  body.reader.film.film-beside { padding-block-end: 50vh; }
   body.film .list-tab { display: none; }
   /* The word list, where a reader opens it: at the window's right edge whichever way
      the text reads, since the picture holds the left. */
