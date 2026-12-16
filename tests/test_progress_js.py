@@ -1456,10 +1456,10 @@ def test_week_compares_with_the_seven_days_before() -> None:
     assert drawn["figures"][0]["vs"] == "▲Up 10% vs. last 7 days"
 
 
-def test_today_compares_with_yesterday_and_draws_no_squares() -> None:
+def test_today_compares_with_yesterday_and_draws_the_week() -> None:
     """Today | Week | Month | All time (2026-12-16; design.md §12, "How you got here has
-    a Today"): today's figures against yesterday's, the words titled for today, and no
-    days active, as on All time."""
+    a Today"): today's figures against yesterday's, the words titled for today, and the
+    days active of the week, as on Week."""
     drawn = effort(
         [_row(_ago(0), words=120), _row(_ago(1), words=100), _row(_ago(2), words=999)],
         period="1",
@@ -1467,7 +1467,8 @@ def test_today_compares_with_yesterday_and_draws_no_squares() -> None:
     )
     assert drawn["figures"][0]["amount"] == "120"
     assert drawn["figures"][0]["vs"] == "▲Up 20% vs. yesterday"
-    assert drawn["days"] is None, "no squares on Today"
+    assert drawn["days"]["label"] == "You were active on 3 of the last 7 days.", "Week's squares"
+    assert drawn["days"]["title"] == "Days active · 3 of 7"
     assert drawn["words"]["title"] == "Words today"
     assert [bar["count"] for bar in drawn["words"]["bars"]] == ["0", "0", "0"], (
         "yesterday's are not today's"

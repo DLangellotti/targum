@@ -394,10 +394,10 @@ David asked for two things, both on Your progress.
 **Today** comes before Week in the period's `.seg`: Today | Week | Month | All time, and
 Month still opens. Today reads the same per-day rows the other periods read, so it adds
 up across devices like they do. Its figures are set against yesterday ("12% vs.
-yesterday", "Same as yesterday"), and the words panel is titled "Words today". The days
-active are not drawn on Today, as they are not on All time. One square says nothing the
-figures above it don't, and a daily goal read against today alone would be saying how
-far today has to go, which the goal never does ("A daily goal counts days, never a run").
+yesterday", "Same as yesterday"), and the words panel is titled "Words today". Today draws
+the same days active as Week, the last seven days with today as the last square, and the
+daily goal under them reads the same seven (David, 2026-12-16). A single square would
+say nothing the figures above it don't; the week around it does.
 
 **How we count your words** is a link under the Reading level card's line about the
 ulpan scale. It goes to a new section on /how, `#counting`. The link is on Hebrew's

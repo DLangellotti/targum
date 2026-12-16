@@ -1141,10 +1141,8 @@
     var box = document.getElementById("how-days");
     if (!box) return false;
     // Stopped, there is no record to read, and the goal can still be set (#537).
-    // Not on Today either (2026-12-16): one square says nothing the figures above do not,
-    // and a goal read against today alone would be saying how far today has to go.
-    var settable = Boolean(spentPeriod) && spentPeriod !== "1" && totalsSignedIn && recordOff;
-    box.hidden = !spentPeriod || spentPeriod === "1" || !(recorded(code) || settable);
+    var settable = Boolean(spentPeriod) && totalsSignedIn && recordOff;
+    box.hidden = !spentPeriod || !(recorded(code) || settable);
     var goal = goals[code] || null;
     drawGoal(code, goal, box.hidden);
     if (box.hidden) return false;
@@ -1153,7 +1151,9 @@
       document.getElementById(id).hidden = !drawn;
     });
     if (!drawn) return true;
-    var total = Number(spentPeriod);
+    // Today draws Week's squares (2026-12-16): one square says nothing the figures do not,
+    // and the week around today does.
+    var total = spentPeriod === "1" ? 7 : Number(spentPeriod);
     var active = activeDays(code);
     var amounts = goal ? goalAmounts(code, goal.unit) : {};
     var grid = document.getElementById("days-grid");
