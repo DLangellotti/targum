@@ -489,10 +489,21 @@
     var cefr = document.getElementById("level-cefr");
     var scale = document.getElementById("level-scale");
     var basis = document.getElementById("level-basis");
+    var how = document.getElementById("level-how");
     mark.hidden = !level;
     if (basis) basis.hidden = !level;
-    if (!level) return;
+    if (!level) {
+      if (how) how.hidden = true;
+      return;
+    }
     var ulpan = level.scale === "ulpan";
+    // The way to /how's account of the count, on Hebrew's ladder, in the page's language:
+    // /how answers in the browser's unless `?lang=` says otherwise (2026-12-16).
+    if (how) {
+      how.hidden = !ulpan;
+      var lang = pageLanguage().split("-")[0];
+      document.getElementById("level-how-link").href = "/how" + (lang && lang !== "en" ? "?lang=" + lang : "") + "#counting";
+    }
     // Which scale the letter is on, where it can be seen, and under the card how that
     // scale runs (David, 2026-11-03; design.md §12, "The ulpan letter says what it is").
     if (scale) {
@@ -892,7 +903,8 @@
    * across devices; listening and watching are one figure, with the watched part said
    * under it. Each is set against the period of the same length before. Under them the
    * days active and the period's words — met, saved, become known — which the account
-   * counts in the reader's own days. Week | Month | All time narrows all of it.
+   * counts in the reader's own days. Today | Week | Month | All time narrows all of it
+   * (Today since 2026-12-16, set against yesterday, with no day squares).
    */
   var spentRows = null;
   var wordDays = null;
@@ -983,12 +995,15 @@
   //: period before holds nothing — no "new" and no "∞".
   function comparison(now, before) {
     if (!spentPeriod || !before) return null;
+    var day = spentPeriod === "1";
     var week = spentPeriod === "7";
     var line = el("span", "spent-vs");
     if (now === before) {
-      line.textContent = week
-        ? t("progress.spent.same-week", "Same as last 7 days")
-        : t("progress.spent.same-month", "Same as last 30 days");
+      line.textContent = day
+        ? t("progress.spent.same-day", "Same as yesterday")
+        : week
+          ? t("progress.spent.same-week", "Same as last 7 days")
+          : t("progress.spent.same-month", "Same as last 30 days");
       return line;
     }
     var up = now > before;
@@ -1001,9 +1016,11 @@
     line.appendChild(
       document.createTextNode(
         " " +
-          (week
-            ? t("progress.spent.vs-week", "{n}% vs. last 7 days", { n: n })
-            : t("progress.spent.vs-month", "{n}% vs. last 30 days", { n: n }))
+          (day
+            ? t("progress.spent.vs-day", "{n}% vs. yesterday", { n: n })
+            : week
+              ? t("progress.spent.vs-week", "{n}% vs. last 7 days", { n: n })
+              : t("progress.spent.vs-month", "{n}% vs. last 30 days", { n: n }))
       )
     );
     return line;
@@ -1124,8 +1141,10 @@
     var box = document.getElementById("how-days");
     if (!box) return false;
     // Stopped, there is no record to read, and the goal can still be set (#537).
-    var settable = Boolean(spentPeriod) && totalsSignedIn && recordOff;
-    box.hidden = !spentPeriod || !(recorded(code) || settable);
+    // Not on Today either (2026-12-16): one square says nothing the figures above do not,
+    // and a goal read against today alone would be saying how far today has to go.
+    var settable = Boolean(spentPeriod) && spentPeriod !== "1" && totalsSignedIn && recordOff;
+    box.hidden = !spentPeriod || spentPeriod === "1" || !(recorded(code) || settable);
     var goal = goals[code] || null;
     drawGoal(code, goal, box.hidden);
     if (box.hidden) return false;
@@ -1355,7 +1374,9 @@
     rows.push(["saved", t("progress.words.saved", "Saved"), sums.saved, "--step-2"]);
     if (began) rows.push(["known", t("progress.words.known", "Now known"), sums.known, "--step-4"]);
     document.getElementById("words-title").textContent =
-      spentPeriod === "7"
+      spentPeriod === "1"
+        ? t("progress.words.today", "Words today")
+        : spentPeriod === "7"
         ? t("progress.words.week", "Words this week")
         : spentPeriod
           ? t("progress.words.month", "Words this month")
