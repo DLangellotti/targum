@@ -1046,7 +1046,7 @@ SPENT = """() => ({
 def test_progress_says_words_read_and_time_listening_and_narrows_them(browser, width: int) -> None:
     """design.md §12, 2026-10-30: two figures, listening and watching as one with the
     watched part under it, read off the account's own record in the page's language (the
-    Russian row is not counted here). Week | Month | All time is a `.seg` that a keyboard
+    Russian row is not counted here). Today | Week | Month | All time is a `.seg` that a keyboard
     presses and a screen reader hears pressed; the days active go on All time."""
     context, page = _progress_with(browser, {}, width=width)
     month = page.evaluate(SPENT)
@@ -1058,13 +1058,13 @@ def test_progress_says_words_read_and_time_listening_and_narrows_them(browser, w
     context.close()
 
     assert month["shown"] and not month["sideways"], month
-    assert month["pressed"] == ["Week:false", "Month:true", "All time:false"]
+    assert month["pressed"] == ["Today:false", "Week:false", "Month:true", "All time:false"]
     assert month["figures"] == [
         "0 | Words read",
         "2 h | Time listening | Including 25 min of video",
     ], "the book was two months ago, and nothing before it to compare with"
     assert month["days"] == "You were active on 1 of the last 30 days."
-    assert ever["pressed"] == ["Week:false", "Month:false", "All time:true"]
+    assert ever["pressed"] == ["Today:false", "Week:false", "Month:false", "All time:true"]
     assert ever["figures"][0] == "12,400 | Words read"
     assert ever["days"] is None, "no grid on All time"
     assert week["days"] == "You were active on 1 of the last 7 days."
