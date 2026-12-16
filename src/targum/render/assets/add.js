@@ -142,6 +142,13 @@
     if (!window.TargumFault) return say(line(text), true);
     status.hidden = true;
     oneFilled();
+    // With a file held the box's field is put away, and a line under it was never seen:
+    // a refused photo looked like a press that did nothing (David, 2026-12-16). Then the
+    // drop, which holds the file, is what is outlined, and choosing again takes it away.
+    if (givenField && givenField.hidden) {
+      window.TargumFault.field(fileInput, text, drop);
+      return;
+    }
     window.TargumFault.field(given, text, givenWell || drop);
   }
   //: The name the press's own refusals go by.
@@ -489,6 +496,8 @@
       givenFiles.appendChild(li);
     });
     givenFiles.hidden = !rows.length;
+    // A refusal of the file held goes with it, whichever way the file goes.
+    if (window.TargumFault) window.TargumFault.clear(fileInput);
     if (given) given.hidden = !!chosen;
     if (givenField) givenField.hidden = !!chosen;
     if (dropSay) dropSay.hidden = !!chosen;

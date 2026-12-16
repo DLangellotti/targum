@@ -1095,3 +1095,21 @@ def test_a_part_build_is_named_by_its_recording_and_its_part(
     assert status == 200, made
     assert title and queued[0].title == f"{title} · Part 2"
     assert made["title"] == f"{title} · Part 2"
+
+
+def test_a_full_recording_allowance_refuses_recordings_and_not_a_photo(served, monkeypatch) -> None:
+    """The allowance is for recordings (David, 2026-12-16): with it full, a 213 KB photo
+    of a page was refused as taking "your recordings over 8 GB". A picture and a PDF
+    have their own ceilings and go up; a recording is still refused."""
+    import targum.serve as serve_module
+
+    port, token, _out = served
+    monkeypatch.setattr(serve_module, "MEDIA_QUOTA_BYTES", 5)
+    monkeypatch.setattr(serve_module.Library, "used", lambda self, home: 5)
+    status, answer = begin(port, token, name="talk.mp3", size=1)
+    assert status == 413 and "recordings over" in answer["error"]
+    status, answer = begin(port, token, name="film.mp4", size=1)
+    assert status == 413
+    for name in ("photo.jpg", "page.heic", "book.pdf"):
+        status, opened = begin(port, token, name=name, size=10)
+        assert status == 200 and opened["upload"], (name, opened)

@@ -6,6 +6,12 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Changed
+- A photo or a PDF goes up even when your recordings fill their 8 GB. The allowance is for
+  recordings, as its message says, and the Telegram door already counted only those; the
+  Upload page refused a 213 KB photo of a page with it.
+- A file refused on the Upload page says why under the box holding it. The sentence went
+  under the text field, which is put away while a file is held, so the press seemed to do
+  nothing.
 - A video's transcript beside the picture ends with its end-of-part card straight under the
   last line. Half a window of empty space used to stand between them.
 - How you got here on Your progress has a Today view beside Week, Month and All time. It

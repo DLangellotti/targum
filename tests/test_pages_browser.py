@@ -3786,3 +3786,47 @@ def test_the_legal_pages_sign_in_keeps_the_buttons_colours(browser, which: str) 
     assert got["border"] == "none", "the document's underline does not reach the button"
     assert got["underline"] == "solid", "the document's links keep their rule"
     assert got["link"] != got["color"], got
+
+
+def test_add_says_why_a_held_photo_was_refused_where_it_can_be_seen(
+    browser, tmp_path: Path
+) -> None:
+    """David, 2026-12-16: a photo refused at the upload door looked like a press that did
+    nothing. The refusal was put under the text field, which is put away while a file is
+    held. It is said under the drop that holds the file, and choosing another clears it."""
+    html = add_page(TOKEN)
+    refusal = "That picture is over 20 MB. Try a smaller one."
+
+    def answer(route, request):
+        if "/upload/begin" in request.url:
+            route.fulfill(
+                status=413, content_type="application/json", body=json.dumps({"error": refusal})
+            )
+        elif request.url.endswith(("/add", "/add.html")):
+            route.fulfill(status=200, content_type="text/html", body=html)
+        else:
+            route.fulfill(status=200, content_type="application/json", body="{}")
+
+    photo = tmp_path / "photo.jpg"
+    photo.write_bytes(b"\xff\xd8\xff" + bytes(2048))
+    context = browser.new_context(viewport={"width": 1280, "height": 900})
+    open_page = context.new_page()
+    open_page.route("http://add.test/**", answer)
+    open_page.goto("http://add.test/add")
+    open_page.set_input_files("#file", str(photo))
+    open_page.wait_for_selector(".given-file", timeout=4000)
+    open_page.click("#go")
+    said = open_page.locator(".fault-under", has_text=refusal)
+    said.wait_for(state="visible", timeout=4000)
+    outlined = open_page.evaluate(
+        "() => document.getElementById('drop').classList.contains('fault-field')"
+    )
+    other = tmp_path / "other.jpg"
+    other.write_bytes(photo.read_bytes())
+    open_page.set_input_files("#file", str(other))
+    open_page.wait_for_timeout(200)
+    left = open_page.locator(".fault-under").all_inner_texts()
+    context.close()
+
+    assert outlined, "the drop holding the file is what is outlined"
+    assert left == [], f"choosing another takes the refusal away: {left}"

@@ -21088,7 +21088,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": said}, 413)
         home = self._home()
         self.library.sweep_uploads(home)
-        if self.library.used(home) + size > MEDIA_QUOTA_BYTES:
+        # The allowance is for recordings, and says so. A picture or a PDF has its own
+        # ceiling above and is not one: a full allowance refused a 213 KB photo of a page
+        # as taking "your recordings over 8 GB" (David, 2026-12-16).
+        recording = suffix in AUDIO_SUFFIXES | VIDEO_SUFFIXES
+        if recording and self.library.used(home) + size > MEDIA_QUOTA_BYTES:
             gigs = MEDIA_QUOTA_BYTES // (1024 * 1024 * 1024)
             return self._json(
                 {
