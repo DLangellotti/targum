@@ -6,6 +6,10 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Changed
+- How you got here on Your progress has a Today view beside Week, Month and All time. It
+  compares today with yesterday.
+- The reading level card links to "How we count your words", a new part of /how. It says
+  what counts as a word, how many common words each rung of the ladder asks for, and why.
 - A YouTube video comes with the audio it was made in. YouTube dubs some videos into
   English by machine and sometimes marks the dub as the default track, so a Hebrew talk
   could arrive with English audio. The original-language track is now asked for first.
