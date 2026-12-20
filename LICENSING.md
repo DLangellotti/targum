@@ -1098,9 +1098,15 @@ contributor, nothing else owed. Nothing is lemmatized again and no audio is take
 **Where the credit is given.** Here, and in every row of the pool, which keeps the
 username of the Hebrew contributor, of the English one and — on a row that has one — of
 the **Russian** one (`ru_by`), with the sentence's own address
-(`tatoeba.org/sentences/show/<id>`). The sentences reach the model as a prompt
-and reach no page: a reader is shown the chat's own lines, which the contract asks it to
-write itself. If a Tatoeba sentence ever appears verbatim in a reader's saved
+(`tatoeba.org/sentences/show/<id>`). The sentences reach the model as a prompt.
+In the chat a reader is shown the model's own lines, which the contract asks it to write
+itself.
+
+**And since 2026-12-17, on a saved word's card.** Your Words shows up to three of them
+under a Hebrew word still being learned: sentences where it is the one word the reader
+doesn't know yet (targum-internal#783). Each is shown as Tatoeba has it, with its English
+or Russian, and a credit line, "Tatoeba, by <contributor>", linking to the sentence's
+own page, which names the translator too. That is the attribution CC BY 2.0 FR asks for. If a Tatoeba sentence ever appears verbatim in a reader's saved
 conversation, that build's `licence` and `credit` fields are where the attribution
 travels; the promotion door (`promote.py`) reads them before anything becomes public.
 

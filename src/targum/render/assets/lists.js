@@ -913,7 +913,72 @@
           },
         })
       );
+      oneNewSentences(host, word);
     };
+  }
+
+  /* Sentences where this is the one word you don't know yet (targum-internal#783): from
+     Tatoeba, through the account, which knows your words. Hebrew only, for a signed-in
+     reader, and not for a word you already know. Drawn when they come; nothing drawn
+     where there are none or the ask fails. */
+  var oneNew = {};
+
+  function oneNewSentences(host, word) {
+    if (code !== "he" || !facts.loaded || word.status === 9 || typeof fetch !== "function") return;
+    var into = word.into || "en";
+    var asked = code + ":" + into + ":" + word.lemma;
+    var draw = function (sentences) {
+      if (!sentences || !sentences.length) return;
+      var box = el("section", "one-new");
+      box.appendChild(el("h3", "one-new-head", t("lists.one-new.title", "Sentences with this word")));
+      var list = el("ul", "one-new-list");
+      sentences.forEach(function (one) {
+        var item = el("li", "one-new-item");
+        var shown = el("details", "one-new-line");
+        var line = el("summary", "");
+        var said = el("bdi", "term", one.text);
+        said.setAttribute("lang", code);
+        said.setAttribute("dir", "rtl");
+        line.appendChild(said);
+        shown.appendChild(line);
+        var gloss = el("p", "one-new-gloss", one.said || "");
+        gloss.setAttribute("lang", into);
+        shown.appendChild(gloss);
+        var credit = el("a", "one-new-credit", t("lists.one-new.credit", "Tatoeba, by {name}", { name: one.by }));
+        credit.href = one.link;
+        credit.target = "_blank";
+        credit.rel = "noopener noreferrer";
+        shown.appendChild(credit);
+        item.appendChild(shown);
+        list.appendChild(item);
+      });
+      box.appendChild(list);
+      host.appendChild(box);
+    };
+    if (oneNew[asked]) return draw(oneNew[asked]);
+    var key = window.TARGUM_KEY || "";
+    var head = {};
+    if (key) head["X-Targum-Key"] = key;
+    fetch(
+      keyed(
+        "/account/word/sentences?language=" +
+          encodeURIComponent(code) +
+          "&lemma=" +
+          encodeURIComponent(word.lemma) +
+          "&into=" +
+          encodeURIComponent(into)
+      ),
+      { headers: head }
+    )
+      .then(function (response) {
+        return response.ok ? response.json() : null;
+      })
+      .then(function (answer) {
+        var sentences = answer && answer.sentences ? answer.sentences : [];
+        oneNew[asked] = sentences;
+        draw(sentences);
+      })
+      .catch(function () {});
   }
 
   /* A word not yet on the list, or on it, opened from Home's words to know first

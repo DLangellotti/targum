@@ -173,6 +173,29 @@ def pick(
     return (carrying + rest)[:count]
 
 
+#: How many sentences a saved word's card shows (targum-internal#783).
+ONE_NEW_MOST = 3
+
+
+def with_one_new(
+    pool: list[Exemplar], lemma: str, known: set[str], *, count: int = ONE_NEW_MOST
+) -> list[Exemplar]:
+    """Sentences where `lemma` is the one content word the reader doesn't know yet
+    (targum-internal#783): every other content lemma is in `known`. At least one other
+    content word, so the word is met in a sentence and not on its own. Originals before
+    translations, then the shortest first, then by Tatoeba's id, so the same reader sees
+    the same sentences for the same word until they know more."""
+    if count <= 0 or not lemma:
+        return []
+    found = [
+        row
+        for row in pool
+        if lemma in row.lemmas and len(row.lemmas) > 1 and row.lemmas - {lemma} <= known
+    ]
+    found.sort(key=lambda row: (not row.original, len(row.hebrew), row.id))
+    return found[:count]
+
+
 def block(picked: list[Exemplar], into: str = "en") -> str:
     """The per-turn block, for the ledger's side of the cache breakpoint.
 

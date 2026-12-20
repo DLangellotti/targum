@@ -1016,6 +1016,8 @@
   "vocab.add-meaning": "Add your meaning",
   "lists.frame.f": "f",
   "lists.frame.m": "m",
+  "lists.one-new.credit": "Tatoeba, by {name}",
+  "lists.one-new.title": "Sentences with this word",
   "lists.no-match": "Nothing here matches that. Try another word or filter.",
   "lists.no-stage": "Nothing at that stage yet.",
   "lists.no-words": "Nothing yet. Tap a word as you go and tell us how well you know it.",
