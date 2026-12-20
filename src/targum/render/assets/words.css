@@ -675,6 +675,6 @@ table.rows th, .list-controls .section-sub { text-transform: none; letter-spacin
 .one-new-line summary { cursor: pointer; list-style: none; }
 .one-new-line summary::-webkit-details-marker { display: none; }
 .one-new-line summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.one-new-line .term { font-family: var(--reading-hebrew); font-size: 1.125rem; line-height: 1.5; }
+.one-new-line .term { font-family: var(--reading-hebrew); font-size: 1.0625rem; line-height: 1.5; }
 .one-new-gloss { margin: 0.15rem 0 0; font-size: 0.8125rem; }
 .one-new-credit { font-size: 0.6875rem; color: var(--ink-soft); }

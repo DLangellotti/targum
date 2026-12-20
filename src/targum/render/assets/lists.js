@@ -924,7 +924,9 @@
   var oneNew = {};
 
   function oneNewSentences(host, word) {
-    if (code !== "he" || !facts.loaded || word.status === 9 || typeof fetch !== "function") return;
+    if (code !== "he") return;
+    if (!facts.loaded || word.status === 9) return;
+    if (typeof fetch !== "function") return;
     var into = word.into || "en";
     var asked = code + ":" + into + ":" + word.lemma;
     var draw = function (sentences) {
