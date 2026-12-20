@@ -1196,3 +1196,51 @@ def test_a_saved_word_shows_what_it_came_with_after_it() -> None:
     )
     shown = {row["term"]: row["frame"] for row in drawn["words"]}
     assert shown == {"חיכה": "ל־", "דיבר": "עם · על", "שולחן": "(m)", "ספר": ""}
+
+
+ONE_NEW = [
+    {
+        "id": 1,
+        "text": "אני מחכה לאוטובוס",
+        "said": "I'm waiting for the bus.",
+        "by": "fekundulo",
+        "link": "https://tatoeba.org/sentences/show/1",
+    }
+]
+
+
+def test_a_word_card_shows_sentences_where_it_is_the_one_new_word() -> None:
+    """Tatoeba sentences the account picked, each with its gloss and its credit, on the
+    card of a word still being learned (targum-internal#783)."""
+    drawn = draw(
+        vocabulary(word("אוטובוס", "bus", status=2, at=100)),
+        facts={"signedIn": True},
+        oneNew=ONE_NEW,
+        do=[{"type": "open", "in": "word-rows", "term": "אוטובוס"}],
+    )
+    assert drawn["card"]["oneNew"] == [
+        {
+            "text": "אני מחכה לאוטובוס",
+            "said": "I'm waiting for the bus.",
+            "credit": "Tatoeba, by fekundulo",
+            "link": "https://tatoeba.org/sentences/show/1",
+        }
+    ]
+    asked = [url for url in drawn["asked"] if url.startswith("/account/word/sentences")]
+    assert asked and "lemma=%D7%90%D7%95%D7%98%D7%95%D7%91%D7%95%D7%A1" in asked[0]
+
+
+def test_no_sentences_are_asked_for_signed_out_or_drawn_when_there_are_none() -> None:
+    signed_out = draw(
+        vocabulary(word("אוטובוס", "bus", status=2, at=100)),
+        oneNew=ONE_NEW,
+        do=[{"type": "open", "in": "word-rows", "term": "אוטובוס"}],
+    )
+    assert signed_out["card"]["oneNew"] == []
+    assert not [url for url in signed_out["asked"] if "/account/word/sentences" in url]
+    none = draw(
+        vocabulary(word("אוטובוס", "bus", status=2, at=100)),
+        facts={"signedIn": True},
+        do=[{"type": "open", "in": "word-rows", "term": "אוטובוס"}],
+    )
+    assert none["card"]["oneNew"] == []

@@ -664,3 +664,17 @@ table.rows th, .list-controls .section-sub { text-transform: none; letter-spacin
      box stood 10px along from the boxes under it (arrival QA, 2026-10-18). */
   .claim-table .claim-tick { display: flex; align-items: center; justify-content: center; inline-size: 44px; padding: 0; }
 }
+
+/* Sentences with this word, on a saved Hebrew word's card (targum-internal#783): from
+   Tatoeba, each one the word in a line where every other word is known. A tap opens the
+   gloss and the credit under it. */
+.one-new { margin-block-start: 0.75rem; border-block-start: 1px solid var(--rule); padding-block-start: 0.6rem; }
+.one-new-head { margin: 0 0 0.35rem; font-size: 0.8125rem; font-weight: 600; color: var(--ink-soft); }
+.one-new-list { margin: 0; padding: 0; list-style: none; }
+.one-new-item + .one-new-item { margin-block-start: 0.35rem; }
+.one-new-line summary { cursor: pointer; list-style: none; }
+.one-new-line summary::-webkit-details-marker { display: none; }
+.one-new-line summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.one-new-line .term { font-family: var(--reading-hebrew); font-size: 1.0625rem; line-height: 1.5; }
+.one-new-gloss { margin: 0.15rem 0 0; font-size: 0.8125rem; }
+.one-new-credit { font-size: 0.6875rem; color: var(--ink-soft); }

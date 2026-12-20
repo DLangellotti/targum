@@ -161,6 +161,8 @@ global.fetch = (url, options) => {
   // What the server knows about the list (design.md §12, "Your Words is one table and
   // a practice card", 2026-10-09). Signed out, refused.
   if (clean.indexOf("/account/words") === 0) answer = payload.facts || { signedIn: false };
+  // Sentences where a saved word is the one you don't know (targum-internal#783).
+  if (clean.indexOf("/account/word/sentences") === 0) answer = { sentences: payload.oneNew || [] };
   // Where the reader left off (targum-internal#430): signed out, refused.
   if (clean.indexOf("/account/places") === 0) {
     answer = payload.places ? { signedIn: true, places: payload.places } : { signedIn: false };
@@ -435,6 +437,13 @@ function phrases() {
           // Known by ear on the card (#536): its state, or null where none is drawn.
           ear: card.querySelector(".ear-toggle") ? card.querySelector(".ear-toggle").attrs["aria-pressed"] : null,
           role: card.attrs.role || "",
+          // Sentences with this word (targum-internal#783): the Hebrew, the gloss, the credit.
+          oneNew: card.querySelectorAll("one-new-item").map((item) => ({
+            text: (item.querySelector(".term") || {}).textContent || "",
+            said: (item.querySelector(".one-new-gloss") || {}).textContent || "",
+            credit: (item.querySelector(".one-new-credit") || {}).textContent || "",
+            link: (item.querySelector(".one-new-credit") || {}).href || "",
+          })),
         };
       })(),
       ledger: JSON.parse(global.localStorage.getItem("targum:vocab:he") || "{}"),

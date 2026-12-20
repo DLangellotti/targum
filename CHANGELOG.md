@@ -10,6 +10,9 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 - A Hebrew word you save keeps the preposition its verb took in that sentence, or a noun's
   gender. Your Words shows it after the word, and the Anki deck puts it in the Word field:
   חיכה ל־, שולחן (m). The first one you save stays. Words saved before this show as they did.
+- A Hebrew word you're learning shows up to three sentences on its card in Your Words where
+  it's the only word you don't know yet. They come from Tatoeba, written by native speakers,
+  with the English a tap away and a link to each sentence.
 - A photo or a PDF goes up even when your recordings fill their 8 GB. The allowance is for
   recordings, as its message says, and the Telegram door already counted only those; the
   Upload page refused a 213 KB photo of a page with it.

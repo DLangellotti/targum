@@ -11685,6 +11685,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._practice_page(parse_qs(urlparse(self.path).query))
         if route == "/account/sentences":
             return self._sentences(parse_qs(urlparse(self.path).query))
+        if route == "/account/word/sentences":
+            return self._word_sentences(parse_qs(urlparse(self.path).query))
         if route == "/account/places":
             return self._places(parse_qs(urlparse(self.path).query))
         if route == "/account/due":
@@ -18071,6 +18073,41 @@ class Handler(BaseHTTPRequestHandler):
             spot=spot,
         )
         self._json({"signedIn": True, **said})
+
+    def _word_sentences(self, query: dict[str, list[str]]) -> None:
+        """Sentences for one saved word's card on Your Words (targum-internal#783): from
+        the Tatoeba pool the chat reads, those where this word is the only content word the
+        reader doesn't know yet, each with its gloss in the page's language and its credit.
+        Hebrew only, since the pool is Hebrew. Read-only and local: no model, no spend, and
+        a box with no pool answers none."""
+        from .chat import exemplars
+
+        person = self._person()
+        if person is None:
+            return self._json({"signedIn": False}, 401)
+        language = str((query.get("language") or [""])[0]).split("-")[0].strip().lower()
+        lemma = str((query.get("lemma") or [""])[0]).strip()
+        into = str((query.get("into") or ["en"])[0]).split("-")[0].strip().lower() or "en"
+        if not language or not lemma:
+            return self._json({"error": "no word"}, 400)
+        pool = list(getattr(self.chats, "exemplars", None) or []) if language == "he" else []
+        marked = self.store.marked(person, language)
+        known = {word for word, status in marked.items() if status == 9}
+        picked = exemplars.with_one_new(pool, lemma, known) if lemma not in known else []
+        self._json(
+            {
+                "sentences": [
+                    {
+                        "id": row.id,
+                        "text": row.hebrew,
+                        "said": row.said_in(into),
+                        "by": row.by,
+                        "link": f"https://tatoeba.org/sentences/show/{row.id}",
+                    }
+                    for row in picked
+                ]
+            }
+        )
 
     def _sentences(self, query: dict[str, list[str]]) -> None:
         """What the Sentences tab draws for one language (targum-internal#534; design.md
