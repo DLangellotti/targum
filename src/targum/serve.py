@@ -13915,6 +13915,18 @@ class Handler(BaseHTTPRequestHandler):
         forms = hebrew_module.common_words(
             n=min(self.COMMON_REACH, offset + limit), language=spoken, claim=True
         )
+        # Household words a frequency count misses, one slot in ten (targum-internal#784),
+        # kept out of the slots the full list already fills, so none is offered twice.
+        if spoken == "he":
+            from . import everyday
+
+            extra = everyday.words()
+            if extra:
+                # Mixed against the whole list, so a page's place never moves with how far
+                # this ask reached.
+                whole = hebrew_module.common_words(n=self.COMMON_REACH, language="he", claim=True)
+                fresh = [word for word in extra if hebrew_module.claimable(word, "he")]
+                forms = everyday.mixed(whole, fresh)[: self.COMMON_REACH]
         page = forms[offset : offset + limit]
         asked = [form for form in query.get("forms", [""])[0].split(",") if form.strip()][
             : self.COMMON_PAGE
