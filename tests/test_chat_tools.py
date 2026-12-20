@@ -3056,3 +3056,134 @@ def test_the_whole_answer_stays_small(world, monkeypatch) -> None:
     news = next(one for one in got["registers"] if one["register"] == "news")
     assert len(news["history"]) == tools.UNDERSTAND_WEEKS
     assert len(json.dumps(got, ensure_ascii=False).encode()) < 6 * 1024
+
+
+def _many(store: Store, person: Person, n: int, status: int = 2) -> None:
+    store.push(
+        person,
+        {
+            "words": [
+                {"language": "he", "lemma": f"מילה{i:04d}", "status": status, "at": 100 + i}
+                for i in range(n)
+            ]
+        },
+    )
+
+
+def test_my_words_pages_the_whole_list_to_the_count_my_vocabulary_says(world) -> None:
+    """targum-internal#785: a chat building a deck saw fifty words of 4,376."""
+    library, store, person, home = world
+    _many(store, person, 1203)
+    ctx = context(library, store, person, home)
+    counts = tools.my_vocabulary(ctx, {})
+    seen: list[str] = []
+    cursor = None
+    pages = 0
+    while True:
+        args: dict[str, Any] = {"status": "learning"}
+        if cursor:
+            args["cursor"] = cursor
+        got = tools.my_words(ctx, args)
+        pages += 1
+        seen += [row["lemma"] for row in got["words"]]
+        assert got["total"] == counts["learning"]
+        cursor = got["next_cursor"]
+        if cursor is None:
+            break
+    assert pages == 2, "1,000 brief words a page"
+    assert len(seen) == len(set(seen)) == counts["learning"] == 1204
+    assert seen[0] == "מילה1202", "newest marked first"
+    every = tools.my_words(ctx, {"status": "known", "limit": 1})
+    assert every["total"] == counts["known"] and every["count"] == 1
+    assert every["next_cursor"] == "1"
+
+
+def test_my_words_page_edges(world) -> None:
+    library, store, person, home = world
+    ctx = context(library, store, person, home)
+    got = tools.my_words(ctx, {"sort": "alphabetical", "limit": 2})
+    assert [row["lemma"] for row in got["words"]] == ["בית", "מלך"]
+    assert got["next_cursor"] == "2" and got["total"] == 3
+    last = tools.my_words(ctx, {"sort": "alphabetical", "limit": 2, "cursor": "2"})
+    assert [row["lemma"] for row in last["words"]] == ["שלום"] and last["next_cursor"] is None
+    past = tools.my_words(ctx, {"cursor": "9"})
+    assert past["words"] == [] and past["next_cursor"] is None
+    assert "error" in tools.my_words(ctx, {"cursor": "x"})
+    assert "error" in tools.my_words(ctx, {"status": "maybe"})
+    assert "error" in tools.my_words(ctx, {"sort": "random"})
+
+
+def test_my_words_caps_each_page_by_what_it_carries(world) -> None:
+    library, store, person, home = world
+    _many(store, person, 1100)
+    ctx = context(library, store, person, home)
+    assert tools.my_words(ctx, {"limit": 5000})["count"] == 1000
+    assert tools.my_words(ctx, {"detail": "full", "limit": 5000})["count"] == 250
+    assert tools.my_words(ctx, {"sentences": True, "limit": 5000})["count"] == 100
+
+
+def test_my_words_full_detail_says_only_what_is_kept(world) -> None:
+    library, store, person, home = world
+    store.push(
+        person,
+        {
+            "words": [
+                {
+                    "language": "he",
+                    "lemma": "ספר",
+                    "status": 1,
+                    "meaning": "book",
+                    "note": "mine",
+                    "frame": "Gender=Masc",
+                    "at": 1_766_000_000_000,
+                }
+            ]
+        },
+    )
+    ctx = context(library, store, person, home)
+    (row,) = tools.my_words(ctx, {"detail": "full", "status": "learning", "sort": "marked"})[
+        "words"
+    ][:1]
+    assert row["lemma"] == "ספר" and row["status"] == "learning"
+    assert row["gloss"] == row["meaning_written_by_reader"] == "book"
+    assert row["note"] == "mine" and row["frame"] == "Gender=Masc"
+    assert row["marked"].startswith("2025-12-")
+    assert row["practice"]["step"] == 1
+    assert row["known_since"] is None and row["by_ear"] is False
+    brief = tools.my_words(ctx, {"status": "learning"})["words"][0]
+    assert set(brief) <= {"lemma", "status", "gloss", "rank"}
+
+
+def test_my_words_walks_a_frequency_list_past_what_is_known(world) -> None:
+    _yardstick("news", _NEWS)
+    library, store, person, home = world
+    ctx = context(library, store, person, home)
+    got = tools.my_words(ctx, {"register": "news"})
+    assert [row["lemma"] for row in got["words"]] == ["ים", "מלך", "ספר", "אור"], (
+        "the same order how_much_i_understand gives, and no cap at 25"
+    )
+    assert [row["status"] for row in got["words"]] == [None, "learning", None, None]
+    assert [row["rank"] for row in got["words"]] == [2, 4, 5, 6]
+    unmarked = tools.my_words(ctx, {"register": "news", "status": "unmarked"})
+    assert [row["lemma"] for row in unmarked["words"]] == ["ים", "ספר", "אור"]
+    assert "error" in tools.my_words(ctx, {"register": "weather"})
+    by_rank = tools.my_words(ctx, {"sort": "frequency"})
+    assert [row["lemma"] for row in by_rank["words"]] == ["שלום", "בית", "מלך"]
+
+
+def test_my_words_finds_a_sentence_from_the_shelf_reading_each_text_once(world) -> None:
+    library, store, person, home = world
+    (home / "ruth-he" / "segments.json").write_text(
+        json.dumps({"segments": [{"id": "0001.001-a", "text": "שלום בית מלך ספר"}]}),
+        encoding="utf-8",
+    )
+    ctx = context(library, store, person, home)
+    got = tools.my_words(ctx, {"sentences": True, "sort": "alphabetical"})
+    by = {row["lemma"]: row for row in got["words"]}
+    assert by["מלך"]["sentence"]["sentence"] == "שלום בית מלך ספר"
+    assert by["מלך"]["sentence"]["title"] == "רות"
+
+
+def test_my_words_is_on_the_record_and_read_only() -> None:
+    tool = tools.BY_NAME["my_words"]
+    assert tool.scope == "record" and not tool.writes

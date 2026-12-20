@@ -6354,6 +6354,26 @@ class Store:
             for row in rows
         ]
 
+    def word_rows(self, person_id: int | None, language: str) -> list[dict[str, Any]]:
+        """Every word the reader keeps in one language, every column the account holds
+        for it, with the day it was first met in a finished section (`met`, None where
+        none is): what the connector's whole word list hands out (targum-internal#785).
+        Names and numbers are not vocabulary and are left out, as `my_vocabulary` leaves
+        them out of its counts."""
+        if person_id is None:
+            return []
+        code = language.split("-")[0].lower()
+        rows = self.db.execute(
+            "SELECT w.lemma, w.surface, w.status, w.meaning, w.note, w.band, w.learned,"
+            " w.confirmed, w.source, w.at, w.known_at, w.ear, w.frame, m.at AS met"
+            " FROM word w LEFT JOIN met m"
+            " ON m.person = w.person AND m.language = w.language AND m.lemma = w.lemma"
+            " WHERE w.person = ? AND w.language = ? AND w.gone = 0"
+            " AND COALESCE(w.band, '') NOT IN ('name', 'number')",
+            (int(person_id), code),
+        )
+        return [dict(row) for row in rows]
+
     def say_so(self, person_id: int | None, language: str) -> frozenset[str]:
         """The known words in one language that are known on the reader's say-so alone:
         marked straight to known, never through the learning steps (`learned` 0), and not

@@ -6,6 +6,7 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Changed
+- A chat connected to targum can now read every word you keep, not only the 50 you marked last, and every word on a frequency list you don't know yet, not only the first 25. It reads them a page at a time, with each word's meaning, when you marked it and, if asked, a sentence from your shelf.
 - Words you may already know now offers everyday household words too, such as fridge, sink and towel, which a count of how often texts use a word ranks too low to reach.
 - A Hebrew word you save keeps the preposition its verb took in that sentence, or a noun's
   gender. Your Words shows it after the word, and the Anki deck puts it in the Word field:

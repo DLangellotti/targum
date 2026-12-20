@@ -1124,6 +1124,240 @@ def my_vocabulary(ctx: Ctx, args: dict[str, Any]) -> dict[str, Any]:
 _STATUS: dict[int, str] = {9: "known", 1: "learning", 2: "learning", 3: "learning", 0: "ignored"}
 
 
+#: How many words one page of `my_words` holds at most, by how much each word carries
+#: (targum-internal#785). A brief word is about forty characters and a full one about
+#: two hundred, so a brief page of 1,000 and a full page of 250 are each about the size
+#: of one `search_my_shelf` answer; a sentence apiece is a shelf read per word.
+MY_WORDS_MOST = {"brief": 1000, "full": 250, "sentences": 100}
+MY_WORDS_STATUSES = ("known", "learning", "ignored", "unmarked", "any")
+MY_WORDS_SORTS = ("marked", "frequency", "alphabetical")
+
+
+def _gloss_cache() -> Any:
+    """One gloss cache for a whole page, rather than one opened per word."""
+    try:
+        from ..cache import Cache
+
+        return Cache()
+    except Exception:  # noqa: BLE001 - a gloss is a courtesy; the list stands without it
+        return None
+
+
+def _status_of(row: Mapping[str, Any]) -> str | None:
+    status = row.get("status")
+    if status is None:
+        # Marked by ear alone, or kept with a meaning and no stage: no reading status.
+        return None
+    return _STATUS.get(int(status))
+
+
+def my_words(ctx: Ctx, args: dict[str, Any]) -> dict[str, Any]:
+    """Every word the reader keeps, or the whole of one frequency list, a page at a time
+    (targum-internal#785). `my_vocabulary` says the counts and fifty recent words; this
+    hands out the rest, for a model building study material from the whole list.
+
+    With a `register`, the page walks that list in rank order and holds every word on it
+    the reader does not know yet, marked or not. Without one it walks the reader's own
+    list. The cursor is an offset into an order that ties on the lemma, so a word marked
+    while a model pages moves at most one word between pages. Read only; spends nothing.
+    """
+    from ..tables import yardstick
+    from ..tables.registers import bare_register, in_language, picker
+
+    language = (str(args.get("language") or "") or str(ctx.level.language)).split("-")[0]
+    language = language.lower()
+    detail = "full" if str(args.get("detail") or "") == "full" else "brief"
+    sentences = bool(args.get("sentences"))
+    most = MY_WORDS_MOST["sentences" if sentences else detail]
+    limit = max(1, min(int(args.get("limit") or most), most))
+    try:
+        offset = max(0, int(str(args.get("cursor") or "0")))
+    except ValueError:
+        return {"error": "Pass back the next_cursor of the page before, or nothing."}
+    status = str(args.get("status") or "").strip().lower()
+    sort = str(args.get("sort") or "").strip().lower()
+    named = str(args.get("register") or "").strip()
+    if status and status not in MY_WORDS_STATUSES:
+        return {"error": "no such status", "statuses": list(MY_WORDS_STATUSES)}
+    if sort and sort not in MY_WORDS_SORTS:
+        return {"error": "no such sort", "sorts": list(MY_WORDS_SORTS)}
+    lists = [one for one in picker(language) if yardstick.load(one) is not None]
+    filed = in_language(bare_register(named), language) if named else ""
+    if named and filed not in lists:
+        return {"error": "no such list", "registers": [bare_register(one) for one in lists]}
+    store, person = ctx.store, ctx.person
+    kept = store.word_rows(person.id, language) if store is not None and person else []
+    by_bare: dict[str, dict[str, Any]] = {}
+    for row in kept:
+        by_bare.setdefault(yardstick.bare(str(row["lemma"])), row)
+    ranks: dict[str, dict[str, int]] = {}
+    for register in lists:
+        stick = yardstick.load(register)
+        for rank, lemma in enumerate(_ranked(stick), 1):
+            ranks.setdefault(lemma, {})[bare_register(register)] = rank
+
+    def rank_of(lemma: str) -> dict[str, int]:
+        return ranks.get(yardstick.bare(lemma), {})
+
+    if filed:
+        # The list's own order, every word not known: a word known only by ear is not
+        # known when read, and stays, as `how_much_i_understand` counts it.
+        wanted = status or "any"
+        order: list[tuple[str, dict[str, Any] | None]] = []
+        for lemma in _ranked(yardstick.load(filed)):
+            held = by_bare.get(lemma)
+            said = _status_of(held) if held is not None else None
+            if said == "known":
+                continue
+            if wanted == "unmarked" and said is not None:
+                continue
+            if wanted not in ("any", "unmarked") and said != wanted:
+                continue
+            order.append((lemma, held))
+        sort = "frequency"
+    else:
+        wanted = status or "any"
+        rows = [
+            row
+            for row in kept
+            if wanted == "any"
+            or (wanted == "unmarked" and _status_of(row) is None)
+            or _status_of(row) == wanted
+        ]
+        sort = sort or "marked"
+        if sort == "marked":
+            rows.sort(key=lambda row: (-int(row["at"] or 0), str(row["lemma"])))
+        elif sort == "alphabetical":
+            rows.sort(key=lambda row: str(row["lemma"]))
+        else:
+            far = 10**9
+            rows.sort(
+                key=lambda row: (
+                    min(rank_of(str(row["lemma"])).values(), default=far),
+                    str(row["lemma"]),
+                )
+            )
+        order = [(str(row["lemma"]), row) for row in rows]
+    page = order[offset : offset + limit]
+    target = ctx.language if ctx.language in ("en", "ru") else "en"
+    cache = _gloss_cache()
+    found = _first_sentences(ctx, [lemma for lemma, _ in page], language) if sentences else {}
+    words = [
+        _one_word(lemma, row, rank_of(lemma), detail, target, language, found.get(lemma), cache)
+        for lemma, row in page
+    ]
+    after = offset + len(page)
+    return {
+        "language": language,
+        "register": bare_register(filed) if filed else None,
+        "status": wanted,
+        "sort": sort,
+        "detail": detail,
+        "total": len(order),
+        "from": offset,
+        "count": len(words),
+        "next_cursor": str(after) if after < len(order) else None,
+        "words": words,
+    }
+
+
+def _one_word(
+    lemma: str,
+    row: Mapping[str, Any] | None,
+    ranks: Mapping[str, int],
+    detail: str,
+    target: str,
+    language: str,
+    sentence: dict[str, Any] | None,
+    cache: Any = None,
+) -> dict[str, Any]:
+    """One word as `my_words` says it. The reader's own meaning where they wrote one,
+    else the one targum holds, else None: never a meaning made up here."""
+    mine = str((row or {}).get("meaning") or "") or None
+    held = _held_gloss(lemma, target, language, cache) if detail == "full" or not mine else None
+    one: dict[str, Any] = {
+        "lemma": lemma,
+        "status": _status_of(row) if row is not None else None,
+        "gloss": mine or held,
+    }
+    if detail == "full":
+        row = row or {}
+        stage = row.get("status")
+        one.update(
+            {
+                "meaning_written_by_reader": mine,
+                "targum_gloss": held,
+                "saved_as": str(row.get("surface") or "") or None,
+                "note": str(row.get("note") or "") or None,
+                "frame": str(row.get("frame") or "") or None,
+                "by_ear": bool(row.get("ear")),
+                "marked": _when(int(row["at"])) if row.get("at") else None,
+                "known_since": _when(int(row["known_at"])) if row.get("known_at") else None,
+                "first_met": _when(int(row["met"])) if row.get("met") else None,
+                "ticked_as_already_known": str(row.get("source") or "") == "claimed",
+                "practice": {
+                    # Learning steps 1 to 3; None once known, ignored or never marked.
+                    "step": int(stage) if stage in (1, 2, 3) else None,
+                    "came_through_learning": bool(row.get("learned")),
+                    "met_again_after_marking_known": bool(row.get("confirmed")),
+                },
+                "ranks": dict(ranks),
+            }
+        )
+    elif ranks:
+        one["rank"] = min(ranks.values())
+    if sentence is not None:
+        one["sentence"] = sentence
+    return one
+
+
+def _first_sentences(ctx: Ctx, lemmas: list[str], language: str) -> dict[str, dict[str, Any]]:
+    """For each lemma, the first sentence on the reader's shelf where it comes round,
+    their own texts first, newest opened first, then the shared shelf; each text read
+    once for the whole page rather than once per word. targum keeps no record of which
+    sentence a word was saved from, so this is a sentence the word is in, and says so."""
+    from ..vocalize.base import strip_nikkud
+
+    wanted = {strip_nikkud(lemma)[0]: lemma for lemma in lemmas}
+    out: dict[str, dict[str, Any]] = {}
+    if not wanted:
+        return out
+    mine, shared = _shelf(ctx, measured=False)
+    times = ctx.store.read_times(ctx.person.id) if ctx.store and ctx.person else {}
+    mine.sort(key=lambda row: -times.get(str(row.get("document") or ""), {}).get("opened", 0))
+    for home, rows in ((ctx.home, mine), (ctx.library.shared, shared)):
+        for row in rows:
+            if len(out) == len(wanted):
+                return out
+            if str(row.get("language") or "").split("-")[0] != language:
+                continue
+            folder = home / str(row.get("name") or "")
+            tokens = _json(folder / "annotation.json").get("tokens") or {}
+            hits: dict[str, str] = {}
+            for sid, words in tokens.items():
+                if not isinstance(words, list):
+                    continue
+                for token in words:
+                    key = strip_nikkud(_lemma(token))[0]
+                    if key in wanted and wanted[key] not in out and wanted[key] not in hits:
+                        hits[wanted[key]] = str(sid)
+            if not hits:
+                continue
+            segments = {
+                str(segment.get("id") or ""): str(segment.get("text") or "")
+                for segment in _json(folder / "segments.json").get("segments") or []
+            }
+            for lemma, sid in hits.items():
+                text = segments.get(sid)
+                if text:
+                    out[lemma] = {
+                        "sentence": text[:SENTENCE_CHARS],
+                        "title": str(row.get("title") or ""),
+                        "reader": str(row.get("reader") or ""),
+                    }
+    return out
+
+
 def my_progress(ctx: Ctx, args: dict[str, Any]) -> dict[str, Any]:
     """Real counts, and nothing a model could say back as a placement or a streak.
 
@@ -1178,7 +1412,7 @@ def _ranked(stick: Any) -> list[str]:
     return held[1]
 
 
-def _held_gloss(lemma: str, target: str, language: str = "he") -> str | None:
+def _held_gloss(lemma: str, target: str, language: str = "he", cache: Any = None) -> str | None:
     """The meaning already held for a yardstick's lemma, or None. Never spends.
 
     Meanings are filed under `Token.glossed_as` (`models.filed_under`): the bare lemma for
@@ -1192,8 +1426,8 @@ def _held_gloss(lemma: str, target: str, language: str = "he") -> str | None:
         provider = AnthropicGlosses(GLOSS_MODEL).name
         marks = dict.fromkeys(models.SPLIT_BY_POS.get(lemma, {}).values())
         keys = [lemma, *(lemma + mark for mark in marks)]
-        held = [cached_gloss(key, language, target, provider) for key in keys]
-        verb = cached_gloss(lemma + models.VERB_MARK, language, target, provider)
+        held = [cached_gloss(key, language, target, provider, cache) for key in keys]
+        verb = cached_gloss(lemma + models.VERB_MARK, language, target, provider, cache)
     except Exception:  # noqa: BLE001 - a gloss is a courtesy; the figures stand without it
         return None
     said = list(dict.fromkeys(one.gloss for one in held if one is not None and one.gloss))
@@ -4740,9 +4974,9 @@ REGISTRY: tuple[Tool, ...] = (
         "my_vocabulary",
         "The reader's word list in one language: how many words they know, how many they "
         "are still learning, and the ones they marked most recently, each as known, "
-        "learning or ignored. by_ear counts the words the reader marked Known by ear, and "
-        "each recent word says whether it is one: only the reader marks it, never a "
-        "model. Read only.",
+        "learning or ignored; my_words gives the whole list. by_ear counts the words the "
+        "reader marked Known by ear, and each recent word says whether it is one: only the "
+        "reader marks it, never a model. Read only.",
         _schema(
             {
                 "language": {"type": "string"},
@@ -4752,6 +4986,38 @@ REGISTRY: tuple[Tool, ...] = (
         my_vocabulary,
         scope="record",
         title="My words",
+    ),
+    Tool(
+        "my_words",
+        "Every word the reader keeps in one language, or the whole of one frequency list, "
+        "a page at a time: for building flashcards or study lists from all of it, where "
+        "my_vocabulary gives only counts and the recent few. Filter by `status` (known, "
+        "learning, ignored, unmarked, any) and sort by `marked` (newest first), "
+        "`frequency` or `alphabetical`. Name a `register`, one of the lists "
+        "how_much_i_understand measures on, for every word on it the reader does not know "
+        "yet, commonest first. `detail: brief` (the default) gives each word's lemma, status, "
+        "gloss and rank, up to 1,000 a page; `full` adds when it was marked, known and "
+        "first met, its frame, the reader's own meaning and note, the learning step and "
+        "its rank on every list, up to 250 a page. `sentences: true` adds a sentence from "
+        "the reader's shelf the word is in, up to 100 a page. Keep calling with "
+        "`cursor` set to `next_cursor` until it is null; `total` says how many there are. "
+        "A gloss is the reader's own meaning where they wrote one, else targum's, else "
+        "null. Read only.",
+        _schema(
+            {
+                "language": {"type": "string"},
+                "status": {"type": "string", "enum": list(MY_WORDS_STATUSES)},
+                "register": {"type": "string"},
+                "sort": {"type": "string", "enum": list(MY_WORDS_SORTS)},
+                "detail": {"type": "string", "enum": ["brief", "full"]},
+                "sentences": {"type": "boolean"},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 1000},
+                "cursor": {"type": "string"},
+            }
+        ),
+        my_words,
+        scope="record",
+        title="All my words",
     ),
     Tool(
         "my_progress",
@@ -4771,7 +5037,8 @@ REGISTRY: tuple[Tool, ...] = (
         "list exists for that language: the percentage now on each, "
         "and what knowing the next commonest words would make it. Name a `register` for one "
         "list with its last 26 weeks and the 25 commonest words they don't know yet; with "
-        "none, every list's figure, and the weeks and words for news. Name a `language` "
+        "none, every list's figure, and the weeks and words for news; my_words with that "
+        "`register` gives every word on the list they don't know. Name a `language` "
         "(he, ru) for a reader learning more than one. Say these as "
         "measured. Any forecast is your own; say it as an estimate. Never say a level or a "
         "rung. Read only.",
