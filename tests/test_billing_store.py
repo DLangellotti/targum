@@ -84,7 +84,7 @@ def test_the_tables_land_on_an_old_file_and_the_version_moves(tmp_path: Path) ->
         str(row[0]) for row in store.db.execute("SELECT name FROM sqlite_master WHERE type='table'")
     }
     assert {"plan", "credit_grant", "billing_event"} <= names
-    assert store.db.execute("PRAGMA user_version").fetchone()[0] == accounts.SCHEMA_VERSION == 75
+    assert store.db.execute("PRAGMA user_version").fetchone()[0] == accounts.SCHEMA_VERSION >= 75
     # Opened again, nothing fails: the tables are IF NOT EXISTS.
     Store(db).close()
 

@@ -187,6 +187,9 @@
           // on every record this page pushes; a page from before it sends nothing, and
           // the account keeps what it has.
           ear: word.ear ? 1 : 0,
+          // What the word came with in its line (targum-internal#782). The account keeps
+          // the first one, so a page that sends "" never takes it away.
+          frame: word.frame || "",
           seen: touchedAt(word),
         });
       });
@@ -521,6 +524,8 @@
       // Known by ear (targum-internal#536): kept only where it is, so a word without it
       // is the record it always was.
       if (row.ear) store[row.lemma].ear = 1;
+      // And what it came with in its line (targum-internal#782), the same way.
+      if (row.frame) store[row.lemma].frame = row.frame;
       seed(row.language, row.lemma, row);
     });
     Object.keys(stores).forEach(function (name) {

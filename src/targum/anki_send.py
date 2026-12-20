@@ -335,11 +335,43 @@ def tags(language: str, stage: int) -> str:
     return f"targum targum::{language} targum::level-{stage} {SENT_TAG}"
 
 
-def apkg_word(row: dict[str, Any]) -> str:
-    """The `Word` field an `.apkg` gives this saved word (`serve._deck_start`)."""
+def bare_word(row: dict[str, Any]) -> str:
+    """The saved word as it was met, with nothing after it: what the voice says, and the
+    `Word` an `.apkg` carried before frames (targum-internal#782)."""
     import unicodedata
 
     return unicodedata.normalize("NFC", str(row.get("surface") or row["lemma"])).strip()
+
+
+def frame_said(frame: str, ui: str = "") -> str:
+    """What a word's frame says after it (targum-internal#782): a verb's preposition with
+    a maqaf where it is one letter, as the reader's card writes it, or a noun's gender in
+    the page's language, `(m)` or `(f)`. '' for no frame."""
+    name, _, said = str(frame or "").partition("=")
+    if name == "Takes":
+        return " · ".join(
+            part + "\u05be" if len(part) == 1 else part for part in said.split(",") if part
+        )
+    if name == "Gender" and said in ("Masc", "Fem"):
+        from .strings import SOURCE, catalogue
+
+        key, english = ("reader.grammar.m", "m") if said == "Masc" else ("reader.grammar.f", "f")
+        code = (ui or SOURCE).split("-")[0].lower()
+        book = catalogue(code) if code != SOURCE else {}
+        return f"({book.get(key) or english})"
+    return ""
+
+
+def framed(text: str, row: dict[str, Any], ui: str = "") -> str:
+    """A word's text with its frame after it, where it has one: חיכה ל־, שולחן (m)."""
+    shown = frame_said(str(row.get("frame") or ""), ui)
+    return f"{text} {shown}" if text and shown else text
+
+
+def apkg_word(row: dict[str, Any], ui: str = "") -> str:
+    """The `Word` field an `.apkg` gives this saved word (`serve._deck_start`): the word
+    as it was met, and its frame after it (targum-internal#782)."""
+    return framed(bare_word(row), row, ui)
 
 
 def note(
@@ -348,6 +380,7 @@ def note(
     line: dict[str, Any] | None,
     heard: Heard | None,
     kept: Path | None,
+    ui: str = "",
 ) -> dict[str, Any]:
     """One word as the page sends it. Values are as written; the page escapes each one
     into the note's HTML."""
@@ -367,11 +400,15 @@ def note(
     out: dict[str, Any] = {
         "key": key,
         "lemma": lemma,
-        "term": line["gap"] if line is not None else surface,
+        # With its frame after it, as the `.apkg` writes it (targum-internal#782).
+        "term": framed(line["gap"] if line is not None else surface, row, ui),
         # The Word an `.apkg` of this word carries, exactly as `serve._deck_start` writes
         # it: the page finds an imported note by this, never by the line's form, which is
         # pointed or inflected where the line has it (qa-claude on #1249).
-        "apkgWord": apkg_word(row),
+        "apkgWord": apkg_word(row, ui),
+        # And as one exported before frames carried it, so a word imported then is still
+        # found and gets no second Word card (targum-internal#782).
+        "apkgBare": bare_word(row),
         "meaning": " · ".join(part for part in (row.get("meaning"), row.get("note")) if part),
         "stage": stage,
         "add": stage in ADDED,

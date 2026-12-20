@@ -323,3 +323,34 @@ def test_send_shows_at_a_desk_signed_in_and_its_help_opens() -> None:
         "expanded": "true",
         "scope": "Sends every word you're learning in Hebrew.",
     }
+
+
+def test_a_word_imported_before_frames_gets_no_second_word_card() -> None:
+    """An `.apkg` exported before frames wrote Word as the word alone; one exported since
+    writes the frame after it (targum-internal#782). Both are found."""
+    imported = [
+        {
+            "model": "targum word",
+            "fields": {"Word": "חיכה", "Meaning": "wait", "Sound": ""},
+            "tags": ["targum", "targum::he"],
+        },
+        {
+            "model": "targum word",
+            "fields": {"Word": "דיבר עם", "Meaning": "speak", "Sound": ""},
+            "tags": ["targum", "targum::he"],
+        },
+    ]
+    said = run(
+        words=[
+            word("חיכה", "wait", apkgWord="חיכה ל־", apkgBare="חיכה", gap="חיכה", before="א "),
+            word("דיבר", "speak", apkgWord="דיבר עם", apkgBare="דיבר", gap="דיבר", before="א "),
+            word(
+                "שולחן", "table", apkgWord="שולחן (m)", apkgBare="שולחן", gap="שולחן", before="א "
+            ),
+        ],
+        anki={"notes": imported},
+    )
+    sent = {n["fields"]["targum"]: n for n in said["notes"] if n["model"] == NOTETYPE}
+    assert sent["he:חיכה"]["fields"]["Word card"] == ""
+    assert sent["he:דיבר"]["fields"]["Word card"] == ""
+    assert sent["he:שולחן"]["fields"]["Word card"] == "y"

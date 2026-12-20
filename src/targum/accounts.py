@@ -520,10 +520,15 @@ REGISTRATIONS_PER_HOUR = 60
 #    `learned`; 0 on every row before it, which is why every such word starts at half.
 #    One ALTER, which does not depend on the number.
 #
+# 75→76: word.frame — what a saved Hebrew word came with in the line it was saved from
+#    (targum-internal#782): `Takes=ל` for a verb and the preposition it took there,
+#    `Gender=Fem` or `Gender=Masc` for a noun, '' for anything else and for every word
+#    saved before it. The first one stays. One ALTER, which does not depend on the number.
+#
 # Not to be confused with `models.SCHEMA_VERSION`, which is a cache key: bumping that one
 # invalidates every stage and forces paid re-translation of every text. This one versions
 # the sqlite file behind an account and costs a column.
-SCHEMA_VERSION = 75
+SCHEMA_VERSION = 76
 
 #: What a `link` row may be spent on. A sign-in link signs somebody in and a Telegram
 #: link binds a chat to an account, and neither can do the other's job: the lookups name
@@ -1146,6 +1151,9 @@ MIGRATIONS: tuple[str, ...] = (
     # A say-so word met again and not looked up (schema 75, design.md §12 2026-12-14): 0
     # on every word before it, so each starts at half on the level.
     "ALTER TABLE word ADD COLUMN confirmed INTEGER NOT NULL DEFAULT 0",
+    # What a saved word came with in its line (schema 76, targum-internal#782): '' on
+    # every word before it, which shows and exports as it always did.
+    "ALTER TABLE word ADD COLUMN frame TEXT NOT NULL DEFAULT ''",
 )
 
 #: The calendars the weekly portion is read on (targum-internal#409): Israel's and the
@@ -1337,6 +1345,10 @@ CREATE TABLE IF NOT EXISTS word (
   -- the stage, and when it became so, set by the account as known_at is.
   ear      INTEGER NOT NULL DEFAULT 0,
   ear_at   INTEGER,
+  -- What the word came with in the line it was saved from (schema 76,
+  -- targum-internal#782): 'Takes=ל' for a verb, 'Gender=Fem' for a noun, or ''. The first
+  -- one stays.
+  frame    TEXT    NOT NULL DEFAULT '',
   PRIMARY KEY (person, language, lemma)
 );
 
@@ -2401,6 +2413,30 @@ LISTED = (1, 2, 3)
 #: The stage that is known (`vocab.js` KNOWN): what `word.known_at` dates.
 KNOWN_STATUS = 9
 
+#: The frames a word may keep (targum-internal#782), as the page's grammar lines write
+#: them. Anything else a page sends is dropped rather than stored.
+FRAME_GENDERS = ("Masc", "Fem")
+FRAME_LONGEST = 40
+
+
+def frame_of(value: object) -> str:
+    """A pushed frame as it may be kept: `Takes=` and the prepositions, or `Gender=` and
+    Masc or Fem; '' for anything else."""
+    text = str(value or "").strip()
+    if len(text) > FRAME_LONGEST:
+        return ""
+    name, _, said = text.partition("=")
+    if name == "Gender":
+        return text if said in FRAME_GENDERS else ""
+    if name == "Takes":
+        from .annotate.governed import CORE
+
+        parts = [part for part in said.split(",") if part]
+        if parts and all(part in CORE for part in parts):
+            return "Takes=" + ",".join(parts)
+    return ""
+
+
 KINDS: dict[str, Kind] = {
     "words": Kind(
         table="word",
@@ -2419,6 +2455,8 @@ KINDS: dict[str, Kind] = {
             # Known by ear (targum-internal#536): the reader's press, and when.
             "ear",
             "ear_at",
+            # What the word came with in its line (targum-internal#782).
+            "frame",
         ),
     ),
     "meanings": Kind(
@@ -5688,6 +5726,12 @@ class Store:
             item = {**item, "ear_at": self._ear_at(item, existing, seen)}
             if "ear" in item:
                 item["ear"] = 1 if item["ear"] else 0
+            # The first frame stays (targum-internal#782): the same verb saved again from
+            # a line where it took another preposition does not change under the reader.
+            if existing is not None and existing["frame"]:
+                item = {**item, "frame": existing["frame"]}
+            elif "frame" in item:
+                item = {**item, "frame": frame_of(item["frame"])}
 
         columns = ["person", *kind.key, *kind.fields, "seen", "gone", "revision"]
         row = [
@@ -6222,7 +6266,7 @@ class Store:
         # A word known by ear and never marked when reading has no stage, and is still
         # the reader's word to take away (targum-internal#536): it goes in, tagged by ear.
         rows = self.db.execute(
-            "SELECT lemma, surface, status, meaning, note, ear FROM word"
+            "SELECT lemma, surface, status, meaning, note, ear, frame FROM word"
             " WHERE person = ? AND language = ? AND gone = 0"
             " AND COALESCE(status, -1) != 0 AND (status IS NOT NULL OR ear = 1) ORDER BY at",
             (person.id, language.split("-")[0].lower()),

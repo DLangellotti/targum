@@ -496,6 +496,8 @@
           slot(code).words.push({
             lemma: lemma,
             term: item.surface || lemma,
+            // What it came with in its line (targum-internal#782): "Takes=ל", "Gender=Fem".
+            frame: item.frame || "",
             meaning: own || meant.meaning || "",
             note: meant.note || "",
             // Which language the two above are written in, so the page can mark them up

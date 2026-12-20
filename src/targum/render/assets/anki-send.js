@@ -269,6 +269,12 @@
       });
   }
 
+  /** Whether an `.apkg` already carries this word: by its Word now, with the frame after
+   *  it, or as a deck exported before frames wrote it (targum-internal#782). */
+  function importedAs(imported, word) {
+    return !!(imported[word.apkgWord] || (word.apkgBare && imported[word.apkgBare]));
+  }
+
   function fields(word, whole) {
     var out = {
       Word: escaped(word.term),
@@ -403,7 +409,7 @@
           if (!there) {
             // A word the `.apkg` already carries and with no line has no card to add.
             // Matched on the `.apkg`'s own Word string, not the line's form (qa-claude).
-            if (word.add && !(have.imported[word.apkgWord] && !word.gap)) adds.push(word);
+            if (word.add && !(importedAs(have.imported, word) && !word.gap)) adds.push(word);
           } else if (there.sent !== word.hash) {
             updates.push({ word: word, id: there.id });
           }
@@ -503,7 +509,7 @@
             var notes = some.map(function (word, n) {
               var values = fields(word, whole[n]);
               // A word an `.apkg` already carries gets only its Gap card.
-              values["Word card"] = imported[word.apkgWord] ? "" : "y";
+              values["Word card"] = importedAs(imported, word) ? "" : "y";
               return {
                 deckName: where.deck,
                 modelName: NOTETYPE,
