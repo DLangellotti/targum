@@ -189,6 +189,8 @@ function words() {
       term: word.children[0] ? word.children[0].textContent : "",
       lemma: form ? form.textContent : "",
       said: (find(word, ".said") || {}).textContent || "",
+      // What the word came with in its line, after it (targum-internal#782).
+      frame: (find(word, ".frame") || {}).textContent || "",
       meaning: (find(said, ".sense") || {}).textContent || "",
       notes: (said.children || [])
         .filter((node) => String(node.className).includes("word-note"))

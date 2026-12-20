@@ -12809,8 +12809,8 @@ class Handler(BaseHTTPRequestHandler):
             lemma = str(row["lemma"])
             if shown_set is not None and lemma not in shown_set:
                 continue
-            # The one spelling Send to Anki matches an imported note by (`apkg_word`).
-            term = anki_send.apkg_word(row)
+            # What the voice says: the word alone, never its frame (targum-internal#782).
+            term = anki_send.bare_word(row)
             given = backs.get(lemma) if isinstance(backs, dict) else None
             back = str(given)[:2000] if isinstance(given, str) else ""
             if not back:
@@ -12818,6 +12818,9 @@ class Handler(BaseHTTPRequestHandler):
             words.append(
                 {
                     "term": term,
+                    # The one spelling Send to Anki matches an imported note by
+                    # (`apkg_word`): the word and its frame (targum-internal#782).
+                    "shown": anki_send.apkg_word(row, self._page_language()),
                     "lemma": lemma,
                     "back": back,
                     "tags": " ".join(
@@ -12931,7 +12934,7 @@ class Handler(BaseHTTPRequestHandler):
                 found = self._deck_voice(deck, found, wanted, language, owner, admin, home, ui)
             notes = [
                 anki.Note(
-                    word=word["term"],
+                    word=word["shown"],
                     meaning=word["back"],
                     tags=tuple(word["tags"].split()),
                     key=f"{language}:{word['lemma']}",
@@ -13162,7 +13165,8 @@ class Handler(BaseHTTPRequestHandler):
                 kept = said_clip(form, language)[1]
                 if kept is not None:
                     break
-        return anki_send.note(row, language, line, heard, kept), heard, kept
+        ui = str(getattr(texts, "into", "") or "")
+        return anki_send.note(row, language, line, heard, kept, ui), heard, kept
 
     def _anki_notes(self, query: dict[str, list[str]]) -> None:
         """The reader's words as Send to Anki adds them, `anki_send.PAGE` a page

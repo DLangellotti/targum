@@ -224,6 +224,28 @@
     }
   }
 
+  // A saved word's frame as the list says it (targum-internal#782): a verb's preposition
+  // with a maqaf where it is one letter, as the reader's card writes it, or a noun's
+  // gender. "Takes=ל" and "Gender=Fem" are how the account keeps them.
+  function frameSaid(frame) {
+    var eq = String(frame || "").indexOf("=");
+    if (eq < 0) return "";
+    var name = frame.slice(0, eq);
+    var said = frame.slice(eq + 1);
+    if (name === "Takes") {
+      return said
+        .split(",")
+        .filter(Boolean)
+        .map(function (one) {
+          return one.length === 1 ? one + "\u05be" : one;
+        })
+        .join(" \u00b7 ");
+    }
+    if (name === "Gender" && said === "Masc") return "(" + t("lists.frame.m", "m") + ")";
+    if (name === "Gender" && said === "Fem") return "(" + t("lists.frame.f", "f") + ")";
+    return "";
+  }
+
   // The row an ignored word leaves behind while it can still be taken back.
   function heldRow(word) {
     var tr = el("tr", "held");
@@ -1266,6 +1288,14 @@
       var bdi = el("bdi", "term", word.term);
       bdi.setAttribute("lang", code);
       term.appendChild(bdi);
+      // What it came with in its line, after it: חיכה ל־, שולחן (m) (targum-internal#782).
+      var framed = frameSaid(word.frame);
+      if (framed) {
+        var frame = el("bdi", "frame", framed);
+        if (framed.charAt(0) !== "(") frame.setAttribute("lang", code);
+        term.appendChild(document.createTextNode(" "));
+        term.appendChild(frame);
+      }
       // In the word's own cell rather than a column of its own: a copy is about the
       // word, and the table has its columns to hold on a phone.
       term.appendChild(window.TargumVocab.copyButton(word.term, {}));

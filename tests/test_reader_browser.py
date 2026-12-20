@@ -9179,3 +9179,95 @@ def test_from_any_other_door_the_portion_reads_as_it_always_has(
     assert plain["label"], "Onkelos under the verse, named, as before"
     assert plain["size"] < plain["page"]
     context.close()
+
+
+def _framed_reader(out: Path) -> Path:
+    """One Hebrew sentence whose verb takes two prepositions and whose last noun is
+    masculine, with the syntax DICTA stores (targum-internal#782)."""
+    from targum.models import Syntax
+
+    said = [
+        ("הוא", "הוא", "PRON", 1, "nsubj", (), 0, None),
+        ("דיבר", "דיבר", "VERB", -1, "root", (), 0, "UPOS=VERB|Gender=Masc|Number=Sing|Tense=Past"),
+        ("עם", "עם", "ADP", 3, "case", (), 0, None),
+        ("המנהל", "מנהל", "NOUN", 1, "obl", ("DET",), 1, "UPOS=NOUN|Gender=Masc|Number=Sing"),
+        ("על", "על", "ADP", 5, "case", (), 0, None),
+        ("השולחן", "שולחן", "NOUN", 1, "obl", ("DET",), 1, "UPOS=NOUN|Gender=Masc|Number=Sing"),
+    ]
+    text = " ".join(one[0] for one in said)
+    tokens, offset = [], 0
+    for surface, lemma, pos, head, relation, prefixes, lead, feats in said:
+        tokens.append(
+            Token(
+                start=offset,
+                end=offset + len(surface),
+                surface=surface,
+                lemma=lemma,
+                band=3,
+                pos=pos,
+                feats=feats,
+                syntax=Syntax(head=head, relation=relation, prefixes=prefixes, lead=lead),
+            )
+        )
+        offset += len(surface) + 1
+    segment = Segment(
+        id="0000.000-aaaaaa", block_id="b0", block_index=0, index=0, text=text,
+        kind=BlockKind.paragraph,
+    )  # fmt: skip
+    document = Document(
+        source="memory", title="Framed", language="he",
+        blocks=[Block(id="b0", kind=BlockKind.paragraph, text=text)], content_hash="f",
+    )  # fmt: skip
+    pages = render(
+        document,
+        SegmentedDocument(document_hash="f", language="he", segmenter="t/1", segments=[segment]),
+        [
+            Translation(
+                name="English",
+                document_hash="f",
+                source_language="he",
+                target_language="en",
+                provider="null",
+                segments={segment.id: "He spoke with the manager."},
+            )  # fmt: skip
+        ],
+        out,
+        annotation=Annotation(
+            document_hash="f",
+            language="he",
+            annotator="t/1",
+            method="frequency",
+            method_note="a test",
+            tokens={segment.id: tokens},
+        ),  # fmt: skip
+    )
+    return pages[0]
+
+
+def test_a_saved_verb_keeps_its_preposition_and_a_noun_its_gender(browser, tmp_path) -> None:
+    """Saved from the card, a verb keeps the prepositions it took in this line and a noun
+    its gender, as the grammar line writes them; the account keeps the first one
+    (targum-internal#782, `test_word_frame.py`)."""
+    built = _framed_reader(tmp_path / "reader")
+    context = opened(browser)
+    page = context.new_page()
+    try:
+        page.goto(address(built))
+        page.wait_for_selector(".pair .w")
+        for lemma in ("דיבר", "שולחן"):
+            page.evaluate(
+                """(surface) => {
+                  const word = [...document.querySelectorAll('.w')]
+                    .find((w) => w.textContent.includes(surface));
+                  word.click();
+                }""",
+                "דיבר" if lemma == "דיבר" else "השולחן",
+            )
+            page.wait_for_selector("#gloss-card:not([hidden]) .level-2")
+            page.locator("#gloss-card .level-2").first.click()
+            page.keyboard.press("Escape")
+        kept = page.evaluate("() => JSON.parse(localStorage.getItem('targum:vocab:he') || '{}')")
+        assert kept["דיבר"]["frame"] == "Takes=עם,על"
+        assert kept["שולחן"]["frame"] == "Gender=Masc"
+    finally:
+        context.close()

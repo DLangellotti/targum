@@ -3187,6 +3187,25 @@ var targumReader = function () {
     card.appendChild(full);
   }
 
+  // What a saved Hebrew word came with in its line (targum-internal#782), read off the
+  // word the card or the arrows stand on when it is this one: the preposition a verb took
+  // there, or a noun's gender, written as the grammar line writes it ("Takes=ל",
+  // "Gender=Fem"). "" where neither says, or the word was marked from anywhere else.
+  function frameHere(index) {
+    if (language !== "he") return "";
+    var word = null;
+    [lookedUp, standing].forEach(function (one) {
+      if (!word && one && parseInt(one.getAttribute("data-lemma"), 10) === index) word = one;
+    });
+    var row = word ? rowOf(word) : null;
+    var line = row && row.length > 8 ? grammarTable[row[8]] || "" : "";
+    var takes = feat(line, "Takes");
+    if (takes) return "Takes=" + takes;
+    var gender = feat(line, "Gender");
+    if (feat(line, "UPOS") === "NOUN" && (gender === "Masc" || gender === "Fem")) return "Gender=" + gender;
+    return "";
+  }
+
   function setStatus(index, surface, band, status) {
     var lemma = lemmas[index];
     if (!lemma) return false;
@@ -3202,6 +3221,7 @@ var targumReader = function () {
     } else {
       noteTapped(index);
       var ear = earOf(lemma);
+      var was = vocab[lemma];
       // Met again stays met again while the word stays known (2026-12-14).
       var stillConfirmed = status === KNOWN && !!(vocab[lemma] && vocab[lemma].confirmed);
       vocab[lemma] = {
@@ -3217,6 +3237,10 @@ var targumReader = function () {
       };
       // A stage press never touches the ear mark (targum-internal#536).
       if (ear) vocab[lemma].ear = 1;
+      // The first frame stays (targum-internal#782): saved again from a line where the
+      // verb took another preposition, the word does not change under the reader.
+      var frame = (was && was.frame) || frameHere(index);
+      if (frame) vocab[lemma].frame = frame;
       if (stillConfirmed) vocab[lemma].confirmed = 1;
       // What the page says it means, kept beside the word under the language it was
       // said in. The word record used to hold it, which made one slot for a fact that
@@ -3749,6 +3773,7 @@ var targumReader = function () {
         key: lemma,
         term: item.surface || lemma,
         lemma: lemma,
+        frame: item.frame || "",
         status: item.status,
         done: done,
         // Both in the language on show. A meaning kept from a Russian reading is not an

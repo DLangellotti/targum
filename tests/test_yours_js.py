@@ -1181,3 +1181,18 @@ def test_the_phrases_tab_counts_the_corrected_lines_it_shows() -> None:
     drawn = draw(kept, slips=[SLIP], which="phrases")
     assert drawn["counts"]["phrases"] == "2"
     assert draw(kept, which="phrases")["counts"]["phrases"] == "1"
+
+
+def test_a_saved_word_shows_what_it_came_with_after_it() -> None:
+    """A verb with the preposition it took where it was saved, a noun with its gender,
+    and a word with neither as it always was (targum-internal#782)."""
+    drawn = draw(
+        vocabulary(
+            word("חיכה", "wait", status=2, frame="Takes=ל"),
+            word("דיבר", "speak", status=2, frame="Takes=עם,על"),
+            word("שולחן", "table", status=2, frame="Gender=Masc"),
+            word("ספר", "book", status=2),
+        )
+    )
+    shown = {row["term"]: row["frame"] for row in drawn["words"]}
+    assert shown == {"חיכה": "ל־", "דיבר": "עם · על", "שולחן": "(m)", "ספר": ""}

@@ -7,6 +7,9 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ### Changed
 - Words you may already know now offers everyday household words too, such as fridge, sink and towel, which a count of how often texts use a word ranks too low to reach.
+- A Hebrew word you save keeps the preposition its verb took in that sentence, or a noun's
+  gender. Your Words shows it after the word, and the Anki deck puts it in the Word field:
+  חיכה ל־, שולחן (m). The first one you save stays. Words saved before this show as they did.
 - A photo or a PDF goes up even when your recordings fill their 8 GB. The allowance is for
   recordings, as its message says, and the Telegram door already counted only those; the
   Upload page refused a 213 KB photo of a page with it.

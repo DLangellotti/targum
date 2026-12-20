@@ -194,6 +194,9 @@ table.words-table .term:lang(arc) { font-family: var(--reading-hebrew); }
 table.words-table .word-cell .form,
 table.words-table .word-cell .said { display: block; font-size: 0.8125rem; color: var(--ink-soft); }
 table.words-table .word-cell .said { color: var(--iris); font-family: var(--reading); }
+/* What a saved word came with in its line, after it: חיכה ל־, שולחן (m) (targum-internal#782). */
+table.words-table .word-cell .frame { color: var(--ink-soft); }
+table.words-table .word-cell .frame:lang(he) { font-family: var(--reading-hebrew); font-size: 1.125rem; }
 /* A Hebrew word's cell runs right to left (2026-10-24), so the word stands at the cell's
    right edge with its copy and its sound after it, and the dictionary form under it
    lines up with the word. The cell ran left to right, aligned to its end: the form, a
