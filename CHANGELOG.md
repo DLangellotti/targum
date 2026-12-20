@@ -6,6 +6,7 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Changed
+- Words you may already know now offers everyday household words too, such as fridge, sink and towel, which a count of how often texts use a word ranks too low to reach.
 - A photo or a PDF goes up even when your recordings fill their 8 GB. The allowance is for
   recordings, as its message says, and the Telegram door already counted only those; the
   Upload page refused a 213 KB photo of a page with it.

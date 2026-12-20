@@ -202,6 +202,13 @@ if [ -f "$SENTENCE_LEVELS" ]; then
 else
   echo "no sentence levels at $SENTENCE_LEVELS — suggestions will not point into a text" >&2
 fi
+# Hebrew's household words (targum-internal#784), made on this machine by
+# scripts/everyday_words.py and kept out of the repository. Optional: a box without them
+# offers the commonest words alone in "Words you may already know".
+EVERYDAY="${TARGUM_EVERYDAY:-$HOME/.targum/everyday.json}"
+if [ -f "$EVERYDAY" ]; then
+  scp -q "$EVERYDAY" "$HOST:/tmp/everyday.json"
+fi
 # targum's own root lexicons (targum-internal#593, #596): each word's root, pattern and
 # whether it is borrowed, written on this machine by scripts/build_roots.py and private
 # for the same reason as the catalogue. The service reads /etc/targum/roots-<language>.json
@@ -509,6 +516,10 @@ ssh "${SSH_OPTS[@]}" "$HOST" "bash -euo pipefail -s" <<EOF
   if [ -f /tmp/sources.json ]; then
     install -o root -g targum -m 0640 /tmp/sources.json /etc/targum/sources.json
     rm -f /tmp/sources.json
+  fi
+  if [ -f /tmp/everyday.json ]; then
+    install -o root -g targum -m 0640 /tmp/everyday.json /etc/targum/everyday.json
+    rm -f /tmp/everyday.json
   fi
   if [ -f /tmp/sentence-levels.json ]; then
     install -o root -g targum -m 0640 /tmp/sentence-levels.json /etc/targum/sentence-levels.json
