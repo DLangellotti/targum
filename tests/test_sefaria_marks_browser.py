@@ -95,6 +95,14 @@ def test_a_citation_is_quiet_and_its_words_are_still_words(browser, reader: Path
     try:
         page = context.new_page()
         page.goto(address(reader))
+        page.wait_for_selector(".src .cite .w", state="attached")
+        # On a phone the pager may give the verse a page of its own after the heading:
+        # turn to it, which is what a reader does.
+        for _ in range(3):
+            if page.locator(".src .cite .w").first.is_visible():
+                break
+            page.click('[data-turn="1"]')
+            page.wait_for_timeout(200)
         page.wait_for_selector(".src .cite .w")
         seen = page.evaluate(
             """() => {
