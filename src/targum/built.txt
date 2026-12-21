@@ -5,6 +5,11 @@
 # say is in about.py (UNSAID), and tests/test_about.py holds every line here to it.
 # deploy/built.md is the brief these are written to.
 
+2026-12-20
+On Your Words, a saved Hebrew word shows sentences in which it is the one word you do not know yet.
+A Hebrew word saved from a sentence keeps the preposition its verb took there, or a noun's gender.
+Words you may already know now offers everyday household words too, such as fridge, sink and towel.
+
 2026-12-16
 Your progress has a Today view beside Week, Month and All time, comparing today with yesterday.
 The reading level card links to a new page on what counts as a word, and how many each level asks for.
