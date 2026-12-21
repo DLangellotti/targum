@@ -1948,6 +1948,40 @@ body:is(.practice-verse, .practice-section):not(.practice-ended) .foot-words { d
 .next-up-else:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .next-up-else[hidden] { display: none; }
 .finished > span[hidden] { display: none; }
+
+/* The reader's own three (design.md §12, "Up next is three texts at the reader's own
+   level", 2026-12-21): like this one, at their level, a stretch. Side by side where
+   there is room for three names, stacked where there is not. Each is a name and a line,
+   like the one offer it replaces, with what it is above it in the row's soft grey: no
+   card, no picture, because the library is where choosing happens. */
+.next-up-three {
+  flex: 1 0 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem 1.25rem;
+}
+.next-up-three[hidden] { display: none; }
+.next-up.three > .next-up-link[hidden],
+.next-up.three > .next-up-why[hidden] { display: none; }
+.next-up-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.next-up-slot { color: var(--ink-soft); }
+.next-up-pick-link {
+  font-size: 0.9375rem;
+  color: var(--teal);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.next-up-pick-link:hover { text-decoration: underline; }
+.next-up-pick-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.next-up-pick-why { color: var(--ink-soft); }
 /* Both of them belong to the end of the text, so neither appears until the reader is at
    it. The suggestion was left out of this when it was added and turned up under page one
    of five, offering somewhere else to go to somebody who had just arrived. */

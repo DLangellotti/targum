@@ -12022,6 +12022,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._chapter(payload)
         if route == "/known-ahead":
             return self._known_ahead(payload)
+        if route == "/up-next":
+            return self._up_next(payload)
         if route == "/cover":
             return self._cover(payload)
         if route == "/jobs/watch":
@@ -17607,6 +17609,103 @@ class Handler(BaseHTTPRequestHandler):
             held = {str(lemma) for lemma in said[: self.KNOWN_AHEAD_CAP]}
             known |= offered & on_page & held
         answer({"known": len(known)})
+
+    def _up_next(self, payload: dict[str, Any]) -> None:
+        """Three texts to read after this one, for this reader (design.md §12, "Up next
+        is three texts at the reader's own level", 2026-12-21; `upnext.picks`): like the
+        one just finished, at their level, and a stretch, each measured on their own marks
+        in the distinct words the end card shows.
+
+        Asked by the end of a whole text once it is finished, with `document` (the page's
+        content hash, as `/known-ahead` takes it), `known` (the words on the page it holds
+        as known, which the press may not have sent yet, taken only where they are really
+        in this text) and `skip` (the catalogue ids the page says are finished). Answers
+        `{"picks": [...]}`, empty where nothing fits or nothing is measured, and the page
+        then keeps what was built into it."""
+        from . import catalogue as catalogue_module
+        from . import choose as choose_module
+        from . import coverage as coverage_module
+        from . import level as level_module
+        from . import upnext
+        from .chat import tools as chat_tools
+
+        person = self._person()
+        if person is None:
+            return self._json({"signedIn": False}, 401)
+        homes = [self.library.home(person), self.library.shared, self.library.weekly]
+        found = self.library.document_folder(homes, str(payload.get("document") or ""))
+        if found is None:
+            return self._json({"picks": []})
+        folder, language = found
+        code = language.split("-")[0].lower()
+        index = coverage_module.read_index(catalogue_module.lemmas_path())
+        if not code or not index.texts:
+            return self._json({"picks": []})
+        try:
+            source = str(json.loads((folder / "document.json").read_text("utf-8")).get("source"))
+        except (OSError, ValueError, AttributeError):
+            source = ""
+        entries = catalogue_module.everything()
+        key = catalogue_module._key(source) if source else ""
+        finished = next(
+            (entry for entry in entries if key and catalogue_module._key(entry.source) == key),
+            None,
+        )
+        mine = coverage_module.lemmas(folder)
+        marked = dict(self.store.marked(person, code))
+        said = payload.get("known")
+        if isinstance(said, list):
+            here = set(mine)
+            for lemma in said[: self.KNOWN_AHEAD_CAP]:
+                if isinstance(lemma, str) and lemma in here:
+                    marked[lemma] = coverage_module.KNOWN
+        given = payload.get("skip")
+        skip = (
+            {one for one in given[: self.SUGGEST_SKIP_MOST] if isinstance(one, str)}
+            if isinstance(given, list)
+            else set()
+        )
+        # And every catalogue text the reader has finished, or finished a chapter of, on
+        # any device: their own sync's clock, matched to the shelf copy by its source.
+        finished_docs = {
+            document
+            for document, clocks in self.store.read_times(person.id).items()
+            if clocks.get("finished")
+        }
+        if finished_docs:
+            keys: set[str] = set()
+            for home in (self.library.home(person), self.library.shared):
+                rows = [
+                    row
+                    for row in self.library.readers(home)
+                    if str(row.get("document") or "") in finished_docs
+                ]
+                chat_tools._sourced(home, rows)
+                keys |= {catalogue_module._key(str(row.get("source") or "")) for row in rows}
+            skip |= {entry.id for entry in entries if catalogue_module._key(entry.source) in keys}
+        # The older registers this reader has opened (`chat_tools.opened_registers`):
+        # Torah and Judaism on arrival, the one just finished, the ones they finished.
+        try:
+            interests = tuple(self.store.interest(person.id))
+        except Exception:  # noqa: BLE001 - a store without the column asks nothing
+            interests = ()
+        read = {entry.register.value for entry in entries if entry.id in skip}
+        if finished is not None:
+            read.add(finished.register.value)
+        opened = choose_module.opened(interests, read)
+        chosen = upnext.picks(
+            entries,
+            index,
+            marked,
+            language=code,
+            mine=mine,
+            finished=finished,
+            skip=skip,
+            opened=opened,
+        )
+        self._json(
+            {"picks": [upnext.said(row, percent=level_module.known_percent) for row in chosen]}
+        )
 
     #: The most words of one root the card lists. A root with more met than this still
     #: counts them all; it names these.

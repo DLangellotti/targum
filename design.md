@@ -387,6 +387,36 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### Up next is three texts at the reader's own level — 2026-12-21
+
+David, 2026-12-17. He finished an upload he knew 79% of and was offered "At the
+playground · The easiest text in the library". He asked why he was always offered the
+easiest text, and answered what he wanted instead. It amends "What to read next is chosen
+on running words" (2026-10-31) for the end of a text only.
+
+- **The reader's own, asked at the finish.** The end of a whole text used to carry an
+  offer baked in when the page was built, the same for every reader. An upload had nothing
+  to step up from, so it was offered the easiest text in the library. Now a signed-in
+  reader's page asks `/up-next` once the text is finished. The server measures the
+  catalogue against the reader's marks, including the words the finish just marked.
+  Signed out, offline, or with nothing that fits, the built-in offer stays. An upload has
+  no built-in offer any more, so its end shows nothing until the answer comes.
+- **The figure the reader sees.** The range is 80–90% of a text's distinct words, the
+  share the end card and a Library row show (`coverage.measure`), and nothing under 75% is
+  offered. Home's chooser still counts running words. David was asked which figure he
+  meant and chose the one he sees, and he finds 98% "way too easy". So a text over 90% is
+  never offered here, even where nothing else fits.
+- **Three slots, side by side.** *Like this one* is the text in range that shares the
+  most of this one's rarer words: each word counts by how few texts in the library use
+  it, because an upload records no kind and no subject. *At your level* is the text in
+  range nearest 85%. *A stretch* is the best-known text between 75% and 80%. Each is a
+  different text, and a slot with nothing in it is left out rather than filled. Each one
+  gives its share and its length.
+- **What it still leaves out.** A text the reader finished, or finished a chapter of, on
+  any device. A scene (beginner supply, and too short to measure). An older Hebrew the
+  reader hasn't opened ("An older Hebrew waits until it is asked for", 2026-11-03),
+  unless the text just finished is in that register.
+
 ### How you got here has a Today, and the level card says how it counts — 2026-12-16
 
 David asked for two things, both on Your progress.

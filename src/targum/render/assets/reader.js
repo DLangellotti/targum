@@ -2892,7 +2892,93 @@ var targumReader = function () {
     return id ? { entry: decodeURIComponent(id[1]) } : null;
   }
 
+  /* The end of a whole text: the reader's own three, asked once it is finished (design.md
+     §12, "Up next is three texts at the reader's own level", 2026-12-21). Like this
+     one, at their level, and a stretch, each measured on their own marks by targum's
+     server (`/up-next`), with the words this press marked that the sync may not have
+     carried yet. They replace the offer built into the page, which was the same for
+     everybody; where the server has none, or cannot be asked, that offer stays. */
+  var askedNext = false;
+  var NEXT_SLOTS = {
+    like: ["reader.next.slot-like", "Like this one"],
+    level: ["reader.next.slot-level", "At your level"],
+    stretch: ["reader.next.slot-stretch", "A stretch"],
+  };
+  function sayUpNext() {
+    var offer = document.getElementById("next-up");
+    var list = document.getElementById("next-up-three");
+    if (!offer || !list || askedNext || PREVIEW || !canAsk() || typeof fetch !== "function") return;
+    if (offer.classList.contains("here")) return;
+    askedNext = true;
+    var held = lemmasHere(false).filter(function (lemma) {
+      return statusOf(lemma) === KNOWN;
+    });
+    fetch(keyed("/up-next"), {
+      method: "POST",
+      headers: keyHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ document: documentId, known: held }),
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : null;
+      })
+      .then(function (answer) {
+        var picks = answer && Array.isArray(answer.picks) ? answer.picks : [];
+        if (!picks.length || !finishedAt()) return;
+        drawUpNext(offer, list, picks);
+      })
+      .catch(function () {
+        /* offline, or the server could not say: what the page was built with stays */
+      });
+  }
+
+  function drawUpNext(offer, list, picks) {
+    var language = document.documentElement.getAttribute("data-language") || "";
+    list.textContent = "";
+    picks.forEach(function (pick) {
+      var slot = NEXT_SLOTS[pick.slot];
+      if (!slot || !pick.id) return;
+      var item = document.createElement("li");
+      item.className = "next-up-pick";
+      item.setAttribute("data-slot", pick.slot);
+      var label = document.createElement("span");
+      label.className = "next-up-slot";
+      label.textContent = t(slot[0], slot[1]);
+      var link = document.createElement("a");
+      link.className = "next-up-pick-link";
+      link.href = "/open/" + encodeURIComponent(pick.id);
+      var named = document.createElement("bdi");
+      named.lang = language;
+      named.dir = "auto";
+      named.textContent = pick.title || "";
+      link.appendChild(named);
+      var why = document.createElement("span");
+      why.className = "next-up-pick-why";
+      var said = [];
+      if (pick.english) said.push(pick.english);
+      if (typeof pick.known === "number") {
+        said.push(t("reader.next.known-share", "You know {n}% of its words", { n: pick.known }));
+      }
+      if (pick.minutes) said.push(t("reader.next.minutes", "{n} min", { n: pick.minutes }));
+      why.textContent = said.join(" · ");
+      item.appendChild(label);
+      item.appendChild(link);
+      item.appendChild(why);
+      list.appendChild(item);
+    });
+    if (!list.children.length) return;
+    // What was built in was one offer for everybody, and the count of known words was
+    // about it: both give way to the reader's own.
+    var built = offer.querySelectorAll(":scope > .next-up-link, :scope > .next-up-why, #next-up-else, #next-up-known");
+    Array.prototype.forEach.call(built, function (node) {
+      node.hidden = true;
+    });
+    offer.classList.add("three");
+    list.hidden = false;
+    offer.hidden = false;
+  }
+
   function sayKnownAhead() {
+    sayUpNext();
     var offer = document.getElementById("next-up");
     var line = document.getElementById("next-up-known");
     if (!offer || !line || PREVIEW || !canAsk() || typeof fetch !== "function") return;

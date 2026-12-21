@@ -22,7 +22,8 @@
   // The near one is the next section of this same folder, on a relative address that
   // works off a disk — it is not waiting to find out how the page was opened, and it is
   // waiting for something else entirely: the section being finished.
-  if (next && !next.classList.contains("here")) next.hidden = false;
+  // An upload's waits for the reader's own three, which `reader.js` shows when they come.
+  if (next && !next.classList.contains("here") && !next.classList.contains("waits")) next.hidden = false;
 
   /* And a way to disagree with it (targum-internal#233).
    *
