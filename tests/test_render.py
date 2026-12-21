@@ -5149,14 +5149,6 @@ def test_the_hardest_text_still_gets_an_offer(monkeypatch: pytest.MonkeyPatch) -
     assert suggestion(monkeypatch, "s:here", rows) == "near"
 
 
-def test_a_text_the_catalogue_never_heard_of_is_still_offered_one(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """An upload. It has no difficulty of its own, so the easiest thing is the answer."""
-    rows = catalogue_of(("easy", "s:easy", 5, "modern"), ("hard", "s:hard", 30, "modern"))
-    assert suggestion(monkeypatch, "https://example.com/mine.txt", rows) == "easy"
-
-
 def test_an_empty_catalogue_offers_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
     assert suggestion(monkeypatch, "s:here", []) == ""
 
@@ -5249,15 +5241,14 @@ def test_the_offer_says_why_it_is_the_offer(monkeypatch: pytest.MonkeyPatch) -> 
     assert reason(monkeypatch, "dialogue:01-nice-to-meet-you", scenes) == "Next in the sequence."
 
 
-def test_an_upload_is_not_told_it_is_a_step_up_from_something_nobody_measured(
+def test_an_upload_has_nothing_built_in_and_waits_for_the_reader_s_own(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A text the catalogue never heard of has no difficulty, so the easiest thing is
-    offered — and calling that a step up would be a claim about a text nobody read."""
+    """A text the catalogue never heard of has no difficulty, and the easiest text in
+    the library was offered to a reader who knew 79% of theirs (David, 2026-12-17). Its
+    end asks `/up-next` for the reader's own three instead (`test_upnext.py`)."""
     rows = catalogue_of(("easy", "s:easy", 5, "modern"), ("hard", "s:hard", 30, "modern"))
-    assert reason(monkeypatch, "https://example.com/mine.txt", rows) == (
-        "The easiest text on the shelf."
-    )
+    assert offers(monkeypatch, "https://example.com/mine.txt", rows) == []
 
 
 def offers(monkeypatch: pytest.MonkeyPatch, source: str, rows: list[object]) -> list[dict]:

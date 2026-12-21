@@ -2454,7 +2454,14 @@ def next_after(document: Document, count: int = OFFERS) -> list[dict[str, str]]:
         if following is not None:
             offer(following, "Next in the sequence.", f"Scene {scene_number(following.id)}")
 
-    here = mine.difficulty if mine else 0
+    # An upload, which the catalogue has never measured, is not a step up from anything,
+    # and the easiest text in the library was offered to a reader who knew 79% of theirs
+    # (David, 2026-12-17). It has nothing built in: the end of it asks the server for the
+    # reader's own three (`upnext`; design.md §12, "Up next is three texts at the
+    # reader's own level", 2026-12-21).
+    if mine is None:
+        return out
+    here = mine.difficulty
     rest = [
         entry
         for entry in CATALOGUE
@@ -2466,7 +2473,7 @@ def next_after(document: Document, count: int = OFFERS) -> list[dict[str, str]]:
         return out
     # Same register first. Falling back to any of them is better than offering nothing,
     # but a learner reading modern Hebrew should not be handed scripture by arithmetic.
-    same = [entry for entry in rest if mine is not None and entry.register is mine.register]
+    same = [entry for entry in rest if entry.register is mine.register]
     for pool, label in (
         (same, "A step up from this one."),
         (rest, "A step up, in a different Hebrew."),
@@ -2476,9 +2483,7 @@ def next_after(document: Document, count: int = OFFERS) -> list[dict[str, str]]:
             key=lambda entry: (entry.difficulty, entry.words),
         )
         for entry in harder:
-            # An upload, which the catalogue has never measured. It is not a step up from
-            # anything, and saying so would be a claim about a text nobody read.
-            offer(entry, "The easiest text on the shelf." if mine is None else label)
+            offer(entry, label)
 
     # Nothing harder, or not enough of it. The nearest by difficulty is a door out where
     # a dead end would otherwise be, and it says which way it went: a text well below this
@@ -2510,9 +2515,6 @@ def offers_in(
         "A step up from this one.": said("reader.next.step-up", "A step up from this one."),
         "A step up, in a different Hebrew.": said(
             "reader.next.step-up-other", "A step up, in a different Hebrew."
-        ),
-        "The easiest text on the shelf.": said(
-            "reader.next.easiest", "The easiest text in the library."
         ),
         "About as hard as this one.": said("reader.next.as-hard", "About as hard as this one."),
         "Easier than this one.": said("reader.next.easier", "Easier than this one."),

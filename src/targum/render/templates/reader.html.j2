@@ -1368,9 +1368,17 @@
   <span class="next-up-lead">{{ t("reader.page.read-next", "Up next") }}</span>
   <a class="next-up-link" href="{{ beyond_after.href }}" data-page="{{ beyond_after.page }}"><bdi lang="{{ source_language }}" dir="auto">{{ beyond_after.hebrew }}</bdi>{% if beyond_after.name and beyond_after.name != beyond_after.hebrew %} <span class="next-up-english" lang="{{ page_language|default('en') }}">· {{ beyond_after.name }}</span>{% endif %}</a>
 </aside>
-{% elif suggested %}
-<aside class="next-up" id="next-up" dir="ltr" hidden>
+{#- The end of a whole text. What is built in is for everybody and for a page opened off
+    a disk; once the text is finished, a signed-in reader's own three replace it
+    (design.md §12, "Up next is three texts at the reader's own level", 2026-12-21):
+    like this one, at their level, and a stretch, from `/up-next`. An upload has nothing
+    built in (it was offered "The easiest text in the library"), so its aside waits,
+    hidden, for those three. -#}
+{% else %}
+<aside class="next-up{% if not suggested %} waits{% endif %}" id="next-up" dir="ltr" hidden>
   <span class="next-up-lead">{{ t("reader.page.read-next", "Up next") }}</span>
+  <ol class="next-up-three" id="next-up-three" hidden></ol>
+  {% if suggested %}
   {#- `/open/<id>`, the one door onto a catalogue text (targum-internal#313). It sends a
       reader straight to their copy where they have one and to its row with the offer up
       where they have not — never into a build, which is a press and not a redirect. It
@@ -1395,6 +1403,7 @@
       Rendered only where there is a second pick, so a shelf of two texts does not offer
       to draw for ever. Hidden until the script arms it, like the aside around it. -#}
   {% if suggested_more %}<button type="button" class="next-up-else" id="next-up-else" data-more="{{ suggested_more|e }}" hidden>{{ t("reader.page.something-else", "Something else") }}</button>{% endif %}
+  {% endif %}
 </aside>
 {% endif %}
 
