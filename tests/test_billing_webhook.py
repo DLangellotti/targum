@@ -11,6 +11,7 @@ import json
 import threading
 import time
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from http.client import HTTPConnection
 from pathlib import Path
 from typing import Any
@@ -305,7 +306,12 @@ def test_past_due_is_plan_for_the_grace(tmp_path: Path, monkeypatch: pytest.Monk
     billing.handle(store, fixture("subscription_past_due", me.id, store))
     me = reloaded(store, me)
     assert me.billing is not None and me.billing.status == "past_due"
-    assert me.billing.past_due_since is not None and plans.paid(me)
+    assert me.billing.past_due_since is not None
+    # A day into the grace, not today: the fixture's renewal failed on 2026-12-16, so
+    # asking the wall clock turned this test red seven days later.
+    failed = datetime.fromtimestamp(me.billing.past_due_since / 1000, UTC)
+    assert plans.subscribed(me, at=failed + timedelta(days=1))
+    assert not plans.subscribed(me, at=failed + timedelta(days=plans.GRACE_DAYS))
 
 
 def test_a_failed_renewal_starts_the_grace(tmp_path: Path) -> None:
