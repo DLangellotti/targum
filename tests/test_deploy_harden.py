@@ -365,9 +365,21 @@ def test_it_says_a_reboot_is_waiting_and_never_reboots(script: list[str]) -> Non
     )
 
 
-def test_the_minter_unit_does_not_claim_a_loopback_binding() -> None:
-    """It binds every interface; a comment saying otherwise is how a wall gets taken down
-    as unnecessary."""
+def test_the_minter_binds_the_loopback_and_keeps_its_wall() -> None:
+    """The loopback is our flag, not the provider's default, and the nft guard stays as
+    the second wall: a comment calling it unnecessary is how a wall gets taken down."""
     unit = (DEPLOY / "bgutil-pot.service").read_text(encoding="utf-8")
-    assert "which is the loopback" not in unit
-    assert "*:4416" in unit
+    start = next(line for line in unit.splitlines() if line.startswith("ExecStart="))
+    assert start.endswith("--port 4416 --host 127.0.0.1")
+    assert "second wall" in unit
+    assert "nftables-targum.conf" in unit
+
+
+def test_the_minter_and_its_plugin_follow_one_pin() -> None:
+    """A bumped pin reinstalls the plugin too, not just the server (targum-internal#781)."""
+    script = code(DEPLOY / "provision.sh")
+    pins = [line for line in script if line.startswith("BGUTIL_VERSION=")]
+    assert pins == ['BGUTIL_VERSION="${BGUTIL_VERSION:-2.0.2}"']
+    body = "\n".join(script)
+    assert 'm.version("bgutil-ytdlp-pot-provider") == sys.argv[1]' in body
+    assert body.index("BGUTIL_VERSION=") < body.index("has_plugin() {")

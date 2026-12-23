@@ -76,16 +76,23 @@ fi
 # in a build, on a reader's import, rather than here.
 install -d -o targum -g targum -m 0750 /var/lib/targum/cache/deno
 
+# The minter and its yt-dlp plugin, pinned together: 2.0.0 closed GHSA-qpv9-8xfj-xx9m, a
+# request from the network or a page in a browser running code through the minter's
+# server, and 2.0.0 is also the first release that takes --host (targum-internal#781).
+BGUTIL_VERSION="${BGUTIL_VERSION:-2.0.2}"
 YTDLP_PY=/srv/targum/.local/share/uv/tools/yt-dlp/bin/python
 # Asked as targum, like everything else that runs inside the tool. The environment's
 # python run as root writes root-owned __pycache__ into it (its _virtualenv.pth imports a
 # module at every start), and the nightly upgrade, as targum, then cannot take the old
 # environment apart: it stopped on exactly that for 18 hours on 2026-10-22, with
 # bin/yt-dlp already gone (targum-internal#513).
+# It asks for the pinned version, not just a plugin: with a check for any plugin, a bumped
+# BGUTIL_VERSION rebuilt the server below and left the plugin a protocol behind until the
+# nightly upgrade moved it (targum-internal#781).
 has_plugin() {
   [ -x "$YTDLP_PY" ] && runuser -u targum -- "$YTDLP_PY" -c \
-    'import importlib.util,sys; sys.exit(0 if importlib.util.find_spec("yt_dlp_plugins") else 1)' \
-    2>/dev/null
+    'import importlib.metadata as m,sys; sys.exit(0 if m.version("bgutil-ytdlp-pot-provider") == sys.argv[1] else 1)' \
+    "$BGUTIL_VERSION" 2>/dev/null
 }
 # The plugin is pinned to the version of the minter installed below: the two speak
 # one protocol, and the daily upgrade at the end of this script moves yt-dlp alone.
@@ -93,7 +100,6 @@ has_plugin() {
 # it, and without it every YouTube run warned "n challenge solving failed: Some formats
 # may be missing" on the box (2026-11-03). Unpinned, and upgraded nightly with yt-dlp,
 # because it tracks YouTube's player as yt-dlp does.
-BGUTIL_VERSION="${BGUTIL_VERSION:-1.3.2}"
 if ! has_plugin; then
   # --force because the tool is usually already installed without the plugin, and `uv
   # tool install` is otherwise a no-op that would leave it that way.
@@ -115,12 +121,12 @@ fi
 # deploy behind it. BGUTIL_VERSION is set above, beside the plugin it also pins.
 id -u bgutil >/dev/null 2>&1 || useradd --system --shell /usr/sbin/nologin --home-dir /srv/bgutil bgutil
 install -d -o bgutil -g bgutil -m 0755 /srv/bgutil
-if ! command -v node >/dev/null || [ "$(node --version | cut -c2- | cut -d. -f1)" -lt 20 ]; then
+if ! command -v node >/dev/null || [ "$(node --version | cut -c2- | cut -d. -f1)" -lt 22 ]; then
   # The distribution's own, wherever it is new enough — Ubuntu 26.04 offers Node 22, and
   # a third apt source on a box that has two is a cost with nothing bought. NodeSource
   # only where the archive is genuinely too old, which is Debian 12 and its Node 18.
   apt-get install -y -qq nodejs npm
-  if ! command -v node >/dev/null || [ "$(node --version | cut -c2- | cut -d. -f1)" -lt 20 ]; then
+  if ! command -v node >/dev/null || [ "$(node --version | cut -c2- | cut -d. -f1)" -lt 22 ]; then
     curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
     apt-get install -y -qq nodejs
   fi
