@@ -44,6 +44,25 @@ def test_a_story_is_a_document_of_paragraphs(shelf: Path) -> None:
     assert document.blocks[1].text.startswith("Après")
 
 
+def test_a_long_story_is_cut_at_its_headings(shelf: Path) -> None:
+    """A novel's chapters: a paragraph marked as a heading opens a part of its own."""
+    long = dict(
+        STORY,
+        paragraphs=[
+            {"text": "Chapitre un", "heading": 2},
+            {"text": "Il pleut."},
+            {"text": "Chapitre deux", "heading": 2},
+            {"text": "Il fait beau."},
+        ],
+    )
+    (shelf / f"{STORY['id']}.json").write_text(json.dumps(long), encoding="utf-8")
+    document = fetch.load(f"story:{STORY['id']}")
+    assert [(b.kind, b.level) for b in document.blocks] == [
+        (BlockKind.heading, 2),
+        (BlockKind.paragraph, None),
+    ] * 2
+
+
 def test_an_edited_story_is_a_changed_text(shelf: Path) -> None:
     before = fetch.load(f"story:{STORY['id']}").source_hash
     edited = dict(STORY, paragraphs=[{"text": "Dimanche, je suis allée au marché.", "english": ""}])

@@ -11,7 +11,9 @@ is a reading attached on the recordings shelf, not a scene's own audio.
 
 A story file is `<id>.json`:
 `{"id": …, "language": "fr", "title": …, "english": …, "gloss": …,
-"paragraphs": [{"text": …, "english": …}]}`. The shelf is the first of
+"paragraphs": [{"text": …, "english": …}]}`. A paragraph carrying `"heading": 1` or
+`"heading": 2` is a heading of that level, which is where a long text is cut into its
+chapters (`render.builder.split_sections`). The shelf is the first of
 `TARGUM_STORY_DIR` and a `stories` folder beside the dialogue shelf, so a deployment
 that has its dialogues somewhere has its stories next to them with nothing else to set.
 The stories are content and never enter this repository.
@@ -59,14 +61,20 @@ class StoryFetcher:
 
     def load(self, identifier: str) -> Document:
         story = read(identifier)
-        paragraphs = [str(p["text"]) for p in story["paragraphs"] if str(p["text"]).strip()]
+        kept = [p for p in story["paragraphs"] if str(p["text"]).strip()]
+        paragraphs = [str(p["text"]) for p in kept]
         document = Document(
             source=f"story:{identifier}",
             title=str(story["title"]),
             language=str(story["language"]),
             blocks=[
-                Block(id=f"b{n:04d}", kind=BlockKind.paragraph, text=text)
-                for n, text in enumerate(paragraphs)
+                Block(
+                    id=f"b{n:04d}",
+                    kind=BlockKind.heading if p.get("heading") else BlockKind.paragraph,
+                    level=int(p["heading"]) if p.get("heading") else None,
+                    text=str(p["text"]),
+                )
+                for n, p in enumerate(kept)
             ],
             ingester=self.name,
         )
