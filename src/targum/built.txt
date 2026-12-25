@@ -5,6 +5,9 @@
 # say is in about.py (UNSAID), and tests/test_about.py holds every line here to it.
 # deploy/built.md is the brief these are written to.
 
+2026-12-23
+A long story in the Library can be read a chapter at a time, cut at its own headings.
+
 2026-12-21
 At the end of a text, Up next offers three: one like it, one at your level and one a little harder.
 Each text Up next offers says what share of its words you already know, from 75% to 90%.
