@@ -143,6 +143,7 @@ if [ ! -f /srv/bgutil/server/build/main.js ] \
   (cd /srv/bgutil/server && npm ci --silent && npx --yes tsc)
   echo "$BGUTIL_VERSION" > /srv/bgutil/.version
   chown -R bgutil:bgutil /srv/bgutil
+  restart_minter=1
 fi
 # The minter listens on every interface and cannot be told not to — see the file this
 # installs. So the port is closed to everything but this machine before the service that
@@ -154,9 +155,16 @@ systemctl enable --now nftables
 systemctl reload nftables 2>/dev/null || systemctl restart nftables
 nft list table inet targum >/dev/null || { echo "   the 4416 guard is not loaded" >&2; exit 1; }
 
+cmp -s "$HERE/bgutil-pot.service" /etc/systemd/system/bgutil-pot.service || restart_minter=1
 install -o root -g root -m 0644 "$HERE/bgutil-pot.service" /etc/systemd/system/bgutil-pot.service
 systemctl daemon-reload
 systemctl enable --now bgutil-pot
+# `enable --now` starts a stopped minter and leaves a running one alone: on 2026-12-27
+# the 2.0.2 build and the --host unit went in under a 1.3.2 process three days old, and
+# its ping still said 1.3.2 (targum-internal#781). A new build or a new unit restarts it.
+if [ -n "${restart_minter:-}" ]; then
+  systemctl restart bgutil-pot
+fi
 # Proof rather than a hope. `targum preflight` knocks on the same door at deploy, but a
 # provision that leaves this dead is one whose next symptom is a reader's failed import.
 for _ in 1 2 3 4 5 6 7 8 9 10; do
