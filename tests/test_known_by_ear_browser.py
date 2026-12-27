@@ -10,7 +10,7 @@ reading marks. Measured the way `test_reader_reach_browser.py` measures.
 
 from __future__ import annotations
 
-from test_reader_browser import browser  # noqa: F401
+from test_reader_browser import browser, open_face  # noqa: F401
 from test_reader_qa_browser import PHONE, WIDE, opened, served  # noqa: F401
 from test_reader_reach_browser import REACH
 from test_reader_reach_rest_browser import tap_a_word
@@ -22,13 +22,16 @@ STORED = """
   .map((key) => JSON.parse(localStorage.getItem(key) || '{}')))
 """
 
-#: Where the toggle stands: under the scale and its legend, and before the field.
+#: Where the toggle stands: on Yours, first, before the field (targum-internal#787);
+#: the scale and its legend stay on the glance.
 ORDER = """
 () => {
   const box = document.querySelector('#gloss-card .vocab-editor');
   const at = (name) => [...box.children].findIndex((e) => e.classList.contains(name));
+  const yours = document.getElementById('card-face-yours');
+  const mine = (name) => [...yours.children].findIndex((e) => e.classList.contains(name));
   return {scale: at('levels'), legend: at('level-legend'), stage: at('card-stage'),
-          ear: at('ear-toggle'), field: at('note-open')};
+          ear: mine('ear-toggle'), field: mine('note-open')};
 }
 """
 
@@ -39,6 +42,7 @@ def test_the_card_s_known_by_ear_answers_a_thumb_and_writes_the_mark_alone(
     context, page = opened(browser, served, PHONE, touch=True)
     try:
         tap_a_word(page)
+        open_face(page, "yours")
         toggle = page.locator("#gloss-card .ear-toggle")
         assert toggle.count() == 1
         assert toggle.inner_text() == "Known by ear"
@@ -47,11 +51,8 @@ def test_the_card_s_known_by_ear_answers_a_thumb_and_writes_the_mark_alone(
         # On the phone sheet the legend stands in a line of its own with ignore, which the
         # reader builds under the scale (`card-stage`); the toggle comes after either.
         legend = order["legend"] if order["legend"] >= 0 else order["stage"]
-        assert order["scale"] < legend < order["ear"] < order["field"], order
-        page.evaluate(
-            "() => document.querySelector('#gloss-card .ear-toggle')"
-            ".scrollIntoView({block: 'center'})"
-        )
+        assert order["scale"] < legend, order
+        assert 0 <= order["ear"] < order["field"], order
         reach = page.evaluate(REACH, "#gloss-card .ear-toggle")
         assert reach["middle"] and reach["up"] >= 44, reach
 
@@ -87,7 +88,7 @@ def test_the_card_s_known_by_ear_answers_a_thumb_and_writes_the_mark_alone(
 LOOK = """
 (selector) => {
   const toggle = document.querySelector(selector);
-  const box = toggle.closest('.vocab-editor') || toggle.parentElement;
+  const box = document.querySelector('#gloss-card .vocab-editor') || toggle.parentElement;
   const probe = document.createElement('span');
   probe.style.background = 'var(--card)';
   box.appendChild(probe);
@@ -111,7 +112,8 @@ def test_at_a_desk_hover_rings_the_un_pressed_toggle_and_never_fills_it(
     context, page = opened(browser, served, WIDE)
     try:
         page.click(".pair.verse .src .w")
-        page.wait_for_selector("#gloss-card:not([hidden]) .ear-toggle")
+        page.wait_for_selector("#gloss-card:not([hidden]) .ear-toggle", state="attached")
+        open_face(page, "yours")
         toggle = page.locator("#gloss-card .ear-toggle")
         rest = page.evaluate(LOOK, "#gloss-card .ear-toggle")
         assert rest["weight"] == "400", rest

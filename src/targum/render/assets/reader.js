@@ -2829,203 +2829,9 @@ var targumReader = function () {
     location.assign(keyed(inItsLanguage("/")));
   }
 
-  /* The third moment (targum-internal#335; design.md §12, "Three moments in ten
-     minutes"): being remembered. The first time a section is finished in place, the offer
-     under it says how many of its words the reader already knows, the words the press
-     just marked among them — "You already know 14 words in this one." It is what the
-     marks are for, said about the next thing rather than this one: this text's own
-     figures are the ink block's.
-
-     The number is targum's to work out, not the page's (David on targum#476, "count on
-     the server"): a page on the shared shelf is built once for everybody, so it can carry
-     neither a count nor the offer's words. It asks once, naming this page and the offer,
-     and sends the words of this page it holds as known, so the press's own words count
-     before the sync has carried them. Only a number comes back.
-
-     Said once in a browser, in answer to the press and never on load, in the offer's own
-     row, so nothing above it moves. Nothing off a disk, signed out, where the server
-     cannot measure the offer, or where the count is nought: "none of these" is not a thing
-     worth being told first, and the moment waits for a finish that has something to say.
-     A count, never a share, and never of what is waiting. */
-  var TOLD_SHARE = "targum:taught-the-share";
-  // Asked once a page: the press that clears the last word finishes the section twice
-  // over (the cleared page, then the press), and one question is enough.
-  var askedShare = false;
-
-  function toldShare() {
-    try {
-      return !!localStorage.getItem(TOLD_SHARE);
-    } catch (e) {
-      return true;
-    }
-  }
-
-  /* And the way into Claude and ChatGPT, in the same row and off the same answer
-     (design.md §12, "The connector is met on the way in"): the moment a reader has words
-     to practise is the moment practising them elsewhere means something. Said at every
-     finish, not once (David, 2026-09-28: "why can't we have it always?") — it goes when
-     it has been taken up, which only the server knows, so the server decides each time:
-     open, and a reader with no connection. The count beside it is still said once. */
-  function sayConnect() {
-    var line = document.getElementById("next-up-connect");
-    if (!line) return;
-    line.textContent = t(
-      "reader.next.connect",
-      "Practise the words you marked, in Claude or ChatGPT."
-    ) + " ";
-    var way = document.createElement("a");
-    way.href = "/connect#install";
-    way.textContent = t("reader.next.connect-go", "Connect");
-    line.appendChild(way);
-    line.hidden = false;
-  }
-
-  // What the foot is offering, as the server names it: the next section of this text,
-  // or a catalogue text by its id off the `/open/<id>` link. Null for anything else.
-  function offerNamed(offer) {
-    // A portion's next in the book is another text, which this page has no id for.
-    if (offer.classList.contains("beyond")) return null;
-    if (offer.classList.contains("here")) return { next: Number(sectionId) + 1 };
-    var link = offer.querySelector(".next-up-link");
-    var href = (link && link.getAttribute("href")) || "";
-    var id = /^\/open\/([^?#]+)/.exec(href);
-    return id ? { entry: decodeURIComponent(id[1]) } : null;
-  }
-
-  /* The end of a whole text: the reader's own three, asked once it is finished (design.md
-     §12, "Up next is three texts at the reader's own level", 2026-12-21). Like this
-     one, at their level, and a stretch, each measured on their own marks by targum's
-     server (`/up-next`), with the words this press marked that the sync may not have
-     carried yet. They replace the offer built into the page, which was the same for
-     everybody; where the server has none, or cannot be asked, that offer stays. */
-  var askedNext = false;
-  var NEXT_SLOTS = {
-    like: ["reader.next.slot-like", "Like this one"],
-    level: ["reader.next.slot-level", "At your level"],
-    stretch: ["reader.next.slot-stretch", "A stretch"],
-  };
-  function sayUpNext() {
-    var offer = document.getElementById("next-up");
-    var list = document.getElementById("next-up-three");
-    if (!offer || !list || askedNext || PREVIEW || !canAsk() || typeof fetch !== "function") return;
-    if (offer.classList.contains("here")) return;
-    askedNext = true;
-    var held = lemmasHere(false).filter(function (lemma) {
-      return statusOf(lemma) === KNOWN;
-    });
-    fetch(keyed("/up-next"), {
-      method: "POST",
-      headers: keyHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ document: documentId, known: held }),
-    })
-      .then(function (response) {
-        return response.ok ? response.json() : null;
-      })
-      .then(function (answer) {
-        var picks = answer && Array.isArray(answer.picks) ? answer.picks : [];
-        if (!picks.length || !finishedAt()) return;
-        drawUpNext(offer, list, picks);
-      })
-      .catch(function () {
-        /* offline, or the server could not say: what the page was built with stays */
-      });
-  }
-
-  function drawUpNext(offer, list, picks) {
-    var language = document.documentElement.getAttribute("data-language") || "";
-    list.textContent = "";
-    picks.forEach(function (pick) {
-      var slot = NEXT_SLOTS[pick.slot];
-      if (!slot || !pick.id) return;
-      var item = document.createElement("li");
-      item.className = "next-up-pick";
-      item.setAttribute("data-slot", pick.slot);
-      var label = document.createElement("span");
-      label.className = "next-up-slot";
-      label.textContent = t(slot[0], slot[1]);
-      var link = document.createElement("a");
-      link.className = "next-up-pick-link";
-      link.href = "/open/" + encodeURIComponent(pick.id);
-      var named = document.createElement("bdi");
-      named.lang = language;
-      named.dir = "auto";
-      named.textContent = pick.title || "";
-      link.appendChild(named);
-      var why = document.createElement("span");
-      why.className = "next-up-pick-why";
-      var said = [];
-      if (pick.english) said.push(pick.english);
-      if (typeof pick.known === "number") {
-        said.push(t("reader.next.known-share", "You know {n}% of its words", { n: pick.known }));
-      }
-      if (pick.minutes) said.push(t("reader.next.minutes", "{n} min", { n: pick.minutes }));
-      why.textContent = said.join(" · ");
-      item.appendChild(label);
-      item.appendChild(link);
-      item.appendChild(why);
-      list.appendChild(item);
-    });
-    if (!list.children.length) return;
-    // What was built in was one offer for everybody, and the count of known words was
-    // about it: both give way to the reader's own.
-    var built = offer.querySelectorAll(":scope > .next-up-link, :scope > .next-up-why, #next-up-else, #next-up-known");
-    Array.prototype.forEach.call(built, function (node) {
-      node.hidden = true;
-    });
-    offer.classList.add("three");
-    list.hidden = false;
-    offer.hidden = false;
-  }
-
+  // Said by `reader-rest.js`: the end of a text is never the first thing a tap waits for.
   function sayKnownAhead() {
-    sayUpNext();
-    var offer = document.getElementById("next-up");
-    var line = document.getElementById("next-up-known");
-    if (!offer || !line || PREVIEW || !canAsk() || typeof fetch !== "function") return;
-    // Asked at each page's finish, even where the count has been said: the answer also
-    // says whether to offer the connector, and that is said every time it is true.
-    if (askedShare) return;
-    var named = offerNamed(offer);
-    if (!named) return;
-    askedShare = true;
-    var held = lemmasHere(false).filter(function (lemma) {
-      return statusOf(lemma) === KNOWN;
-    });
-    fetch(keyed("/known-ahead"), {
-      method: "POST",
-      headers: keyHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({
-        document: documentId,
-        section: Number(sectionId),
-        next: named.next || 0,
-        entry: named.entry || "",
-        known: held,
-      }),
-    })
-      .then(function (response) {
-        return response.ok ? response.json() : null;
-      })
-      .then(function (answer) {
-        var known = answer && typeof answer.known === "number" ? answer.known : 0;
-        if (!finishedAt()) return;
-        if (answer && answer.connect) sayConnect();
-        // Taken back while the question was out, or said by an earlier answer.
-        if (!known || toldShare()) return;
-        line.textContent = tn(
-          "reader.next.known-ahead",
-          known,
-          "You already know {n} word in this one.",
-          "You already know {n} words in this one.",
-          { n: known }
-        );
-        line.hidden = false;
-        try {
-          targumKeep(TOLD_SHARE, String(Date.now()));
-        } catch (e) {}
-      })
-      .catch(function () {
-        /* offline, or the server could not say: the moment waits */
-      });
+    passOn("sayKnownAhead", []);
   }
 
   // Taken back with the finish: the count it said had the press's words in it.
@@ -6371,6 +6177,10 @@ var targumReader = function () {
       event.stopPropagation();
       rootOpen[root] = !rootOpen[root];
       redraw();
+      // The root's words are said on Its family, so pressing the root goes there.
+      if (rootOpen[root] && card && card._faces && card._faces.panels.family) {
+        openFace(card, "family", true);
+      }
     };
     return open;
   }
@@ -6460,12 +6270,147 @@ var targumReader = function () {
     return all.length ? Array.prototype.slice.call(all) : [word];
   }
 
+  /* --- the card's faces (targum-internal#787, design.md §12) --------------------------
+     The card is a glance and three faces, and it never scrolls inside itself. The glance
+     is what a tap is for: the word, its meaning, what it is here and the stage. The rest
+     is study, and it waits under three names: The word, Its family, Yours. Measured on
+     the live site, a Hebrew verb's whole card is 891px, against the 804px a phone's
+     sheet has at full height, so no one screen can hold it all. */
+  var FACES = ["word", "family", "yours"];
+  var FACE_NAMES = { word: "The word", family: "Its family", yours: "Yours" };
+  // The face a reader last opened, so a reader studying families keeps landing on them.
+  var faceChosen = "word";
+  function faceOf(part) {
+    var named = part.getAttribute("data-face");
+    if (named !== null) return named;
+    var c = part.classList;
+    if (c.contains("card-kin") || c.contains("card-root-met") || c.contains("card-round")) return "family";
+    if (c.contains("fix-row") || c.contains("ask")) return "yours";
+    // The glance: the head, the meaning and whatever is said about the meaning, the
+    // line that says what the word is here, the stage, and the first card's lesson.
+    if (c.contains("copy-line") && part.querySelector(".lemma")) return "";
+    var glance = ["grab", "card-x", "meaning", "use", "use-here", "look-up", "caveat", "card-held",
+      "card-taught", "vocab-editor", "fault-line"];
+    for (var i = 0; i < glance.length; i++) if (c.contains(glance[i])) return "";
+    return "word";
+  }
+  function intoFaces(card, kept, studying) {
+    card._faces = null;
+    card._studying = false;
+    card.removeAttribute("data-face-open");
+    var held = { word: [], family: [], yours: [] };
+    Array.prototype.slice.call(card.children).forEach(function (part) {
+      var face = faceOf(part);
+      if (face && held[face]) held[face].push(part);
+    });
+    // Known by ear and your own meaning are the reader's, not the stage's: they go to
+    // Yours, ahead of the fix and Ask.
+    var editor = card.querySelector(".vocab-editor");
+    var mine = [];
+    if (editor) {
+      Array.prototype.slice.call(editor.children).forEach(function (part) {
+        var c = part.classList;
+        if (c.contains("levels") || c.contains("card-stage") || c.contains("level-legend")) return;
+        mine.push(part);
+      });
+    }
+    held.yours = mine.concat(held.yours);
+    var faces = FACES.filter(function (face) {
+      return held[face].length;
+    });
+    if (!faces.length) return;
+    var tabs = document.createElement("div");
+    tabs.className = "card-faces";
+    tabs.setAttribute("role", "tablist");
+    var area = document.createElement("div");
+    area.className = "card-face-area";
+    var panels = {};
+    var pressed = {};
+    faces.forEach(function (face) {
+      var tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "card-face-tab";
+      tab.id = "card-face-tab-" + face;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", "card-face-" + face);
+      tab.textContent = t("reader.card.face-" + face, FACE_NAMES[face]);
+      tab.addEventListener("click", function (event) {
+        event.stopPropagation();
+        openFace(card, card.getAttribute("data-face-open") === face ? "" : face, true);
+      });
+      tabs.appendChild(tab);
+      pressed[face] = tab;
+      var panel = document.createElement("div");
+      panel.className = "card-face";
+      panel.id = "card-face-" + face;
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", tab.id);
+      held[face].forEach(function (part) {
+        panel.appendChild(part);
+      });
+      area.appendChild(panel);
+      panels[face] = panel;
+    });
+    // Under the stage and the first card's lesson, so nothing the glance holds moves.
+    card.appendChild(tabs);
+    card.appendChild(area);
+    // The tallest face, measured once, holds the area open: switching faces never moves
+    // the card, and a card standing over its word never slides about under the finger.
+    var tallest = 0;
+    faces.forEach(function (face) {
+      faces.forEach(function (other) {
+        panels[other].hidden = other !== face;
+      });
+      tallest = Math.max(tallest, panels[face].offsetHeight);
+    });
+    card._faces = { list: faces, tabs: pressed, panels: panels, area: area, tallest: tallest };
+    // A desk opens on the face last chosen, where it fits beside the word (`placeNear`
+    // folds it where it does not). A phone opens on the glance, so the sheet stays low
+    // and the word tapped stays in sight; a face press or a pull up opens one.
+    if (kept !== null && kept !== undefined && (kept === "" || faces.indexOf(kept) >= 0)) {
+      openFace(card, kept, false);
+      card._studying = !!studying;
+    } else {
+      openFace(card, roomy.matches ? (faces.indexOf(faceChosen) >= 0 ? faceChosen : faces[0]) : "", false);
+    }
+    card._unfold = function () {
+      if (card._studying || !card.getAttribute("data-face-open")) return false;
+      openFace(card, "", false);
+      return true;
+    };
+    card._pullUp = function () {
+      if (card.getAttribute("data-face-open")) return;
+      openFace(card, faces.indexOf(faceChosen) >= 0 ? faceChosen : faces[0], true);
+    };
+  }
+  function openFace(card, face, byHand) {
+    var faces = card._faces;
+    if (!faces) return;
+    if (face) card.setAttribute("data-face-open", face);
+    else card.removeAttribute("data-face-open");
+    faces.list.forEach(function (each) {
+      var on = each === face;
+      faces.tabs[each].setAttribute("aria-selected", on ? "true" : "false");
+      faces.tabs[each].tabIndex = on || (!face && each === faces.list[0]) ? 0 : -1;
+      faces.panels[each].hidden = !on;
+    });
+    faces.area.hidden = !face;
+    faces.area.style.minBlockSize = face ? faces.tallest + "px" : "";
+    if (byHand) {
+      if (face) faceChosen = face;
+      card._studying = !!face;
+    }
+  }
+
   function showCard(word) {
     if (!card) return;
     word = wordPieces(word)[0];
     var index = parseInt(word.getAttribute("data-lemma"), 10);
     var lemma = lemmas[index];
     if (!lemma) return;
+    // Drawn again over the same word, the card keeps the face the reader had open.
+    var keptFace = lookedUp === word && !card.hidden ? card.getAttribute("data-face-open") || "" : null;
+    var keptStudy = keptFace !== null && !!card._studying;
     function redrawCard() {
       if (lookedUp === word) showCard(word);
     }
@@ -7244,6 +7189,7 @@ var targumReader = function () {
       var caveat = document.createElement("span");
       caveat.className = "caveat";
       caveat.textContent = t("reader.card.prefix-caveat", "read as a prefix plus a word");
+      caveat.setAttribute("data-face", "word");
       card.appendChild(caveat);
     }
 
@@ -7257,6 +7203,7 @@ var targumReader = function () {
     teachTheTap();
 
     card.hidden = false;
+    intoFaces(card, keptFace, keptStudy);
     seatNear(card, word.getBoundingClientRect());
     lift(word);
   }
@@ -7523,6 +7470,13 @@ var targumReader = function () {
     element.style.maxHeight = "";
 
     var box = element.getBoundingClientRect();
+    // A face the card opened by itself, on a word with no room beside it for one: the
+    // card opens on its glance instead, which does fit (targum-internal#787).
+    if (element._unfold) {
+      var gap = cardSpan();
+      var most = Math.max(gap.floor - rect.bottom, rect.top - gap.ceiling) - 20;
+      if (box.height > most && element._unfold()) box = element.getBoundingClientRect();
+    }
 
     // Centred on the word but kept inside the window. A word near the edge of an RTL
     // page is at the right, and a card centred on it would hang off it.
@@ -7546,9 +7500,18 @@ var targumReader = function () {
     var over = rect.top - span.ceiling - 8 - 12;
     var below = box.height <= under || under >= over;
     var room = Math.max(below ? under : over, 0);
-    if (box.height > room) element.style.maxHeight = room + "px";
-    var height = Math.min(box.height, room);
-    var top = below ? rect.bottom + 8 : rect.top - 8 - height;
+    var top;
+    var whole = span.floor - span.ceiling - 24;
+    if (box.height > room && element._studying && box.height <= whole) {
+      // A face the reader opened is study, not a glance: it may stand over the line,
+      // anywhere between the bar and the foot, rather than scroll inside itself. As low
+      // as it can go, so as much as possible of the text above stays in sight.
+      top = Math.max(span.ceiling + 12, Math.min(rect.bottom + 8, span.floor - 12 - box.height));
+    } else {
+      if (box.height > room) element.style.maxHeight = room + "px";
+      var height = Math.min(box.height, room);
+      top = below ? rect.bottom + 8 : rect.top - 8 - height;
+    }
     element.style.top = top + window.scrollY + "px";
     // Kept in the page's own terms, so a card that grows after it is placed — a verb's
     // root, its forms, where it was met, all arrive after the card opens — is placed
@@ -8325,6 +8288,10 @@ var targumReader = function () {
   function refit() {
     var reshaped = window.innerWidth !== fitWidth;
     fitWidth = window.innerWidth;
+    // Narrowed to a phone's sheet, a face the card opened by itself folds, as a phone's
+    // card opens: the glance stays low and the word stays clear of it. A face the reader
+    // opened stays open (targum-internal#787).
+    if (reshaped && card && !card.hidden && !roomy.matches && card._unfold) card._unfold();
     if (!reshaped && typing()) {
       seatFoot();
       return;
@@ -11031,6 +10998,8 @@ var targumReader = function () {
       return standing;
     },
     goTo: goTo,
+    canAsk: canAsk,
+    lemmasHere: lemmasHere,
     set besideWalk(value) {
       besideWalk = value;
     },

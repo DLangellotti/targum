@@ -48,7 +48,8 @@ window.targumReaderRest = function (R) {
     toggleTaamim = R.toggleTaamim, toggleVowels = R.toggleVowels,
     translationData = R.translationData, translationFor = R.translationFor, turnBy = R.turnBy,
     turnTo = R.turnTo, undo = R.undo, vacate = R.vacate, walk = R.walk, wordData = R.wordData,
-    wordEntries = R.wordEntries, writeMeaning = R.writeMeaning;
+    wordEntries = R.wordEntries, writeMeaning = R.writeMeaning, canAsk = R.canAsk,
+    lemmasHere = R.lemmasHere;
 
   /* --- one case at a time --------------------------------------------------
    *
@@ -1451,11 +1452,18 @@ window.targumReaderRest = function (R) {
          of it should settle it open, and it did not when this asked where the sheet
          was rather than what the hand did. */
       var far = moved > PULLED;
+      // A pull up opens what the sheet holds folded: the card's faces (targum-internal#787).
+      var up = moved < -PULLED && typeof element._pullUp === "function";
       startY = null;
       base = 0;
       moved = 0;
       pulled = 0;
       element.classList.remove("pulling");
+      if (up) {
+        element.style.transform = "";
+        element._pullUp();
+        return;
+      }
       if (!far) {
         element.style.transform = "";
         return;
@@ -3156,8 +3164,203 @@ window.targumReaderRest = function (R) {
     return item;
   }
 
+  var askedNext = false;
+  var NEXT_SLOTS = {
+    like: ["reader.next.slot-like", "Like this one"],
+    level: ["reader.next.slot-level", "At your level"],
+    stretch: ["reader.next.slot-stretch", "A stretch"],
+  };
+  function sayUpNext() {
+    var offer = document.getElementById("next-up");
+    var list = document.getElementById("next-up-three");
+    if (!offer || !list || askedNext || PREVIEW || !canAsk() || typeof fetch !== "function") return;
+    if (offer.classList.contains("here")) return;
+    askedNext = true;
+    var held = lemmasHere(false).filter(function (lemma) {
+      return statusOf(lemma) === KNOWN;
+    });
+    fetch(keyed("/up-next"), {
+      method: "POST",
+      headers: keyHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ document: documentId, known: held }),
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : null;
+      })
+      .then(function (answer) {
+        var picks = answer && Array.isArray(answer.picks) ? answer.picks : [];
+        if (!picks.length || !finishedAt()) return;
+        drawUpNext(offer, list, picks);
+      })
+      .catch(function () {
+        /* offline, or the server could not say: what the page was built with stays */
+      });
+  }
+
+  function drawUpNext(offer, list, picks) {
+    var language = document.documentElement.getAttribute("data-language") || "";
+    list.textContent = "";
+    picks.forEach(function (pick) {
+      var slot = NEXT_SLOTS[pick.slot];
+      if (!slot || !pick.id) return;
+      var item = document.createElement("li");
+      item.className = "next-up-pick";
+      item.setAttribute("data-slot", pick.slot);
+      var label = document.createElement("span");
+      label.className = "next-up-slot";
+      label.textContent = t(slot[0], slot[1]);
+      var link = document.createElement("a");
+      link.className = "next-up-pick-link";
+      link.href = "/open/" + encodeURIComponent(pick.id);
+      var named = document.createElement("bdi");
+      named.lang = language;
+      named.dir = "auto";
+      named.textContent = pick.title || "";
+      link.appendChild(named);
+      var why = document.createElement("span");
+      why.className = "next-up-pick-why";
+      var said = [];
+      if (pick.english) said.push(pick.english);
+      if (typeof pick.known === "number") {
+        said.push(t("reader.next.known-share", "You know {n}% of its words", { n: pick.known }));
+      }
+      if (pick.minutes) said.push(t("reader.next.minutes", "{n} min", { n: pick.minutes }));
+      why.textContent = said.join(" · ");
+      item.appendChild(label);
+      item.appendChild(link);
+      item.appendChild(why);
+      list.appendChild(item);
+    });
+    if (!list.children.length) return;
+    // What was built in was one offer for everybody, and the count of known words was
+    // about it: both give way to the reader's own.
+    var built = offer.querySelectorAll(":scope > .next-up-link, :scope > .next-up-why, #next-up-else, #next-up-known");
+    Array.prototype.forEach.call(built, function (node) {
+      node.hidden = true;
+    });
+    offer.classList.add("three");
+    list.hidden = false;
+    offer.hidden = false;
+  }
+
+  /* The third moment (targum-internal#335; design.md §12, "Three moments in ten
+     minutes"): being remembered. The first time a section is finished in place, the offer
+     under it says how many of its words the reader already knows, the words the press
+     just marked among them — "You already know 14 words in this one." It is what the
+     marks are for, said about the next thing rather than this one: this text's own
+     figures are the ink block's.
+
+     The number is targum's to work out, not the page's (David on targum#476, "count on
+     the server"): a page on the shared shelf is built once for everybody, so it can carry
+     neither a count nor the offer's words. It asks once, naming this page and the offer,
+     and sends the words of this page it holds as known, so the press's own words count
+     before the sync has carried them. Only a number comes back.
+
+     Said once in a browser, in answer to the press and never on load, in the offer's own
+     row, so nothing above it moves. Nothing off a disk, signed out, where the server
+     cannot measure the offer, or where the count is nought: "none of these" is not a thing
+     worth being told first, and the moment waits for a finish that has something to say.
+     A count, never a share, and never of what is waiting. */
+  var TOLD_SHARE = "targum:taught-the-share";
+  // Asked once a page: the press that clears the last word finishes the section twice
+  // over (the cleared page, then the press), and one question is enough.
+  var askedShare = false;
+
+  function toldShare() {
+    try {
+      return !!localStorage.getItem(TOLD_SHARE);
+    } catch (e) {
+      return true;
+    }
+  }
+
+  /* And the way into Claude and ChatGPT, in the same row and off the same answer
+     (design.md §12, "The connector is met on the way in"): the moment a reader has words
+     to practise is the moment practising them elsewhere means something. Said at every
+     finish, not once (David, 2026-09-28: "why can't we have it always?") — it goes when
+     it has been taken up, which only the server knows, so the server decides each time:
+     open, and a reader with no connection. The count beside it is still said once. */
+  function sayConnect() {
+    var line = document.getElementById("next-up-connect");
+    if (!line) return;
+    line.textContent = t(
+      "reader.next.connect",
+      "Practise the words you marked, in Claude or ChatGPT."
+    ) + " ";
+    var way = document.createElement("a");
+    way.href = "/connect#install";
+    way.textContent = t("reader.next.connect-go", "Connect");
+    line.appendChild(way);
+    line.hidden = false;
+  }
+
+  // What the foot is offering, as the server names it: the next section of this text,
+  // or a catalogue text by its id off the `/open/<id>` link. Null for anything else.
+  function offerNamed(offer) {
+    // A portion's next in the book is another text, which this page has no id for.
+    if (offer.classList.contains("beyond")) return null;
+    if (offer.classList.contains("here")) return { next: Number(sectionId) + 1 };
+    var link = offer.querySelector(".next-up-link");
+    var href = (link && link.getAttribute("href")) || "";
+    var id = /^\/open\/([^?#]+)/.exec(href);
+    return id ? { entry: decodeURIComponent(id[1]) } : null;
+  }
+
+  function sayKnownAhead() {
+    sayUpNext();
+    var offer = document.getElementById("next-up");
+    var line = document.getElementById("next-up-known");
+    if (!offer || !line || PREVIEW || !canAsk() || typeof fetch !== "function") return;
+    // Asked at each page's finish, even where the count has been said: the answer also
+    // says whether to offer the connector, and that is said every time it is true.
+    if (askedShare) return;
+    var named = offerNamed(offer);
+    if (!named) return;
+    askedShare = true;
+    var held = lemmasHere(false).filter(function (lemma) {
+      return statusOf(lemma) === KNOWN;
+    });
+    fetch(keyed("/known-ahead"), {
+      method: "POST",
+      headers: keyHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        document: documentId,
+        section: Number(sectionId),
+        next: named.next || 0,
+        entry: named.entry || "",
+        known: held,
+      }),
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : null;
+      })
+      .then(function (answer) {
+        var known = answer && typeof answer.known === "number" ? answer.known : 0;
+        if (!finishedAt()) return;
+        if (answer && answer.connect) sayConnect();
+        // Taken back while the question was out, or said by an earlier answer.
+        if (!known || toldShare()) return;
+        line.textContent = tn(
+          "reader.next.known-ahead",
+          known,
+          "You already know {n} word in this one.",
+          "You already know {n} words in this one.",
+          { n: known }
+        );
+        line.hidden = false;
+        try {
+          targumKeep(TOLD_SHARE, String(Date.now()));
+        } catch (e) {}
+      })
+      .catch(function () {
+        /* offline, or the server could not say: the moment waits */
+      });
+  }
+
   // What `reader.js` passes on to (`passOn`).
   return {
+    sayKnownAhead: sayKnownAhead,
+    sayUpNext: sayUpNext,
     advancePractice: advancePractice,
     ankiText: ankiText,
     countShabbatAhead: countShabbatAhead,

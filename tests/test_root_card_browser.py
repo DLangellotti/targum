@@ -208,6 +208,9 @@ def _card(chromium: Any, page_file: Path, lemma: str, width: int, family: int = 
     page.wait_for_function("() => typeof window.targumReaderRest === 'function'")
     tap = f"() => [...document.querySelectorAll('.w')].find((w) => w.textContent === '{lemma}')"
     page.evaluate(tap + ".click()")
+    page.wait_for_selector(".gloss-card .card-facts", state="attached")
+    # The facts are on The word, which a phone's card opens folded (targum-internal#787).
+    test_reader_browser.open_face(page, "word")
     page.wait_for_selector(".gloss-card .card-facts")
     page.wait_for_timeout(400)
     return context, page
@@ -444,6 +447,9 @@ def test_a_tanakh_word_shows_its_family_by_part_of_speech_with_known_marked(
             "() => [...document.querySelectorAll('.w')].find((w) => w.textContent === "
             f"'{text}').click()"
         )
+        page.wait_for_selector(".gloss-card .card-kin", state="attached")
+        # The words of its root are on Its family (targum-internal#787).
+        test_reader_browser.open_face(page, "family")
         page.wait_for_selector(".gloss-card .card-kin")
         rows = page.evaluate(
             "() => [...document.querySelectorAll('.gloss-card .card-kin-verb')].map((r) => "

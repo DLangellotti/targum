@@ -475,6 +475,8 @@ THUMBED = (
     # Q6 (2026-10-09), and the way to all its forms or cases under the list.
     ".gloss-card .card-facts .root-open",
     ".gloss-card .card-all",
+    # The card's three faces, The word, Its family and Yours (targum-internal#787).
+    ".gloss-card .card-face-tab",
     # The vowel switch on /how (targum-internal#401).
     ".how-switch",
     # The Tanakh map's Read, the press a phone's tap on a square leads to (design.md §12,

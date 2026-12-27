@@ -6198,6 +6198,58 @@ body.list-ended .list-end .list-end-over {
    (targum-internal#523). */
 #gloss-card .card-stage .level { flex: none; white-space: nowrap; }
 
+/* The card's faces (targum-internal#787; design.md §12, "The word's card is a glance and
+   three faces", 2026-12-27). Under the stage, three names on a hairline: the open one in
+   ink with the teal rule under it, the others soft. The area under them holds the tallest
+   face's height (`intoFaces`), so switching never moves the card. The card does not
+   scroll inside itself: on a desk a face the reader opened may stand over the line, and
+   on a phone the sheet grows to the window. */
+#gloss-card .card-faces {
+  display: flex;
+  align-self: stretch;
+  gap: 0.25rem;
+  margin-block-start: 0.15rem;
+  border-block-end: 1px solid var(--hairline);
+}
+#gloss-card .card-face-tab {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  margin-block-end: -1px;
+  border-radius: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#gloss-card .card-face-tab:hover { color: var(--ink); }
+#gloss-card .card-face-tab[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-block-end-color: var(--teal);
+}
+#gloss-card .card-face-area { display: flex; flex-direction: column; align-self: stretch; }
+#gloss-card .card-face-area[hidden],
+#gloss-card .card-face[hidden] { display: none; }
+#gloss-card .card-face {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  align-items: start;
+  padding-block-start: 0.35rem;
+}
+#gloss-card .card-face > .card-round:first-child { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; }
+@media (max-width: 60rem) {
+  /* The sheet grows to the window rather than scrolling at 45svh: closed, it is the
+     glance and stays low; a face opened takes what it needs. */
+  #gloss-card { max-block-size: calc(100svh - 1rem); }
+  #gloss-card .card-face-tab { min-block-size: 2.75rem; }
+}
+
 @media (max-width: 60rem) {
   /* The sheet from the foot on a dimmed page (board WordCardPhone): the card's white, the
      sheet's corners, the handle, and the × at its start. The dim is the sheet's own
