@@ -387,6 +387,37 @@ Each entry below was a deliberate decision with a date, kept here so nobody "cor
 the code back to a rule that was already retired. (The count this line used to give had
 fallen behind the entries by half; the dates are the index.)
 
+### The word's card is a glance and three faces — 2026-12-27
+
+David, 2026-12-27: the card was designed wrong, because it scrolled inside itself. Measured
+on the live site, a verb's card on a desk was a 515px box holding 853px, with the stage
+and Ask below its fold; on a phone the sheet was 380px (45svh) holding 903px, with the
+stage two scrolls down. A whole verb card is 891px and a phone's sheet at full height is
+804px, so no single screen can hold it, and the answer was never a bigger box
+(targum-internal#787). David chose this over a card that grows into two columns and over
+a panel docked beside the text, after seeing all three on the live card.
+
+- **The glance is what a tap is for:** the word, its meaning and anything said about the
+  meaning, the line that says what the word is here, and the stage with the word said at
+  its end. It is the same on every card.
+- **The rest is three faces under the stage**, named on a hairline: **The word** (how it is
+  said, its accent, its form, the list of facts, its conjugation), **Its family** (the
+  words of its root, how many of them are known, where it was met) and **Yours** (known by
+  ear, your own meaning, the fix and Ask). The open face is ink with the teal rule under
+  it; the others are soft. A face with nothing in it has no name.
+- **The tallest face holds the area open**, so switching faces never moves the card or
+  the stage. Pressing the open face again folds the card to its glance.
+- **On a desk the card opens on the face last chosen** where it fits beside the word, and
+  on its glance where it does not. A face the reader opens is study rather than a look,
+  so it may stand over the line, anywhere between the bar and the foot. This is the one
+  place the card covers its word, and only after the reader asked for more.
+- **On a phone the sheet opens on its glance**, about 360px, so the word tapped stays in
+  sight. A face's name, or a pull up on the sheet, opens one; the sheet grows to the
+  window rather than stopping at 45svh.
+
+What it does not change: what the card knows and asks, the five stages, the walk's keys,
+and Your Words' own card.
+
 ### Up next is three texts at the reader's own level — 2026-12-21
 
 David, 2026-12-17. He finished an upload he knew 79% of and was offered "At the

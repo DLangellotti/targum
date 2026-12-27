@@ -483,6 +483,14 @@ def strip_up(page) -> None:
     page.wait_for_selector("#player")
 
 
+def open_face(page, face: str) -> None:
+    """Open one of the word card's faces, The word, Its family or Yours, unless it is open
+    already (targum-internal#787). A phone's card opens on its glance, and a desk's on
+    the face last chosen, so a test reaching past the glance says which face it wants."""
+    if page.get_attribute("#gloss-card", "data-face-open") != face:
+        page.click(f"#card-face-tab-{face}")
+
+
 def opened(browser, viewport=None, scrolling: bool = True):
     """A context the way every test here wants one: reduced motion, and — unless a test
     is about the pages — the scrolling reader."""
@@ -1448,6 +1456,7 @@ def test_a_word_tapped_is_a_question_half_asked(browser, built: Path) -> None:
         "a served card offers to ask, and nothing more until it is asked"
     )
 
+    open_face(page, "yours")
     page.fill(".gloss-card .ask-field", "why this form?")
     page.press(".gloss-card .ask-field", "Enter")
     page.wait_for_function("() => document.querySelector('.gloss-card .ask-a.working') === null")
@@ -4690,7 +4699,9 @@ def test_a_meaning_typed_on_a_phone_keeps_its_card(phone_chapter) -> None:
     page = phone_chapter
     assert page.evaluate(TAP_CLEAR)
     page.wait_for_function("() => !document.getElementById('gloss-card').hidden")
-    # Folded behind "Add your meaning" since 2026-10-09; the press opens and focuses it.
+    # Folded behind "Add your meaning" since 2026-10-09, on Yours since 2026-12-27; the
+    # press opens and focuses it.
+    open_face(page, "yours")
     page.click("#gloss-card .note-open")
     page.focus("#gloss-card .note-field")
     page.keyboard.type("milk")
@@ -4732,7 +4743,9 @@ def test_the_keyboard_does_not_lay_the_pages_out_again(phone_chapter) -> None:
     page = phone_chapter
     assert page.evaluate(TAP_CLEAR)
     page.wait_for_function("() => !document.getElementById('gloss-card').hidden")
-    # Folded behind "Add your meaning" since 2026-10-09; the press opens and focuses it.
+    # Folded behind "Add your meaning" since 2026-10-09, on Yours since 2026-12-27; the
+    # press opens and focuses it.
+    open_face(page, "yours")
     page.click("#gloss-card .note-open")
     page.focus("#gloss-card .note-field")
 
@@ -4824,6 +4837,7 @@ def test_the_keys_wait_for_a_keyboard_on_a_phone(phone_scene_scrolling) -> None:
     assert page.evaluate(BAND)["keysButton"] is None, "no keys button before a keyboard"
     page.click(".pair:not([hidden]) .src:not([hidden]) .w >> nth=1")
     page.wait_for_function("() => !document.getElementById('gloss-card').hidden")
+    open_face(page, "yours")
     page.click("#gloss-card .note-open")
     page.fill(".gloss-card input, .gloss-card textarea", "milk")
     assert page.evaluate("() => document.body.classList.contains('has-keyboard')") is False
@@ -7418,7 +7432,8 @@ def test_a_reader_with_the_grant_can_say_a_meaning_is_wrong(browser, tmp_path: P
     """And acceptance 3's half a reader can reach: what they send is a proposal, carrying
     the word, the sentence they read it in and the text it came from."""
     context, page, sent = _card_with_account(browser, tmp_path, {"signedIn": True, "granted": True})
-    page.wait_for_selector("#gloss-card .fix-open")
+    page.wait_for_selector("#gloss-card .fix-open", state="attached")
+    open_face(page, "yours")
     page.click("#gloss-card .fix-open")
     page.fill("#gloss-card .fix-field", "two")
     page.click("#gloss-card .fix-go")
@@ -7706,6 +7721,8 @@ def test_an_inferred_reading_says_so_and_what_was_inferred(
 
     page.evaluate(TAP_NTH, 0)
     page.wait_for_timeout(150)
+    # How it is said is on The word (targum-internal#787).
+    open_face(page, "word")
     card = page.evaluate(PROBABLY)
     assert card["word"] == "inferred", card
     assert card["name"] == "The text doesn't mark the stress, so we inferred it."
@@ -7786,6 +7803,7 @@ def test_inferred_answers_a_thumb_over_44px(browser, guessed_reader: Path) -> No
     assert page.evaluate("() => matchMedia('(hover: none) and (pointer: coarse)').matches")
     page.evaluate(TAP_NTH, 0)
     page.wait_for_timeout(200)
+    open_face(page, "word")
     reach = page.evaluate(
         """() => {
       const word = document.querySelector('#gloss-card .inferred');

@@ -617,7 +617,9 @@ table.rows tr:hover .copy,
     /* The root, where it opens the words of it the reader has met (targum-internal#96),
        in the card's list since audit Q6 (2026-10-09), and the way to all its forms. */
     .gloss-card .card-facts .root-open,
-    .gloss-card .card-all
+    .gloss-card .card-all,
+    /* The card's three faces (targum-internal#787). */
+    .gloss-card .card-face-tab
   ) {
     position: relative;
   }
@@ -641,7 +643,9 @@ table.rows tr:hover .copy,
     /* The root, where it opens the words of it the reader has met (targum-internal#96),
        in the card's list since audit Q6 (2026-10-09), and the way to all its forms. */
     .gloss-card .card-facts .root-open,
-    .gloss-card .card-all
+    .gloss-card .card-all,
+    /* The card's three faces (targum-internal#787). */
+    .gloss-card .card-face-tab
   )::after {
     content: "";
     position: absolute;
