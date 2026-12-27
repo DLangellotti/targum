@@ -383,3 +383,15 @@ def test_the_minter_and_its_plugin_follow_one_pin() -> None:
     body = "\n".join(script)
     assert 'm.version("bgutil-ytdlp-pot-provider") == sys.argv[1]' in body
     assert body.index("BGUTIL_VERSION=") < body.index("has_plugin() {")
+
+
+def test_a_new_minter_build_or_unit_restarts_the_running_one() -> None:
+    """`enable --now` leaves a running service alone, so a rebuilt minter kept serving
+    the old version until something restarted it (targum-internal#781)."""
+    script = code(DEPLOY / "provision.sh")
+    assert script.count("restart_minter=1") == 1
+    compared = [line for line in script if line.startswith("cmp -s")]
+    assert len(compared) == 1 and compared[0].endswith("|| restart_minter=1")
+    enable = script.index("systemctl enable --now bgutil-pot")
+    assert script[enable + 1] == 'if [ -n "${restart_minter:-}" ]; then'
+    assert script[enable + 2] == "systemctl restart bgutil-pot"
