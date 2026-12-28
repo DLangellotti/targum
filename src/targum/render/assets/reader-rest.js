@@ -3419,6 +3419,36 @@ window.targumReaderRest = function (R) {
     }
   }
 
+  /* Sent here for a part that is not in this text (reader QA, 2026-10-20): the server
+     opens the first part instead of a page saying nothing is there, with `gone=` naming
+     the part asked for, and this line says so once. The query is taken off the address,
+     so a reload or a link copied from here is the first part plainly. Said once the rest
+     of the reader has arrived: nothing a tap waits for. */
+  function partGone() {
+    var arrived = document.getElementById("arrived");
+    var arrivedSaid = document.getElementById("arrived-said");
+    var arrivedUndo = document.getElementById("arrived-undo");
+    if (!arrived || !arrivedSaid || typeof URLSearchParams !== "function") return;
+    var query = new URLSearchParams(location.search);
+    var asked = query.get("gone");
+    if (!asked || !/^\d{1,4}$/.test(asked)) return;
+    arrivedSaid.textContent = t(
+      "reader.page.part-gone",
+      "Part {n} isn't in this text, so we opened the first part.",
+      { n: Number(asked) }
+    );
+    if (arrivedUndo) arrivedUndo.hidden = true;
+    arrived.hidden = false;
+    R.hideArrived(20000);
+    query.delete("gone");
+    try {
+      var rest = query.toString();
+      history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    } catch (e) {}
+  }
+
+  partGone();
+
   // What `reader.js` passes on to (`passOn`).
   return {
     followAsk: followAsk,

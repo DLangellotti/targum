@@ -51,13 +51,12 @@
   function put(name, value) {
     localStorage.setItem(name, value);
     delete held[name];
-    return true;
   }
   window.targumPut = function (name, value) {
     try {
       return put(name, value);
     } catch (error) {
-      if (!full(error)) return false;
+      if (!full(error)) return;
     }
     try {
       if (name !== CACHE) localStorage.removeItem(CACHE);
@@ -68,7 +67,6 @@
       told = true;
       window.TargumReport.report("Storage full: " + name, "");
     }
-    return false;
   };
 })();
 
