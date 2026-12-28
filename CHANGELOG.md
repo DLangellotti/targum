@@ -116,6 +116,7 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   calls Hebrew is, and it finds 16 of the table's 23.
 
 ### Fixed
+- A YouTube video shown only in Israel, such as Kan's, no longer fails the whole upload when one of our connections comes out abroad: it is asked again on a fresh one. And the retry meant to skip YouTube's token service now does, so a bad token no longer fails every attempt with an HTTP 403.
 - A reader with a long word list could fill the browser's storage for targum.page, and from then on every finish, mark and note was dropped without a word and gone after a reload. The library's cached list now makes way, a save that still does not fit stays for the page and in the browser's second store, and the failure is reported to us.
 - A phrase can be kept on the daf in Rashi, Tosafot and Steinsaltz, as in the Gemara. A
   drag over a commentary's words drew no card, since the card looked only in the text's

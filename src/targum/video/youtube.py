@@ -123,6 +123,13 @@ TRANSIENT = (
     "empty media response",
 )
 
+#: What YouTube says to an exit outside the countries a video is shown in. Through the
+#: proxy that is a fact about the exit, not the video: the Israeli pool (`__cr.il`) is not
+#: always Israeli, and on 2026-12-28 one of three tries of a Kan video from the box was
+#: told it, between two that downloaded. So a route through a proxy asks again, and from
+#: here, with no proxy, it is the answer.
+ELSEWHERE = "not made this video available in your country"
+
 #: The proof-of-origin token minter, kept because it is installed, correct, and free.
 #:
 #: It does not answer the block above and was never going to: a PO token answers "PO
@@ -236,7 +243,10 @@ def _routes() -> list[list[str]]:
     base = _extra_args()
     routes = [base, base]
     if (bare := _extra_args(minter=False)) != base:
-        routes.append(bare)
+        # Twice, for the same reason as the first: a fresh exit each time. Measured from
+        # the box on 2026-12-28, one try in three met a flagged exit or one abroad
+        # whatever the minter did.
+        routes += [bare, bare]
     routes += [
         [*base, "--extractor-args", "youtube:player_client=tv_embedded"],
         [*base, "--extractor-args", "youtube:player_client=android_vr"],
@@ -258,8 +268,14 @@ def _extra_args(*, minter: bool = True) -> list[str]:
     args = []
     if where := proxy():
         args += ["--proxy", where]
-    if minter and (provider := pot_provider()):
-        args += ["--extractor-args", f"youtubepot-bgutilhttp:base_url={provider}"]
+    if provider := pot_provider():
+        if minter:
+            args += ["--extractor-args", f"youtubepot-bgutilhttp:base_url={provider}"]
+        else:
+            # Leaving the address out is not enough: the plugin's own default is this
+            # box's minter (127.0.0.1:4416), so a route "without" it still drew its
+            # tokens. yt-dlp's own switch turns token fetching off (2026-12-28).
+            args += ["--extractor-args", "youtube:fetch_pot=never"]
     return args
 
 
@@ -646,7 +662,8 @@ def run_ytdlp(
                 log.info("the proxy refused on %s; trying route %d", argv[-1], later[0] + 1)
                 routes = [*routes[:attempt], *routes[later[0] :]]
                 continue
-            if attempt < len(routes) and any(tell in said for tell in tells):
+            elsewhere = ELSEWHERE in said and bool(_proxy_of(route))
+            if attempt < len(routes) and (elsewhere or any(tell in said for tell in tells)):
                 _logged(error)
                 log.info("yt-dlp was refused on %s; trying route %d", argv[-1], attempt + 1)
                 continue
