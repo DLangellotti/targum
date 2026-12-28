@@ -5,6 +5,11 @@
 # say is in about.py (UNSAID), and tests/test_about.py holds every line here to it.
 # deploy/built.md is the brief these are written to.
 
+2026-12-27
+The card for a word opens on the word, its meaning, what it is here and your stage, and never scrolls.
+The rest of a word's card is under three names: The word, Its family and Yours.
+On a phone a word's card opens low, so the word you tapped stays in sight, and a pull up opens the rest.
+
 2026-12-23
 A long story in the Library can be read a chapter at a time, cut at its own headings.
 
