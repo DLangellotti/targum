@@ -242,7 +242,12 @@ def _routes() -> list[list[str]]:
     """
     base = _extra_args()
     routes = [base, base]
-    if (bare := _extra_args(minter=False)) != base:
+    if pot_provider():
+        # Leaving the minter's address out is not enough: the plugin's own default is
+        # this box's minter (127.0.0.1:4416), so a route "without" it still drew its
+        # tokens. yt-dlp's own switch turns token fetching off (2026-12-28). YouTube's
+        # alone: another host's extractor is never handed a `youtube:` argument.
+        bare = [*_extra_args(minter=False), "--extractor-args", "youtube:fetch_pot=never"]
         # Twice, for the same reason as the first: a fresh exit each time. Measured from
         # the box on 2026-12-28, one try in three met a flagged exit or one abroad
         # whatever the minter did.
@@ -268,14 +273,8 @@ def _extra_args(*, minter: bool = True) -> list[str]:
     args = []
     if where := proxy():
         args += ["--proxy", where]
-    if provider := pot_provider():
-        if minter:
-            args += ["--extractor-args", f"youtubepot-bgutilhttp:base_url={provider}"]
-        else:
-            # Leaving the address out is not enough: the plugin's own default is this
-            # box's minter (127.0.0.1:4416), so a route "without" it still drew its
-            # tokens. yt-dlp's own switch turns token fetching off (2026-12-28).
-            args += ["--extractor-args", "youtube:fetch_pot=never"]
+    if minter and (provider := pot_provider()):
+        args += ["--extractor-args", f"youtubepot-bgutilhttp:base_url={provider}"]
     return args
 
 
