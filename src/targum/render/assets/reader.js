@@ -2927,30 +2927,6 @@ var targumReader = function () {
     hideArrived(ARRIVED_FOR);
   }
 
-  /* Sent here for a part that is not in this text (reader QA, 2026-10-20): the server
-     opens the first part instead of a page saying nothing is there, with `gone=` naming
-     the part asked for, and this line says so once. The query is taken off the address,
-     so a reload or a link copied from here is the first part plainly. */
-  function partGone() {
-    if (!arrived || !arrivedSaid || typeof URLSearchParams !== "function") return;
-    var query = new URLSearchParams(location.search);
-    var asked = query.get("gone");
-    if (!asked || !/^\d{1,4}$/.test(asked)) return;
-    arrivedSaid.textContent = t(
-      "reader.page.part-gone",
-      "Part {n} isn't in this text, so we opened the first part.",
-      { n: Number(asked) }
-    );
-    if (arrivedUndo) arrivedUndo.hidden = true;
-    arrived.hidden = false;
-    hideArrived(ARRIVED_FOR);
-    query.delete("gone");
-    try {
-      var rest = query.toString();
-      history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
-    } catch (e) {}
-  }
-
   /* Undo, from where the reader landed: `landed.js` takes the section and its words out
      of the stores, and this page drops its own copies of their meanings, which it would
      otherwise write back. */
@@ -7391,66 +7367,11 @@ var targumReader = function () {
       });
   }
 
-  // The answer as it streams: the same events the conversation page follows, and the
-  // same fallback where a browser has no EventSource.
+  // The answer as it streams, followed by `reader-rest.js`: it only starts once the
+  // server has answered the question, which is long after the rest has arrived.
   function followAsk(chat, n, draw, settle) {
-    var text = "";
-    var path = "/chat/stream/" + encodeURIComponent(chat) + "/" + n;
-    if (typeof EventSource === "function") {
-      var source = new EventSource(keyed(path));
-      source.addEventListener("text", function (event) {
-        text += event.data;
-        draw(text);
-      });
-      source.addEventListener("done", function (event) {
-        source.close();
-        var payload = {};
-        try {
-          payload = JSON.parse(event.data || "{}");
-        } catch (e) {
-          payload = {};
-        }
-        settle(payload.text || text, false);
-      });
-      source.addEventListener("error", function (event) {
-        if (event.data) {
-          source.close();
-          var why = {};
-          try {
-            why = JSON.parse(event.data);
-          } catch (e) {
-            why = {};
-          }
-          settle(
-            why.message || t("reader.error.conversation", "We couldn't answer that."),
-            true
-          );
-        } else if (source.readyState === 2) {
-          poll();
-        }
-      });
-      return;
-    }
-    poll();
-
-    function poll() {
-      fetch(keyed("/chat/turn/" + encodeURIComponent(chat) + "/" + n), {
-        headers: keyHeaders({}),
-      })
-        .then(function (response) {
-          return response.json();
-        })
-        .catch(function () {
-          return { error: t("reader.error.connect", "We can't reach targum."), done: true };
-        })
-        .then(function (state) {
-          if (state.error && state.done) return settle(state.error, true);
-          text = state.text || "";
-          draw(text);
-          if (state.done) return settle(text, false);
-          setTimeout(poll, 800);
-        });
-    }
+    if (!restFile) return settle(t("reader.error.connect", "We can't reach targum."), true);
+    passOn("followAsk", [chat, n, draw, settle]);
   }
 
   /* --- keeping a phrase ---------------------------------------------------- */
@@ -10605,7 +10526,6 @@ var targumReader = function () {
 
   // Said once the page is drawn, so the Undo it offers has a page to redraw.
   landHere();
-  partGone();
   // A playlist that arrived before this line left its way on where it could be found.
   if (window.TargumFootWay) {
     footWay = window.TargumFootWay;
@@ -10999,6 +10919,7 @@ var targumReader = function () {
     },
     goTo: goTo,
     canAsk: canAsk,
+    hideArrived: hideArrived,
     lemmasHere: lemmasHere,
     set besideWalk(value) {
       besideWalk = value;

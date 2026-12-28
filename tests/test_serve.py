@@ -3442,7 +3442,7 @@ def test_the_reader_says_which_part_was_not_there() -> None:
     from targum.strings import catalogue
 
     source = (
-        Path(__file__).parents[1] / "src" / "targum" / "render" / "assets" / "reader.js"
+        Path(__file__).parents[1] / "src" / "targum" / "render" / "assets" / "reader-rest.js"
     ).read_text(encoding="utf-8")
     english = "Part {n} isn't in this text, so we opened the first part."
     assert f't(\n      "reader.page.part-gone",\n      "{english}"' in source

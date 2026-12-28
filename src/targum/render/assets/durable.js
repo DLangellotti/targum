@@ -47,6 +47,14 @@
   var queue = [];
   var open = false;
 
+  /* A value where the page reads it. Through `keep.js` where it has loaded, which makes
+     room in a full store or holds the value for the page (targum-internal#788); the
+     reader's template loads it first. */
+  function put(name, value) {
+    if (window.targumPut) window.targumPut(name, value);
+    else localStorage.setItem(name, value);
+  }
+
   /* How the page was started, and what it has and has not seen.
 
      `blind` is set when patience ran out before recovery landed: the page is running on
@@ -209,7 +217,7 @@
                        never saw is the one that survives the next opening. */
                     localStorage.setItem(stamp(name), String(theirs - 1));
                   } else {
-                    localStorage.setItem(name, record.value);
+                    put(name, record.value);
                     localStorage.setItem(stamp(name), String(theirs));
                   }
                   if (blind) unseen[name] = theirs;
@@ -264,7 +272,7 @@
            same answer. */
         wrote[name] = true;
         try {
-          localStorage.setItem(name, value);
+          put(name, value);
           if (!localStorage.getItem(stamp(name))) localStorage.setItem(stamp(name), "0");
         } catch (error) {}
         return;
@@ -274,14 +282,14 @@
            out of that state. Kept where the page reads, below the shelf's stamp and
            off the shelf, so the copy the page never saw survives it. */
         try {
-          localStorage.setItem(name, value);
+          put(name, value);
           localStorage.setItem(stamp(name), String(unseen[name] - 1));
         } catch (error) {}
         return;
       }
       var at = now();
       try {
-        localStorage.setItem(name, value);
+        put(name, value);
         localStorage.setItem(stamp(name), String(at));
       } catch (error) {}
       mirror(name, value, at);
