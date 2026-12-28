@@ -7391,66 +7391,11 @@ var targumReader = function () {
       });
   }
 
-  // The answer as it streams: the same events the conversation page follows, and the
-  // same fallback where a browser has no EventSource.
+  // The answer as it streams, followed by `reader-rest.js`: it only starts once the
+  // server has answered the question, which is long after the rest has arrived.
   function followAsk(chat, n, draw, settle) {
-    var text = "";
-    var path = "/chat/stream/" + encodeURIComponent(chat) + "/" + n;
-    if (typeof EventSource === "function") {
-      var source = new EventSource(keyed(path));
-      source.addEventListener("text", function (event) {
-        text += event.data;
-        draw(text);
-      });
-      source.addEventListener("done", function (event) {
-        source.close();
-        var payload = {};
-        try {
-          payload = JSON.parse(event.data || "{}");
-        } catch (e) {
-          payload = {};
-        }
-        settle(payload.text || text, false);
-      });
-      source.addEventListener("error", function (event) {
-        if (event.data) {
-          source.close();
-          var why = {};
-          try {
-            why = JSON.parse(event.data);
-          } catch (e) {
-            why = {};
-          }
-          settle(
-            why.message || t("reader.error.conversation", "We couldn't answer that."),
-            true
-          );
-        } else if (source.readyState === 2) {
-          poll();
-        }
-      });
-      return;
-    }
-    poll();
-
-    function poll() {
-      fetch(keyed("/chat/turn/" + encodeURIComponent(chat) + "/" + n), {
-        headers: keyHeaders({}),
-      })
-        .then(function (response) {
-          return response.json();
-        })
-        .catch(function () {
-          return { error: t("reader.error.connect", "We can't reach targum."), done: true };
-        })
-        .then(function (state) {
-          if (state.error && state.done) return settle(state.error, true);
-          text = state.text || "";
-          draw(text);
-          if (state.done) return settle(text, false);
-          setTimeout(poll, 800);
-        });
-    }
+    if (!restFile) return settle(t("reader.error.connect", "We can't reach targum."), true);
+    passOn("followAsk", [chat, n, draw, settle]);
   }
 
   /* --- keeping a phrase ---------------------------------------------------- */
