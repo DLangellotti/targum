@@ -3743,6 +3743,30 @@ never train" (2026-09-03) left open: a lemma and a count, never a sentence.
   only to somebody who already knows who stopped that day, and the backups are ours
   alone.
 
+### Television is a yardstick of its own — 2026-12-29
+
+David, 2026-12-29. It adds a register to "What learners bring is counted in the tables,
+never kept" (2026-11-01) and a source to "Public finds count into the yardsticks, as
+counts" (2026-11-01), and changes no rail.
+
+- **"Television" is a list in the picker**, after "Online video": Israel's TV news and
+  series. It shows by the yardsticks' own rule, once it holds 50,000 counted content
+  words, and is absent until then, never 0%.
+- **It is the broadcasters' own YouTube channels**: Kan 11, Kan News, N12, Keshet 12,
+  Reshet 13, i24NEWS in Hebrew and Channel 14 (`registers.BROADCASTERS`, by the title
+  YouTube gives each). Kan Educational is left out, since children's television is a
+  register of its own. Each is a seed channel in sources.json, so the nightly YouTube
+  round reads its newest uploads under the same gate, track, cap and budget as any seed.
+- **A find from one of them counts as television**, and so does a video a reader brings
+  from one, by the channel its `from.json` names. The same counts-only rules hold: no
+  text is kept, and what readers bring passes the floor of ten readers.
+- **Online video keeps them too** (`yardstick.ALSO`). A broadcaster's video is still
+  online video, so that list takes television's counts in and did not shrink when
+  television got a list of its own. A find counted as online video before this day is
+  moved to television once (`finds/2`).
+- **Not credited on /credits**, as online video is not: these are public finds and
+  readers' material, counted and never kept.
+
 ### The word counts are credited on /credits — 2026-11-01
 
 David, 2026-11-01 (targum-internal#580, #581). It adds to "A word is said by a person

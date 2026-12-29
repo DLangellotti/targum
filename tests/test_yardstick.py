@@ -126,6 +126,7 @@ def test_scenes_and_the_weekly_are_never_a_yardstick(tmp_path: Path) -> None:
         "conversation",
         "social",
         "video",
+        "television",
         "podcasts",
         "everyday",
         "imports",
@@ -322,6 +323,23 @@ def test_the_modern_registers_are_what_readers_brought_of_each(tmp_path: Path) -
     video = yardstick.load("video", where)
     assert video is not None and "של" not in video.weights
     # The pool is made again each night: social's rows went with last night's.
+    assert yardstick.build(store, "podcasts") is None
+
+
+def test_television_is_a_list_of_its_own_and_online_video_takes_it_in(tmp_path: Path) -> None:
+    """David, 2026-12-29: the broadcasters' news and series are television, and stay
+    online video too, so the video list did not shrink when television got its own."""
+    store = _store(tmp_path, register="television")
+    where = tmp_path / "tables"
+    assert yardstick.write(store, "television", where, now=NOW).outcome == "written"
+    television = yardstick.load("television", where)
+    assert television is not None and television.weights
+    video = yardstick.build(store, "video")
+    assert video is not None, "online video holds the television counts too"
+    assert set(video["weights"]) == set(television.weights)
+    assert any("synthetic:television" in row["sources"] for row in video["provenance"]), (
+        "and says so in its provenance"
+    )
     assert yardstick.build(store, "podcasts") is None
 
 

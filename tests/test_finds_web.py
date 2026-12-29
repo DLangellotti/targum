@@ -385,3 +385,17 @@ def test_the_timer_runs_nightly_as_targum_at_its_own_hour() -> None:
     assert "targum-finds-web.service targum-finds-web.timer" in installed
     enable = next(line for line in script.splitlines() if "systemctl enable --now" in line)
     assert "targum-finds-web.timer" in enable
+
+
+def test_a_seed_channel_names_no_outlet() -> None:
+    """A broadcaster's YouTube channel is a seed for the nightly YouTube round
+    (2026-12-29), not the outlet of every page on youtube.com."""
+    kan = Publisher(
+        key="kan11",
+        name="כאן 11",
+        publisher="Kan",
+        feed="",
+        homepage="https://www.youtube.com/@kan11",
+        kind="video",
+    )
+    assert web.outlets([kan, PAPER]) == {domain: PAPER for domain in web.outlets([PAPER])}

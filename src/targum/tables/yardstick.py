@@ -36,6 +36,7 @@ from .registers import (
     NEWS,
     PODCASTS,
     SOCIAL,
+    TELEVISION,
     VIDEO,
     every_picker,
     pooled,
@@ -67,7 +68,12 @@ BLEND_CAP = 0.5
 #: The lists made of what readers bring, sorted by source, with any public counts of the
 #: same register added in plainly: both are the same kind of text, and there is no other
 #: source for these to be held to half of.
-SUMMED = (SOCIAL, VIDEO, PODCASTS, EVERYDAY)
+SUMMED = (SOCIAL, VIDEO, TELEVISION, PODCASTS, EVERYDAY)
+
+#: The registers a list takes in besides its own, public counts and readers' alike. A
+#: broadcaster's video is television and still online video (David, 2026-12-29), so the
+#: online video list did not lose it when television got a list of its own.
+ALSO: dict[str, tuple[str, ...]] = {VIDEO: (TELEVISION,)}
 
 #: The lists made of what readers bring, which may shrink by design: a reader who turns
 #: counting off leaves the pool, and the list at the month's turn (design.md §12, "What
@@ -172,9 +178,14 @@ def build(store: Store, register: str, depth: int = DEPTH) -> dict[str, Any] | N
     rate in the pool, mixed by `blend_share`, so readers' material is never more than half
     of the list. News must still cross `FLOOR` on its own sources. Social, video,
     podcasts and everyday are what readers brought of each, with any public counts of
-    the register added (`SUMMED`); "What learners bring" is the rest of the pool.
+    the register added (`SUMMED`); "What learners bring" is the rest of the pool. Online
+    video takes in television's counts too (`ALSO`).
     """
     counts = _counts(store, register, depth)
+    for also in ALSO.get(register, ()):
+        for held in (also, pooled(also)):
+            for lemma, n in _counts(store, held, depth).items():
+                counts[lemma] = counts.get(lemma, 0) + n
     if register in SUMMED:
         for lemma, n in _counts(store, pooled(register), depth).items():
             counts[lemma] = counts.get(lemma, 0) + n
@@ -221,6 +232,8 @@ def build(store: Store, register: str, depth: int = DEPTH) -> dict[str, Any] | N
         made["provenance"] += provenance(store, pooled(register))
     elif register in SUMMED:
         made["provenance"] += provenance(store, pooled(register))
+    for also in ALSO.get(register, ()):
+        made["provenance"] += provenance(store, also) + provenance(store, pooled(also))
     return made
 
 
@@ -268,13 +281,17 @@ def missing_sources(store: Store, register: str, last: Mapping[str, Any]) -> lis
         return []
     if not store.file.is_file():
         return sorted(named)
+    registers = [register, pooled(register)]
+    for also in ALSO.get(register, ()):
+        registers += [also, pooled(also)]
+    marks = ",".join("?" * len(registers))
     with closing(store._connect()) as db:
         held = {
             str(row[0])
             for row in db.execute(
                 "SELECT DISTINCT source FROM contribution WHERE superseded_at IS NULL"
-                " AND tbl = ? AND register IN (?, ?)",
-                (WORDS, register, pooled(register)),
+                f" AND tbl = ? AND register IN ({marks})",  # noqa: S608 - marks only
+                (WORDS, *registers),
             )
         }
     return sorted(named - held)

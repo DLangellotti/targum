@@ -6,7 +6,9 @@ open web, a bag of lemma counts and never the words. Each night `targum tables s
 --store` folds those bags into the `words` table as public contributions, filed under the
 register the find belongs to:
 
-- a YouTube video find (`youtube`) is `video`, and a podcast find `podcasts`;
+- a YouTube video find (`youtube`) is `video`, or `television` where its channel is one
+  of Israel's broadcasters (`registers.broadcaster`, 2026-12-29), and a podcast find
+  `podcasts`;
 - a news find (`news`, read off the feeds the service follows) is `news`;
 - a web find (`web`, from a live search or the nightly round) is sorted by its host
   exactly as what readers bring is (`tables.imports.sort`): news, social, video or
@@ -45,7 +47,7 @@ from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from .registers import IMPORTS, NEWS, PODCASTS, VIDEO, WEB
+from .registers import IMPORTS, NEWS, PODCASTS, TELEVISION, VIDEO, WEB, broadcaster
 from .store import Contribution, Store
 from .words import WORDS
 
@@ -55,8 +57,11 @@ if TYPE_CHECKING:
 #: Every unit here starts with this; the rest is the news count's hash of the address.
 PREFIX = "finds:"
 
-#: The version of the folding rule below.
-RULE = "finds/1"
+#: The version of the folding rule below. finds/2 (2026-12-29): a broadcaster's YouTube
+#: find is television. The new version gives a find counted as online video under
+#: finds/1 a new id, so `fold_finds` can write it again under television; a find of any
+#: other register stays as finds/1 counted it.
+RULE = "finds/2"
 
 #: The tool a bag was counted with: the cheap scorer's map (`finds.score.VERSION`). Named
 #: here rather than imported, so the sweep, which refuses to load a model, never imports
@@ -112,8 +117,13 @@ def unit_of(url: str) -> str:
     return PREFIX + held[len(FEED) :] if held else ""
 
 
-def register_for(kind: str, url: str, news: Collection[str] = ()) -> str | None:
-    """The register one find counts into, or None where it counts into none."""
+def register_for(
+    kind: str, url: str, news: Collection[str] = (), publisher: str = ""
+) -> str | None:
+    """The register one find counts into, or None where it counts into none. A YouTube
+    find from a broadcaster's channel, by its publisher, is television."""
+    if kind == "youtube" and broadcaster(publisher):
+        return TELEVISION
     if kind in KINDS:
         return KINDS[kind]
     if kind != "web":
@@ -136,16 +146,17 @@ def public_finds(
     (`imports.news_hosts`), which a web find's host must be on to be news."""
     try:
         rows = accounts.db.execute(
-            "SELECT id, language, source, url FROM find WHERE screen = 'kept' ORDER BY id"
+            "SELECT id, language, source, url, publisher FROM find"
+            " WHERE screen = 'kept' ORDER BY id"
         ).fetchall()
     except Exception:  # noqa: BLE001 - a database from before the pool has no finds
         return []
     wanted: dict[int, tuple[str, str, str]] = {}
-    for find_id, language, kind, url in rows:
+    for find_id, language, kind, url, publisher in rows:
         language = str(language or "")
         if not any(language == one or language.startswith(f"{one}-") for one in languages):
             continue
-        register = register_for(str(kind), str(url), news)
+        register = register_for(str(kind), str(url), news, str(publisher or ""))
         unit = unit_of(str(url))
         if register is None or not unit:
             continue
@@ -225,9 +236,12 @@ def fold_finds(store: Store, finds: Iterable[PublicFind]) -> FindsResult:
     for find in held:
         if find.feed_unit in in_feeds:
             result.in_feeds += 1
-        elif find.unit in mine:
+        elif find.unit in mine and find.register != TELEVISION:
             result.held += 1
         else:
+            # A broadcaster's find counted as online video before television had a list
+            # (2026-12-29) is written again under television, which supersedes the old
+            # row; one already filed there is held by `write`.
             fresh.append(find)
     if not fresh:
         return result

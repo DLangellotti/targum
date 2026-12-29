@@ -20,7 +20,7 @@ from targum.accounts import Store as AccountStore
 from targum.cli import app
 from targum.finds import pool, score
 from targum.tables import finds, news
-from targum.tables.registers import NEWS, SOCIAL, VIDEO, WEB
+from targum.tables.registers import NEWS, SOCIAL, TELEVISION, VIDEO, WEB
 from targum.tables.store import Contribution, Store
 from targum.tables.words import WORDS
 from targum.weekly.feeds import Item
@@ -63,6 +63,47 @@ def words(store: Store, register: str) -> dict[str, int]:
 
 def test_the_tool_is_the_scorers_map() -> None:
     assert finds.TOOL == score.VERSION
+
+
+def test_a_broadcasters_video_find_is_television_and_moves_there_once(
+    accounts: AccountStore, store: Store, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A YouTube find from one of Israel's broadcasters counts into television (David,
+    2026-12-29). One counted as online video under finds/1 moves there on the next night,
+    and only once."""
+    kan = "https://www.youtube.com/watch?v=kan123"
+    vlog = "https://www.youtube.com/watch?v=vlog123"
+    keep(
+        accounts,
+        "youtube",
+        kan,
+        {"w1": 3},
+        host="www.youtube.com",
+        medium="video",
+        publisher="כאן 11 - תאגיד השידור הישראלי",
+    )
+    keep(
+        accounts,
+        "youtube",
+        vlog,
+        {"w2": 2},
+        host="www.youtube.com",
+        medium="video",
+        publisher="Somebody's vlog",
+    )
+
+    # As the night before this change counted them: both as online video, under finds/1.
+    monkeypatch.setattr(finds, "RULE", "finds/1")
+    monkeypatch.setattr(finds, "register_for", lambda kind, url, news=(), publisher="": VIDEO)
+    assert finds.fold_finds(store, finds.public_finds(accounts)).by_register == {VIDEO: 2}
+    monkeypatch.undo()
+
+    moved = finds.fold_finds(store, finds.public_finds(accounts))
+    assert moved.by_register == {TELEVISION: 1} and moved.held == 1
+    assert words(store, TELEVISION) == {"w1": 3}
+    assert words(store, VIDEO) == {"w2": 2}, "the broadcaster's row left online video"
+    again = finds.fold_finds(store, finds.public_finds(accounts))
+    assert again.counted == 0 and again.held == 2
 
 
 def test_a_video_find_counts_into_video_as_counts_and_nothing_else(

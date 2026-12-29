@@ -3038,8 +3038,9 @@ def test_how_much_i_understand_forecasts_nothing_and_says_no_level() -> None:
 
 
 def test_the_whole_answer_stays_small(world, monkeypatch) -> None:
-    """Every list there is, 26 weeks of history and a long gloss on every word: under 6 KB
-    (qa-claude, #1341: a fixture with a week of history and no glosses proved nothing)."""
+    """Every list there is, 26 weeks of history and a long gloss on every word: under 7 KB
+    (qa-claude, #1341: a fixture with a week of history and no glosses proved nothing).
+    It was 6 KB for nine lists; television made ten, at about 600 bytes a list."""
     from targum.tables.registers import PICKER
 
     for register in PICKER:
@@ -3055,7 +3056,7 @@ def test_the_whole_answer_stays_small(world, monkeypatch) -> None:
     assert len(got["registers"]) == len(PICKER)
     news = next(one for one in got["registers"] if one["register"] == "news")
     assert len(news["history"]) == tools.UNDERSTAND_WEEKS
-    assert len(json.dumps(got, ensure_ascii=False).encode()) < 6 * 1024
+    assert len(json.dumps(got, ensure_ascii=False).encode()) < 7 * 1024
 
 
 def _many(store: Store, person: Person, n: int, status: int = 2) -> None:
