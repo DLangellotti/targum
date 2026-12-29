@@ -117,6 +117,7 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 
 ### Fixed
 - The operator, named in `TARGUM_OPERATORS`, is no longer held to a reader's 8 GB recordings allowance, and is not told to delete a recording to upload one.
+- Upload's wait line says what it is waiting on. A video or a recording says it is fetched whole and gone through, which can take a few minutes; it used to guess at a long text or a first text in a new language, over a YouTube link where neither was true.
 - A YouTube video shown only in Israel, such as Kan's, no longer fails the whole upload when one of our connections comes out abroad: it is asked again on a fresh one. And the retry meant to skip YouTube's token service now does, so a bad token no longer fails every attempt with an HTTP 403.
 - A reader with a long word list could fill the browser's storage for targum.page, and from then on every finish, mark and note was dropped without a word and gone after a reload. The library's cached list now makes way, a save that still does not fit stays for the page and in the browser's second store, and the failure is reported to us.
 - A phrase can be kept on the daf in Rashi, Tosafot and Steinsaltz, as in the Gemara. A
