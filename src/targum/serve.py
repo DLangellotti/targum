@@ -3238,15 +3238,23 @@ class Library:
         if cached is not None and now() - cached[0] < 60_000:
             return cached[1]
         total = 0
+        # Each file once: the copy beside a reader is a link to its part where the disk
+        # allows (2026-12-29), and two names for one set of bytes are not two recordings.
+        seen: set[tuple[int, int]] = set()
         for area in (home / "uploads", *home.glob("*/audio"), *home.glob("*/reader/video")):
             if not area.is_dir():
                 continue
             for path in area.rglob("*"):
                 try:
-                    if path.is_file():
-                        total += path.stat().st_size
+                    if not path.is_file():
+                        continue
+                    stat = path.stat()
                 except OSError:
                     continue
+                if (stat.st_dev, stat.st_ino) in seen:
+                    continue
+                seen.add((stat.st_dev, stat.st_ino))
+                total += stat.st_size
         self._used[home] = (now(), total)
         return total
 
@@ -3257,8 +3265,18 @@ class Library:
         door's uploads live beside them and are the source a document points back at,
         which is exactly what a sweep must never eat.
         """
+        # A download yt-dlp never finished stays behind as `*.part` beside the text's
+        # audio: three of them held 299 MB of one account on 2026-12-29. A day old is
+        # no download still running.
+        for stale in home.glob("*/audio/*.part"):
+            try:
+                if now() - stale.stat().st_mtime * 1000 > UPLOAD_TTL_MS:
+                    stale.unlink()
+            except OSError:
+                continue
         uploads = home / "uploads"
         if not uploads.is_dir():
+            self._used.pop(home, None)
             return
         for folder in uploads.iterdir():
             meta = folder / ".meta.json"
