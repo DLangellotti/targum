@@ -1133,3 +1133,53 @@ def test_the_operator_is_not_held_to_the_recordings_allowance(served, monkeypatc
     me.email = "reader@example.com"
     status, answer = begin(port, token, name="film.mp4", size=1)
     assert status == 413 and "recordings over" in answer["error"]
+
+
+def test_a_linked_copy_is_counted_once_and_a_stale_download_is_swept(tmp_path) -> None:
+    """The copy beside a reader is a link to its part (2026-12-29), so the allowance
+    counts those bytes once; and a download yt-dlp left unfinished goes after a day."""
+    import os
+    import time
+
+    library = Library(tmp_path)
+    home = tmp_path / "p1"
+    part = home / "talk" / "audio" / "parts" / "part-001.mp4"
+    part.parent.mkdir(parents=True)
+    part.write_bytes(b"x" * 100)
+    beside = home / "talk" / "reader" / "video" / "part-001.mp4"
+    beside.parent.mkdir(parents=True)
+    os.link(part, beside)
+    assert library.used(home) == 100
+
+    stale = home / "talk" / "audio" / "source.f399.mp4.part"
+    fresh = home / "talk" / "audio" / "source.f137.mp4.part"
+    stale.write_bytes(b"y" * 10)
+    fresh.write_bytes(b"z" * 10)
+    old = time.time() - 2 * 24 * 60 * 60
+    os.utime(stale, (old, old))
+    library.sweep_uploads(home)
+    assert not stale.exists() and fresh.exists()
+
+
+def test_the_video_beside_a_reader_is_the_same_file_as_its_part(tmp_path) -> None:
+    """No second copy of every part (2026-12-29): a link where the disk allows, and a
+    part re-cut later is linked again, not left playing the old one."""
+    import os
+    import time
+
+    from targum.render.builder import _copy_beside
+
+    part = tmp_path / "audio" / "parts" / "part-001.mp4"
+    part.parent.mkdir(parents=True)
+    part.write_bytes(b"first")
+    beside = tmp_path / "reader" / "video" / "part-001.mp4"
+    _copy_beside(part, beside)
+    assert os.path.samefile(part, beside)
+
+    recut = part.with_name("recut.mp4")
+    recut.write_bytes(b"second cut")
+    later = time.time() + 5
+    os.utime(recut, (later, later))
+    os.replace(recut, part)
+    _copy_beside(part, beside)
+    assert os.path.samefile(part, beside) and beside.read_bytes() == b"second cut"

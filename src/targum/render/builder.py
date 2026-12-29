@@ -1913,7 +1913,16 @@ def _copy_beside(source: Path, sidecar: Path) -> None:
     # handle on the old bytes — the same move write_atomic makes for the same reason.
     sidecar.parent.mkdir(parents=True, exist_ok=True)
     passing = sidecar.with_name(sidecar.name + ".part")
-    shutil.copy2(source, passing)
+    passing.unlink(missing_ok=True)
+    # A second name for the same bytes where the disk allows it (2026-12-29): the copy
+    # beside the reader was a full second copy of every part, 6.4 GB of one account's
+    # 24. A link costs nothing, and a part re-cut later is a new file renamed over the
+    # old, so the link keeps the old bytes until this check finds it stale and links
+    # again. Another disk, or one without links, still gets a copy.
+    try:
+        os.link(source, passing)
+    except OSError:
+        shutil.copy2(source, passing)
     os.replace(passing, sidecar)
 
 
