@@ -340,6 +340,20 @@ def test_who_may_be_counted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
     assert operator.id not in accounts.counted_readers(["owner@gmail.com"])
 
 
+def test_a_broadcasters_video_is_television() -> None:
+    """A video from one of Israel's broadcasters, by the channel its `from.json` names,
+    is television (David, 2026-12-29); any other channel's is online video."""
+    watch = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    assert imports.sort(watch, "subtitles/1", channel="כאן | חדשות - תאגיד השידור הישראלי") == (
+        "television"
+    )
+    assert imports.sort(watch, "subtitles/1", channel=" n12 ") == "television"
+    assert imports.sort(watch, "subtitles/1", channel="Somebody's vlog") == "video"
+    assert imports.sort(watch, "subtitles/1") == "video"
+    reel = "https://www.instagram.com/reel/AbC123/"
+    assert imports.sort(reel, "subtitles/1", channel="N12") == "social", "a reel stays social"
+
+
 @pytest.mark.parametrize(
     ("source", "ingester", "expected"),
     [

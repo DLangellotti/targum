@@ -391,13 +391,16 @@ def _host(url: str) -> str:
 
 
 def outlets(publishers: Sequence[Publisher]) -> dict[str, Publisher]:
-    """The listed publishers by the site their homepage or feed is on."""
+    """The listed publishers by the site their homepage or feed is on. A YouTube
+    channel's address is a seed channel's (`finds.youtube.seeds`), not a site's: it
+    names no outlet, or every page on youtube.com would be credited to the first one."""
     from ..chat.sources import site
+    from ..video.channels import named
 
     out: dict[str, Publisher] = {}
     for one in publishers:
         for address in (one.homepage, one.feed):
-            domain = site(address) if address else ""
+            domain = site(address) if address and not named(address) else ""
             if domain and domain not in out:
                 out[domain] = one
     return out

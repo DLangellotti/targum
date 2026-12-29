@@ -46,6 +46,7 @@ Notable changes to targum, newest first. Versions follow the 4-digit
   2026-12-02).
 
 ### Added
+- "How much Hebrew you understand" can measure you against Israeli television: the news and series that Kan, N12, Keshet 12, Reshet 13, i24NEWS and Channel 14 put on YouTube. It appears in the list once it has counted enough words. Online video still includes these channels.
 - The arrows walk Rashi, Tosafot and Onkelos. On the daf, ← and → go down the Gemara,
   then Rashi's margin, then Tosafot's, then Steinsaltz where his panel is open; on a Torah
   portion or a Tanakh chapter, each verse, then its Onkelos, then its Rashi. Only what is

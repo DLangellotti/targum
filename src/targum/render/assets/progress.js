@@ -3395,8 +3395,9 @@
   var understandSeries = null;
   /* The four modern registers what readers bring is sorted into, and what learners bring
      that sorts into none, follow the first four (David, 2026-11-01): each is offered once
-     it has a list, and the picker shows every one that has. */
-  var UNDERSTAND_ORDER = ["conversation", "news", "literature", "bible", "social", "video", "podcasts", "everyday", "imports"];
+     it has a list, and the picker shows every one that has. Television follows online
+     video (David, 2026-12-29). */
+  var UNDERSTAND_ORDER = ["conversation", "news", "literature", "bible", "social", "video", "television", "podcasts", "everyday", "imports"];
   var UNDERSTAND_KEY = "targum.progress.understand";
   var UNDERSTAND_BY_KEY = "targum.progress.understand-by";
   var UNDERSTAND_SPAN = 12;
@@ -3459,6 +3460,16 @@
       },
       up: function (p, q, then) {
         return t("progress.understand.up.video", "You know {p}% of the words in online video, up from {q}% {then}.", { p: p, q: q, then: then });
+      },
+    },
+    television: {
+      option: t("progress.understand.option.television", "Television"),
+      chosen: t("progress.understand.chosen.television", "television"),
+      said: function (p) {
+        return t("progress.understand.said.television", "You know {p}% of the words in Israeli TV news and series.", { p: p });
+      },
+      up: function (p, q, then) {
+        return t("progress.understand.up.television", "You know {p}% of the words in Israeli TV news and series, up from {q}% {then}.", { p: p, q: q, then: then });
       },
     },
     podcasts: {

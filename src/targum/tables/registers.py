@@ -28,6 +28,39 @@ VIDEO = "video"
 PODCASTS = "podcasts"
 EVERYDAY = "everyday"
 
+#: Television: what Israel's broadcasters put on YouTube, their news and their series
+#: (David, 2026-12-29; design.md §12, "Television is a yardstick of its own"). A video
+#: from one of `BROADCASTERS` is counted here, by the nightly finds and in what readers
+#: bring, and the online video list takes these counts in as well (`yardstick.ALSO`).
+TELEVISION = "television"
+
+#: The broadcasters' YouTube channels, by the title YouTube gives each (what a find's
+#: publisher and a reader's `from.json` say), with its channel id beside it for the
+#: seed list in sources.json. Checked against youtube.com on 2026-12-29. A children's
+#: channel (Kan Educational) is left out: it is a register of its own.
+BROADCASTERS: dict[str, str] = {
+    "כאן 11 - תאגיד השידור הישראלי": "UCKqFqiCe1dCUxRe0_YNZ6gg",
+    "כאן | חדשות - תאגיד השידור הישראלי": "UC_HwfTAcjBESKZRJq6BTCpg",
+    "N12": "UCYH4VmMc2vMxqrSqMPn9DaA",
+    "קשת 12 - הטלוויזיה של הישראלים": "UC5KbmHkBV59FzJ-Dr5wfrKg",
+    "Reshet13": "UC8vRsz-RmoBznazlIULyqhQ",
+    "i24NEWS עברית": "UCisowXt5wZkp2sR3rFh9lnQ",
+    "C14": "UCKEImtWikw9usC1pl_9m1nQ",
+}
+
+
+def _title(channel: str) -> str:
+    return " ".join(channel.split()).casefold()
+
+
+_BROADCASTER_TITLES = frozenset(_title(name) for name in BROADCASTERS)
+
+
+def broadcaster(channel: str) -> bool:
+    """Whether a YouTube channel, by its title, is one of Israel's broadcasters."""
+    return bool(channel) and _title(channel) in _BROADCASTER_TITLES
+
+
 #: A web find whose host names none of the four above: a page the open web gave targum,
 #: from a live look or the nightly round (David, 2026-11-03; design.md §12, "The open web
 #: is searched each night"). Counted, never on the picker: only `tables.finds` writes it.
@@ -42,11 +75,11 @@ IMPORTS = "imports"
 YARDSTICKS = (NEWS, BIBLE, LITERATURE, CONVERSATION)
 
 #: The registers what readers bring may be sorted into, besides `IMPORTS`.
-SORTED = (NEWS, SOCIAL, VIDEO, PODCASTS, EVERYDAY)
+SORTED = (NEWS, SOCIAL, VIDEO, TELEVISION, PODCASTS, EVERYDAY)
 
 #: The registers the card's picker may offer: every one that has a list (David,
 #: 2026-11-01). Each is still offered only where it has a list.
-PICKER = (*YARDSTICKS, SOCIAL, VIDEO, PODCASTS, EVERYDAY, IMPORTS)
+PICKER = (*YARDSTICKS, SOCIAL, VIDEO, TELEVISION, PODCASTS, EVERYDAY, IMPORTS)
 
 
 #: The language every unprefixed register is in. Hebrew's rows were written before any

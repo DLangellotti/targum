@@ -59,7 +59,18 @@ from typing import Any
 from .. import ledger as ledger_module
 from ..kinds import private_source
 from . import roots, spellings
-from .registers import EVERYDAY, IMPORTS, NEWS, PODCASTS, SOCIAL, SORTED, VIDEO, pooled
+from .registers import (
+    EVERYDAY,
+    IMPORTS,
+    NEWS,
+    PODCASTS,
+    SOCIAL,
+    SORTED,
+    TELEVISION,
+    VIDEO,
+    broadcaster,
+    pooled,
+)
 from .store import Contribution, Store
 from .words import PHRASES, WORDS, count, rule_for
 
@@ -214,9 +225,11 @@ def _host(address: str) -> str:
     return host[4:] if host.startswith("www.") else host
 
 
-def sort(source: str, ingester: str, news: Collection[str] = ()) -> str:
+def sort(source: str, ingester: str, news: Collection[str] = (), channel: str = "") -> str:
     """The register one brought text is counted under, from its source and its ingester
-    alone: one of `registers.SORTED`, or `IMPORTS` where neither says plainly."""
+    alone: one of `registers.SORTED`, or `IMPORTS` where neither says plainly. A video
+    whose channel, as its `from.json` names it, is one of Israel's broadcasters is
+    television (2026-12-29)."""
     from ..ingest import x as x_module
     from ..video import hosts as video_hosts
 
@@ -230,7 +243,9 @@ def sort(source: str, ingester: str, news: Collection[str] = ()) -> str:
             return SOCIAL
         host = video_hosts.host_for(address)
         if host is not None:
-            return SOCIAL if host.name in SOCIAL_VIDEO else VIDEO
+            if host.name in SOCIAL_VIDEO:
+                return SOCIAL
+            return TELEVISION if broadcaster(channel) else VIDEO
         if domain in PODCAST_HOSTS or _host(address) in PODCAST_HOSTS:
             return PODCASTS
         if ingester.startswith("audio/") or address.lower().split("?")[0].endswith(_AUDIO):
@@ -255,6 +270,17 @@ def homes(library: Path) -> dict[int, list[Path]]:
             continue
         found.setdefault(person, []).append(folder)
     return found
+
+
+def _channel(folder: Path) -> str:
+    """The channel a video came from, as its `from.json` says it ("" for none). The file's
+    name is `render.builder.FROM_FILE`'s, written out so the sweep never imports the
+    builder."""
+    try:
+        said = json.loads((folder / "from.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    return str(said.get("show") or "") if isinstance(said, dict) else ""
 
 
 def _document(folder: Path) -> dict[str, Any]:
@@ -349,7 +375,10 @@ def pool(
             if tallies is None:
                 continue
             register = sort(
-                str(document.get("source") or ""), str(document.get("ingester") or ""), news
+                str(document.get("source") or ""),
+                str(document.get("ingester") or ""),
+                news,
+                _channel(folder),
             )
             result.texts += 1
             result.by_register[register] = result.by_register.get(register, 0) + 1
