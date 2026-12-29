@@ -1458,6 +1458,22 @@
   //: Seconds before a wait says it is still going (design.md §14: slow is past 3 s).
   var SLOW = 3;
 
+  //: Links that are a video or a podcast episode, where the wait is the whole file, not a page.
+  var VIDEO_LINK = /^https?:\/\/([\w-]+\.)*(youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|instagram\.com|facebook\.com|fb\.watch)\//i;
+  var EPISODE_LINK = /^https?:\/\/([\w-]+\.)*(soundcloud\.com|spotify\.com|podcasts\.apple\.com)\//i;
+
+  // "video", "recording" or "", for what this press is waiting on.
+  function heard() {
+    if (chosen) {
+      var kinds = Array.prototype.map.call(chosen, medium);
+      return kinds.indexOf("video") >= 0 ? "video" : kinds.indexOf("recording") >= 0 ? "recording" : "";
+    }
+    var typed = readGiven();
+    if (typed.kind !== "link") return "";
+    if (VIDEO_LINK.test(typed.text) || /^video:/i.test(typed.text)) return "video";
+    return EPISODE_LINK.test(typed.text) ? "recording" : "";
+  }
+
   function waiting() {
     var box = document.createDocumentFragment();
     var text = line(t("add.fetching", "We're reading it…"));
@@ -1466,16 +1482,24 @@
     note.textContent = "";
     box.appendChild(text);
     box.appendChild(note);
+    // Said for what is being waited on (2026-12-29). One line for everything guessed at
+    // a long text or a new language over a YouTube link, where neither was true: a video
+    // or a recording is fetched whole and gone through, and that is the minutes.
+    var still = {
+      video: t("add.still-video", "Still working. We fetch the whole video and go through it, which can take a few minutes."),
+      recording: t(
+        "add.still-recording",
+        "Still working. We fetch the whole recording and go through it, which can take a few minutes."
+      ),
+      "": t("add.still-working", "Still working. A long text takes a little longer."),
+    }[heard()];
     var started = Date.now();
     var timer = setInterval(function () {
       var seconds = Math.round((Date.now() - started) / 1000);
       if (!status.contains(note)) return clearInterval(timer);
       // Past three seconds a wait says so (design.md §14, slow): at twelve, a video's
       // first seconds of reading stood as one unchanging line (QA 2026-10-20).
-      note.textContent =
-        seconds < SLOW
-          ? ""
-          : t("add.still-working", "Still working. A long text, or the first in a new language, takes us longer.");
+      note.textContent = seconds < SLOW ? "" : still;
     }, 1000);
     return box;
   }
