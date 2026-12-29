@@ -1113,3 +1113,23 @@ def test_a_full_recording_allowance_refuses_recordings_and_not_a_photo(served, m
     for name in ("photo.jpg", "page.heic", "book.pdf"):
         status, opened = begin(port, token, name=name, size=10)
         assert status == 200 and opened["upload"], (name, opened)
+
+
+def test_the_operator_is_not_held_to_the_recordings_allowance(served, monkeypatch) -> None:
+    """The allowance is a reader's. The operator, named in `TARGUM_OPERATORS`, was told
+    to delete a recording at 8 GB (David, 2026-12-29); a reader still is."""
+    import types
+
+    import targum.serve as serve_module
+
+    port, token, _out = served
+    monkeypatch.setattr(serve_module, "MEDIA_QUOTA_BYTES", 5)
+    monkeypatch.setattr(serve_module.Library, "used", lambda self, home: 5)
+    monkeypatch.setenv("TARGUM_OPERATORS", "owner@example.com")
+    me = types.SimpleNamespace(id=1, email="Owner@Example.com")
+    monkeypatch.setattr(serve_module.Handler, "_person", lambda self: me)
+    status, opened = begin(port, token, name="film.mp4", size=1)
+    assert status == 200 and opened["upload"], opened
+    me.email = "reader@example.com"
+    status, answer = begin(port, token, name="film.mp4", size=1)
+    assert status == 413 and "recordings over" in answer["error"]

@@ -7572,6 +7572,17 @@ class Handler(BaseHTTPRequestHandler):
     def _person(self) -> Person | None:
         return self.store.whoever(self._cookie(SESSION_COOKIE) or None)
 
+    def _operating(self) -> bool:
+        """Whether whoever is signed in is the operator, by `TARGUM_OPERATORS`.
+
+        The recordings allowance is a beta reader's: the operator's own uploads met it at
+        8 GB and were told to delete one (David, 2026-12-29), on the box they pay for.
+        """
+        from .backoffice import bare, operators_from_env
+
+        person = self._person()
+        return person is not None and bare(person.email) in operators_from_env()
+
     def _judge(self) -> str:
         """Whoever is reading, as a judge's pseudonym, or "" where nobody is signed in.
 
@@ -21244,7 +21255,11 @@ class Handler(BaseHTTPRequestHandler):
         # ceiling above and is not one: a full allowance refused a 213 KB photo of a page
         # as taking "your recordings over 8 GB" (David, 2026-12-16).
         recording = suffix in AUDIO_SUFFIXES | VIDEO_SUFFIXES
-        if recording and self.library.used(home) + size > MEDIA_QUOTA_BYTES:
+        if (
+            recording
+            and not self._operating()
+            and self.library.used(home) + size > MEDIA_QUOTA_BYTES
+        ):
             gigs = MEDIA_QUOTA_BYTES // (1024 * 1024 * 1024)
             return self._json(
                 {
