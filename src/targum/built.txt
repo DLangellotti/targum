@@ -5,6 +5,10 @@
 # say is in about.py (UNSAID), and tests/test_about.py holds every line here to it.
 # deploy/built.md is the brief these are written to.
 
+2026-12-29
+How much Hebrew you understand can now measure you against Israeli television news and series.
+While a video or a recording is brought in, the wait line says it can take a few minutes, and why.
+
 2026-12-28
 With a long word list, finished texts and marked words now stay finished and marked after a reload.
 
