@@ -2725,6 +2725,10 @@ class Build:
             # Priced as though the hearing will come back without a mark, which whisper's
             # Hebrew does; a hearing that punctuates settles for less.
             priced.transcription += seconds / 60 * punctuator.dollars_per_minute()
+        respeller = getattr(self._refiner(), "respeller", None)
+        if rate and respeller is not None:
+            # And as though it is Hebrew, whose spelling is checked; other languages are not.
+            priced.transcription += seconds / 60 * respeller.dollars_per_minute()
         if self.machine and hasattr(self.provider, "estimate_from_counts"):
             words = seconds / 60 * SPEECH_WORDS_PER_MINUTE
             sentences = max(1.0, words / WORDS_PER_SENTENCE)

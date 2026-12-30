@@ -12,6 +12,7 @@ from __future__ import annotations
 from ...usage import Usage
 from ..models import Refined, RefinedParagraph, Transcript, Word
 from .punctuate import Punctuator, ends_sentence, needs_punctuation, sparse
+from .respell import Respeller
 
 #: A pause this long between words is a paragraph, not a breath.
 PARAGRAPH_PAUSE_S = 1.2
@@ -39,18 +40,28 @@ LOW_CONFIDENCE = 0.5
 class RuleRefiner:
     """rules/3: rules/2, with punctuation put back where it was missing, and a pause
     that breaks a paragraph only where a sentence has ended — in a punctuated
-    transcript, a breath mid-sentence is not the end of a thought."""
+    transcript, a breath mid-sentence is not the end of a thought. Where a respeller is
+    given, a Hebrew hearing has its sound-alike spellings put right first (`respell.py`),
+    so the punctuator reads the words a reader will."""
 
-    def __init__(self, punctuator: Punctuator | None = None) -> None:
+    def __init__(
+        self, punctuator: Punctuator | None = None, respeller: Respeller | None = None
+    ) -> None:
         self.punctuator = punctuator
+        self.respeller = respeller
 
     @property
     def name(self) -> str:
-        return f"rules/3+{self.punctuator.name}" if self.punctuator else "rules/3"
+        stages = [stage.name for stage in (self.respeller, self.punctuator) if stage]
+        return "+".join(["rules/3", *stages])
 
     @property
     def spent(self) -> Usage:
-        return self.punctuator.spent if self.punctuator else Usage()
+        total = Usage()
+        for stage in (self.respeller, self.punctuator):
+            if stage is not None:
+                total = total + stage.spent
+        return total
 
     def keeps(self, kept: Refined) -> bool:
         """Whether a part an earlier set of rules refined stands without being redone.
@@ -72,6 +83,8 @@ class RuleRefiner:
 
     def refine(self, transcript: Transcript) -> Refined:
         words = [word for word in transcript.words if not word.event and word.text.strip()]
+        if self.respeller is not None and self.respeller.available()[0]:
+            words = self.respeller.fix(words, transcript.language)
         opens: set[int] = set()
         if (
             self.punctuator is not None

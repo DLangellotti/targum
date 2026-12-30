@@ -190,12 +190,13 @@ def test_durations_are_read(clock: str, expected: int) -> None:
 def test_the_estimate_is_the_pipelines_arithmetic() -> None:
     from targum.audio import SPEECH_WORDS_PER_MINUTE, TOKENS_PER_SPOKEN_WORD, WORDS_PER_SENTENCE
     from targum.transcribe import PRICES
-    from targum.transcribe.refine import Punctuator
+    from targum.transcribe.refine import Punctuator, Respeller
     from targum.translate.anthropic_provider import AnthropicProvider
 
     hearing, translating = d.estimate(180)
     rate = max(PRICES.values())
-    assert hearing == pytest.approx(3 * (rate + Punctuator().dollars_per_minute()))
+    extras = Punctuator().dollars_per_minute() + Respeller().dollars_per_minute()
+    assert hearing == pytest.approx(3 * (rate + extras))
     provider = AnthropicProvider()
     words = 3 * SPEECH_WORDS_PER_MINUTE
     batches = max(1, math.ceil(words / WORDS_PER_SENTENCE / provider.batch_size))
