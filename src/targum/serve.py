@@ -22406,9 +22406,12 @@ def _punctuation_rate(hearing: float, *, written: bool = False) -> float:
     track stands in for one: a track typed the way it was heard never stops either, and
     the build buys its full stops (`ingest.subtitles.punctuated`), so the quote says so.
     """
-    from .transcribe.refine import Punctuator
+    from .transcribe.refine import Punctuator, hearing_extras
 
-    if not hearing and not written:
+    if hearing:
+        # A hearing also has its Hebrew spelling checked (`refine/respell.py`).
+        return hearing_extras()
+    if not written:
         return 0.0
     punctuator = Punctuator()
     return punctuator.dollars_per_minute() if punctuator.available()[0] else 0.0

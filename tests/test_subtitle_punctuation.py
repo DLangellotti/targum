@@ -211,7 +211,13 @@ def test_the_quote_for_a_subtitled_video_prices_its_full_stops(monkeypatch) -> N
     monkeypatch.setenv("ANTHROPIC_API_KEY", "not-used")
     assert _punctuation_rate(0.0) == 0.0, "nothing heard, nothing written: nothing to mark"
     assert _punctuation_rate(0.0, written=True) > 0.0
-    assert _punctuation_rate(0.0, written=True) == _punctuation_rate(0.006)
+    # A hearing also buys the check of its Hebrew spelling; a written track is a
+    # person's spelling and is never sent to it.
+    from targum.transcribe.refine import Respeller
+
+    hearing = _punctuation_rate(0.006)
+    written = _punctuation_rate(0.0, written=True)
+    assert hearing == written + Respeller().dollars_per_minute()
 
 
 def test_a_punctuated_track_with_no_pauses_is_not_one_paragraph_a_part(tmp_path) -> None:  # type: ignore[no-untyped-def]

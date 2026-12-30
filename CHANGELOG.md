@@ -6,6 +6,7 @@ Notable changes to targum, newest first. Versions follow the 4-digit
 ## [Unreleased]
 
 ### Changed
+- A Hebrew recording or video you import now has its spelling checked after it is heard. A word written with the wrong one of two letters that sound alike, such as מאשן for מעשן or השנה for השנאה, is put right. A fix is kept only if both spellings sound the same, so no word is swapped for a different one. Recordings imported before this stay as they were.
 - A word's card no longer scrolls inside itself. It opens with the word, its meaning, what it is here and your stage, and the rest is under three names: The word, Its family and Yours. On a phone the card opens low, so the word you tapped stays in sight, and a pull up or a name opens the rest.
 - The box's YouTube token minter is on 2.0.2, which fixes a security advisory in 1.3.2, and it now listens on the loopback only. Nothing changes for readers.
 - When you finish a text, Up next now offers three texts picked for you: one like the text you just read, one at your level and one a little harder. All of them are texts where you know 75% to 90% of the words. An upload is no longer followed by the easiest text in the library.

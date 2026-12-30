@@ -299,17 +299,18 @@ def estimate(duration_s: int) -> tuple[float, float]:
     The arithmetic the pipeline prices an imported recording with before it is heard
     (`Pipeline._audio_plan`), so the list David approves quotes the coin the build will
     charge: transcription by the minute at the dearer transcriber, the punctuation a
-    paid hearing may come back without, and a translation guessed from a speech rate
-    at the model a laptop build translates with.
+    paid hearing may come back without and the check of its Hebrew spelling, and a
+    translation guessed from a speech rate at the model a laptop build translates with.
     """
     from ..audio import SPEECH_WORDS_PER_MINUTE, TOKENS_PER_SPOKEN_WORD, WORDS_PER_SENTENCE
     from ..transcribe import PRICES
-    from ..transcribe.refine import Punctuator
+    from ..transcribe.refine import Punctuator, Respeller
     from ..translate.anthropic_provider import AnthropicProvider
 
     minutes = duration_s / 60
     rate = max(PRICES.values()) if PRICES else 0.0
-    hearing = minutes * (rate + (Punctuator().dollars_per_minute() if rate else 0.0))
+    extras = Punctuator().dollars_per_minute() + Respeller().dollars_per_minute()
+    hearing = minutes * (rate + (extras if rate else 0.0))
     provider = AnthropicProvider()
     words = minutes * SPEECH_WORDS_PER_MINUTE
     batches = max(1, math.ceil(words / WORDS_PER_SENTENCE / provider.batch_size))
